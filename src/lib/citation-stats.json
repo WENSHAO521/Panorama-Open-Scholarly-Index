@@ -6,25 +6,25 @@
       "h_index": 4,
       "cited_by_count": 52
     },
-    "fetched_at": "2026-11-30T12:37:19.956Z"
+    "fetched_at": "2026-12-07T12:21:14.206Z"
   },
   "afs": {
     "issn": "3053-4011",
     "stats": {
       "two_yr_mean_citedness": 0,
       "h_index": 3,
-      "cited_by_count": 28
+      "cited_by_count": 29
     },
-    "fetched_at": "2026-11-30T12:37:19.956Z"
+    "fetched_at": "2026-12-07T12:21:14.206Z"
   },
   "jlpcs": {
     "issn": "3052-9654",
     "stats": {
       "two_yr_mean_citedness": 0,
       "h_index": 3,
-      "cited_by_count": 19
+      "cited_by_count": 20
     },
-    "fetched_at": "2026-11-30T12:37:19.956Z"
+    "fetched_at": "2026-12-07T12:21:14.206Z"
   },
   "hnex": {
     "issn": "3053-7037",
@@ -33,16 +33,16 @@
       "h_index": 1,
       "cited_by_count": 3
     },
-    "fetched_at": "2026-11-30T12:37:19.956Z"
+    "fetched_at": "2026-12-07T12:21:14.206Z"
   },
   "pear": {
     "issn": "3053-3597",
     "stats": {
       "two_yr_mean_citedness": 0,
       "h_index": 1,
-      "cited_by_count": 3
+      "cited_by_count": 2
     },
-    "fetched_at": "2026-11-30T12:37:19.956Z"
+    "fetched_at": "2026-12-07T12:21:14.206Z"
   },
   "jesa": {
     "issn": "3053-478X",
@@ -51,7 +51,7 @@
       "h_index": 1,
       "cited_by_count": 2
     },
-    "fetched_at": "2026-11-30T12:37:19.956Z"
+    "fetched_at": "2026-12-07T12:21:14.206Z"
   },
   "tts": {
     "issn": "3053-6553",
@@ -60,7 +60,7 @@
       "h_index": 0,
       "cited_by_count": 0
     },
-    "fetched_at": "2026-11-30T12:37:19.956Z"
+    "fetched_at": "2026-12-07T12:21:14.206Z"
   },
   "rggd": {
     "issn": "3053-7282",
@@ -69,7 +69,7 @@
       "h_index": 0,
       "cited_by_count": 0
     },
-    "fetched_at": "2026-11-30T12:37:19.956Z"
+    "fetched_at": "2026-12-07T12:21:14.206Z"
   },
   "rjgms": {
     "issn": "3053-4410",
@@ -78,7 +78,7 @@
       "h_index": 1,
       "cited_by_count": 1
     },
-    "fetched_at": "2026-11-30T12:37:19.956Z"
+    "fetched_at": "2026-12-07T12:21:14.206Z"
   },
   "csgs": {
     "issn": "3054-9663",
@@ -87,7 +87,7 @@
       "h_index": 1,
       "cited_by_count": 1
     },
-    "fetched_at": "2026-11-30T12:37:19.956Z"
+    "fetched_at": "2026-12-07T12:21:14.206Z"
   },
   "jscc": {
     "issn": "3054-6958",
@@ -96,30 +96,30 @@
       "h_index": 1,
       "cited_by_count": 4
     },
-    "fetched_at": "2026-11-30T12:37:19.956Z"
+    "fetched_at": "2026-12-07T12:21:14.206Z"
   },
   "silence": {
     "issn": "3054-4386",
-    "stats": null,
-    "fetched_at": "2026-11-30T12:37:19.956Z"
+    "stats": {
+      "two_yr_mean_citedness": 0,
+      "h_index": 1,
+      "cited_by_count": 3
+    },
+    "fetched_at": "2026-12-07T12:21:14.206Z"
   },
   "jmss": {
     "issn": "3078-4441",
     "stats": {
-      "two_yr_mean_citedness": 0.54,
+      "two_yr_mean_citedness": 0.51,
       "h_index": 6,
-      "cited_by_count": 167
+      "cited_by_count": 149
     },
-    "fetched_at": "2026-11-30T12:37:19.956Z"
+    "fetched_at": "2026-12-07T12:21:14.206Z"
   },
   "jcsis": {
     "issn": "3078-5324",
-    "stats": {
-      "two_yr_mean_citedness": 1.2,
-      "h_index": 7,
-      "cited_by_count": 195
-    },
-    "fetched_at": "2026-11-30T12:37:19.956Z"
+    "stats": null,
+    "fetched_at": "2026-12-07T12:21:14.206Z"
   },
   "jcac": {
     "issn": "3079-7489",
@@ -128,7 +128,7 @@
       "h_index": 4,
       "cited_by_count": 30
     },
-    "fetched_at": "2026-11-30T12:37:19.956Z"
+    "fetched_at": "2026-12-07T12:21:14.206Z"
   },
   "rwxk": {
     "issn": "3104-5022",
@@ -137,94 +137,98 @@
       "h_index": 2,
       "cited_by_count": 17
     },
-    "fetched_at": "2026-11-30T12:37:19.956Z"
+    "fetched_at": "2026-12-07T12:21:14.206Z"
   },
   "jyyjx": {
     "issn": "3080-8847",
     "stats": null,
-    "fetched_at": "2026-11-30T12:37:19.956Z"
+    "fetched_at": "2026-12-07T12:21:14.206Z"
   },
   "jassp": {
     "issn": "3079-7659",
-    "stats": null,
-    "fetched_at": "2026-11-30T12:37:19.956Z"
+    "stats": {
+      "two_yr_mean_citedness": 0,
+      "h_index": 2,
+      "cited_by_count": 30
+    },
+    "fetched_at": "2026-12-07T12:21:14.206Z"
   },
   "zgwxxk": {
     "issn": "3106-3675",
     "stats": null,
-    "fetched_at": "2026-11-30T12:37:19.956Z"
+    "fetched_at": "2026-12-07T12:21:14.206Z"
   },
   "yishu": {
     "issn": "3107-0191",
     "stats": null,
-    "fetched_at": "2026-11-30T12:37:19.956Z"
+    "fetched_at": "2026-12-07T12:21:14.206Z"
   },
   "shr-ai": {
     "issn": "3106-3705",
-    "stats": {
-      "two_yr_mean_citedness": 0,
-      "h_index": 1,
-      "cited_by_count": 3
-    },
-    "fetched_at": "2026-11-30T12:37:19.956Z"
+    "stats": null,
+    "fetched_at": "2026-12-07T12:21:14.206Z"
   },
   "smn": {
     "issn": "3106-3713",
     "stats": null,
-    "fetched_at": "2026-11-30T12:37:19.956Z"
+    "fetched_at": "2026-12-07T12:21:14.206Z"
   },
   "xw": {
     "issn": "3106-9983",
     "stats": null,
-    "fetched_at": "2026-11-30T12:37:19.956Z"
+    "fetched_at": "2026-12-07T12:21:14.206Z"
   },
   "zgfx": {
     "issn": "3107-1708",
-    "stats": null,
-    "fetched_at": "2026-11-30T12:37:19.956Z"
+    "stats": {
+      "two_yr_mean_citedness": 0,
+      "h_index": 3,
+      "cited_by_count": 22
+    },
+    "fetched_at": "2026-12-07T12:21:14.206Z"
   },
   "cmas": {
     "issn": "3106-0749",
     "stats": null,
-    "fetched_at": "2026-11-30T12:37:19.956Z"
+    "fetched_at": "2026-12-07T12:21:14.206Z"
   },
   "cds": {
     "issn": "3105-5834",
     "stats": null,
-    "fetched_at": "2026-11-30T12:37:19.956Z"
+    "fetched_at": "2026-12-07T12:21:14.206Z"
   },
   "rae": {
     "issn": "3105-5842",
     "stats": null,
-    "fetched_at": "2026-11-30T12:37:19.956Z"
+    "fetched_at": "2026-12-07T12:21:14.206Z"
   },
   "eaou": {
     "issn": "3105-5850",
     "stats": null,
-    "fetched_at": "2026-11-30T12:37:19.956Z"
+    "fetched_at": "2026-12-07T12:21:14.206Z"
   },
   "tjiss": {
     "issn": "3030-5322",
     "stats": null,
-    "fetched_at": "2026-11-30T12:37:19.956Z"
+    "fetched_at": "2026-12-07T12:21:14.206Z"
   },
   "cropt": {
     "issn": "3056-0977",
-    "stats": {
-      "two_yr_mean_citedness": 0,
-      "h_index": 0,
-      "cited_by_count": 0
-    },
-    "fetched_at": "2026-11-30T12:37:19.956Z"
+    "stats": null,
+    "fetched_at": "2026-12-07T12:21:14.206Z"
   },
   "aimed": {
     "issn": "3079-4757",
-    "stats": null,
-    "fetched_at": "2026-11-30T12:37:19.956Z"
+    "stats": {
+      "two_yr_mean_citedness": 0,
+      "h_index": 1,
+      "cited_by_count": 21
+    },
+    "fetched_at": "2026-12-07T12:21:14.206Z"
   },
   "hndh": {
     "issn": "3056-6177",
     "stats": null,
-    "fetched_at": "2026-11-30T12:37:19.956Z"
+    "fetched_at": "2026-12-07T12:21:14.206Z"
   }
 }
