@@ -24,6 +24,8 @@ export interface FullTextLink {
   source: string
   license: string | null
   version: string | null
+  sources?: string[]
+  conflicts?: ('license' | 'version')[]
 }
 
 export function safeFullTextUrl(value?: string | null): string | null {
@@ -40,11 +42,13 @@ export function resolveFullText(record: FullTextRecord): FullTextLink[] {
   const provider = record.registry ?? 'OpenAlex'
   const add = (raw: string | null | undefined, format: FullTextLink['format'], location?: FullTextLocation) => {
     const url = safeFullTextUrl(raw)
-    if (!url || links.has(url)) return
-    links.set(url, {
+    if (!url) return
+    const next: FullTextLink = {
       url, format, source: location?.source?.display_name || provider,
       license: location?.license ?? null, version: location?.version ?? null,
-    })
+    }
+    const previous = links.get(url)
+    links.set(url, previous ? combineFullTextLink(previous, next) : next)
   }
   for (const location of [record.best_oa_location, record.primary_location, ...(record.locations ?? [])]) {
     if (location?.is_oa !== true) continue
@@ -53,4 +57,21 @@ export function resolveFullText(record: FullTextRecord): FullTextLink[] {
   }
   if (record.open_access?.is_oa === true) add(record.open_access.oa_url, 'landing')
   return [...links.values()]
+}
+
+/** Preserve provenance and avoid claiming a disputed licence or version. */
+export function combineFullTextLink(a: FullTextLink, b: FullTextLink): FullTextLink {
+  const sources = [...new Set([...(a.sources ?? [a.source]), ...(b.sources ?? [b.source])])]
+  const conflicts = new Set(a.conflicts ?? [])
+  for (const field of ['license', 'version'] as const) {
+    if (b.conflicts?.includes(field) || (a[field] && b[field] && a[field] !== b[field])) conflicts.add(field)
+  }
+  return {
+    ...a,
+    format: a.format === 'pdf' || b.format === 'pdf' ? 'pdf' : 'landing',
+    license: conflicts.has('license') ? null : a.license ?? b.license,
+    version: conflicts.has('version') ? null : a.version ?? b.version,
+    ...(sources.length > 1 ? { sources } : {}),
+    ...(conflicts.size ? { conflicts: [...conflicts] } : {}),
+  }
 }
