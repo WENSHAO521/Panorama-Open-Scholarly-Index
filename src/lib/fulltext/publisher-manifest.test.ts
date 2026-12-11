@@ -1,6 +1,6 @@
 import test from 'node:test'
 import assert from 'node:assert/strict'
-import { parsePublisherManifest } from './publisher-manifest.ts'
+import { parsePublisherManifest, discoverPublisherManifest } from './publisher-manifest.ts'
 
 const record = {
   doi: '10.63802/hn.v2.2026.308',
@@ -34,4 +34,16 @@ test('manifest rejects PDFs for another article, journal, host or query-bearing 
   ] }]), record.doi)
   assert.equal(links.length, 2)
   assert.equal(links.find(l => l.format === 'pdf')?.url, record.pdfUrls[0])
+})
+
+test('pilot loader only queries same-origin manifest for PSG DOI', async t => {
+  const mock = t.mock.method(globalThis, 'fetch', async (_url: string) => new Response(JSON.stringify(manifest([record])), { status: 200 }))
+  assert.equal((await discoverPublisherManifest('10.1234/unrelated')).status, 'no-match')
+  assert.equal(mock.mock.callCount(), 0)
+  assert.equal((await discoverPublisherManifest(record.doi)).status, 'found')
+  assert.equal(mock.mock.calls[0].arguments[0], '/fulltext/psg-publisher.json')
+})
+test('invalid manifest envelope is unavailable rather than a negative hit', async t => {
+  t.mock.method(globalThis, 'fetch', async () => new Response(JSON.stringify({ records: [] }), { status: 200 }))
+  assert.equal((await discoverPublisherManifest(record.doi)).status, 'unavailable')
 })
