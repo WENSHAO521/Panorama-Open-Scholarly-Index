@@ -60,6 +60,13 @@ export function safeFullTextUrl(value?: string | null): string | null {
     // Browser navigation only: reject literal IP addresses and local/intranet host names.
     const host = u.hostname.toLowerCase().replace(/\.$/, '')
     if (!host.includes('.') || /^\d+(?:\.\d+){3}$/.test(host) || host.includes(':') || /(?:^|\.)(?:localhost|local|internal|lan|home|test|invalid|onion)$/.test(host)) return null
+    // The PSG publisher has migrated its article routes from /index.php/.
+    // Canonicalize only exact article-view paths on the verified publisher origin.
+    if (u.origin === 'https://journals.panorama-sg.com' &&
+        /^\/index\.php\/[a-zA-Z0-9_-]+\/article\/view\/[1-9]\d*(?:\/[1-9]\d*)*\/?$/.test(u.pathname) &&
+        !u.search) {
+      u.pathname = u.pathname.slice('/index.php'.length)
+    }
     return u.href
   } catch { return null }
 }
