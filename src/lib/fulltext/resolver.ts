@@ -14,6 +14,7 @@ export interface FullTextRecord {
   open_access?: { is_oa: boolean; oa_url: string | null } | null
   best_oa_location?: FullTextLocation | null
   primary_location?: FullTextLocation | null
+  locations?: FullTextLocation[] | null
   registry?: string
 }
 
@@ -45,7 +46,7 @@ export function resolveFullText(record: FullTextRecord): FullTextLink[] {
       license: location?.license ?? null, version: location?.version ?? null,
     })
   }
-  for (const location of [record.best_oa_location, record.primary_location]) {
+  for (const location of [record.best_oa_location, record.primary_location, ...(record.locations ?? [])]) {
     if (location?.is_oa !== true) continue
     add(location.pdf_url, 'pdf', location)
     add(location.landing_page_url, 'landing', location)
