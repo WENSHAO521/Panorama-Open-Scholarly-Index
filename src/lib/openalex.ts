@@ -346,6 +346,7 @@ function recordToWork(r: RegistryRecord): Work {
     primary_location: {
       source: { id: '', display_name: src, issn_l: r.issn[0] ?? null, issn: r.issn.length ? r.issn : null, host_organization_name: r.publisher, type: r.container.title || r.issn.length ? 'journal' : 'repository' },
       landing_page_url: r.url, pdf_url: r.pdfUrl, license: r.licenseUrl ?? r.license,
+      ...(r.source === 'zenodo' ? { is_oa: r.openAccess } : {}),
     },
     biblio: { volume: r.container.volume, issue: r.container.issue, first_page: r.container.firstPage, last_page: r.container.lastPage },
     abstract_inverted_index: invertedIndex(r.abstract),
