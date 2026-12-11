@@ -11,7 +11,7 @@ The website discovers provider-reported open-access locations; it does not downl
 - HAL: exact DOI, openAccess_bool, deposited file and validated HAL identifier; link to the repository landing page. API documentation: https://api.hal.science/docs/search.
 - OpenAIRE Graph v3: exact product DOI and instance-level COAR open access code (c_abf2). HTTPS instance links only. See https://graph.openaire.eu/docs/apis/graph-api/research-products/ and https://graph.openaire.eu/docs/data-model/entities/research-product/.
 
-- DOAJ: exact article DOI and declared fulltext links from the article index. No licence inferred from journal membership. See https://doaj.org/api/v4/docs.
+- DOAJ: exact article DOI and declared fulltext links from the article index. No licence inferred from journal membership. The observed legacy HTTP Europe PMC article path is upgraded to HTTPS only for the exact known host and path pattern; arbitrary HTTP links are still rejected. See https://doaj.org/api/v4/docs.
 
 - arXiv: canonical record links from validated native arXiv DOIs, displayed separately unless also reported by an OA provider. This is identifier resolution, not live arXiv search or verified PDF availability. See https://info.arxiv.org/help/doi.html.
 
@@ -40,3 +40,7 @@ Run 48885370215: 11 of 12 HTTP requests returned 200 with allowed CORS headers. 
 ### Second live run (2026-12-11 UTC)
 
 Run 48886266903: all 12 requests returned HTTP 200 and allowed CORS headers. Europe PMC returned three links for the PLOS DOI and three for PMID; DOAJ returned one PLOS record but no accepted link. The actual PSG Crossref deposit has an effective CC BY 4.0 licence with content-version `unspecified`, rather than `vor`. The parser now accepts this evidence for the official landing page without claiming a publication version. DOAJ identifier and link evidence is included in subsequent diagnostics. Positive-hit verification of these changes remains required.
+
+### Third live run and browser baseline (2026-12-11 UTC)
+
+Run 48886769986 passed both jobs. PSG-specific discovery returned one link in Node and Chrome, confirming the actual Crossref licence fix. All three fixtures returned links in Chrome under normal CORS enforcement. Two Europe PMC DOI queries timed out in Node and one in Chrome; the PMID fixture succeeded in both. DOAJ's exact PLOS record reported an HTTP Europe PMC link, which the HTTPS-only filter excluded. The next revision narrowly upgrades this legacy link form and requires a positive DOAJ hit in both diagnostics. This is a syntactic normalization, not a verified PDF download.
