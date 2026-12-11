@@ -55,7 +55,10 @@ export function resolveFullText(record: FullTextRecord): FullTextLink[] {
     add(location.pdf_url, 'pdf', location)
     add(location.landing_page_url, 'landing', location)
   }
-  if (record.open_access?.is_oa === true) add(record.open_access.oa_url, 'landing')
+  if (record.open_access?.is_oa === true) {
+    const fallback = safeFullTextUrl(record.open_access.oa_url)
+    if (fallback && !links.has(fallback)) add(fallback, 'landing')
+  }
   return [...links.values()]
 }
 
