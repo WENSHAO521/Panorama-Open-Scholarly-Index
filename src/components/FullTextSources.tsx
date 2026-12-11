@@ -2,6 +2,7 @@
 
 import { useEffect, useState } from 'react'
 import { arxivNativeLink, biomedicalLookupId, discoverBiomedicalFullText, discoverFullText, mergeFullTextLinks, normalizeLookupDoi, type ProviderResult, type PublicationIds } from '@/lib/fulltext/providers'
+import { discoverPublisherManifest } from '@/lib/fulltext/publisher-manifest'
 import type { Locale } from '@/i18n/config'
 import { resolveFullText, type FullTextRecord } from '@/lib/fulltext/resolver'
 
@@ -27,7 +28,12 @@ export function FullTextSources({ work, locale }: { work: FullTextRecord & { doi
       })
     }
     const request = doi ? discoverFullText(doi, retry > 0, publish) : discoverBiomedicalFullText(biomedical, retry > 0)
-    request.then(results => { if (active) setLookup({ key, retry, results, complete: true }) })
+    const publisher = doi?.startsWith('10.63802/')
+      ? discoverPublisherManifest(doi).then(result => { publish(result); return [result] })
+      : Promise.resolve([])
+    Promise.all([request, publisher]).then(groups => {
+      if (active) setLookup({ key, retry, results: groups.flat(), complete: true })
+    })
     return () => { active = false }
   }, [key, doi, biomedical, retry])
   const results = lookup?.key === key ? lookup?.results : undefined
