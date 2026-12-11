@@ -1,6 +1,6 @@
 import { test } from 'node:test'
 import assert from 'node:assert/strict'
-import { resolveFullText, safeFullTextUrl } from './resolver.ts'
+import { resolveFullText, safeFullTextUrl, normalizeFullTextLicense, normalizeFullTextVersion, combineFullTextLink } from './resolver.ts'
 
 test('uses best open-access PDF and landing page with version and licence', () => {
   const links = resolveFullText({
@@ -30,4 +30,26 @@ test('keeps registry provenance for reported OA and handles missing metadata', (
 test('rejects unsafe URL schemes, credentials and whitespace', () => {
   for (const value of ['javascript:alert(1)', 'data:text/html,x', 'http://example.org', 'https://u:p@example.org', '//example.org', 'https://example.org/a b']) assert.equal(safeFullTextUrl(value), null)
   assert.equal(safeFullTextUrl('https://example.org/a.pdf'), 'https://example.org/a.pdf')
+})
+
+test('normalises known licence and version aliases without inventing a version', () => {
+  assert.equal(normalizeFullTextLicense('https://creativecommons.org/licenses/by/4.0/deed.en'), 'cc-by-4.0')
+  assert.equal(normalizeFullTextLicense('CC BY'), 'cc-by')
+  assert.equal(normalizeFullTextLicense('https://creativecommons.org/publicdomain/zero/1.0/'), 'cc0-1.0')
+  assert.equal(normalizeFullTextLicense('https://example.org/custom'), 'https://example.org/custom')
+  assert.equal(normalizeFullTextVersion('Version of Record'), 'publishedVersion')
+  assert.equal(normalizeFullTextVersion('AAM'), 'acceptedVersion')
+  assert.equal(normalizeFullTextVersion('unknown'), null)
+})
+
+test('more precise matching CC metadata is preserved; incompatible versions remain disputed', () => {
+  const a = { url: 'https://example.org/paper', source: 'A', format: 'landing' as const, version: 'VoR', license: 'CC BY' }
+  const b = { ...a, source: 'B', version: 'publishedVersion', license: 'https://creativecommons.org/licenses/by/4.0/' }
+  const merged = combineFullTextLink(a, b)
+  assert.equal(merged.license, 'cc-by-4.0')
+  assert.equal(merged.version, 'publishedVersion')
+  assert.equal(merged.conflicts, undefined)
+  const disputed = combineFullTextLink(merged, { ...b, license: 'cc-by-3.0' })
+  assert.equal(disputed.license, null)
+  assert.deepEqual(disputed.conflicts, ['license'])
 })
