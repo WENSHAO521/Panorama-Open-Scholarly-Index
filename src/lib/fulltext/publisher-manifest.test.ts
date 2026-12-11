@@ -7,7 +7,7 @@ const record = {
   landingUrl: 'https://journals.panorama-sg.com/HealthNexus/article/view/308',
   pdfUrls: ['https://journals.panorama-sg.com/HealthNexus/article/download/308/196/1521'],
   license: 'https://creativecommons.org/licenses/by/4.0/',
-  verifiedAt: '2026-12-12',
+  verifiedAt: '2026-12-11',
 }
 const manifest = (records: unknown[]) => ({ schemaVersion: 1, publisher: 'PSG', records })
 
