@@ -11,7 +11,7 @@ The website discovers provider-reported open-access locations; it does not downl
 - HAL: exact DOI, openAccess_bool, deposited file and validated HAL identifier; link to the repository landing page. API documentation: https://api.hal.science/docs/search.
 - OpenAIRE Graph v3: exact product DOI and instance-level COAR open access code (c_abf2). HTTPS instance links only. See https://graph.openaire.eu/docs/apis/graph-api/research-products/ and https://graph.openaire.eu/docs/data-model/entities/research-product/.
 
-- DOAJ: exact article DOI and declared fulltext links from the article index. No licence inferred from journal membership. The observed legacy HTTP Europe PMC article path is upgraded to HTTPS only for the exact known host and path pattern; arbitrary HTTP links are still rejected. See https://doaj.org/api/v4/docs.
+- DOAJ: exact article DOI and declared fulltext links from the article index. No licence inferred from journal membership. The observed legacy Europe PMC article path is resolved to the canonical HTTPS PMC article page only for the exact known host and identifier pattern; arbitrary HTTP links are still rejected. See https://doaj.org/api/v4/docs.
 
 - arXiv: canonical record links from validated native arXiv DOIs, displayed separately unless also reported by an OA provider. This is identifier resolution, not live arXiv search or verified PDF availability. See https://info.arxiv.org/help/doi.html.
 
@@ -52,3 +52,7 @@ Commit f7967d5: Checks 48887151509 and both live jobs 48887151526 passed. DOAJ r
 ### Additional advisory diagnostics
 
 The next revision samples the public HAL deposited-file index for an explicit open-access record with a DOI, then searches that DOI and exercises the production HAL parser. This diagnostic does not download repository files. A separate fixed list of public publisher destinations is probed with HEAD for a landing page or a five-byte Range request for PDFs. Only the PDF signature is inspected, no document is saved, and redirects are not followed. These checks are advisory: a failure or redirect is not proof that a document is inaccessible, and a PDF signature is not proof of complete file integrity. No arbitrary provider-returned URL is requested by the diagnostics. The newly added checks still require a completed live run.
+
+### Fifth live run (2026-12-11 UTC)
+
+Commit 9329f67 passed Checks 48888761199 and both live jobs 48888761034. HAL returned one positive record for DOI 10.70675/4dec4749zd94bz4282z9200z992f4b6f5b1b in Node; Chrome HAL calls remained unavailable. The fixed PLOS PDF returned HTTP 200, application/pdf and %PDF- bytes. The legacy Europe PMC render destination returned 403 in the runner; the PSG article page returned 308 (not followed). These results do not establish access for every visitor. The next revision maps the exact legacy Europe PMC identifier to the canonical PMC landing page, records redirect origin/path without following, and adds the known HAL DOI to advisory browser diagnostics with fetch status/error reporting. Fresh CI and destination checks are required.
