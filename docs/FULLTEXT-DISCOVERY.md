@@ -5,9 +5,9 @@ The website discovers provider-reported open-access locations; it does not downl
 ## Providers and request scope
 
 - OpenAlex: best OA location and primary location on search results; all locations on individual work pages.
-- Crossref, DataCite and Zenodo: existing registry fallback metadata; only explicitly reported OA links are shown.
+- Crossref, DataCite and Zenodo: existing registry fallback metadata; only explicitly reported OA links are shown. Zenodo's explicit open file status is preserved for PDF links.
 - Unpaywall: DOI lookup, best and other OA locations. It shares upstream data with OpenAlex and is not independent corroboration.
-- Europe PMC: exact DOI match and explicit open-access indication; only OA HTML/PDF links and matching PMC records.
+- Europe PMC: exact DOI match, or exact PMID/PMCID when DOI is absent, and explicit open-access indication; only OA HTML/PDF links and matching PMC records. PubMed identifiers require MED source. See https://europepmc.org/RestfulWebService.
 - HAL: exact DOI, openAccess_bool, deposited file and validated HAL identifier; link to the repository landing page. API documentation: https://api.hal.science/docs/search.
 - OpenAIRE Graph v3: exact product DOI and instance-level COAR open access code (c_abf2). HTTPS instance links only. See https://graph.openaire.eu/docs/apis/graph-api/research-products/ and https://graph.openaire.eu/docs/data-model/entities/research-product/.
 
@@ -15,12 +15,12 @@ The website discovers provider-reported open-access locations; it does not downl
 
 - arXiv: canonical record links from validated native arXiv DOIs, displayed separately unless also reported by an OA provider. This is identifier resolution, not live arXiv search or verified PDF availability. See https://info.arxiv.org/help/doi.html.
 
-The extra DOI lookups run in the visitor's browser on the work detail page, not for every search result. They omit credentials and referrers, send the article DOI, time out after eight seconds, coalesce concurrent requests and use a bounded in-memory cache. A provider-wide cooldown honours Retry-After on 429 and applicable 503 responses, including manual retries. The UI distinguishes unreachable services from completed searches with no match and allows retrying only failed services without discarding previously discovered links. Duplicate URLs preserve distinct source names. Conflicting explicit licence or version reports suppress the disputed value and display a warning; recognised Creative Commons URLs, labels and manuscript version aliases are normalised; explicit version differences remain disputed. An unversioned CC family label does not override an explicit matching version. Unknown licence formats are still compared conservatively. Results are sorted by known published, accepted, submitted and unknown version, then explicit PDF and licence metadata. This is a display preference, not an assessment of article quality. All outgoing links use HTTPS; neither access nor reuse rights are independently certified.
+The extra DOI lookups run in the visitor's browser on the work detail page, not for every search result. They omit credentials and referrers, send the article DOI (or only the biomedical identifier to Europe PMC when DOI is missing), time out after eight seconds, coalesce concurrent requests and use a bounded in-memory cache. A provider-wide cooldown honours Retry-After on 429 and applicable 503 responses, including manual retries. The UI distinguishes unreachable services from completed searches with no match and allows retrying only failed services without discarding previously discovered links. Duplicate URLs preserve distinct source names. Conflicting explicit licence or version reports suppress the disputed value and display a warning; recognised Creative Commons URLs, labels and manuscript version aliases are normalised; explicit version differences remain disputed. An unversioned CC family label does not override an explicit matching version. Unknown licence formats are still compared conservatively. Results are sorted by known published, accepted, submitted and unknown version, then explicit PDF and licence metadata. This is a display preference, not an assessment of article quality. All outgoing links use HTTPS; neither access nor reuse rights are independently certified.
 
 ## Release gate
 
 - `npm run typecheck`, `npm run lint`, `npm test`, `npm run build`.
-- Real browser checks for OA, closed, missing DOI, withdrawn and registry-only records; provider CORS, timeouts and rate limits; keyboard, mobile and both UI languages.
+- Real browser checks for OA, closed, missing DOI with and without PMID/PMCID, withdrawn and registry-only records; provider CORS, timeouts and rate limits; keyboard, mobile and both UI languages.
 - Confirm that no new requests are made on result lists and no citation or journal evaluation inputs change.
 
 ## Deferred work
