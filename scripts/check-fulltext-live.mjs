@@ -1,5 +1,5 @@
 // Opt-in live diagnostics. No arbitrary full-text URLs are requested.
-import { discoverFullText, discoverBiomedicalFullText } from '../src/lib/fulltext/providers.ts'
+import { discoverFullText, discoverBiomedicalFullText, normalizeLookupDoi, parseHal } from '../src/lib/fulltext/providers.ts'
 
 const origin = 'https://posi.panorama-sg.com'
 const originalFetch = globalThis.fetch
@@ -55,6 +55,31 @@ try {
     if (item.label === 'PLOS OA article' && !sources.some(s => s.provider === 'DOAJ' && s.status === 'found')) failed = true
     if (item.label === 'PSG article' && !sources.some(s => s.provider === 'PSG Journals (Crossref)' && s.status === 'found')) failed = true
     results.push({ fixture, sources: sources.map(({ provider, status, links }) => ({ provider, status, links: links.length })) })
+  }
+  // Select a positive HAL fixture from its public file index, then query it by DOI
+  // using the same production query and parser. Do not fetch any deposited files.
+  fixture = 'HAL positive sample'
+  try {
+    const endpoint = 'https://api.hal.science/search/?'
+    const fields = 'doiId_s,openAccess_bool,submitType_s,halId_s,fileMain_s'
+    const sample = await fetch(endpoint + new URLSearchParams({
+      q: '*:*', fq: 'submitType_s:file AND openAccess_bool:true AND doiId_s:[* TO *]',
+      fl: fields, rows: '5', wt: 'json', sort: 'docid asc',
+    }), { signal: AbortSignal.timeout(12000) })
+    if (!sample.ok) throw new Error('HAL sample HTTP ' + sample.status)
+    const data = await sample.json()
+    const candidates = data.response?.docs ?? []
+    const doi = candidates.map(d => normalizeLookupDoi(d.doiId_s)).find(Boolean)
+    if (!doi) throw new Error('HAL sample has no valid DOI')
+    const response = await fetch(endpoint + new URLSearchParams({
+      q: 'doiId_s:"' + doi.replace(/["\\]/g, c => '\\' + c) + '"',
+      fq: 'submitType_s:file', fl: fields, wt: 'json', rows: '20',
+    }), { signal: AbortSignal.timeout(12000) })
+    if (!response.ok) throw new Error('HAL DOI HTTP ' + response.status)
+    const links = parseHal(await response.json(), doi)
+    results.push({ fixture, doi, sources: [{ provider: 'HAL', status: links.length ? 'found' : 'no-match', links: links.length }] })
+  } catch (error) {
+    results.push({ fixture, sources: [{ provider: 'HAL', status: 'unavailable', links: 0 }], error: String(error) })
   }
 } finally { globalThis.fetch = originalFetch }
 console.log(JSON.stringify({ origin, diagnostics, results, disclaimer: 'Node HTTP and CORS-header diagnostics only; not browser enforcement or PDF availability verification.' }, null, 2))
