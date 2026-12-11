@@ -69,7 +69,7 @@ try {
     if (!sample.ok) throw new Error('HAL sample HTTP ' + sample.status)
     const data = await sample.json()
     const candidates = data.response?.docs ?? []
-    const doi = candidates.map(d => normalizeLookupDoi(d.doiId_s)).find(Boolean)
+    const doi = candidates.map(d => normalizeLookupDoi(typeof d.doiId_s === 'string' ? d.doiId_s : null)).find(Boolean)
     if (!doi) throw new Error('HAL sample has no valid DOI')
     const response = await fetch(endpoint + new URLSearchParams({
       q: 'doiId_s:"' + doi.replace(/["\\]/g, c => '\\' + c) + '"',
@@ -82,5 +82,37 @@ try {
     results.push({ fixture, sources: [{ provider: 'HAL', status: 'unavailable', links: 0 }], error: String(error) })
   }
 } finally { globalThis.fetch = originalFetch }
-console.log(JSON.stringify({ origin, diagnostics, results, disclaimer: 'Node HTTP and CORS-header diagnostics only; not browser enforcement or PDF availability verification.' }, null, 2))
+// Fixed public destinations only. Never follow arbitrary provider-supplied redirects.
+// A PDF header proves a response begins with PDF bytes, not that the entire file is intact.
+const destinationChecks = []
+for (const [label, url, pdf] of [
+  ['PLOS printable PDF', 'https://journals.plos.org/plosone/article/file?id=10.1371/journal.pone.0000001&type=printable', true],
+  ['DOAJ legacy Europe PMC destination', 'https://europepmc.org/articles/PMC1762328?pdf=render', true],
+  ['PSG article landing page', 'https://journals.panorama-sg.com/index.php/HealthNexus/article/view/308', false],
+]) {
+  const row = { label, status: null, contentType: null, result: 'unavailable' }
+  destinationChecks.push(row)
+  try {
+    const response = await originalFetch(url, { method: pdf ? 'GET' : 'HEAD', headers: pdf ? { Range: 'bytes=0-4' } : {}, redirect: 'manual', credentials: 'omit', signal: AbortSignal.timeout(12000) })
+    row.status = response.status
+    row.contentType = response.headers.get('content-type')
+    if (response.status >= 300 && response.status < 400) row.result = 'redirect-not-followed'
+    else if (!response.ok) row.result = 'http-error'
+    else if (!pdf) row.result = 'landing-reachable'
+    else if (response.body) {
+      const reader = response.body.getReader()
+      const prefix = []
+      try {
+        while (prefix.length < 5) {
+          const { value, done } = await reader.read()
+          if (done) break
+          prefix.push(...value.subarray(0, 5 - prefix.length))
+        }
+        row.result = String.fromCharCode(...prefix) === '%PDF-' ? 'pdf-signature-confirmed' : 'pdf-signature-not-confirmed'
+      } finally { await reader.cancel().catch(() => {}) }
+    }
+    if (response.body && !response.body.locked) await response.body.cancel().catch(() => {})
+  } catch (error) { row.error = error instanceof Error ? error.name : 'fetch error' }
+}
+console.log(JSON.stringify({ origin, diagnostics, results, destinationChecks, disclaimer: 'Node HTTP and CORS headers; fixed destination checks are advisory and do not establish complete PDF integrity or general link availability.' }, null, 2))
 if (failed) process.exitCode = 1
