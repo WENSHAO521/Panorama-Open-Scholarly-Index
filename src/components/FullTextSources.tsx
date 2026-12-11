@@ -1,7 +1,7 @@
 'use client'
 
 import { useEffect, useState } from 'react'
-import { discoverFullText, mergeFullTextLinks, normalizeLookupDoi, type ProviderResult } from '@/lib/fulltext/providers'
+import { arxivNativeLink, discoverFullText, mergeFullTextLinks, normalizeLookupDoi, type ProviderResult } from '@/lib/fulltext/providers'
 import type { Locale } from '@/i18n/config'
 import { resolveFullText, type FullTextRecord } from '@/lib/fulltext/resolver'
 
@@ -22,7 +22,7 @@ export function FullTextSources({ work, locale }: { work: FullTextRecord & { doi
   }, [doi, retry])
   const results = lookup?.doi === doi ? lookup?.results : undefined
   const loading = !!doi && (!results || lookup?.retry !== retry)
-  const links = mergeFullTextLinks(resolveFullText(work), ...(results ?? []).map(r => r.links))
+  const links = mergeFullTextLinks(resolveFullText(work), arxivNativeLink(doi), ...(results ?? []).map(r => r.links))
   const t = words[locale]
   const versions: Record<string, string> = t.versions
   return (
