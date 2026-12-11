@@ -53,3 +53,8 @@ test('more precise matching CC metadata is preserved; incompatible versions rema
   assert.equal(disputed.license, null)
   assert.deepEqual(disputed.conflicts, ['license'])
 })
+
+test('reject local destinations, IP literals and nonstandard HTTPS ports', () => {
+  for (const url of ['https://localhost/a', 'https://127.0.0.1/a', 'https://2130706433/a', 'https://[::1]/a', 'https://192.168.0.1/a', 'https://host.local/a', 'https://host.internal/a', 'https://example.org:8443/a']) assert.equal(safeFullTextUrl(url), null)
+  assert.equal(safeFullTextUrl('https://journals.panorama-sg.com/article/view/1'), 'https://journals.panorama-sg.com/article/view/1')
+})
