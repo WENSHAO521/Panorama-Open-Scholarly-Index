@@ -27,7 +27,7 @@ export interface FullTextLink {
 }
 
 export function safeFullTextUrl(value?: string | null): string | null {
-  if (!value || /[\s\u0000-\u001f\u007f]/.test(value)) return null
+  if (!value || /\s/.test(value) || [...value].some(c => c.charCodeAt(0) < 32 || c.charCodeAt(0) === 127)) return null
   try {
     const u = new URL(value)
     if (u.protocol !== 'https:' || u.username || u.password) return null
