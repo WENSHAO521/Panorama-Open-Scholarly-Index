@@ -1,4 +1,4 @@
-import { combineFullTextLink, resolveFullText, type FullTextLink, type FullTextLocation } from './resolver.ts'
+import { combineFullTextLink, normalizeFullTextLicense, resolveFullText, safeFullTextUrl, type FullTextLink, type FullTextLocation } from './resolver.ts'
 
 type ObjectValue = Record<string, unknown>
 const obj = (v: unknown): ObjectValue => v && typeof v === 'object' && !Array.isArray(v) ? v as ObjectValue : {}
@@ -118,11 +118,34 @@ export function parseDoaj(payload: unknown, doi: string): FullTextLink[] {
   return resolveFullText({ registry: 'DOAJ', locations })
 }
 
+/** Publisher-deposited Crossref metadata; no inference from journal membership or DOI prefix alone. */
+export function parsePsgPublisher(payload: unknown, doi: string, now = Date.now()): FullTextLink[] {
+  const work = obj(obj(payload).message)
+  if (!doi.startsWith('10.63802/') || normalizeLookupDoi(str(work.DOI)) !== doi || work.type !== 'journal-article') return []
+  const official = (value: unknown) => {
+    const url = safeFullTextUrl(str(value))
+    if (!url) return null
+    const parsed = new URL(url)
+    return parsed.origin === 'https://journals.panorama-sg.com' && /\/article\/(?:view|download)\/[1-9]\d*(?:\/[1-9]\d*)*\/?$/.test(parsed.pathname) ? url : null
+  }
+  const landing = official(obj(obj(work.resource).primary).URL)
+  if (!landing) return []
+  const licenses = arr(work.license).map(obj).filter(l => {
+    const start = obj(l.start).timestamp
+    return l['content-version'] === 'vor' && typeof start === 'number' && Number.isFinite(start) && start <= now
+  }).map(l => normalizeFullTextLicense(str(l.URL))).filter((l): l is string => !!l && /^(?:cc-by(?:-nc|-nd|-sa|-nc-sa|-nc-nd)?-\d\.\d|cc0-1\.0)$/.test(l))
+  if (new Set(licenses).size !== 1) return []
+  // Do not turn Crossref TDM resources into public download links.
+  return resolveFullText({ registry: 'PSG Journals (Crossref)', locations: [{ is_oa: true, landing_page_url: landing, license: licenses[0], version: 'publishedVersion' }] })
+}
+
 interface Provider {
   id: string
   url: (doi: string) => string
   parse: (payload: unknown, doi: string) => FullTextLink[]
 }
+const psgProvider: Provider = { id: 'PSG Journals (Crossref)', url: doi => 'https://api.crossref.org/works/' + doi.split('/').map(encodeURIComponent).join('/') + '?mailto=posi%40panorama-sg.com', parse: parsePsgPublisher }
+
 const providers: readonly Provider[] = [
   { id: 'DOAJ', url: doi => 'https://doaj.org/api/search/articles/' + encodeURIComponent('doi:"' + doi.replace(/["\\]/g, c => '\\' + c) + '"') + '?pageSize=10', parse: parseDoaj },
   { id: 'OpenAIRE', url: doi => 'https://api.openaire.eu/graph/v3/research-products?' + new URLSearchParams({ pid: doi, type: 'publication', pageSize: '10' }), parse: parseOpenAire },
@@ -201,11 +224,12 @@ export async function discoverBiomedicalFullText(id: string | null, retryUnavail
 export async function discoverFullText(doi: string | null | undefined, retryUnavailable = false): Promise<ProviderResult[]> {
   const normalized = normalizeLookupDoi(doi)
   if (!normalized) return []
-  if (retryUnavailable) for (const provider of providers) {
+  const selected = normalized.startsWith('10.63802/') ? [psgProvider, ...providers] : providers
+  if (retryUnavailable) for (const provider of selected) {
     const key = provider.id + ':' + normalized
     if (cache.get(key)?.result.status === 'unavailable') cache.delete(key)
   }
-  return Promise.all(providers.map(provider => lookup(provider, normalized)))
+  return Promise.all(selected.map(provider => lookup(provider, normalized)))
 }
 
 export function mergeFullTextLinks(...groups: FullTextLink[][]): FullTextLink[] {
