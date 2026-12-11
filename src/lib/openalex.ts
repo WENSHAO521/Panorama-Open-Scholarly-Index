@@ -53,6 +53,7 @@ export interface Work {
   }[]
   primary_location: { source: WorkSource | null; landing_page_url: string | null; pdf_url: string | null; license: string | null; is_oa?: boolean; version?: string | null } | null
   best_oa_location?: import('./fulltext/resolver').FullTextLocation | null
+  locations?: import('./fulltext/resolver').FullTextLocation[] | null
   biblio: { volume: string | null; issue: string | null; first_page: string | null; last_page: string | null }
   abstract_inverted_index?: Record<string, number[]> | null
   primary_topic?: { display_name: string; field?: { display_name: string } } | null
@@ -631,7 +632,7 @@ export async function getWork(id: string, signal?: AbortSignal): Promise<Work> {
   const key = doi ? `doi:${id}` : id.replace('https://openalex.org/', '')
   let w: Work
   try {
-    w = await get<Work>(url(`/works/${encodeURIComponent(key)}`, { select: SELECT }), signal)
+    w = await get<Work>(url(`/works/${encodeURIComponent(key)}`, { select: `${SELECT},locations` }), signal)
   } catch (e) {
     // A DOI can still be resolved through its registry while OpenAlex is busy, or when OpenAlex has not
     // indexed it yet (new Zenodo and other repository DOIs often are not). Other IDs have no fallback.
