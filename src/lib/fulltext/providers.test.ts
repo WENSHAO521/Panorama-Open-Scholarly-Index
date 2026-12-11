@@ -1,6 +1,6 @@
 import { test } from 'node:test'
 import assert from 'node:assert/strict'
-import { retryAfterMs, arxivNativeLink, normalizeLookupDoi, parseUnpaywall, parseEuropePmc, parseHal, parseOpenAire, parseDoaj, mergeFullTextLinks, discoverFullText } from './providers.ts'
+import { biomedicalLookupId, discoverBiomedicalFullText, retryAfterMs, arxivNativeLink, normalizeLookupDoi, parseUnpaywall, parseEuropePmc, parseHal, parseOpenAire, parseDoaj, mergeFullTextLinks, discoverFullText } from './providers.ts'
 import { resolveFullText } from './resolver.ts'
 
 const doi = '10.1234/test'
@@ -126,4 +126,30 @@ test('rate-limited providers are not called again for another DOI or a manual re
   await discoverFullText('10.1234/ratelimit', true)
   await discoverFullText('10.1234/ratelimit-other')
   assert.equal(mock.mock.calls.filter(call => String(call.arguments[0]).includes('unpaywall.org')).length, 1)
+})
+
+test('biomedical fallback accepts only canonical PMID and PMCID identifiers', () => {
+  assert.equal(biomedicalLookupId({ pmcid: 'https://www.ncbi.nlm.nih.gov/pmc/articles/PMC123/' }), 'pmcid:PMC123')
+  assert.equal(biomedicalLookupId({ pmid: 'https://pubmed.ncbi.nlm.nih.gov/123/' }), 'pmid:123')
+  assert.equal(biomedicalLookupId({ pmcid: 'https://evil.example/PMC123', pmid: '12 OR 34' }), null)
+  assert.equal(biomedicalLookupId({ pmid: '123', pmcid: 'PMC456' }), 'pmcid:PMC456')
+})
+
+test('Europe PMC checks exact biomedical identity without DOI and does not equate PubMed and other sources', () => {
+  const base = { id: '123', source: 'MED', pmcid: 'PMC456', isOpenAccess: 'Y' }
+  const payload = { resultList: { result: [base, { ...base, source: 'AGR', pmcid: 'PMC789' }, { ...base, id: '999', pmcid: 'PMC999' }, { ...base, pmcid: 'PMC000', isOpenAccess: 'N' }] } }
+  assert.deepEqual(parseEuropePmc(payload, 'pmid:123').map(l => l.url), ['https://pmc.ncbi.nlm.nih.gov/articles/PMC456/'])
+  assert.equal(parseEuropePmc(payload, 'pmcid:PMC999').length, 1)
+  assert.deepEqual(parseEuropePmc(payload, 'pmcid:PMC000'), [])
+})
+
+test('DOI-less biomedical lookup calls only Europe PMC and validates before fetching', async t => {
+  const mock = t.mock.method(globalThis, 'fetch', async (_url: string) => new Response(JSON.stringify({ resultList: { result: [{ id: '9876', source: 'MED', pmcid: 'PMC54321', isOpenAccess: 'Y' }] } }), { status: 200 }))
+  assert.deepEqual(await discoverBiomedicalFullText('pmid:123 OR 456'), [])
+  const result = await discoverBiomedicalFullText('pmid:9876')
+  assert.equal(result[0]?.status, 'found')
+  assert.equal(mock.mock.callCount(), 1)
+  const url = new URL(String(mock.mock.calls[0].arguments[0]))
+  assert.equal(url.hostname, 'www.ebi.ac.uk')
+  assert.equal(url.searchParams.get('query'), 'EXT_ID:9876 AND SRC:MED')
 })
