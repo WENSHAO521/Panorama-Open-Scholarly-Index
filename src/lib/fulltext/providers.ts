@@ -130,11 +130,12 @@ export function parsePsgPublisher(payload: unknown, doi: string, now = Date.now(
   }
   const landing = official(obj(obj(work.resource).primary).URL)
   if (!landing) return []
-  const licenses = arr(work.license).map(obj).filter(l => {
+  const eligible = arr(work.license).map(obj).filter(l => {
     const start = obj(l.start).timestamp
     return l['content-version'] === 'vor' && typeof start === 'number' && Number.isFinite(start) && start <= now
-  }).map(l => normalizeFullTextLicense(str(l.URL))).filter((l): l is string => !!l && /^(?:cc-by(?:-nc|-nd|-sa|-nc-sa|-nc-nd)?-\d\.\d|cc0-1\.0)$/.test(l))
-  if (new Set(licenses).size !== 1) return []
+  })
+  const licenses = eligible.map(l => normalizeFullTextLicense(str(l.URL)))
+  if (new Set(licenses).size !== 1 || !licenses[0] || !/^(?:cc-by(?:-nc|-nd|-sa|-nc-sa|-nc-nd)?-\d\.\d|cc0-1\.0)$/.test(licenses[0])) return []
   // Do not turn Crossref TDM resources into public download links.
   return resolveFullText({ registry: 'PSG Journals (Crossref)', locations: [{ is_oa: true, landing_page_url: landing, license: licenses[0], version: 'publishedVersion' }] })
 }
