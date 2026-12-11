@@ -28,18 +28,29 @@ export function FullTextSources({ work, locale }: { work: FullTextRecord & { doi
   const arxiv = arxivNativeLink(doi)[0]
   const links = mergeFullTextLinks(resolveFullText(work), ...(results ?? []).map(r => r.links))
   const t = words[locale]
+  const unavailable = results?.filter(r => r.status === 'unavailable') ?? []
+  const incomplete = unavailable.length > 0
+  const noLinksMessage = !key
+    ? (locale === 'en' ? 'No open full-text link in this record. A DOI, PMID or PMCID is needed for additional automatic lookup.' : '该记录暂无开放全文链接。进一步自动检索需要 DOI、PMID 或 PMCID。')
+    : incomplete
+      ? (locale === 'en' ? 'No open full-text link found so far. Some sources could not be checked; access remains uncertain.' : '暂未找到开放全文链接。部分来源未能完成检索，全文获取状态尚不确定。')
+      : t.none
   const versions: Record<string, string> = t.versions
   return (
     <section className="mt-6 panel p-4" aria-labelledby="full-text-sources">
-      <h2 id="full-text-sources" className="font-medium">{t.title}</h2>
+      <div className="flex flex-wrap items-center justify-between gap-2">
+        <h2 id="full-text-sources" className="font-medium">{t.title}</h2>
+        {!!links.length && <span className="chip" style={{ color: 'var(--verified)' }}>{locale === 'en' ? `${links.length} reported ${links.length === 1 ? 'link' : 'links'}` : `已发现 ${links.length} 个来源链接`}</span>}
+      </div>
       {loading && <p role="status" className="mt-2 text-[13px]" style={{ color: 'var(--muted)' }}>{locale === 'en' ? 'Searching additional open-access sources…' : '正在检索其他开放获取来源…'}</p>}
       {links.length ? <>
         <ul className="mt-3 space-y-3">
           {links.map(link => (
-            <li key={link.url} className="flex flex-wrap items-center gap-x-3 gap-y-1">
+            <li key={link.url} className="flex flex-wrap items-start gap-x-3 gap-y-1">
               <a href={link.url} target="_blank" rel="noopener noreferrer" className="btn btn-sm">{link.format === 'pdf' ? t.pdf : t.read}</a>
-              <span className="text-[13px] break-words min-w-0" style={{ color: 'var(--muted)' }}>
-                {(link.sources ?? [link.source]).join(' · ')}
+              <span className="text-[13px] break-words min-w-0 flex-1 basis-40" style={{ color: 'var(--muted)' }}>
+                <span className="block font-medium" style={{ color: 'var(--ink)' }}>{(link.sources ?? [link.source]).join(' · ')}</span>
+                <span className="block break-all">{new URL(link.url).hostname}</span>
                 {link.version && <> · {t.version}: {versions[link.version] ?? link.version}</>}
                 {link.license && <> · {t.license}: {link.license}</>}
                 {link.conflicts?.includes('license') && <> · {locale === 'en' ? 'Conflicting licence reports' : '许可协议来源存在冲突'}</>}
@@ -49,12 +60,21 @@ export function FullTextSources({ work, locale }: { work: FullTextRecord & { doi
           ))}
         </ul>
         <p className="mt-3 text-[13px]" style={{ color: 'var(--muted)' }}>{t.note}</p>
-      </> : !loading && <p className="mt-2 text-[13px]" style={{ color: 'var(--muted)' }}>{t.none}</p>}
+      </> : !loading && <p className="mt-2 text-[13px]" style={{ color: 'var(--muted)' }}>{noLinksMessage}</p>}
       {arxiv && !links.some(link => link.url === arxiv.url) && <p className="mt-3 text-[13px]" style={{ color: 'var(--muted)' }}>
         <a className="link" href={arxiv.url} target="_blank" rel="noopener noreferrer">{locale === 'en' ? 'View arXiv record' : '查看 arXiv 记录'}</a>{' · '}{locale === 'en' ? 'Identifier-derived link; availability not checked.' : '根据标识符生成的链接，尚未验证可用性。'}
       </p>}
-      {!!results?.some(r => r.status === 'unavailable') && <div className="mt-2 flex flex-wrap items-center gap-2 text-[13px]" style={{ color: 'var(--muted)' }}>
-        <p role="status">{locale === 'en' ? 'Some sources could not be reached: ' : '部分来源暂时无法访问：'}{results.filter(r => r.status === 'unavailable').map(r => r.provider).join(', ')}</p>
+      {!!results?.length && <details className="mt-3 text-[13px]" style={{ color: 'var(--muted)' }}>
+        <summary className="cursor-pointer">{locale === 'en' ? 'Search source status' : '检索来源状态'}</summary>
+        <dl className="mt-2 grid gap-y-1">
+          {results.map(r => <div key={r.provider} className="flex flex-wrap justify-between gap-x-3">
+            <dt>{r.provider}</dt>
+            <dd>{r.status === 'found' ? (locale === 'en' ? 'Links found' : '找到链接') : r.status === 'no-match' ? (locale === 'en' ? 'No matching open link' : '无匹配开放链接') : (locale === 'en' ? 'Unavailable' : '暂不可用')}</dd>
+          </div>)}
+        </dl>
+      </details>}
+      {incomplete && <div className="mt-2 flex flex-wrap items-center gap-2 text-[13px]" style={{ color: 'var(--muted)' }}>
+        <p role="status">{locale === 'en' ? 'Some sources could not be reached: ' : '部分来源暂时无法访问：'}{unavailable.map(r => r.provider).join(', ')}</p>
         <button type="button" disabled={loading} className="btn btn-sm" onClick={() => setRetry(n => n + 1)}>{locale === 'en' ? 'Retry unavailable sources' : '重试不可用来源'}</button>
       </div>}
     </section>
