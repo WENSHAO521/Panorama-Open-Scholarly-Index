@@ -66,6 +66,7 @@ try {
   console.log(JSON.stringify(result, null, 2))
   if (result.error || !Array.isArray(result.report) || result.report.length !== 3 ||
     result.report.some(r => !r.sources.some(s => s.status === 'found')) ||
+    !result.report.find(r => r.fixture === 'PLOS OA')?.sources.some(s => s.provider === 'DOAJ' && s.status === 'found') ||
     !result.report.find(r => r.fixture === 'PSG article')?.sources.some(s => s.provider === 'PSG Journals (Crossref)' && s.status === 'found')) process.exitCode = 1
 } finally {
   clearTimeout(timer)
