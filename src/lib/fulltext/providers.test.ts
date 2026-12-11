@@ -1,6 +1,6 @@
 import { test } from 'node:test'
 import assert from 'node:assert/strict'
-import { normalizeLookupDoi, parseUnpaywall, parseEuropePmc, parseHal, parseOpenAire, mergeFullTextLinks, discoverFullText } from './providers.ts'
+import { normalizeLookupDoi, parseUnpaywall, parseEuropePmc, parseHal, parseOpenAire, parseDoaj, mergeFullTextLinks, discoverFullText } from './providers.ts'
 import { resolveFullText } from './resolver.ts'
 
 const doi = '10.1234/test'
@@ -54,12 +54,12 @@ test('parallel discovery handles failure separately and coalesces requests', asy
   const urls = fetchMock.mock.calls.map(call => new URL(String(call.arguments[0])))
   assert.equal(urls.find(u => u.hostname === 'api.hal.science')?.searchParams.get('q'), 'doiId_s:"10.1234/mock"')
   assert.equal(urls.find(u => u.hostname === 'api.openaire.eu')?.searchParams.get('pid'), '10.1234/mock')
-  assert.deepEqual(a.map(r => r.status), ['unavailable', 'unavailable', 'found', 'unavailable'])
-  assert.equal(fetchMock.mock.callCount(), 4)
+  assert.deepEqual(a.map(r => r.status), ['unavailable', 'unavailable', 'unavailable', 'found', 'unavailable'])
+  assert.equal(fetchMock.mock.callCount(), 5)
   await discoverFullText('10.1234/mock')
-  assert.equal(fetchMock.mock.callCount(), 4)
+  assert.equal(fetchMock.mock.callCount(), 5)
   await discoverFullText('10.1234/mock', true)
-  assert.equal(fetchMock.mock.callCount(), 7)
+  assert.equal(fetchMock.mock.callCount(), 9)
 })
 
 test('HAL accepts only exact DOI matches with an explicit open deposited file', () => {
@@ -81,4 +81,11 @@ test('ranks published version before accepted, submitted and unknown', () => {
   const link = (id: string, version: string | null, format: 'pdf' | 'landing') => ({ url: 'https://example.org/' + id, source: 'test', license: null, version, format })
   const links = mergeFullTextLinks([link('unknown', null, 'pdf'), link('accepted', 'acceptedVersion', 'pdf'), link('published', 'publishedVersion', 'landing'), link('submitted', 'submittedVersion', 'pdf')])
   assert.deepEqual(links.map(l => l.version), ['publishedVersion', 'acceptedVersion', 'submittedVersion', null])
+})
+
+test('DOAJ returns only declared fulltext URLs for the exact DOI', () => {
+  const record = { bibjson: { identifier: [{ type: 'doi', id: doi }], link: [{ type: 'fulltext', url: 'https://example.org/article' }, { type: 'abstract', url: 'https://example.org/abstract' }] } }
+  assert.deepEqual(parseDoaj({ results: [record, { bibjson: { ...record.bibjson, identifier: [{ type: 'doi', id: '10.1234/other' }] } }] }, doi), [
+    { url: 'https://example.org/article', format: 'landing', source: 'DOAJ', license: null, version: null },
+  ])
 })
