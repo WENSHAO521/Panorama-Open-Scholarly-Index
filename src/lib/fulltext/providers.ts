@@ -10,6 +10,16 @@ export function normalizeLookupDoi(value: string | null | undefined): string | n
   return doi && /^10\.\d{4,}\/[\x21-\x7e]+$/.test(doi) && doi.length <= 512 && !doi.split('/').some(part => part === '.' || part === '..') ? doi : null
 }
 
+/** Native arXiv DOI only; never guess a preprint from a journal DOI or title.
+ *  The canonical abstract page is an identifier-derived link, not a live availability check.
+ */
+export function arxivNativeLink(doi: string | null | undefined): FullTextLink[] {
+  const normalized = normalizeLookupDoi(doi)
+  const id = normalized?.match(/^10\.48550\/arxiv\.(\d{4}\.\d{4,5}|[a-z][a-z0-9.-]*\/\d{7})$/)?.[1]
+  if (!id || id.includes('..')) return []
+  return [{ url: 'https://arxiv.org/abs/' + id, format: 'landing', source: 'arXiv', license: null, version: null }]
+}
+
 export function parseUnpaywall(payload: unknown, doi: string): FullTextLink[] {
   const data = obj(payload)
   if (normalizeLookupDoi(str(data.doi)) !== doi || data.is_oa !== true) return []
