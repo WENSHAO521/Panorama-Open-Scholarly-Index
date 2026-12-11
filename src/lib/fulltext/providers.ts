@@ -42,12 +42,29 @@ export function parseEuropePmc(payload: unknown, doi: string): FullTextLink[] {
   return resolveFullText({ registry: 'Europe PMC', locations })
 }
 
+/** HAL records must expose a deposited file and an explicit OA flag.
+ *  Construct the repository landing page from the validated identifier.
+ */
+export function parseHal(payload: unknown, doi: string): FullTextLink[] {
+  const locations: FullTextLocation[] = []
+  for (const value of arr(obj(obj(payload).response).docs)) {
+    const d = obj(value)
+    if (normalizeLookupDoi(str(d.doiId_s)) !== doi || d.openAccess_bool !== true || d.submitType_s !== 'file') continue
+    const id = str(d.halId_s)
+    if (!id || !/^[a-z][a-z0-9-]*-\d+(?:v\d+)?$/i.test(id) || !str(d.fileMain_s)) continue
+    const url = 'https://hal.science/' + id
+    locations.push({ is_oa: true, landing_page_url: url, source: { display_name: 'HAL' } })
+  }
+  return resolveFullText({ registry: 'HAL', locations })
+}
+
 interface Provider {
   id: string
   url: (doi: string) => string
   parse: (payload: unknown, doi: string) => FullTextLink[]
 }
 const providers: readonly Provider[] = [
+  { id: 'HAL', url: doi => 'https://api.archives-ouvertes.fr/search/?' + new URLSearchParams({ q: 'doiId_s:"' + doi.replace(/["\\]/g, '\\const providers: readonly Provider[] = [') + '"', fq: 'submitType_s:file', fl: 'doiId_s,openAccess_bool,submitType_s,halId_s,fileMain_s', wt: 'json', rows: '20' }), parse: parseHal },
   { id: 'Unpaywall', url: doi => 'https://api.unpaywall.org/v2/' + doi.split('/').map(encodeURIComponent).join('/') + '?email=posi%40panorama-sg.com', parse: parseUnpaywall },
   { id: 'Europe PMC', url: doi => 'https://www.ebi.ac.uk/europepmc/webservices/rest/search?' + new URLSearchParams({ query: 'DOI:"' + doi.replace(/["\\]/g, '\\$&') + '"', format: 'json', resultType: 'core', pageSize: '20' }), parse: parseEuropePmc },
 ]
@@ -92,9 +109,14 @@ async function lookup(provider: Provider, doi: string): Promise<ProviderResult> 
   try { return await promise } finally { inFlight.delete(key) }
 }
 
-export async function discoverFullText(doi: string | null | undefined): Promise<ProviderResult[]> {
+export async function discoverFullText(doi: string | null | undefined, retryUnavailable = false): Promise<ProviderResult[]> {
   const normalized = normalizeLookupDoi(doi)
-  return normalized ? Promise.all(providers.map(provider => lookup(provider, normalized))) : []
+  if (!normalized) return []
+  if (retryUnavailable) for (const provider of providers) {
+    const key = provider.id + ':' + normalized
+    if (cache.get(key)?.result.status === 'unavailable') cache.delete(key)
+  }
+  return Promise.all(providers.map(provider => lookup(provider, normalized)))
 }
 
 export function mergeFullTextLinks(...groups: FullTextLink[][]): FullTextLink[] {
