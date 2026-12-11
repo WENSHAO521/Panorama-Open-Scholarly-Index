@@ -8,8 +8,9 @@ The website discovers provider-reported open-access locations; it does not downl
 - Crossref, DataCite and Zenodo: existing registry fallback metadata; only explicitly reported OA links are shown.
 - Unpaywall: DOI lookup, best and other OA locations. It shares upstream data with OpenAlex and is not independent corroboration.
 - Europe PMC: exact DOI match and explicit open-access indication; only OA HTML/PDF links and matching PMC records.
+- HAL: exact DOI, openAccess_bool, deposited file and validated HAL identifier; link to the repository landing page. API documentation: https://api.archives-ouvertes.fr/docs/search.
 
-The extra DOI lookups run in the visitor's browser on the work detail page, not for every search result. They omit credentials and referrers, send the article DOI, time out after eight seconds, coalesce concurrent requests and use a bounded in-memory cache. The UI distinguishes unreachable services from completed searches with no match. All outgoing links use HTTPS; neither access nor reuse rights are independently certified.
+The extra DOI lookups run in the visitor's browser on the work detail page, not for every search result. They omit credentials and referrers, send the article DOI, time out after eight seconds, coalesce concurrent requests and use a bounded in-memory cache. The UI distinguishes unreachable services from completed searches with no match and allows retrying only failed services without discarding previously discovered links. All outgoing links use HTTPS; neither access nor reuse rights are independently certified.
 
 ## Release gate
 
@@ -19,4 +20,4 @@ The extra DOI lookups run in the visitor's browser on the work detail page, not 
 
 ## Deferred work
 
-PSG Journals, CORE, OpenAIRE, HAL and additional repository-specific providers require separate API, authorization, identity matching and availability review. Direct link verification is not included in this version; a future server-side validator must avoid arbitrary URL fetching, private addresses and unsafe redirects. No unofficial or unauthorized full-text provider is enabled.
+PSG Journals, CORE, OpenAIRE and additional repository-specific providers require separate API, authorization, identity matching and availability review. Direct link verification is not included in this version; a future server-side validator must avoid arbitrary URL fetching, private addresses and unsafe redirects. No unofficial or unauthorized full-text provider is enabled.
