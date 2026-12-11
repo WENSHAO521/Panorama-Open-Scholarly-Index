@@ -27,7 +27,7 @@ function officialArticle(value: unknown): URL | null {
   if (!safe) return null
   const url = new URL(safe)
   if (url.origin !== 'https://journals.panorama-sg.com' || url.search || url.hash) return null
-  if (!/^\/(?:index\.php\/)?[a-zA-Z0-9_-]+\/article\/(?:view|download)\/[1-9]\d*(?:\/[1-9]\d*)?\/?$/.test(url.pathname)) return null
+  if (!/^\/(?:index\.php\/)?[a-zA-Z0-9_-]+\/article\/(?:view|download)\/[1-9]\d*(?:\/[1-9]\d*){0,2}\/?$/.test(url.pathname)) return null
   return url
 }
 export function parsePublisherManifest(payload: unknown, requestedDoi: string): FullTextLink[] {
@@ -47,7 +47,7 @@ export function parsePublisherManifest(payload: unknown, requestedDoi: string): 
   const pdfs = Array.isArray(record.pdfUrls) ? record.pdfUrls.map(officialArticle).filter((url): url is URL => !!url).filter(url => {
     const path = url.pathname.replace(/^\/index\.php/, '').replace(/\/$/, '')
     const prefix = article.replace('/article/view/', '/article/download/') + '/'
-    return path.startsWith(prefix) && /^[1-9]\d*$/.test(path.slice(prefix.length))
+    return path.startsWith(prefix) && /^[1-9]\d*(?:\/[1-9]\d*)?$/.test(path.slice(prefix.length))
   }) : []
   return resolveFullText({ registry: 'PSG Publisher Manifest', locations: [
     { is_oa: true, landing_page_url: landing.href, license, version: 'publishedVersion' },
