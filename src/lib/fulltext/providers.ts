@@ -58,13 +58,34 @@ export function parseHal(payload: unknown, doi: string): FullTextLink[] {
   return resolveFullText({ registry: 'HAL', locations })
 }
 
+export function parseOpenAire(payload: unknown, doi: string): FullTextLink[] {
+  const locations: FullTextLocation[] = []
+  for (const value of arr(obj(payload).results)) {
+    const product = obj(value)
+    const ids = arr(product.pids).map(obj).filter(p => str(p.scheme)?.toLowerCase() === 'doi').map(p => normalizeLookupDoi(str(p.value)))
+    if (!ids.includes(doi)) continue
+    for (const value of arr(product.instances)) {
+      const instance = obj(value)
+      const access = obj(instance.accessRight)
+      if (access.code !== 'c_abf2') continue
+      for (const url of arr(instance.urls)) {
+        const address = str(url)
+        if (!address) continue
+        locations.push({ is_oa: true, landing_page_url: address, license: str(instance.license), source: { display_name: 'OpenAIRE' } })
+      }
+    }
+  }
+  return resolveFullText({ registry: 'OpenAIRE', locations })
+}
+
 interface Provider {
   id: string
   url: (doi: string) => string
   parse: (payload: unknown, doi: string) => FullTextLink[]
 }
 const providers: readonly Provider[] = [
-  { id: 'HAL', url: doi => 'https://api.archives-ouvertes.fr/search/?' + new URLSearchParams({ q: 'doiId_s:"' + doi.replace(/["\\]/g, '\\const providers: readonly Provider[] = [') + '"', fq: 'submitType_s:file', fl: 'doiId_s,openAccess_bool,submitType_s,halId_s,fileMain_s', wt: 'json', rows: '20' }), parse: parseHal },
+  { id: 'OpenAIRE', url: doi => 'https://api.openaire.eu/graph/v3/research-products?' + new URLSearchParams({ pid: doi, type: 'publication', pageSize: '10' }), parse: parseOpenAire },
+  { id: 'HAL', url: doi => 'https://api.hal.science/search/?' + new URLSearchParams({ q: 'doiId_s:"' + doi.replace(/["\\]/g, c => '\\' + c) + '"', fq: 'submitType_s:file', fl: 'doiId_s,openAccess_bool,submitType_s,halId_s,fileMain_s', wt: 'json', rows: '20' }), parse: parseHal },
   { id: 'Unpaywall', url: doi => 'https://api.unpaywall.org/v2/' + doi.split('/').map(encodeURIComponent).join('/') + '?email=posi%40panorama-sg.com', parse: parseUnpaywall },
   { id: 'Europe PMC', url: doi => 'https://www.ebi.ac.uk/europepmc/webservices/rest/search?' + new URLSearchParams({ query: 'DOI:"' + doi.replace(/["\\]/g, '\\$&') + '"', format: 'json', resultType: 'core', pageSize: '20' }), parse: parseEuropePmc },
 ]
