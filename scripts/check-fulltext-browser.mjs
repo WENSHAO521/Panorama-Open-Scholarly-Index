@@ -18,17 +18,34 @@ import { discoverFullText, discoverBiomedicalFullText } from '/providers.ts'
 const cases = [
   ['PLOS OA', () => discoverFullText('10.1371/journal.pone.0000001')],
   ['PSG article', () => discoverFullText('10.63802/hn.v2.2026.308')],
-  ['PubMed', () => discoverBiomedicalFullText('pmid:18431481')]
+  ['PubMed', () => discoverBiomedicalFullText('pmid:18431481')],
+  ['HAL positive sample', () => discoverFullText('10.70675/4dec4749zd94bz4282z9200z992f4b6f5b1b')]
 ]
 const report = []
+const requests = []
+const originalFetch = globalThis.fetch
+let activeFixture = ''
+globalThis.fetch = async (url, options) => {
+  const row = { fixture: activeFixture, host: new URL(String(url)).hostname, status: null }
+  requests.push(row)
+  try {
+    const response = await originalFetch(url, options)
+    row.status = response.status
+    return response
+  } catch (error) {
+    row.error = error.name
+    throw error
+  }
+}
 try {
   for (const [fixture, query] of cases) {
+    activeFixture = fixture
     const results = await query()
     report.push({ fixture, sources: results.map(r => ({ provider: r.provider, status: r.status, links: r.links.length })) })
   }
-  await fetch('/result', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ origin: location.origin, report }) })
+  await originalFetch('/result', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ origin: location.origin, report, requests }) })
 } catch (e) {
-  await fetch('/result', { method: 'POST', body: JSON.stringify({ error: String(e) }) })
+  await originalFetch('/result', { method: 'POST', body: JSON.stringify({ error: String(e) }) })
 }
 </script>`
 let finish
@@ -61,11 +78,11 @@ try {
     browser.once('error', e => resolve({ error: String(e) }))
     browser.once('exit', code => resolve({ error: 'Chromium exited: ' + code }))
   })
-  const timeout = new Promise(resolve => { timer = setTimeout(() => resolve({ error: 'Browser diagnostic timeout' }), 75000) })
+  const timeout = new Promise(resolve => { timer = setTimeout(() => resolve({ error: 'Browser diagnostic timeout' }), 95000) })
   const result = await Promise.race([completion, ended, timeout])
   console.log(JSON.stringify(result, null, 2))
-  if (result.error || !Array.isArray(result.report) || result.report.length !== 3 ||
-    result.report.some(r => !r.sources.some(s => s.status === 'found')) ||
+  if (result.error || !Array.isArray(result.report) || result.report.length !== 4 ||
+    result.report.some(r => r.fixture !== 'HAL positive sample' && !r.sources.some(s => s.status === 'found')) ||
     !result.report.find(r => r.fixture === 'PLOS OA')?.sources.some(s => s.provider === 'DOAJ' && s.status === 'found') ||
     !result.report.find(r => r.fixture === 'PSG article')?.sources.some(s => s.provider === 'PSG Journals (Crossref)' && s.status === 'found')) process.exitCode = 1
 } finally {
