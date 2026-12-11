@@ -27,6 +27,8 @@ globalThis.fetch = async (input, options = {}) => {
         } else {
           row.resultCount = body.total ?? body.results?.length ?? null
           row.firstRecordFields = Object.keys(body.results?.[0]?.bibjson ?? {})
+          row.identifiers = (body.results?.[0]?.bibjson?.identifier ?? []).map(i => ({ type: i.type, id: i.id }))
+          row.linkMetadata = (body.results?.[0]?.bibjson?.link ?? []).map(l => ({ type: l.type, url: l.url }))
         }
       } catch { row.metadataInspection = 'unavailable' }
     }
@@ -50,6 +52,7 @@ try {
     const sources = item.doi ? await discoverFullText(item.doi) : await discoverBiomedicalFullText(item.biomedical)
     const found = sources.some(source => source.status === 'found')
     if (item.expected && !found) failed = true
+    if (item.label === 'PSG article' && !sources.some(s => s.provider === 'PSG Journals (Crossref)' && s.status === 'found')) failed = true
     results.push({ fixture, sources: sources.map(({ provider, status, links }) => ({ provider, status, links: links.length })) })
   }
 } finally { globalThis.fetch = originalFetch }
