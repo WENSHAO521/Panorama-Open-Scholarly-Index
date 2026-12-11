@@ -196,3 +196,28 @@ test('search endpoint 404 means unavailable, unlike direct record lookup 404', a
   assert.equal(results.find(r => r.provider === 'PSG Journals (Crossref)')?.status, 'no-match')
   for (const provider of ['HAL', 'OpenAIRE', 'DOAJ', 'Europe PMC']) assert.equal(results.find(r => r.provider === provider)?.status, 'unavailable')
 })
+
+test('completed providers publish results before a slower provider finishes', async t => {
+  let release!: (response: Response) => void
+  const slow = new Promise<Response>(resolve => { release = resolve })
+  t.mock.method(globalThis, 'fetch', async (url: string) => {
+    if (url.includes('ebi.ac.uk')) return slow
+    if (url.includes('doaj.org')) return new Response(JSON.stringify({ results: [] }), { status: 200 })
+    return new Response(null, { status: 404 })
+  })
+  const seen: string[] = []
+  let signal!: () => void
+  const first = new Promise<void>(resolve => { signal = resolve })
+  const lookup = discoverFullText('10.1234/progressive-discovery', false, result => {
+    seen.push(result.provider)
+    if (result.provider === 'DOAJ') signal()
+  })
+  await first
+  assert.ok(seen.includes('DOAJ'))
+  assert.ok(!seen.includes('Europe PMC'))
+  release(new Response(JSON.stringify({ hitCount: 0 }), { status: 200 }))
+  const final = await lookup
+  assert.equal(final.length, 5)
+  assert.ok(seen.includes('Europe PMC'))
+  assert.equal(new Set(seen).size, 5)
+})
