@@ -58,7 +58,7 @@ if (output && !errors.length) {
 if (errors.length) {
   console.error(JSON.stringify({ accepted: records.length, rejected: errors.length, errors }, null, 2))
   process.exitCode = 1
-} else if (!records.length && !(output && allowRemovals && changes.removed > 0)) {
+} else if (!records.length && output && !(allowRemovals && changes.removed > 0)) {
   throw new Error('Refusing to replace manifest with an empty export')
 } else {
   records.sort((a, b) => a.doi.localeCompare(b.doi, 'en'))
