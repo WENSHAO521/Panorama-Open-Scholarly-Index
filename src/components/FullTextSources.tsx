@@ -35,9 +35,11 @@ export function FullTextSources({ work, locale }: { work: FullTextRecord & { doi
             <li key={link.url} className="flex flex-wrap items-center gap-x-3 gap-y-1">
               <a href={link.url} target="_blank" rel="noopener noreferrer" className="btn btn-sm">{link.format === 'pdf' ? t.pdf : t.read}</a>
               <span className="text-[13px] break-words min-w-0" style={{ color: 'var(--muted)' }}>
-                {link.source}
+                {(link.sources ?? [link.source]).join(' · ')}
                 {link.version && <> · {t.version}: {versions[link.version] ?? link.version}</>}
                 {link.license && <> · {t.license}: {link.license}</>}
+                {link.conflicts?.includes('license') && <> · {locale === 'en' ? 'Conflicting licence reports' : '许可协议来源存在冲突'}</>}
+                {link.conflicts?.includes('version') && <> · {locale === 'en' ? 'Conflicting version reports' : '版本来源存在冲突'}</>}
               </span>
             </li>
           ))}
