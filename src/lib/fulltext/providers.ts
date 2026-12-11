@@ -1,4 +1,4 @@
-import { resolveFullText, type FullTextLink, type FullTextLocation } from './resolver.ts'
+import { combineFullTextLink, resolveFullText, type FullTextLink, type FullTextLocation } from './resolver.ts'
 
 type ObjectValue = Record<string, unknown>
 const obj = (v: unknown): ObjectValue => v && typeof v === 'object' && !Array.isArray(v) ? v as ObjectValue : {}
@@ -162,7 +162,7 @@ export function mergeFullTextLinks(...groups: FullTextLink[][]): FullTextLink[] 
   for (const link of groups.flat()) {
     const previous = unique.get(link.url)
     if (!previous) unique.set(link.url, link)
-    else unique.set(link.url, { ...previous, format: previous.format === 'pdf' || link.format === 'pdf' ? 'pdf' : 'landing', license: previous.license ?? link.license, version: previous.version ?? link.version })
+    else unique.set(link.url, combineFullTextLink(previous, link))
   }
   return [...unique.values()].sort((a, b) => preference(b) - preference(a))
 }
