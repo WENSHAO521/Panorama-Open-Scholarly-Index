@@ -1,0 +1,28 @@
+name: Full-text live diagnostics
+
+on:
+  workflow_dispatch:
+  pull_request:
+    paths:
+      - 'src/lib/fulltext/**'
+      - 'scripts/check-fulltext-live.mjs'
+      - '.github/workflows/fulltext-live.yml'
+
+permissions:
+  contents: read
+
+concurrency:
+  group: fulltext-live-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  diagnostics:
+    runs-on: ubuntu-latest
+    timeout-minutes: 4
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-node@v7
+        with:
+          node-version: '24'
+      - name: Live provider diagnostics (advisory)
+        run: node scripts/check-fulltext-live.mjs
