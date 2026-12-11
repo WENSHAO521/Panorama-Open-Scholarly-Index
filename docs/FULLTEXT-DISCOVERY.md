@@ -1,0 +1,22 @@
+# POSI Full-text Discovery 1.0
+
+The website discovers provider-reported open-access locations; it does not download, proxy, archive or redistribute full text. Discovery is separate from journal evaluation and citation ranking.
+
+## Providers and request scope
+
+- OpenAlex: best OA location and primary location on search results; all locations on individual work pages.
+- Crossref, DataCite and Zenodo: existing registry fallback metadata; only explicitly reported OA links are shown.
+- Unpaywall: DOI lookup, best and other OA locations. It shares upstream data with OpenAlex and is not independent corroboration.
+- Europe PMC: exact DOI match and explicit open-access indication; only OA HTML/PDF links and matching PMC records.
+
+The extra DOI lookups run in the visitor's browser on the work detail page, not for every search result. They omit credentials and referrers, send the article DOI, time out after eight seconds, coalesce concurrent requests and use a bounded in-memory cache. The UI distinguishes unreachable services from completed searches with no match. All outgoing links use HTTPS; neither access nor reuse rights are independently certified.
+
+## Release gate
+
+- `npm run typecheck`, `npm run lint`, `npm test`, `npm run build`.
+- Real browser checks for OA, closed, missing DOI, withdrawn and registry-only records; provider CORS, timeouts and rate limits; keyboard, mobile and both UI languages.
+- Confirm that no new requests are made on result lists and no citation or journal evaluation inputs change.
+
+## Deferred work
+
+PSG Journals, CORE, OpenAIRE, HAL and additional repository-specific providers require separate API, authorization, identity matching and availability review. Direct link verification is not included in this version; a future server-side validator must avoid arbitrary URL fetching, private addresses and unsafe redirects. No unofficial or unauthorized full-text provider is enabled.
