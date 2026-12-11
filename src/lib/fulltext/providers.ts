@@ -78,12 +78,29 @@ export function parseOpenAire(payload: unknown, doi: string): FullTextLink[] {
   return resolveFullText({ registry: 'OpenAIRE', locations })
 }
 
+/** DOAJ only supplies full-text URLs for its exact DOI-matched article records. */
+export function parseDoaj(payload: unknown, doi: string): FullTextLink[] {
+  const locations: FullTextLocation[] = []
+  for (const value of arr(obj(payload).results)) {
+    const article = obj(obj(value).bibjson)
+    const ids = arr(article.identifier).map(obj).filter(i => str(i.type)?.toLowerCase() === 'doi')
+    if (!ids.some(i => normalizeLookupDoi(str(i.id)) === doi)) continue
+    for (const value of arr(article.link)) {
+      const link = obj(value)
+      if (str(link.type)?.toLowerCase() !== 'fulltext') continue
+      locations.push({ is_oa: true, landing_page_url: str(link.url), source: { display_name: 'DOAJ' } })
+    }
+  }
+  return resolveFullText({ registry: 'DOAJ', locations })
+}
+
 interface Provider {
   id: string
   url: (doi: string) => string
   parse: (payload: unknown, doi: string) => FullTextLink[]
 }
 const providers: readonly Provider[] = [
+  { id: 'DOAJ', url: doi => 'https://doaj.org/api/search/articles/' + encodeURIComponent('doi:"' + doi.replace(/["\\]/g, c => '\\' + c) + '"') + '?pageSize=10', parse: parseDoaj },
   { id: 'OpenAIRE', url: doi => 'https://api.openaire.eu/graph/v3/research-products?' + new URLSearchParams({ pid: doi, type: 'publication', pageSize: '10' }), parse: parseOpenAire },
   { id: 'HAL', url: doi => 'https://api.hal.science/search/?' + new URLSearchParams({ q: 'doiId_s:"' + doi.replace(/["\\]/g, c => '\\' + c) + '"', fq: 'submitType_s:file', fl: 'doiId_s,openAccess_bool,submitType_s,halId_s,fileMain_s', wt: 'json', rows: '20' }), parse: parseHal },
   { id: 'Unpaywall', url: doi => 'https://api.unpaywall.org/v2/' + doi.split('/').map(encodeURIComponent).join('/') + '?email=posi%40panorama-sg.com', parse: parseUnpaywall },
