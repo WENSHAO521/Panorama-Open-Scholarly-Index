@@ -149,7 +149,7 @@ interface Provider {
 const psgProvider: Provider = { id: 'PSG Journals (Crossref)', url: doi => 'https://api.crossref.org/works/' + doi.split('/').map(encodeURIComponent).join('/') + '?mailto=posi%40panorama-sg.com', parse: parsePsgPublisher, valid: p => typeof obj(obj(p).message).DOI === 'string', notFoundMeansNoMatch: true }
 
 const providers: readonly Provider[] = [
-  { id: 'DOAJ', url: doi => 'https://doaj.org/api/search/articles/' + encodeURIComponent('doi:"' + doi.replace(/["\\]/g, c => '\\' + c) + '"') + '?pageSize=10', parse: parseDoaj, valid: p => Array.isArray(obj(p).results) },
+  { id: 'DOAJ', url: doi => 'https://doaj.org/api/v4/search/articles/' + encodeURIComponent('doi:"' + doi.replace(/["\\]/g, c => '\\' + c) + '"') + '?pageSize=10', parse: parseDoaj, valid: p => Array.isArray(obj(p).results) },
   { id: 'OpenAIRE', url: doi => 'https://api.openaire.eu/graph/v3/research-products?' + new URLSearchParams({ pid: doi, type: 'publication', pageSize: '10' }), parse: parseOpenAire, valid: p => Array.isArray(obj(p).results) },
   { id: 'HAL', url: doi => 'https://api.hal.science/search/?' + new URLSearchParams({ q: 'doiId_s:"' + doi.replace(/["\\]/g, c => '\\' + c) + '"', fq: 'submitType_s:file', fl: 'doiId_s,openAccess_bool,submitType_s,halId_s,fileMain_s', wt: 'json', rows: '20' }), parse: parseHal, valid: p => Array.isArray(obj(obj(p).response).docs) },
   { id: 'Unpaywall', url: doi => 'https://api.unpaywall.org/v2/' + doi.split('/').map(encodeURIComponent).join('/') + '?email=posi%40panorama-sg.com', parse: parseUnpaywall, valid: p => typeof obj(p).doi === 'string' && typeof obj(p).is_oa === 'boolean', notFoundMeansNoMatch: true },
