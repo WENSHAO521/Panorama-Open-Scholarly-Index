@@ -1,6 +1,7 @@
 'use client'
 
 import Link from 'next/link'
+import { resolveFullText } from '@/lib/fulltext/resolver'
 import { LockOpen, Quotes, Warning } from '@phosphor-icons/react/dist/ssr'
 import { type Work, abstractOf, doiOf, pages, shortId, TYPE_LABEL } from '@/lib/openalex'
 import { PUBLICATION_TYPE_ZH } from '@/i18n/publication-types'
@@ -46,6 +47,7 @@ export function WorkItem({ w, expand, posi }: { w: Work; expand: boolean; posi: 
   const href = (p: string) => localizedHref(locale, p)
   const src = w.primary_location?.source
   const doi = doiOf(w)
+  const fullText = resolveFullText(w)[0]
   const pg = pages(w)
   const abs = expand ? abstractOf(w) : null
   const vol = [w.biblio?.volume && fill(t.vol, { v: w.biblio.volume }), w.biblio?.issue && fill(t.no, { n: w.biblio.issue }), pg && fill(t.pp, { p: pg })].filter(Boolean).join(t.sep)
@@ -94,8 +96,8 @@ export function WorkItem({ w, expand, posi }: { w: Work; expand: boolean; posi: 
             {doi}
           </a>
         )}
-        {w.open_access?.oa_url && (
-          <a href={w.open_access.oa_url} target="_blank" rel="noopener noreferrer" className="btn btn-sm">{t.fullText}</a>
+        {fullText && (
+          <a href={fullText.url} target="_blank" rel="noopener noreferrer" className="btn btn-sm">{t.fullText}</a>
         )}
         {doi && <Link href={href(`/cite/?doi=${encodeURIComponent(doi)}`)} prefetch={false} className="btn btn-sm">{t.cite}</Link>}
         <span className="inline-flex items-center gap-1 ml-1" style={{ color: 'var(--muted)' }} title={w.registry ? fill(t.registryCitations, { source: w.registry }) : t.citationsTitle}>

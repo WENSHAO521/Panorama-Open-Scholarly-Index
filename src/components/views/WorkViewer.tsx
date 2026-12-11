@@ -1,6 +1,7 @@
 'use client'
 
 import Link from 'next/link'
+import { FullTextSources } from '@/components/FullTextSources'
 import { useEffect, useState } from 'react'
 import { useSearchParams } from 'next/navigation'
 import { LockOpen, Warning } from '@phosphor-icons/react/dist/ssr'
@@ -208,9 +209,10 @@ export function WorkViewer() {
 
           <div className="mt-6 flex flex-wrap gap-2">
             {doi && <a href={`https://doi.org/${doi}`} target="_blank" rel="noopener noreferrer" className="btn btn-primary">{t.publisherPage}</a>}
-            {w.open_access?.oa_url && <a href={w.open_access.oa_url} target="_blank" rel="noopener noreferrer" className="btn">{t.fullText}</a>}
             {w.id.startsWith('https://openalex.org/') && <a href={w.id} target="_blank" rel="noopener noreferrer" className="btn">OpenAlex</a>}
           </div>
+
+          <FullTextSources work={w} locale={locale} />
 
           <section className="mt-10" aria-labelledby="abstract">
             <SectionTitle id="abstract">{t.abstract}</SectionTitle>

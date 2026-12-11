@@ -1,0 +1,127 @@
+/** Resolve reported open-access locations without fetching or redistributing PDFs.
+ *  An OA claim comes from the source metadata, not from a live availability check.
+ */
+export interface FullTextLocation {
+  is_oa?: boolean
+  landing_page_url?: string | null
+  pdf_url?: string | null
+  license?: string | null
+  version?: string | null
+  source?: { display_name?: string | null } | null
+}
+
+export interface FullTextRecord {
+  open_access?: { is_oa: boolean; oa_url: string | null } | null
+  best_oa_location?: FullTextLocation | null
+  primary_location?: FullTextLocation | null
+  locations?: FullTextLocation[] | null
+  registry?: string
+}
+
+export interface FullTextLink {
+  url: string
+  format: 'pdf' | 'landing'
+  source: string
+  license: string | null
+  version: string | null
+  sources?: string[]
+  conflicts?: ('license' | 'version')[]
+}
+
+/** Canonicalise recognised spellings without inferring a missing CC version. */
+export function normalizeFullTextLicense(value: string | null | undefined): string | null {
+  const raw = value?.trim()
+  if (!raw || /^(unknown|unspecified|n\/a)$/i.test(raw)) return null
+  const lower = raw.toLowerCase()
+  const cc = /^(?:https?:\/\/(?:www\.)?creativecommons\.org\/licenses\/)(by(?:-nc|-nd|-sa|-nc-sa|-nc-nd)?)\/(\d\.\d)\/?(?:deed(?:\.[a-z-]+)?|legalcode(?:\.[a-z-]+)?)?\/?$/.exec(lower)
+  if (cc) return 'cc-' + cc[1] + '-' + cc[2]
+  if (/^https?:\/\/(?:www\.)?creativecommons\.org\/publicdomain\/zero\/1\.0\/?(?:deed(?:\.[a-z-]+)?|legalcode(?:\.[a-z-]+)?)?\/?$/.test(lower)) return 'cc0-1.0'
+  const short = lower.replace(/\s+/g, '-')
+  if (/^cc-(?:by|by-nc|by-nd|by-sa|by-nc-sa|by-nc-nd)(?:-\d\.\d)?$/.test(short)) return short
+  if (/^cc-?0(?:-1\.0)?$/.test(short)) return 'cc0' + (short.endsWith('1.0') ? '-1.0' : '')
+  return raw
+}
+
+export function normalizeFullTextVersion(value: string | null | undefined): string | null {
+  const raw = value?.trim()
+  if (!raw || /^(unknown|unspecified|n\/a)$/i.test(raw)) return null
+  const key = raw.toLowerCase().replace(/[\s_-]+/g, '')
+  if (['publishedversion', 'versionofrecord', 'vor'].includes(key)) return 'publishedVersion'
+  if (['acceptedversion', 'acceptedmanuscript', 'authoracceptedmanuscript', 'aam'].includes(key)) return 'acceptedVersion'
+  if (['submittedversion', 'submittedmanuscript'].includes(key)) return 'submittedVersion'
+  return raw
+}
+
+export function safeFullTextUrl(value?: string | null): string | null {
+  if (!value || /\s/.test(value) || [...value].some(c => c.charCodeAt(0) < 32 || c.charCodeAt(0) === 127)) return null
+  try {
+    const u = new URL(value)
+    if (u.protocol !== 'https:' || u.username || u.password || u.port) return null
+    // Browser navigation only: reject literal IP addresses and local/intranet host names.
+    const host = u.hostname.toLowerCase().replace(/\.$/, '')
+    if (!host.includes('.') || /^\d+(?:\.\d+){3}$/.test(host) || host.includes(':') || /(?:^|\.)(?:localhost|local|internal|lan|home|test|invalid|onion)$/.test(host)) return null
+    // The PSG publisher has migrated its article routes from /index.php/.
+    // Canonicalize only exact article-view paths on the verified publisher origin.
+    if (u.origin === 'https://journals.panorama-sg.com' &&
+        /^\/index\.php\/[a-zA-Z0-9_-]+\/article\/view\/[1-9]\d*(?:\/[1-9]\d*)*\/?$/.test(u.pathname) &&
+        !u.search) {
+      u.pathname = u.pathname.slice('/index.php'.length)
+    }
+    return u.href
+  } catch { return null }
+}
+
+export function resolveFullText(record: FullTextRecord): FullTextLink[] {
+  const links = new Map<string, FullTextLink>()
+  const provider = record.registry ?? 'OpenAlex'
+  const add = (raw: string | null | undefined, format: FullTextLink['format'], location?: FullTextLocation) => {
+    const url = safeFullTextUrl(raw)
+    if (!url) return
+    const next: FullTextLink = {
+      url, format, source: location?.source?.display_name || provider,
+      license: normalizeFullTextLicense(location?.license), version: normalizeFullTextVersion(location?.version),
+    }
+    const previous = links.get(url)
+    links.set(url, previous ? combineFullTextLink(previous, next) : next)
+  }
+  for (const location of [record.best_oa_location, record.primary_location, ...(record.locations ?? [])]) {
+    if (location?.is_oa !== true) continue
+    add(location.pdf_url, 'pdf', location)
+    add(location.landing_page_url, 'landing', location)
+  }
+  if (record.open_access?.is_oa === true) {
+    const fallback = safeFullTextUrl(record.open_access.oa_url)
+    if (fallback && !links.has(fallback)) add(fallback, 'landing')
+  }
+  return [...links.values()]
+}
+
+/** Preserve provenance and avoid claiming a disputed licence or version. */
+export function combineFullTextLink(a: FullTextLink, b: FullTextLink): FullTextLink {
+  a = { ...a, license: normalizeFullTextLicense(a.license), version: normalizeFullTextVersion(a.version) }
+  b = { ...b, license: normalizeFullTextLicense(b.license), version: normalizeFullTextVersion(b.version) }
+  const sources = [...new Set([...(a.sources ?? [a.source]), ...(b.sources ?? [b.source])])]
+  const conflicts = new Set(a.conflicts ?? [])
+  for (const field of ['license', 'version'] as const) {
+    if (b.conflicts?.includes(field) || (a[field] && b[field] && a[field] !== b[field] && !(field === 'license' && compatibleLicense(a[field], b[field])))) conflicts.add(field)
+  }
+  return {
+    ...a,
+    format: a.format === 'pdf' || b.format === 'pdf' ? 'pdf' : 'landing',
+    license: conflicts.has('license') ? null : preferredLicense(a.license, b.license),
+    version: conflicts.has('version') ? null : a.version ?? b.version,
+    ...(sources.length > 1 ? { sources } : {}),
+    ...(conflicts.size ? { conflicts: [...conflicts] } : {}),
+  }
+}
+
+function compatibleLicense(a: string, b: string): boolean {
+  // Unversioned CC labels are less specific, not a different licence family.
+  const family = /^(cc-(?:by|by-nc|by-nd|by-sa|by-nc-sa|by-nc-nd)|cc0)$/
+  return (family.test(a) && b.replace(/-\d\.\d$/, '') === a) || (family.test(b) && a.replace(/-\d\.\d$/, '') === b)
+}
+
+function preferredLicense(a: string | null, b: string | null): string | null {
+  if (a && b && compatibleLicense(a, b)) return a.length > b.length ? a : b
+  return a ?? b
+}

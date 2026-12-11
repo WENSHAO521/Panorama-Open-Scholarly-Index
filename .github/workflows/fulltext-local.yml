@@ -1,0 +1,40 @@
+name: Full-text static export acceptance
+
+on:
+  pull_request:
+    paths:
+      - 'src/lib/fulltext/**'
+      - 'src/components/FullTextSources.tsx'
+      - 'src/components/views/WorkViewer.tsx'
+      - 'public/_headers'
+      - 'public/fulltext/**'
+      - 'scripts/check-fulltext-preview.mjs'
+      - 'scripts/check-fulltext-local.mjs'
+      - '.github/workflows/fulltext-local.yml'
+
+permissions:
+  contents: read
+
+concurrency:
+  group: fulltext-local-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  local-export:
+    if: github.event.pull_request.head.repo.full_name == github.repository
+    runs-on: ubuntu-latest
+    timeout-minutes: 40
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-node@v7
+        with:
+          node-version: '24'
+          cache: npm
+      - run: npm ci
+      - name: Build complete static export
+        env:
+          POSI_REQUIRE_FULL_DATA: '1'
+          GITHUB_TOKEN: ${{ github.token }}
+        run: npm run build
+      - name: Validate exported bilingual pages with deployed CSP
+        run: node scripts/check-fulltext-local.mjs

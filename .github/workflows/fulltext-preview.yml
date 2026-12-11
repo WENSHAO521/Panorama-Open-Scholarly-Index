@@ -1,0 +1,44 @@
+name: Full-text preview acceptance
+
+on:
+  pull_request:
+    paths:
+      - 'src/lib/fulltext/**'
+      - 'src/components/FullTextSources.tsx'
+      - 'src/components/views/WorkViewer.tsx'
+      - 'scripts/check-fulltext-preview.mjs'
+      - 'scripts/find-fulltext-preview.mjs'
+      - '.github/workflows/fulltext-preview.yml'
+
+permissions:
+  contents: read
+  pull-requests: read
+  issues: read
+
+concurrency:
+  group: fulltext-preview-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  preview:
+    if: github.event.pull_request.head.repo.full_name == github.repository
+    runs-on: ubuntu-latest
+    timeout-minutes: 14
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-node@v7
+        with:
+          node-version: '24'
+      - name: Resolve exact successful preview
+        id: preview
+        env:
+          GITHUB_TOKEN: ${{ github.token }}
+          PR_NUMBER: ${{ github.event.pull_request.number }}
+          PR_HEAD_SHA: ${{ github.event.pull_request.head.sha }}
+        run: |
+          url=$(node scripts/find-fulltext-preview.mjs)
+          printf 'url=%s\n' "$url" >> "$GITHUB_OUTPUT"
+      - name: Bilingual deployed UI acceptance
+        env:
+          PREVIEW_URL: ${{ steps.preview.outputs.url }}
+        run: node scripts/check-fulltext-preview.mjs "$PREVIEW_URL"
