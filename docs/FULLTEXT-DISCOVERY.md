@@ -56,3 +56,11 @@ The next revision samples the public HAL deposited-file index for an explicit op
 ### Fifth live run (2026-12-11 UTC)
 
 Commit 9329f67 passed Checks 48888761199 and both live jobs 48888761034. HAL returned one positive record for DOI 10.70675/4dec4749zd94bz4282z9200z992f4b6f5b1b in Node; Chrome HAL calls remained unavailable. The fixed PLOS PDF returned HTTP 200, application/pdf and %PDF- bytes. The legacy Europe PMC render destination returned 403 in the runner; the PSG article page returned 308 (not followed). These results do not establish access for every visitor. The next revision maps the exact legacy Europe PMC identifier to the canonical PMC landing page, records redirect origin/path without following, and adds the known HAL DOI to advisory browser diagnostics with fetch status/error reporting. Fresh CI and destination checks are required.
+
+### Sixth live run and publisher canonicalization
+
+Commit fb322f3 passed Checks 48889651258 and both live jobs 48889651422: 14/14 Node metadata requests and 17/17 Chrome metadata requests returned HTTP 200. The fixed HAL DOI returned one link in both environments. The canonical PMC landing page returned 200, and the PLOS PDF signature was confirmed. The PSG legacy article route returned a 308 to the same origin with /index.php removed. The subsequent revision normalizes that specific publisher article path and probes the canonical destination directly. Other publishers and query-bearing URLs are unchanged. The source panel discloses automatic external identifier lookup and distinguishes link accessible names by source and hostname.
+
+### Deployed preview smoke check
+
+Run `node scripts/check-fulltext-preview.mjs https://<deployment-hash>.panorama-open-scholarly-index.pages.dev` using Node 24 and installed Chrome. Supply the exact commit-specific successful preview URL from Cloudflare, not a mutable branch alias. It checks the actual Next.js work page in English desktop and Chinese mobile, loaded source links, accessible labels, safe link attributes, source-status disclosure and panel horizontal overflow. This is a DOM smoke check, not a visual design or complete accessibility audit. It has not yet been run against this revision.
