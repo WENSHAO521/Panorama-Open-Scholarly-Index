@@ -18,6 +18,12 @@ function exactDoi(raw: unknown): string | null {
   const value = raw.trim().toLowerCase().replace(/^https:\/\/doi\.org\//, '')
   return /^10\.63802\/[\x21-\x7e]{1,500}$/.test(value) && !value.split('/').some(p => p === '.' || p === '..') ? value : null
 }
+/** Review dates use UTC calendar days, not the visitor's local time zone. */
+export function validPublisherReviewDate(value: unknown, now = Date.now()): value is string {
+  if (typeof value !== 'string' || !/^\d{4}-\d{2}-\d{2}$/.test(value)) return false
+  const date = new Date(value + 'T00:00:00Z')
+  return Number.isFinite(date.getTime()) && date.toISOString().slice(0, 10) === value && date.getTime() <= now
+}
 function object(value: unknown): Record<string, unknown> {
   return value && typeof value === 'object' && !Array.isArray(value) ? value as Record<string, unknown> : {}
 }
@@ -42,7 +48,7 @@ export function parsePublisherManifest(payload: unknown, requestedDoi: string): 
   if (!landing || !/\/article\/view\/[1-9]\d*\/?$/.test(landing.pathname)) return []
   const license = typeof record.license === 'string' ? normalizeFullTextLicense(record.license) : null
   if (!license || !/^(?:cc-by(?:-nc|-nd|-sa|-nc-sa|-nc-nd)?-\d\.\d|cc0-1\.0)$/.test(license)) return []
-  if (typeof record.verifiedAt !== 'string' || !Number.isFinite(Date.parse(record.verifiedAt))) return []
+  if (!validPublisherReviewDate(record.verifiedAt)) return []
   const article = landing.pathname.replace(/^\/index\.php/, '').replace(/\/$/, '')
   const pdfs = Array.isArray(record.pdfUrls) ? record.pdfUrls.map(officialArticle).filter((url): url is URL => !!url).filter(url => {
     const path = url.pathname.replace(/^\/index\.php/, '').replace(/\/$/, '')
