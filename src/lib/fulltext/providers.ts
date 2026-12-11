@@ -143,15 +143,17 @@ interface Provider {
   id: string
   url: (doi: string) => string
   parse: (payload: unknown, doi: string) => FullTextLink[]
+  valid: (payload: unknown) => boolean
+  notFoundMeansNoMatch?: boolean
 }
-const psgProvider: Provider = { id: 'PSG Journals (Crossref)', url: doi => 'https://api.crossref.org/works/' + doi.split('/').map(encodeURIComponent).join('/') + '?mailto=posi%40panorama-sg.com', parse: parsePsgPublisher }
+const psgProvider: Provider = { id: 'PSG Journals (Crossref)', url: doi => 'https://api.crossref.org/works/' + doi.split('/').map(encodeURIComponent).join('/') + '?mailto=posi%40panorama-sg.com', parse: parsePsgPublisher, valid: p => typeof obj(obj(p).message).DOI === 'string', notFoundMeansNoMatch: true }
 
 const providers: readonly Provider[] = [
-  { id: 'DOAJ', url: doi => 'https://doaj.org/api/search/articles/' + encodeURIComponent('doi:"' + doi.replace(/["\\]/g, c => '\\' + c) + '"') + '?pageSize=10', parse: parseDoaj },
-  { id: 'OpenAIRE', url: doi => 'https://api.openaire.eu/graph/v3/research-products?' + new URLSearchParams({ pid: doi, type: 'publication', pageSize: '10' }), parse: parseOpenAire },
-  { id: 'HAL', url: doi => 'https://api.hal.science/search/?' + new URLSearchParams({ q: 'doiId_s:"' + doi.replace(/["\\]/g, c => '\\' + c) + '"', fq: 'submitType_s:file', fl: 'doiId_s,openAccess_bool,submitType_s,halId_s,fileMain_s', wt: 'json', rows: '20' }), parse: parseHal },
-  { id: 'Unpaywall', url: doi => 'https://api.unpaywall.org/v2/' + doi.split('/').map(encodeURIComponent).join('/') + '?email=posi%40panorama-sg.com', parse: parseUnpaywall },
-  { id: 'Europe PMC', url: doi => 'https://www.ebi.ac.uk/europepmc/webservices/rest/search?' + new URLSearchParams({ query: 'DOI:"' + doi.replace(/["\\]/g, '\\$&') + '"', format: 'json', resultType: 'core', pageSize: '20' }), parse: parseEuropePmc },
+  { id: 'DOAJ', url: doi => 'https://doaj.org/api/search/articles/' + encodeURIComponent('doi:"' + doi.replace(/["\\]/g, c => '\\' + c) + '"') + '?pageSize=10', parse: parseDoaj, valid: p => Array.isArray(obj(p).results) },
+  { id: 'OpenAIRE', url: doi => 'https://api.openaire.eu/graph/v3/research-products?' + new URLSearchParams({ pid: doi, type: 'publication', pageSize: '10' }), parse: parseOpenAire, valid: p => Array.isArray(obj(p).results) },
+  { id: 'HAL', url: doi => 'https://api.hal.science/search/?' + new URLSearchParams({ q: 'doiId_s:"' + doi.replace(/["\\]/g, c => '\\' + c) + '"', fq: 'submitType_s:file', fl: 'doiId_s,openAccess_bool,submitType_s,halId_s,fileMain_s', wt: 'json', rows: '20' }), parse: parseHal, valid: p => Array.isArray(obj(obj(p).response).docs) },
+  { id: 'Unpaywall', url: doi => 'https://api.unpaywall.org/v2/' + doi.split('/').map(encodeURIComponent).join('/') + '?email=posi%40panorama-sg.com', parse: parseUnpaywall, valid: p => typeof obj(p).doi === 'string' && typeof obj(p).is_oa === 'boolean', notFoundMeansNoMatch: true },
+  { id: 'Europe PMC', url: doi => 'https://www.ebi.ac.uk/europepmc/webservices/rest/search?' + new URLSearchParams({ query: 'DOI:"' + doi.replace(/["\\]/g, '\\$&') + '"', format: 'json', resultType: 'core', pageSize: '20' }), parse: parseEuropePmc, valid: p => Array.isArray(obj(obj(p).resultList).result) || obj(obj(p).resultList).result === undefined && obj(p).hitCount === 0 },
 ]
 
 export interface ProviderResult {
@@ -183,7 +185,7 @@ async function lookup(provider: Provider, doi: string): Promise<ProviderResult> 
     let result: ProviderResult
     try {
       const response = await fetch(provider.url(doi), { signal: controller.signal, credentials: 'omit', referrerPolicy: 'no-referrer' })
-      if (response.status === 404) result = { provider: provider.id, status: 'no-match', links: [] }
+      if (response.status === 404 && provider.notFoundMeansNoMatch) result = { provider: provider.id, status: 'no-match', links: [] }
       else if (!response.ok) {
         if (response.status === 429 || (response.status === 503 && response.headers.has('Retry-After'))) {
           blockedUntil.set(provider.id, Date.now() + retryAfterMs(response.headers.get('Retry-After')))
@@ -191,8 +193,12 @@ async function lookup(provider: Provider, doi: string): Promise<ProviderResult> 
         result = { provider: provider.id, status: 'unavailable', links: [] }
       }
       else {
-        const links = provider.parse(await response.json(), doi)
-        result = { provider: provider.id, status: links.length ? 'found' : 'no-match', links }
+        const payload: unknown = await response.json()
+        if (!provider.valid(payload)) result = { provider: provider.id, status: 'unavailable', links: [] }
+        else {
+          const links = provider.parse(payload, doi)
+          result = { provider: provider.id, status: links.length ? 'found' : 'no-match', links }
+        }
       }
     } catch { result = { provider: provider.id, status: 'unavailable', links: [] } }
     finally { clearTimeout(timer) }
@@ -216,6 +222,7 @@ export async function discoverBiomedicalFullText(id: string | null, retryUnavail
       format: 'json', resultType: 'core', pageSize: '10',
     }),
     parse: parseEuropePmc,
+    valid: p => Array.isArray(obj(obj(p).resultList).result) || obj(obj(p).resultList).result === undefined && obj(p).hitCount === 0,
   }
   if (retryUnavailable && cache.get(provider.id + ':' + id)?.result.status === 'unavailable') cache.delete(provider.id + ':' + id)
   return [await lookup(provider, id)]
