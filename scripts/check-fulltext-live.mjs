@@ -1,0 +1,44 @@
+// Opt-in live diagnostics. No arbitrary full-text URLs are requested.
+import { discoverFullText, discoverBiomedicalFullText } from '../src/lib/fulltext/providers.ts'
+
+const origin = 'https://posi.panorama-sg.com'
+const originalFetch = globalThis.fetch
+const diagnostics = []
+let fixture = ''
+globalThis.fetch = async (input, options = {}) => {
+  const url = new URL(String(input))
+  const headers = new Headers(options.headers)
+  headers.set('Origin', origin)
+  const started = Date.now()
+  const row = { fixture, host: url.hostname, status: null, cors: null, elapsedMs: null }
+  diagnostics.push(row)
+  try {
+    const response = await originalFetch(input, { ...options, headers })
+    row.status = response.status
+    const allowed = response.headers.get('access-control-allow-origin')
+    row.cors = allowed === '*' || allowed === origin ? 'allowed' : 'not-confirmed'
+    return response
+  } catch (error) {
+    row.error = error instanceof Error ? error.name : 'fetch error'
+    throw error
+  } finally { row.elapsedMs = Date.now() - started }
+}
+
+const cases = [
+  { label: 'PLOS OA article', doi: '10.1371/journal.pone.0000001', expected: true },
+  { label: 'PSG article', doi: '10.63802/hn.v2.2026.308', expected: true },
+  { label: 'PubMed identifier', biomedical: 'pmid:18431481', expected: false },
+]
+let failed = false
+const results = []
+try {
+  for (const item of cases) {
+    fixture = item.label
+    const sources = item.doi ? await discoverFullText(item.doi) : await discoverBiomedicalFullText(item.biomedical)
+    const found = sources.some(source => source.status === 'found')
+    if (item.expected && !found) failed = true
+    results.push({ fixture, sources: sources.map(({ provider, status, links }) => ({ provider, status, links: links.length })) })
+  }
+} finally { globalThis.fetch = originalFetch }
+console.log(JSON.stringify({ origin, diagnostics, results, disclaimer: 'Node HTTP and CORS-header diagnostics only; not browser enforcement or PDF availability verification.' }, null, 2))
+if (failed) process.exitCode = 1
