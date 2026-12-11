@@ -22,7 +22,8 @@ export function FullTextSources({ work, locale }: { work: FullTextRecord & { doi
   }, [doi, retry])
   const results = lookup?.doi === doi ? lookup?.results : undefined
   const loading = !!doi && (!results || lookup?.retry !== retry)
-  const links = mergeFullTextLinks(resolveFullText(work), arxivNativeLink(doi), ...(results ?? []).map(r => r.links))
+  const arxiv = arxivNativeLink(doi)[0]
+  const links = mergeFullTextLinks(resolveFullText(work), ...(results ?? []).map(r => r.links))
   const t = words[locale]
   const versions: Record<string, string> = t.versions
   return (
@@ -46,6 +47,9 @@ export function FullTextSources({ work, locale }: { work: FullTextRecord & { doi
         </ul>
         <p className="mt-3 text-[13px]" style={{ color: 'var(--muted)' }}>{t.note}</p>
       </> : !loading && <p className="mt-2 text-[13px]" style={{ color: 'var(--muted)' }}>{t.none}</p>}
+      {arxiv && !links.some(link => link.url === arxiv.url) && <p className="mt-3 text-[13px]" style={{ color: 'var(--muted)' }}>
+        <a className="link" href={arxiv.url} target="_blank" rel="noopener noreferrer">{locale === 'en' ? 'View arXiv record' : '查看 arXiv 记录'}</a>{' · '}{locale === 'en' ? 'Identifier-derived link; availability not checked.' : '根据标识符生成的链接，尚未验证可用性。'}
+      </p>}
       {!!results?.some(r => r.status === 'unavailable') && <div className="mt-2 flex flex-wrap items-center gap-2 text-[13px]" style={{ color: 'var(--muted)' }}>
         <p role="status">{locale === 'en' ? 'Some sources could not be reached: ' : '部分来源暂时无法访问：'}{results.filter(r => r.status === 'unavailable').map(r => r.provider).join(', ')}</p>
         <button type="button" disabled={loading} className="btn btn-sm" onClick={() => setRetry(n => n + 1)}>{locale === 'en' ? 'Retry unavailable sources' : '重试不可用来源'}</button>
