@@ -44,3 +44,11 @@ Run 48886266903: all 12 requests returned HTTP 200 and allowed CORS headers. Eur
 ### Third live run and browser baseline (2026-12-11 UTC)
 
 Run 48886769986 passed both jobs. PSG-specific discovery returned one link in Node and Chrome, confirming the actual Crossref licence fix. All three fixtures returned links in Chrome under normal CORS enforcement. Two Europe PMC DOI queries timed out in Node and one in Chrome; the PMID fixture succeeded in both. DOAJ's exact PLOS record reported an HTTP Europe PMC link, which the HTTPS-only filter excluded. The next revision narrowly upgrades this legacy link form and requires a positive DOAJ hit in both diagnostics. This is a syntactic normalization, not a verified PDF download.
+
+### Fourth live run and preview build (2026-12-11 UTC)
+
+Commit f7967d5: Checks 48887151509 and both live jobs 48887151526 passed. DOAJ returned one link for PLOS in Node and Chrome; PSG-specific Crossref returned one link in both. All 12 Node metadata requests succeeded with allowed CORS headers; HAL did not return a matching article for the original fixtures and was unavailable in Chrome. Cloudflare preview deployment succeeded at https://735f1023.panorama-open-scholarly-index.pages.dev (commit f7967d5). This is build and preview deployment evidence, not complete UI acceptance.
+
+### Additional advisory diagnostics
+
+The next revision samples the public HAL deposited-file index for an explicit open-access record with a DOI, then searches that DOI and exercises the production HAL parser. This diagnostic does not download repository files. A separate fixed list of public publisher destinations is probed with HEAD for a landing page or a five-byte Range request for PDFs. Only the PDF signature is inspected, no document is saved, and redirects are not followed. These checks are advisory: a failure or redirect is not proof that a document is inaccessible, and a PDF signature is not proof of complete file integrity. No arbitrary provider-returned URL is requested by the diagnostics. The newly added checks still require a completed live run.
