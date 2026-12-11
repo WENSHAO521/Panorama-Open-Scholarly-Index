@@ -54,3 +54,24 @@ export function parsePublisherManifest(payload: unknown, requestedDoi: string): 
     ...pdfs.map(url => ({ is_oa: true, pdf_url: url.href, license, version: 'publishedVersion' })),
   ] })
 }
+
+/** Same-origin pilot manifest. No publisher credentials or cross-origin HTML scraping. */
+export async function discoverPublisherManifest(requestedDoi: string): Promise<{
+  provider: string; status: 'found' | 'no-match' | 'unavailable'; links: FullTextLink[]
+}> {
+  const provider = 'PSG Publisher Manifest'
+  if (!exactDoi(requestedDoi)) return { provider, status: 'no-match', links: [] }
+  try {
+    const response = await fetch('/fulltext/psg-publisher.json', {
+      credentials: 'omit', referrerPolicy: 'no-referrer', signal: AbortSignal.timeout(5000),
+    })
+    if (!response.ok) throw new Error('Manifest unavailable')
+    const payload: unknown = await response.json()
+    const manifest = object(payload)
+    if (manifest.schemaVersion !== 1 || manifest.publisher !== 'PSG' || !Array.isArray(manifest.records)) throw new Error('Invalid manifest')
+    const links = parsePublisherManifest(payload, requestedDoi)
+    return { provider, status: links.length ? 'found' : 'no-match', links }
+  } catch {
+    return { provider, status: 'unavailable', links: [] }
+  }
+}
