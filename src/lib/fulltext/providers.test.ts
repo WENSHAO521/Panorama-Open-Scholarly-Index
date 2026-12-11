@@ -1,6 +1,6 @@
 import { test } from 'node:test'
 import assert from 'node:assert/strict'
-import { normalizeLookupDoi, parseUnpaywall, parseEuropePmc, parseHal, parseOpenAire, parseDoaj, mergeFullTextLinks, discoverFullText } from './providers.ts'
+import { arxivNativeLink, normalizeLookupDoi, parseUnpaywall, parseEuropePmc, parseHal, parseOpenAire, parseDoaj, mergeFullTextLinks, discoverFullText } from './providers.ts'
 import { resolveFullText } from './resolver.ts'
 
 const doi = '10.1234/test'
@@ -99,4 +99,12 @@ test('conflicting licence and version claims remain unresolved even after additi
   assert.deepEqual(link.conflicts, ['license', 'version'])
   assert.equal(link.license, null)
   assert.equal(link.version, null)
+})
+
+test('arXiv canonical link is derived only from native identifiers', () => {
+  assert.equal(arxivNativeLink('https://doi.org/10.48550/arXiv.2201.01234')[0]?.url, 'https://arxiv.org/abs/2201.01234')
+  assert.equal(arxivNativeLink('10.48550/arxiv/hep-th/9901001').length, 0)
+  assert.equal(arxivNativeLink('10.48550/arxiv.hep-th/9901001')[0]?.url, 'https://arxiv.org/abs/hep-th/9901001')
+  assert.deepEqual(arxivNativeLink('10.1234/journal'), [])
+  assert.deepEqual(arxivNativeLink('10.48550/arxiv.abc/../1234567'), [])
 })
