@@ -1,6 +1,6 @@
 import { test } from 'node:test'
 import assert from 'node:assert/strict'
-import { arxivNativeLink, normalizeLookupDoi, parseUnpaywall, parseEuropePmc, parseHal, parseOpenAire, parseDoaj, mergeFullTextLinks, discoverFullText } from './providers.ts'
+import { retryAfterMs, arxivNativeLink, normalizeLookupDoi, parseUnpaywall, parseEuropePmc, parseHal, parseOpenAire, parseDoaj, mergeFullTextLinks, discoverFullText } from './providers.ts'
 import { resolveFullText } from './resolver.ts'
 
 const doi = '10.1234/test'
@@ -107,4 +107,23 @@ test('arXiv canonical link is derived only from native identifiers', () => {
   assert.equal(arxivNativeLink('10.48550/arxiv.hep-th/9901001')[0]?.url, 'https://arxiv.org/abs/hep-th/9901001')
   assert.deepEqual(arxivNativeLink('10.1234/journal'), [])
   assert.deepEqual(arxivNativeLink('10.48550/arxiv.abc/../1234567'), [])
+})
+
+test('Retry-After handles seconds, HTTP dates and absent headers', () => {
+  const now = Date.parse('2026-12-12T00:00:00Z')
+  assert.equal(retryAfterMs('120', now), 120000)
+  assert.equal(retryAfterMs('Sat, 12 Dec 2026 00:02:00 GMT', now), 120000)
+  assert.equal(retryAfterMs(null, now), 60000)
+})
+
+test('rate-limited providers are not called again for another DOI or a manual retry', async t => {
+  const mock = t.mock.method(globalThis, 'fetch', async (url: string) => {
+    return url.includes('unpaywall.org')
+      ? new Response(null, { status: 429, headers: { 'Retry-After': '120' } })
+      : new Response(null, { status: 404 })
+  })
+  await discoverFullText('10.1234/ratelimit')
+  await discoverFullText('10.1234/ratelimit', true)
+  await discoverFullText('10.1234/ratelimit-other')
+  assert.equal(mock.mock.calls.filter(call => String(call.arguments[0]).includes('unpaywall.org')).length, 1)
 })
