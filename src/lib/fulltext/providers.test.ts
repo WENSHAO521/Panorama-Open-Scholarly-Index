@@ -234,13 +234,14 @@ test('PSG actual Crossref deposit with unspecified licence does not assert publi
   assert.deepEqual(parsePsgPublisher({ message: { ...work, license: [license, { ...license, URL: 'https://example.org/restricted' }] } }, doi, 1800000000000), [])
 })
 
-test('DOAJ legacy Europe PMC link upgrades only a known exact host and article path', () => {
+test('DOAJ legacy Europe PMC link resolves only a known exact article identifier', () => {
   const doi = '10.1371/journal.pone.0000001'
   const payload = { results: [{ bibjson: { identifier: [{ type: 'doi', id: doi }], link: [
     { type: 'fulltext', url: 'http://europepmc.org/articles/PMC1762328?pdf=render' },
     { type: 'fulltext', url: 'http://europepmc.org.evil.example/articles/PMC1762328' },
     { type: 'fulltext', url: 'http://europepmc.org/articles/PMC1762328?redirect=http://evil.example' },
     { type: 'fulltext', url: 'http://example.org/article' },
+    { type: 'fulltext', url: 'https://europepmc.org/articles/PMC1762328?pdf=render' },
   ] } }] }
-  assert.deepEqual(parseDoaj(payload, doi).map(l => l.url), ['https://europepmc.org/articles/PMC1762328?pdf=render'])
+  assert.deepEqual(parseDoaj(payload, doi).map(l => l.url), ['https://pmc.ncbi.nlm.nih.gov/articles/PMC1762328/'])
 })
