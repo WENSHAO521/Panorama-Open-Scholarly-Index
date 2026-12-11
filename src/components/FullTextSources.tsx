@@ -20,8 +20,8 @@ export function FullTextSources({ work, locale }: { work: FullTextRecord & { doi
     discoverFullText(doi, retry > 0).then(results => { if (active) setLookup({ doi, retry, results }) })
     return () => { active = false }
   }, [doi, retry])
-  const results = lookup?.doi === doi && lookup?.retry === retry ? lookup?.results : undefined
-  const loading = !!doi && !results
+  const results = lookup?.doi === doi ? lookup?.results : undefined
+  const loading = !!doi && (!results || lookup?.retry !== retry)
   const links = mergeFullTextLinks(resolveFullText(work), ...(results ?? []).map(r => r.links))
   const t = words[locale]
   const versions: Record<string, string> = t.versions
@@ -46,7 +46,7 @@ export function FullTextSources({ work, locale }: { work: FullTextRecord & { doi
       </> : !loading && <p className="mt-2 text-[13px]" style={{ color: 'var(--muted)' }}>{t.none}</p>}
       {!!results?.some(r => r.status === 'unavailable') && <div className="mt-2 flex flex-wrap items-center gap-2 text-[13px]" style={{ color: 'var(--muted)' }}>
         <p role="status">{locale === 'en' ? 'Some sources could not be reached: ' : '部分来源暂时无法访问：'}{results.filter(r => r.status === 'unavailable').map(r => r.provider).join(', ')}</p>
-        <button type="button" className="btn btn-sm" onClick={() => setRetry(n => n + 1)}>{locale === 'en' ? 'Retry unavailable sources' : '重试不可用来源'}</button>
+        <button type="button" disabled={loading} className="btn btn-sm" onClick={() => setRetry(n => n + 1)}>{locale === 'en' ? 'Retry unavailable sources' : '重试不可用来源'}</button>
       </div>}
     </section>
   )
