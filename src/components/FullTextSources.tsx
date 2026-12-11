@@ -12,14 +12,15 @@ const words = {
 
 export function FullTextSources({ work, locale }: { work: FullTextRecord & { doi?: string | null }; locale: Locale }) {
   const doi = normalizeLookupDoi(work.doi)
-  const [lookup, setLookup] = useState<{ doi: string; results: ProviderResult[] } | null>(null)
+  const [retry, setRetry] = useState(0)
+  const [lookup, setLookup] = useState<{ doi: string; retry: number; results: ProviderResult[] } | null>(null)
   useEffect(() => {
     if (!doi) return
     let active = true
-    discoverFullText(doi).then(results => { if (active) setLookup({ doi, results }) })
+    discoverFullText(doi, retry > 0).then(results => { if (active) setLookup({ doi, retry, results }) })
     return () => { active = false }
-  }, [doi])
-  const results = lookup?.doi === doi ? lookup?.results : undefined
+  }, [doi, retry])
+  const results = lookup?.doi === doi && lookup?.retry === retry ? lookup?.results : undefined
   const loading = !!doi && !results
   const links = mergeFullTextLinks(resolveFullText(work), ...(results ?? []).map(r => r.links))
   const t = words[locale]
@@ -27,7 +28,7 @@ export function FullTextSources({ work, locale }: { work: FullTextRecord & { doi
   return (
     <section className="mt-6 panel p-4" aria-labelledby="full-text-sources">
       <h2 id="full-text-sources" className="font-medium">{t.title}</h2>
-      {loading && <p role="status" className="mt-2 text-[13px]" style={{ color: 'var(--muted)' }}>{locale === 'en' ? 'Searching Unpaywall and Europe PMC…' : '正在检索 Unpaywall 和 Europe PMC…'}</p>}
+      {loading && <p role="status" className="mt-2 text-[13px]" style={{ color: 'var(--muted)' }}>{locale === 'en' ? 'Searching additional open-access sources…' : '正在检索其他开放获取来源…'}</p>}
       {links.length ? <>
         <ul className="mt-3 space-y-3">
           {links.map(link => (
@@ -43,7 +44,10 @@ export function FullTextSources({ work, locale }: { work: FullTextRecord & { doi
         </ul>
         <p className="mt-3 text-[13px]" style={{ color: 'var(--muted)' }}>{t.note}</p>
       </> : !loading && <p className="mt-2 text-[13px]" style={{ color: 'var(--muted)' }}>{t.none}</p>}
-      {!!results?.some(r => r.status === 'unavailable') && <p role="status" className="mt-2 text-[13px]" style={{ color: 'var(--muted)' }}>{locale === 'en' ? 'Some sources could not be reached: ' : '部分来源暂时无法访问：'}{results.filter(r => r.status === 'unavailable').map(r => r.provider).join(', ')}</p>}
+      {!!results?.some(r => r.status === 'unavailable') && <div className="mt-2 flex flex-wrap items-center gap-2 text-[13px]" style={{ color: 'var(--muted)' }}>
+        <p role="status">{locale === 'en' ? 'Some sources could not be reached: ' : '部分来源暂时无法访问：'}{results.filter(r => r.status === 'unavailable').map(r => r.provider).join(', ')}</p>
+        <button type="button" className="btn btn-sm" onClick={() => setRetry(n => n + 1)}>{locale === 'en' ? 'Retry unavailable sources' : '重试不可用来源'}</button>
+      </div>}
     </section>
   )
 }
