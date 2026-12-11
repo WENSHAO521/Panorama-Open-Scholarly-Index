@@ -76,3 +76,9 @@ test('OpenAIRE requires matching DOI and per-instance open access, not product-l
     { url: 'https://example.org/open', format: 'landing', source: 'OpenAIRE', license: 'cc-by', version: null },
   ])
 })
+
+test('ranks published version before accepted, submitted and unknown', () => {
+  const link = (id: string, version: string | null, format: 'pdf' | 'landing') => ({ url: 'https://example.org/' + id, source: 'test', license: null, version, format })
+  const links = mergeFullTextLinks([link('unknown', null, 'pdf'), link('accepted', 'acceptedVersion', 'pdf'), link('published', 'publishedVersion', 'landing'), link('submitted', 'submittedVersion', 'pdf')])
+  assert.deepEqual(links.map(l => l.version), ['publishedVersion', 'acceptedVersion', 'submittedVersion', null])
+})
