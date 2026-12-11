@@ -1,0 +1,79 @@
+// Run against a commit-specific Cloudflare preview, not the mutable branch alias.
+// Chrome's real renderer loads the actual Next.js page and external metadata.
+import { spawn } from 'node:child_process'
+import { mkdtemp, readFile, rm } from 'node:fs/promises'
+import { tmpdir } from 'node:os'
+import { join } from 'node:path'
+import { setTimeout as delay } from 'node:timers/promises'
+
+const preview = new URL(process.argv[2] ?? 'https://invalid.example')
+if (!/^https:\/\/[a-f0-9]{8}\.panorama-open-scholarly-index\.pages\.dev$/.test(preview.origin) ||
+    preview.href !== preview.origin + '/') throw new Error('Supply an exact commit-specific Cloudflare preview origin.')
+const profile = await mkdtemp(join(tmpdir(), 'posi-preview-'))
+let chrome, socket
+const report = []
+try {
+  chrome = spawn(process.env.CHROME_BIN || 'google-chrome', ['--headless', '--disable-dev-shm-usage',
+    '--no-first-run', '--no-default-browser-check', '--remote-debugging-port=0', '--user-data-dir=' + profile, 'about:blank'], { stdio: 'ignore' })
+  chrome.on('error', error => console.error(error.message))
+  let port
+  for (let i = 0; i < 50 && !port; i++) {
+    try { port = Number((await readFile(join(profile, 'DevToolsActivePort'), 'utf8')).split('\n')[0]) } catch {}
+    if (!port) await delay(200)
+  }
+  if (!port) throw new Error('Chrome debugging port unavailable')
+  const tabs = await (await fetch('http://127.0.0.1:' + port + '/json/list', { signal: AbortSignal.timeout(5000) })).json()
+  const tab = tabs.find(t => t.type === 'page')
+  if (!tab) throw new Error('Chrome page unavailable')
+  socket = new WebSocket(tab.webSocketDebuggerUrl)
+  await new Promise((resolve, reject) => { socket.addEventListener('open', resolve, { once: true }); socket.addEventListener('error', reject, { once: true }) })
+  let sequence = 0
+  const pending = new Map()
+  socket.addEventListener('message', event => {
+    const msg = JSON.parse(event.data)
+    const item = pending.get(msg.id)
+    if (!item) return
+    pending.delete(msg.id)
+    clearTimeout(item.timer)
+    if (msg.error) item.reject(new Error(msg.error.message))
+    else item.resolve(msg.result)
+  })
+  const call = (method, params = {}) => new Promise((resolve, reject) => {
+    const id = ++sequence
+    const timer = setTimeout(() => { pending.delete(id); reject(new Error(method + ' timed out')) }, 10000)
+    pending.set(id, { resolve, reject, timer })
+    socket.send(JSON.stringify({ id, method, params }))
+  })
+  await call('Page.enable')
+  for (const item of [
+    { route: '/work/', locale: 'en', width: 1280, height: 900, title: 'Full-text sources' },
+    { route: '/zh/work/', locale: 'zh-Hans', width: 390, height: 844, title: '全文来源' },
+  ]) {
+    await call('Emulation.setDeviceMetricsOverride', { width: item.width, height: item.height, deviceScaleFactor: 1, mobile: item.width < 500 })
+    const page = new URL(item.route, preview)
+    page.searchParams.set('id', '10.63802/hn.v2.2026.308')
+    const nav = await call('Page.navigate', { url: page.href })
+    if (nav.errorText) throw new Error(nav.errorText)
+    let result = null
+    for (let i = 0; i < 90; i++) {
+      const response = await call('Runtime.evaluate', { expression: "(() => {const h=document.getElementById('full-text-sources');const s=h?.closest('section');if(!s)return null;return {title:h.textContent,links:[...s.querySelectorAll('ul a')].map(a=>({url:a.href,label:a.getAttribute('aria-label'),target:a.target,rel:a.rel})),width:innerWidth,sectionWidth:s.clientWidth,scrollWidth:s.scrollWidth,loading:!!s.querySelector('p[role=status]')&&/Searching additional|正在检索其他/.test(s.textContent),sourceStatus:!!s.querySelector('details'),url:location.href}})()", returnByValue: true })
+      result = response.result?.value ?? null
+      if (result?.title === item.title && result.links.length && result.sourceStatus && !result.loading && new URL(result.url).pathname === item.route) break
+      await delay(500)
+    }
+    const ok = result?.title === item.title && result.links.length > 0 && result.sourceStatus && !result.loading &&
+      new URL(result.url).pathname === item.route && result.scrollWidth <= result.sectionWidth + 2 &&
+      result.links.every(l => l.url.startsWith('https://') && l.target === '_blank' && l.rel.includes('noopener') && l.label)
+    report.push({ locale: item.locale, width: item.width, ok: !!ok, result })
+  }
+  console.log(JSON.stringify({ preview: preview.origin, report }, null, 2))
+  if (report.some(r => !r.ok)) process.exitCode = 1
+} finally {
+  socket?.close()
+  if (chrome && chrome.exitCode === null && chrome.signalCode === null) {
+    chrome.kill('SIGTERM')
+    await delay(1000)
+    if (chrome.exitCode === null && chrome.signalCode === null) chrome.kill('SIGKILL')
+  }
+  await rm(profile, { recursive: true, force: true, maxRetries: 3 }).catch(() => {})
+}
