@@ -1,0 +1,33 @@
+import { test } from 'node:test'
+import assert from 'node:assert/strict'
+import { resolveFullText, safeFullTextUrl } from './resolver.ts'
+
+test('uses best open-access PDF and landing page with version and licence', () => {
+  const links = resolveFullText({
+    best_oa_location: {
+      is_oa: true, pdf_url: 'https://example.org/paper.pdf',
+      landing_page_url: 'https://example.org/paper', license: 'cc-by', version: 'acceptedVersion',
+      source: { display_name: 'Repository' },
+    },
+    open_access: { is_oa: true, oa_url: 'https://example.org/paper.pdf' },
+  })
+  assert.equal(links.length, 2)
+  assert.deepEqual(links[0], { url: 'https://example.org/paper.pdf', format: 'pdf', source: 'Repository', license: 'cc-by', version: 'acceptedVersion' })
+})
+
+test('never promotes an unconfirmed primary PDF or closed access URL', () => {
+  assert.deepEqual(resolveFullText({
+    primary_location: { pdf_url: 'https://example.org/paywall.pdf' },
+    open_access: { is_oa: false, oa_url: 'https://example.org/paywall.pdf' },
+  }), [])
+})
+
+test('keeps registry provenance for reported OA and handles missing metadata', () => {
+  assert.equal(resolveFullText({ registry: 'Zenodo', open_access: { is_oa: true, oa_url: 'https://zenodo.org/records/1' } })[0].source, 'Zenodo')
+  assert.deepEqual(resolveFullText({}), [])
+})
+
+test('rejects unsafe URL schemes, credentials and whitespace', () => {
+  for (const value of ['javascript:alert(1)', 'data:text/html,x', 'http://example.org', 'https://u:p@example.org', '//example.org', 'https://example.org/a b']) assert.equal(safeFullTextUrl(value), null)
+  assert.equal(safeFullTextUrl('https://example.org/a.pdf'), 'https://example.org/a.pdf')
+})
