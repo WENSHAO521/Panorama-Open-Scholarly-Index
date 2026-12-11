@@ -1,6 +1,6 @@
 import { test } from 'node:test'
 import assert from 'node:assert/strict'
-import { normalizeLookupDoi, parseUnpaywall, parseEuropePmc, parseHal, mergeFullTextLinks, discoverFullText } from './providers.ts'
+import { normalizeLookupDoi, parseUnpaywall, parseEuropePmc, parseHal, parseOpenAire, mergeFullTextLinks, discoverFullText } from './providers.ts'
 import { resolveFullText } from './resolver.ts'
 
 const doi = '10.1234/test'
@@ -51,16 +51,28 @@ test('parallel discovery handles failure separately and coalesces requests', asy
   })
   const [a, b] = await Promise.all([discoverFullText('10.1234/mock'), discoverFullText('10.1234/mock')])
   assert.deepEqual(a, b)
-  assert.deepEqual(a.map(r => r.status), ['unavailable', 'found', 'unavailable'])
-  assert.equal(fetchMock.mock.callCount(), 3)
+  const urls = fetchMock.mock.calls.map(call => new URL(String(call.arguments[0])))
+  assert.equal(urls.find(u => u.hostname === 'api.hal.science')?.searchParams.get('q'), 'doiId_s:"10.1234/mock"')
+  assert.equal(urls.find(u => u.hostname === 'api.openaire.eu')?.searchParams.get('pid'), '10.1234/mock')
+  assert.deepEqual(a.map(r => r.status), ['unavailable', 'unavailable', 'found', 'unavailable'])
+  assert.equal(fetchMock.mock.callCount(), 4)
   await discoverFullText('10.1234/mock')
-  assert.equal(fetchMock.mock.callCount(), 3)
+  assert.equal(fetchMock.mock.callCount(), 4)
   await discoverFullText('10.1234/mock', true)
-  assert.equal(fetchMock.mock.callCount(), 5)
+  assert.equal(fetchMock.mock.callCount(), 7)
 })
 
 test('HAL accepts only exact DOI matches with an explicit open deposited file', () => {
   const record = { doiId_s: doi, openAccess_bool: true, submitType_s: 'file', halId_s: 'hal-01234567', fileMain_s: 'https://hal.science/hal-01234567/document' }
   const links = parseHal({ response: { docs: [record, { ...record, openAccess_bool: false }, { ...record, doiId_s: '10.1234/other' }, { ...record, halId_s: '../other' }, { ...record, fileMain_s: null }, { ...record, submitType_s: 'notice' }] } }, doi)
   assert.deepEqual(links, [{ url: 'https://hal.science/hal-01234567', format: 'landing', source: 'HAL', license: null, version: null }])
+})
+
+test('OpenAIRE requires matching DOI and per-instance open access, not product-level claims', () => {
+  const open = { accessRight: { code: 'c_abf2' }, urls: ['https://example.org/open'], license: 'cc-by' }
+  const closed = { accessRight: { code: 'c_16ec' }, urls: ['https://example.org/closed'] }
+  const product = { pids: [{ scheme: 'doi', value: doi }], instances: [open, closed, { urls: ['https://example.org/unknown'] }] }
+  assert.deepEqual(parseOpenAire({ results: [product, { ...product, pids: [{ scheme: 'doi', value: '10.1234/other' }] }] }, doi), [
+    { url: 'https://example.org/open', format: 'landing', source: 'OpenAIRE', license: 'cc-by', version: null },
+  ])
 })
