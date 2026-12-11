@@ -1,6 +1,6 @@
 import { test } from 'node:test'
 import assert from 'node:assert/strict'
-import { biomedicalLookupId, discoverBiomedicalFullText, retryAfterMs, arxivNativeLink, normalizeLookupDoi, parseUnpaywall, parseEuropePmc, parseHal, parseOpenAire, parseDoaj, mergeFullTextLinks, discoverFullText } from './providers.ts'
+import { parsePsgPublisher, biomedicalLookupId, discoverBiomedicalFullText, retryAfterMs, arxivNativeLink, normalizeLookupDoi, parseUnpaywall, parseEuropePmc, parseHal, parseOpenAire, parseDoaj, mergeFullTextLinks, discoverFullText } from './providers.ts'
 import { resolveFullText } from './resolver.ts'
 
 const doi = '10.1234/test'
@@ -152,4 +152,33 @@ test('DOI-less biomedical lookup calls only Europe PMC and validates before fetc
   const url = new URL(String(mock.mock.calls[0].arguments[0]))
   assert.equal(url.hostname, 'www.ebi.ac.uk')
   assert.equal(url.searchParams.get('query'), 'EXT_ID:9876 AND SRC:MED')
+})
+
+test('PSG publisher lookup uses exact DOI, official article location and effective VoR licence', () => {
+  const doi = '10.63802/hn.v2.2026.308'
+  const url = 'https://journals.panorama-sg.com/healthnexus/article/view/308'
+  const now = 100000
+  const license = { 'content-version': 'vor', start: { timestamp: 1000 }, URL: 'https://creativecommons.org/licenses/by/4.0/' }
+  const work = { DOI: doi.toUpperCase(), type: 'journal-article', resource: { primary: { URL: url } }, license: [license] }
+  assert.deepEqual(parsePsgPublisher({ message: work }, doi, now), [
+    { url, format: 'landing', source: 'PSG Journals (Crossref)', license: 'cc-by-4.0', version: 'publishedVersion' },
+  ])
+  for (const message of [
+    { ...work, DOI: '10.63802/other' },
+    { ...work, resource: { primary: { URL: 'https://journals.panorama-sg.com.evil.example/article/view/308' } } },
+    { ...work, license: [{ ...license, 'content-version': 'tdm' }] },
+    { ...work, license: [{ ...license, start: { timestamp: now + 1 } }] },
+    { ...work, license: [] },
+    { ...work, license: [license, { ...license, URL: 'https://creativecommons.org/licenses/by-nc/4.0/' }] },
+  ]) assert.deepEqual(parsePsgPublisher({ message }, doi, now), [])
+})
+
+test('PSG provider is queried only for the designated DOI prefix', async t => {
+  const mock = t.mock.method(globalThis, 'fetch', async (_url: string) => new Response(null, { status: 404 }))
+  await discoverFullText('10.1234/non-psg-test')
+  assert.equal(mock.mock.calls.filter(call => String(call.arguments[0]).includes('api.crossref.org')).length, 0)
+  await discoverFullText('10.63802/psg-scope-test')
+  const calls = mock.mock.calls.filter(call => String(call.arguments[0]).includes('api.crossref.org'))
+  assert.equal(calls.length, 1)
+  assert.equal(new URL(String(calls[0].arguments[0])).pathname, '/works/10.63802/psg-scope-test')
 })
