@@ -1,3 +1,7 @@
+'use client'
+
+import { useEffect, useState } from 'react'
+import { discoverFullText, mergeFullTextLinks, normalizeLookupDoi, type ProviderResult } from '@/lib/fulltext/providers'
 import type { Locale } from '@/i18n/config'
 import { resolveFullText, type FullTextRecord } from '@/lib/fulltext/resolver'
 
@@ -6,13 +10,24 @@ const words = {
   'zh-Hans': { title: '全文来源', pdf: '打开 PDF', read: '阅读全文', none: '现有元数据中未找到开放全文链接，请访问出版商网站或通过图书馆获取。', note: '获取状态由元数据来源报告，尚未经过独立验证。', version: '版本', license: '许可协议', versions: { publishedVersion: '正式出版版', acceptedVersion: '作者接受稿', submittedVersion: '投稿稿' } },
 } satisfies Record<Locale, { title: string; pdf: string; read: string; none: string; note: string; version: string; license: string; versions: Record<string, string> }>
 
-export function FullTextSources({ work, locale }: { work: FullTextRecord; locale: Locale }) {
-  const links = resolveFullText(work)
+export function FullTextSources({ work, locale }: { work: FullTextRecord & { doi?: string | null }; locale: Locale }) {
+  const doi = normalizeLookupDoi(work.doi)
+  const [lookup, setLookup] = useState<{ doi: string; results: ProviderResult[] } | null>(null)
+  useEffect(() => {
+    if (!doi) return
+    let active = true
+    discoverFullText(doi).then(results => { if (active) setLookup({ doi, results }) })
+    return () => { active = false }
+  }, [doi])
+  const results = lookup?.doi === doi ? lookup?.results : undefined
+  const loading = !!doi && !results
+  const links = mergeFullTextLinks(resolveFullText(work), ...(results ?? []).map(r => r.links))
   const t = words[locale]
   const versions: Record<string, string> = t.versions
   return (
     <section className="mt-6 panel p-4" aria-labelledby="full-text-sources">
       <h2 id="full-text-sources" className="font-medium">{t.title}</h2>
+      {loading && <p role="status" className="mt-2 text-[13px]" style={{ color: 'var(--muted)' }}>{locale === 'en' ? 'Searching Unpaywall and Europe PMC…' : '正在检索 Unpaywall 和 Europe PMC…'}</p>}
       {links.length ? <>
         <ul className="mt-3 space-y-3">
           {links.map(link => (
@@ -27,7 +42,8 @@ export function FullTextSources({ work, locale }: { work: FullTextRecord; locale
           ))}
         </ul>
         <p className="mt-3 text-[13px]" style={{ color: 'var(--muted)' }}>{t.note}</p>
-      </> : <p className="mt-2 text-[13px]" style={{ color: 'var(--muted)' }}>{t.none}</p>}
+      </> : !loading && <p className="mt-2 text-[13px]" style={{ color: 'var(--muted)' }}>{t.none}</p>}
+      {!!results?.some(r => r.status === 'unavailable') && <p role="status" className="mt-2 text-[13px]" style={{ color: 'var(--muted)' }}>{locale === 'en' ? 'Some sources could not be reached: ' : '部分来源暂时无法访问：'}{results.filter(r => r.status === 'unavailable').map(r => r.provider).join(', ')}</p>}
     </section>
   )
 }
