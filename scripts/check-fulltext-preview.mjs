@@ -29,8 +29,25 @@ try {
   await new Promise((resolve, reject) => { socket.addEventListener('open', resolve, { once: true }); socket.addEventListener('error', reject, { once: true }) })
   let sequence = 0
   const pending = new Map()
+  const failures = []
+  const requests = new Map()
+  const addFailure = entry => { if (failures.length < 40) failures.push(entry) }
   socket.addEventListener('message', event => {
     const msg = JSON.parse(event.data)
+    if (msg.method === 'Network.requestWillBeSent') {
+      const p = msg.params
+      if (['Document', 'XHR', 'Fetch', 'Script'].includes(p.type)) requests.set(p.requestId, { url: p.request.url, type: p.type })
+    }
+    if (msg.method === 'Network.responseReceived' && msg.params.response.status >= 400) {
+      const p = msg.params
+      addFailure({ type: p.type, status: p.response.status, url: p.response.url })
+    }
+    if (msg.method === 'Network.loadingFailed' && requests.has(msg.params.requestId)) {
+      addFailure({ ...requests.get(msg.params.requestId), error: msg.params.errorText })
+    }
+    if (msg.method === 'Runtime.exceptionThrown') {
+      addFailure({ type: 'exception', text: msg.params.exceptionDetails.exception?.description?.slice(0, 600) ?? msg.params.exceptionDetails.text })
+    }
     const item = pending.get(msg.id)
     if (!item) return
     pending.delete(msg.id)
@@ -45,6 +62,8 @@ try {
     socket.send(JSON.stringify({ id, method, params }))
   })
   await call('Page.enable')
+  await call('Network.enable')
+  await call('Runtime.enable')
   for (const item of [
     { route: '/work/', locale: 'en', width: 1280, height: 900, title: 'Full-text sources' },
     { route: '/zh/work/', locale: 'zh-Hans', width: 390, height: 844, title: '全文来源' },
@@ -52,6 +71,8 @@ try {
     await call('Emulation.setDeviceMetricsOverride', { width: item.width, height: item.height, deviceScaleFactor: 1, mobile: item.width < 500 })
     const page = new URL(item.route, preview)
     page.searchParams.set('id', '10.63802/hn.v2.2026.308')
+    failures.length = 0
+    requests.clear()
     const nav = await call('Page.navigate', { url: page.href })
     if (nav.errorText) throw new Error(nav.errorText)
     let result = null
@@ -64,7 +85,8 @@ try {
     const ok = result?.title === item.title && result.links.length > 0 && result.sourceStatus && !result.loading &&
       new URL(result.url).pathname === item.route && result.scrollWidth <= result.sectionWidth + 2 &&
       result.links.every(l => l.url.startsWith('https://') && l.target === '_blank' && l.rel.includes('noopener') && l.label)
-    report.push({ locale: item.locale, width: item.width, ok: !!ok, result })
+    const pageState = await call('Runtime.evaluate', { expression: "({url:location.href,title:document.title,readyState:document.readyState,headings:[...document.querySelectorAll('h1,h2')].slice(0,8).map(h=>h.textContent),body:document.body?.innerText.slice(0,1200)})", returnByValue: true })
+    report.push({ locale: item.locale, width: item.width, ok: !!ok, result, page: pageState.result?.value ?? null, failures: [...failures] })
   }
   console.log(JSON.stringify({ preview: preview.origin, report }, null, 2))
   if (report.some(r => !r.ok)) process.exitCode = 1
