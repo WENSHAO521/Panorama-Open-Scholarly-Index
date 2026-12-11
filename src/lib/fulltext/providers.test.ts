@@ -89,3 +89,14 @@ test('DOAJ returns only declared fulltext URLs for the exact DOI', () => {
     { url: 'https://example.org/article', format: 'landing', source: 'DOAJ', license: null, version: null },
   ])
 })
+
+test('conflicting licence and version claims remain unresolved even after additional reports', () => {
+  const first = { url: 'https://example.org/conflict', format: 'landing' as const, source: 'A', license: 'cc-by', version: 'publishedVersion' }
+  const second = { ...first, source: 'B', license: 'cc-by-nc', version: 'acceptedVersion' }
+  const third = { ...first, source: 'C' }
+  const [link] = mergeFullTextLinks([first], [second], [third])
+  assert.deepEqual(link.sources, ['A', 'B', 'C'])
+  assert.deepEqual(link.conflicts, ['license', 'version'])
+  assert.equal(link.license, null)
+  assert.equal(link.version, null)
+})
