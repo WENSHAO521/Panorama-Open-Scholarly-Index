@@ -52,6 +52,7 @@ try {
     const sources = item.doi ? await discoverFullText(item.doi) : await discoverBiomedicalFullText(item.biomedical)
     const found = sources.some(source => source.status === 'found')
     if (item.expected && !found) failed = true
+    if (item.label === 'PLOS OA article' && !sources.some(s => s.provider === 'DOAJ' && s.status === 'found')) failed = true
     if (item.label === 'PSG article' && !sources.some(s => s.provider === 'PSG Journals (Crossref)' && s.status === 'found')) failed = true
     results.push({ fixture, sources: sources.map(({ provider, status, links }) => ({ provider, status, links: links.length })) })
   }
