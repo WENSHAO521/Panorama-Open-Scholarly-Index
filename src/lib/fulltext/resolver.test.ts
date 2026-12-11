@@ -58,3 +58,12 @@ test('reject local destinations, IP literals and nonstandard HTTPS ports', () =>
   for (const url of ['https://localhost/a', 'https://127.0.0.1/a', 'https://2130706433/a', 'https://[::1]/a', 'https://192.168.0.1/a', 'https://host.local/a', 'https://host.internal/a', 'https://example.org:8443/a']) assert.equal(safeFullTextUrl(url), null)
   assert.equal(safeFullTextUrl('https://journals.panorama-sg.com/article/view/1'), 'https://journals.panorama-sg.com/article/view/1')
 })
+
+test('PSG canonical article paths deduplicate legacy index.php routes', () => {
+  const legacy = 'https://journals.panorama-sg.com/index.php/HealthNexus/article/view/308'
+  const canonical = 'https://journals.panorama-sg.com/HealthNexus/article/view/308'
+  assert.equal(safeFullTextUrl(legacy), canonical)
+  assert.equal(safeFullTextUrl(legacy + '?lang=en'), legacy + '?lang=en')
+  assert.equal(safeFullTextUrl('https://other.example/index.php/HealthNexus/article/view/308'), 'https://other.example/index.php/HealthNexus/article/view/308')
+  assert.equal(resolveFullText({ locations: [{ is_oa: true, landing_page_url: legacy }, { is_oa: true, landing_page_url: canonical }] }).length, 1)
+})
