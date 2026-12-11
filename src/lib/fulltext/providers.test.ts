@@ -229,7 +229,7 @@ test('PSG actual Crossref deposit with unspecified licence does not assert publi
   const license = { URL: 'https://creativecommons.org/licenses/by/4.0', 'content-version': 'unspecified', start: { timestamp: 1776556800000 } }
   const work = { DOI: doi, type: 'journal-article', resource: { primary: { URL: url } }, license: [license] }
   assert.deepEqual(parsePsgPublisher({ message: work }, doi, 1800000000000), [
-    { url, format: 'landing', source: 'PSG Journals (Crossref)', license: 'cc-by-4.0', version: null },
+    { url: 'https://journals.panorama-sg.com/HealthNexus/article/view/308', format: 'landing', source: 'PSG Journals (Crossref)', license: 'cc-by-4.0', version: null },
   ])
   assert.deepEqual(parsePsgPublisher({ message: { ...work, license: [license, { ...license, URL: 'https://example.org/restricted' }] } }, doi, 1800000000000), [])
 })
