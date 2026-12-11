@@ -12,4 +12,4 @@ Replace the pilot with a publisher-controlled export of published OA records fro
 
 Public evidence:
 - https://journals.panorama-sg.com/HealthNexus/article/view/308
-- https://journals.panorama-sg.com/HealthNexus/article/download/308/196
+- https://journals.panorama-sg.com/HealthNexus/article/download/308/196/1521
