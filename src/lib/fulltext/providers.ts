@@ -147,5 +147,11 @@ export function mergeFullTextLinks(...groups: FullTextLink[][]): FullTextLink[] 
     if (!previous) unique.set(link.url, link)
     else unique.set(link.url, { ...previous, format: previous.format === 'pdf' || link.format === 'pdf' ? 'pdf' : 'landing', license: previous.license ?? link.license, version: previous.version ?? link.version })
   }
-  return [...unique.values()]
+  return [...unique.values()].sort((a, b) => preference(b) - preference(a))
+}
+
+/** Prefer known publication versions, then explicit PDF links and licence metadata. */
+function preference(link: FullTextLink): number {
+  const version = link.version === 'publishedVersion' ? 3 : link.version === 'acceptedVersion' ? 2 : link.version === 'submittedVersion' ? 1 : 0
+  return version * 10 + (link.format === 'pdf' ? 2 : 0) + (link.license ? 1 : 0)
 }
