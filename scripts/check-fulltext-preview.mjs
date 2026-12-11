@@ -7,8 +7,9 @@ import { join } from 'node:path'
 import { setTimeout as delay } from 'node:timers/promises'
 
 const preview = new URL(process.argv[2] ?? 'https://invalid.example')
-if (!/^https:\/\/[a-f0-9]{8}\.panorama-open-scholarly-index\.pages\.dev$/.test(preview.origin) ||
-    preview.href !== preview.origin + '/') throw new Error('Supply an exact commit-specific Cloudflare preview origin.')
+const deployed = /^https:\/\/[a-f0-9]{8}\.panorama-open-scholarly-index\.pages\.dev$/.test(preview.origin)
+const local = preview.protocol === 'http:' && preview.hostname === '127.0.0.1' && !!preview.port
+if ((!deployed && !local) || preview.href !== preview.origin + '/') throw new Error('Supply an exact Cloudflare preview origin or an isolated loopback export origin.')
 const profile = await mkdtemp(join(tmpdir(), 'posi-preview-'))
 let chrome, socket
 const report = []
@@ -36,11 +37,11 @@ try {
     const msg = JSON.parse(event.data)
     if (msg.method === 'Network.requestWillBeSent') {
       const p = msg.params
-      if (['Document', 'XHR', 'Fetch', 'Script'].includes(p.type)) requests.set(p.requestId, { url: p.request.url, type: p.type })
+      if (['Document', 'XHR', 'Fetch', 'Script'].includes(p.type)) requests.set(p.requestId, { url: p.request.url.split('?')[0], type: p.type })
     }
     if (msg.method === 'Network.responseReceived' && msg.params.response.status >= 400) {
       const p = msg.params
-      addFailure({ type: p.type, status: p.response.status, url: p.response.url })
+      addFailure({ type: p.type, status: p.response.status, url: p.response.url.split('?')[0] })
     }
     if (msg.method === 'Network.loadingFailed' && requests.has(msg.params.requestId)) {
       addFailure({ ...requests.get(msg.params.requestId), error: msg.params.errorText })
@@ -79,16 +80,18 @@ try {
     for (let i = 0; i < 90; i++) {
       const response = await call('Runtime.evaluate', { expression: "(() => {const h=document.getElementById('full-text-sources');const s=h?.closest('section');if(!s)return null;return {title:h.textContent,links:[...s.querySelectorAll('ul a')].map(a=>({url:a.href,label:a.getAttribute('aria-label'),target:a.target,rel:a.rel})),width:innerWidth,sectionWidth:s.clientWidth,scrollWidth:s.scrollWidth,loading:!!s.querySelector('p[role=status]')&&/Searching additional|正在检索其他/.test(s.textContent),sourceStatus:!!s.querySelector('details'),url:location.href}})()", returnByValue: true })
       result = response.result?.value ?? null
-      if (result?.title === item.title && result.links.length && result.sourceStatus && !result.loading && new URL(result.url).pathname === item.route) break
+      const origin = await call('Runtime.evaluate', { expression: 'location.origin', returnByValue: true })
+      if (String(origin.result?.value).endsWith('.cloudflareaccess.com')) break
+      if (result?.title === item.title && result.links.length && result.sourceStatus && !result.loading && new URL(result.url).origin === preview.origin && new URL(result.url).pathname === item.route) break
       await delay(500)
     }
     const ok = result?.title === item.title && result.links.length > 0 && result.sourceStatus && !result.loading &&
       new URL(result.url).pathname === item.route && result.scrollWidth <= result.sectionWidth + 2 &&
       result.links.every(l => l.url.startsWith('https://') && l.target === '_blank' && l.rel.includes('noopener') && l.label)
-    const pageState = await call('Runtime.evaluate', { expression: "({url:location.href,title:document.title,readyState:document.readyState,headings:[...document.querySelectorAll('h1,h2')].slice(0,8).map(h=>h.textContent),body:document.body?.innerText.slice(0,1200)})", returnByValue: true })
+    const pageState = await call('Runtime.evaluate', { expression: "({url:location.origin+location.pathname,title:document.title,readyState:document.readyState,headings:[...document.querySelectorAll('h1,h2')].slice(0,8).map(h=>h.textContent),body:document.body?.innerText.slice(0,1200)})", returnByValue: true })
     report.push({ locale: item.locale, width: item.width, ok: !!ok, result, page: pageState.result?.value ?? null, failures: [...failures] })
   }
-  console.log(JSON.stringify({ preview: preview.origin, report }, null, 2))
+  console.log(JSON.stringify({ mode: local ? 'local-static-export' : 'deployed-preview', preview: preview.origin, report }, null, 2))
   if (report.some(r => !r.ok)) process.exitCode = 1
 } finally {
   socket?.close()
