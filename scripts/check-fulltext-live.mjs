@@ -87,7 +87,7 @@ try {
 const destinationChecks = []
 for (const [label, url, pdf] of [
   ['PLOS printable PDF', 'https://journals.plos.org/plosone/article/file?id=10.1371/journal.pone.0000001&type=printable', true],
-  ['DOAJ legacy Europe PMC destination', 'https://europepmc.org/articles/PMC1762328?pdf=render', true],
+  ['DOAJ canonical PMC landing page', 'https://pmc.ncbi.nlm.nih.gov/articles/PMC1762328/', false],
   ['PSG article landing page', 'https://journals.panorama-sg.com/index.php/HealthNexus/article/view/308', false],
 ]) {
   const row = { label, status: null, contentType: null, result: 'unavailable' }
@@ -96,7 +96,15 @@ for (const [label, url, pdf] of [
     const response = await originalFetch(url, { method: pdf ? 'GET' : 'HEAD', headers: pdf ? { Range: 'bytes=0-4' } : {}, redirect: 'manual', credentials: 'omit', signal: AbortSignal.timeout(12000) })
     row.status = response.status
     row.contentType = response.headers.get('content-type')
-    if (response.status >= 300 && response.status < 400) row.result = 'redirect-not-followed'
+    if (response.status >= 300 && response.status < 400) {
+      row.result = 'redirect-not-followed'
+      const location = response.headers.get('location')
+      if (location) {
+        const target = new URL(location, url)
+        row.redirectOrigin = target.origin
+        row.redirectPath = target.pathname
+      }
+    }
     else if (!response.ok) row.result = 'http-error'
     else if (!pdf) row.result = 'landing-reachable'
     else if (response.body) {
