@@ -28,6 +28,30 @@ export interface FullTextLink {
   conflicts?: ('license' | 'version')[]
 }
 
+/** Canonicalise recognised spellings without inferring a missing CC version. */
+export function normalizeFullTextLicense(value: string | null | undefined): string | null {
+  const raw = value?.trim()
+  if (!raw || /^(unknown|unspecified|n\/a)$/i.test(raw)) return null
+  const lower = raw.toLowerCase()
+  const cc = /^(?:https?:\/\/(?:www\.)?creativecommons\.org\/licenses\/)(by(?:-nc|-nd|-sa|-nc-sa|-nc-nd)?)\/(\d\.\d)\/?(?:deed(?:\.[a-z-]+)?|legalcode(?:\.[a-z-]+)?)?\/?$/.exec(lower)
+  if (cc) return 'cc-' + cc[1] + '-' + cc[2]
+  if (/^https?:\/\/(?:www\.)?creativecommons\.org\/publicdomain\/zero\/1\.0\/?(?:deed(?:\.[a-z-]+)?|legalcode(?:\.[a-z-]+)?)?\/?$/.test(lower)) return 'cc0-1.0'
+  const short = lower.replace(/\s+/g, '-')
+  if (/^cc-(?:by|by-nc|by-nd|by-sa|by-nc-sa|by-nc-nd)(?:-\d\.\d)?$/.test(short)) return short
+  if (/^cc-?0(?:-1\.0)?$/.test(short)) return 'cc0' + (short.endsWith('1.0') ? '-1.0' : '')
+  return raw
+}
+
+export function normalizeFullTextVersion(value: string | null | undefined): string | null {
+  const raw = value?.trim()
+  if (!raw || /^(unknown|unspecified|n\/a)$/i.test(raw)) return null
+  const key = raw.toLowerCase().replace(/[\s_-]+/g, '')
+  if (['publishedversion', 'versionofrecord', 'vor'].includes(key)) return 'publishedVersion'
+  if (['acceptedversion', 'acceptedmanuscript', 'authoracceptedmanuscript', 'aam'].includes(key)) return 'acceptedVersion'
+  if (['submittedversion', 'submittedmanuscript'].includes(key)) return 'submittedVersion'
+  return raw
+}
+
 export function safeFullTextUrl(value?: string | null): string | null {
   if (!value || /\s/.test(value) || [...value].some(c => c.charCodeAt(0) < 32 || c.charCodeAt(0) === 127)) return null
   try {
@@ -45,7 +69,7 @@ export function resolveFullText(record: FullTextRecord): FullTextLink[] {
     if (!url) return
     const next: FullTextLink = {
       url, format, source: location?.source?.display_name || provider,
-      license: location?.license ?? null, version: location?.version ?? null,
+      license: normalizeFullTextLicense(location?.license), version: normalizeFullTextVersion(location?.version),
     }
     const previous = links.get(url)
     links.set(url, previous ? combineFullTextLink(previous, next) : next)
@@ -64,17 +88,30 @@ export function resolveFullText(record: FullTextRecord): FullTextLink[] {
 
 /** Preserve provenance and avoid claiming a disputed licence or version. */
 export function combineFullTextLink(a: FullTextLink, b: FullTextLink): FullTextLink {
+  a = { ...a, license: normalizeFullTextLicense(a.license), version: normalizeFullTextVersion(a.version) }
+  b = { ...b, license: normalizeFullTextLicense(b.license), version: normalizeFullTextVersion(b.version) }
   const sources = [...new Set([...(a.sources ?? [a.source]), ...(b.sources ?? [b.source])])]
   const conflicts = new Set(a.conflicts ?? [])
   for (const field of ['license', 'version'] as const) {
-    if (b.conflicts?.includes(field) || (a[field] && b[field] && a[field] !== b[field])) conflicts.add(field)
+    if (b.conflicts?.includes(field) || (a[field] && b[field] && a[field] !== b[field] && !(field === 'license' && compatibleLicense(a[field], b[field])))) conflicts.add(field)
   }
   return {
     ...a,
     format: a.format === 'pdf' || b.format === 'pdf' ? 'pdf' : 'landing',
-    license: conflicts.has('license') ? null : a.license ?? b.license,
+    license: conflicts.has('license') ? null : preferredLicense(a.license, b.license),
     version: conflicts.has('version') ? null : a.version ?? b.version,
     ...(sources.length > 1 ? { sources } : {}),
     ...(conflicts.size ? { conflicts: [...conflicts] } : {}),
   }
+}
+
+function compatibleLicense(a: string, b: string): boolean {
+  // Unversioned CC labels are less specific, not a different licence family.
+  const family = /^(cc-(?:by|by-nc|by-nd|by-sa|by-nc-sa|by-nc-nd)|cc0)$/
+  return (family.test(a) && b.replace(/-\d\.\d$/, '') === a) || (family.test(b) && a.replace(/-\d\.\d$/, '') === b)
+}
+
+function preferredLicense(a: string | null, b: string | null): string | null {
+  if (a && b && compatibleLicense(a, b)) return a.length > b.length ? a : b
+  return a ?? b
 }
