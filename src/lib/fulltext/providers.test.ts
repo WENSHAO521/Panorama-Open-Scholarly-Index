@@ -52,6 +52,7 @@ test('parallel discovery handles failure separately and coalesces requests', asy
   const [a, b] = await Promise.all([discoverFullText('10.1234/mock'), discoverFullText('10.1234/mock')])
   assert.deepEqual(a, b)
   const urls = fetchMock.mock.calls.map(call => new URL(String(call.arguments[0])))
+  assert.equal(decodeURIComponent(urls.find(u => u.hostname === 'doaj.org')?.pathname ?? ''), '/api/v4/search/articles/bibjson.identifier.id:"10.1234/mock"')
   assert.equal(urls.find(u => u.hostname === 'api.hal.science')?.searchParams.get('q'), 'doiId_s:"10.1234/mock"')
   assert.equal(urls.find(u => u.hostname === 'api.openaire.eu')?.searchParams.get('pid'), '10.1234/mock')
   assert.deepEqual(a.map(r => r.status), ['unavailable', 'unavailable', 'unavailable', 'found', 'unavailable'])
