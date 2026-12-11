@@ -1,6 +1,6 @@
 import { test } from 'node:test'
 import assert from 'node:assert/strict'
-import { normalizeLookupDoi, parseUnpaywall, parseEuropePmc, mergeFullTextLinks, discoverFullText } from './providers.ts'
+import { normalizeLookupDoi, parseUnpaywall, parseEuropePmc, parseHal, mergeFullTextLinks, discoverFullText } from './providers.ts'
 import { resolveFullText } from './resolver.ts'
 
 const doi = '10.1234/test'
@@ -51,8 +51,16 @@ test('parallel discovery handles failure separately and coalesces requests', asy
   })
   const [a, b] = await Promise.all([discoverFullText('10.1234/mock'), discoverFullText('10.1234/mock')])
   assert.deepEqual(a, b)
-  assert.deepEqual(a.map(r => r.status), ['found', 'unavailable'])
-  assert.equal(fetchMock.mock.callCount(), 2)
+  assert.deepEqual(a.map(r => r.status), ['unavailable', 'found', 'unavailable'])
+  assert.equal(fetchMock.mock.callCount(), 3)
   await discoverFullText('10.1234/mock')
-  assert.equal(fetchMock.mock.callCount(), 2)
+  assert.equal(fetchMock.mock.callCount(), 3)
+  await discoverFullText('10.1234/mock', true)
+  assert.equal(fetchMock.mock.callCount(), 5)
+})
+
+test('HAL accepts only exact DOI matches with an explicit open deposited file', () => {
+  const record = { doiId_s: doi, openAccess_bool: true, submitType_s: 'file', halId_s: 'hal-01234567', fileMain_s: 'https://hal.science/hal-01234567/document' }
+  const links = parseHal({ response: { docs: [record, { ...record, openAccess_bool: false }, { ...record, doiId_s: '10.1234/other' }, { ...record, halId_s: '../other' }, { ...record, fileMain_s: null }, { ...record, submitType_s: 'notice' }] } }, doi)
+  assert.deepEqual(links, [{ url: 'https://hal.science/hal-01234567', format: 'landing', source: 'HAL', license: null, version: null }])
 })
