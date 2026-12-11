@@ -1,7 +1,7 @@
 'use client'
 
 import { useEffect, useState } from 'react'
-import { arxivNativeLink, discoverFullText, mergeFullTextLinks, normalizeLookupDoi, type ProviderResult } from '@/lib/fulltext/providers'
+import { arxivNativeLink, biomedicalLookupId, discoverBiomedicalFullText, discoverFullText, mergeFullTextLinks, normalizeLookupDoi, type ProviderResult, type PublicationIds } from '@/lib/fulltext/providers'
 import type { Locale } from '@/i18n/config'
 import { resolveFullText, type FullTextRecord } from '@/lib/fulltext/resolver'
 
@@ -10,18 +10,21 @@ const words = {
   'zh-Hans': { title: '全文来源', pdf: '打开 PDF', read: '阅读全文', none: '现有元数据中未找到开放全文链接，请访问出版商网站或通过图书馆获取。', note: '获取状态由元数据来源报告，尚未经过独立验证。', version: '版本', license: '许可协议', versions: { publishedVersion: '正式出版版', acceptedVersion: '作者接受稿', submittedVersion: '投稿稿' } },
 } satisfies Record<Locale, { title: string; pdf: string; read: string; none: string; note: string; version: string; license: string; versions: Record<string, string> }>
 
-export function FullTextSources({ work, locale }: { work: FullTextRecord & { doi?: string | null }; locale: Locale }) {
+export function FullTextSources({ work, locale }: { work: FullTextRecord & { doi?: string | null; ids?: PublicationIds | null }; locale: Locale }) {
   const doi = normalizeLookupDoi(work.doi)
+  const biomedical = doi ? null : biomedicalLookupId(work.ids)
+  const key = doi ?? biomedical
   const [retry, setRetry] = useState(0)
-  const [lookup, setLookup] = useState<{ doi: string; retry: number; results: ProviderResult[] } | null>(null)
+  const [lookup, setLookup] = useState<{ key: string; retry: number; results: ProviderResult[] } | null>(null)
   useEffect(() => {
-    if (!doi) return
+    if (!key) return
     let active = true
-    discoverFullText(doi, retry > 0).then(results => { if (active) setLookup({ doi, retry, results }) })
+    const request = doi ? discoverFullText(doi, retry > 0) : discoverBiomedicalFullText(biomedical, retry > 0)
+    request.then(results => { if (active) setLookup({ key, retry, results }) })
     return () => { active = false }
-  }, [doi, retry])
-  const results = lookup?.doi === doi ? lookup?.results : undefined
-  const loading = !!doi && (!results || lookup?.retry !== retry)
+  }, [key, doi, biomedical, retry])
+  const results = lookup?.key === key ? lookup?.results : undefined
+  const loading = !!key && (!results || lookup?.retry !== retry)
   const arxiv = arxivNativeLink(doi)[0]
   const links = mergeFullTextLinks(resolveFullText(work), ...(results ?? []).map(r => r.links))
   const t = words[locale]
