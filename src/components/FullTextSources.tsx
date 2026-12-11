@@ -15,16 +15,23 @@ export function FullTextSources({ work, locale }: { work: FullTextRecord & { doi
   const biomedical = doi ? null : biomedicalLookupId(work.ids)
   const key = doi ?? biomedical
   const [retry, setRetry] = useState(0)
-  const [lookup, setLookup] = useState<{ key: string; retry: number; results: ProviderResult[] } | null>(null)
+  const [lookup, setLookup] = useState<{ key: string; retry: number; results: ProviderResult[]; complete: boolean } | null>(null)
   useEffect(() => {
     if (!key) return
     let active = true
-    const request = doi ? discoverFullText(doi, retry > 0) : discoverBiomedicalFullText(biomedical, retry > 0)
-    request.then(results => { if (active) setLookup({ key, retry, results }) })
+    const publish = (result: ProviderResult) => {
+      if (!active) return
+      setLookup(previous => {
+        const existing = previous?.key === key ? previous.results : []
+        return { key, retry, complete: false, results: [...existing.filter(r => r.provider !== result.provider), result] }
+      })
+    }
+    const request = doi ? discoverFullText(doi, retry > 0, publish) : discoverBiomedicalFullText(biomedical, retry > 0)
+    request.then(results => { if (active) setLookup({ key, retry, results, complete: true }) })
     return () => { active = false }
   }, [key, doi, biomedical, retry])
   const results = lookup?.key === key ? lookup?.results : undefined
-  const loading = !!key && (!results || lookup?.retry !== retry)
+  const loading = !!key && (!results || lookup?.retry !== retry || !lookup?.complete)
   const arxiv = arxivNativeLink(doi)[0]
   const links = mergeFullTextLinks(resolveFullText(work), ...(results ?? []).map(r => r.links))
   const t = words[locale]
