@@ -102,15 +102,15 @@ export function parseOpenAire(payload: unknown, doi: string): FullTextLink[] {
   return resolveFullText({ registry: 'OpenAIRE', locations })
 }
 
-/** Upgrade only the known legacy Europe PMC article URL form found in DOAJ.
- * Other HTTP destinations remain excluded; no arbitrary redirect or network probe.
+/** Convert the exact legacy Europe PMC article URL into its canonical PMC
+ * article page. The identifier is supplied by DOAJ; no title matching or PDF
+ * availability claim is made. Arbitrary HTTP destinations remain excluded.
  */
 function doajFullTextUrl(value: unknown): string | null {
   const raw = str(value)
   if (!raw) return null
-  if (/^http:\/\/europepmc\.org\/articles\/PMC[1-9]\d*(?:\?pdf=render)?\/?$/i.test(raw)) {
-    return safeFullTextUrl('https://' + raw.slice(7))
-  }
+  const legacy = /^https?:\/\/europepmc\.org\/articles\/(PMC[1-9]\d*)\/?(?:\?pdf=render)?$/i.exec(raw)
+  if (legacy) return 'https://pmc.ncbi.nlm.nih.gov/articles/' + legacy[1].toUpperCase() + '/'
   return safeFullTextUrl(raw)
 }
 
