@@ -30,12 +30,26 @@ export function parseUnpaywall(payload: unknown, doi: string): FullTextLink[] {
   return resolveFullText({ registry: 'Unpaywall', locations })
 }
 
+export interface PublicationIds {
+  pmid?: string | null
+  pmcid?: string | null
+}
+
+export function biomedicalLookupId(ids?: PublicationIds | null): string | null {
+  const pmc = ids?.pmcid?.trim().replace(/^https?:\/\/(?:www\.ncbi\.nlm\.nih\.gov\/pmc|pmc\.ncbi\.nlm\.nih\.gov)\/articles\//i, '').replace(/\/$/, '').toUpperCase()
+  if (pmc && /^PMC[1-9]\d{0,11}$/.test(pmc)) return 'pmcid:' + pmc
+  const pmid = ids?.pmid?.trim().replace(/^https?:\/\/pubmed\.ncbi\.nlm\.nih\.gov\//i, '').replace(/\/$/, '')
+  if (pmid && /^[1-9]\d{0,11}$/.test(pmid)) return 'pmid:' + pmid
+  return null
+}
+
 export function parseEuropePmc(payload: unknown, doi: string): FullTextLink[] {
   const results = arr(obj(obj(payload).resultList).result)
   const locations: FullTextLocation[] = []
   for (const value of results) {
     const r = obj(value)
-    if (normalizeLookupDoi(str(r.doi)) !== doi || r.isOpenAccess !== 'Y') continue
+    const matches = doi.startsWith('pmcid:') ? str(r.pmcid)?.toUpperCase() === doi.slice(6) : doi.startsWith('pmid:') ? r.source === 'MED' && str(r.id) === doi.slice(5) : normalizeLookupDoi(str(r.doi)) === doi
+    if (!matches || r.isOpenAccess !== 'Y') continue
     const pmcid = str(r.pmcid)
     if (pmcid && /^PMC\d+$/.test(pmcid)) locations.push({
       is_oa: true, landing_page_url: 'https://pmc.ncbi.nlm.nih.gov/articles/' + pmcid + '/',
@@ -168,6 +182,20 @@ async function lookup(provider: Provider, doi: string): Promise<ProviderResult> 
   })()
   inFlight.set(key, promise)
   try { return await promise } finally { inFlight.delete(key) }
+}
+
+export async function discoverBiomedicalFullText(id: string | null, retryUnavailable = false): Promise<ProviderResult[]> {
+  if (!id || !/^(?:pmcid:PMC[1-9]\d{0,11}|pmid:[1-9]\d{0,11})$/.test(id)) return []
+  const provider: Provider = {
+    id: 'Europe PMC',
+    url: key => 'https://www.ebi.ac.uk/europepmc/webservices/rest/search?' + new URLSearchParams({
+      query: key.startsWith('pmcid:') ? 'PMCID:' + key.slice(6) : 'EXT_ID:' + key.slice(5) + ' AND SRC:MED',
+      format: 'json', resultType: 'core', pageSize: '10',
+    }),
+    parse: parseEuropePmc,
+  }
+  if (retryUnavailable && cache.get(provider.id + ':' + id)?.result.status === 'unavailable') cache.delete(provider.id + ':' + id)
+  return [await lookup(provider, id)]
 }
 
 export async function discoverFullText(doi: string | null | undefined, retryUnavailable = false): Promise<ProviderResult[]> {
