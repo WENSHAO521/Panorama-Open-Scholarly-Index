@@ -1,0 +1,105 @@
+import { resolveFullText, type FullTextLink, type FullTextLocation } from './resolver.ts'
+
+type ObjectValue = Record<string, unknown>
+const obj = (v: unknown): ObjectValue => v && typeof v === 'object' && !Array.isArray(v) ? v as ObjectValue : {}
+const arr = (v: unknown): unknown[] => Array.isArray(v) ? v : []
+const str = (v: unknown): string | null => typeof v === 'string' && v.trim() ? v : null
+
+export function normalizeLookupDoi(value: string | null | undefined): string | null {
+  const doi = value?.trim().replace(/^https?:\/\/(?:dx\.)?doi\.org\//i, '').toLowerCase()
+  return doi && /^10\.\d{4,}\/[\x21-\x7e]+$/.test(doi) && doi.length <= 512 ? doi : null
+}
+
+export function parseUnpaywall(payload: unknown, doi: string): FullTextLink[] {
+  const data = obj(payload)
+  if (normalizeLookupDoi(str(data.doi)) !== doi || data.is_oa !== true) return []
+  const locations: FullTextLocation[] = [data.best_oa_location, ...arr(data.oa_locations)].map(v => {
+    const l = obj(v)
+    return { is_oa: true, pdf_url: str(l.url_for_pdf), landing_page_url: str(l.url_for_landing_page) ?? str(l.url), license: str(l.license), version: str(l.version) }
+  })
+  return resolveFullText({ registry: 'Unpaywall', locations })
+}
+
+export function parseEuropePmc(payload: unknown, doi: string): FullTextLink[] {
+  const results = arr(obj(obj(payload).resultList).result)
+  const locations: FullTextLocation[] = []
+  for (const value of results) {
+    const r = obj(value)
+    if (normalizeLookupDoi(str(r.doi)) !== doi || r.isOpenAccess !== 'Y') continue
+    const pmcid = str(r.pmcid)
+    if (pmcid && /^PMC\d+$/.test(pmcid)) locations.push({
+      is_oa: true, landing_page_url: 'https://pmc.ncbi.nlm.nih.gov/articles/' + pmcid + '/',
+      license: str(r.license), source: { display_name: 'PubMed Central' },
+    })
+    for (const value of arr(obj(r.fullTextUrlList).fullTextUrl)) {
+      const l = obj(value)
+      if (l.availabilityCode !== 'OA') continue
+      const style = str(l.documentStyle)?.toLowerCase()
+      if (style !== 'pdf' && style !== 'html') continue
+      locations.push({ is_oa: true, pdf_url: style === 'pdf' ? str(l.url) : null, landing_page_url: style === 'html' ? str(l.url) : null, license: str(r.license), source: { display_name: 'Europe PMC' } })
+    }
+  }
+  return resolveFullText({ registry: 'Europe PMC', locations })
+}
+
+interface Provider {
+  id: string
+  url: (doi: string) => string
+  parse: (payload: unknown, doi: string) => FullTextLink[]
+}
+const providers: readonly Provider[] = [
+  { id: 'Unpaywall', url: doi => 'https://api.unpaywall.org/v2/' + doi.split('/').map(encodeURIComponent).join('/') + '?email=posi%40panorama-sg.com', parse: parseUnpaywall },
+  { id: 'Europe PMC', url: doi => 'https://www.ebi.ac.uk/europepmc/webservices/rest/search?' + new URLSearchParams({ query: 'DOI:"' + doi.replace(/["\\]/g, '\\$&') + '"', format: 'json', resultType: 'core', pageSize: '20' }), parse: parseEuropePmc },
+]
+
+export interface ProviderResult {
+  provider: string
+  status: 'found' | 'no-match' | 'unavailable'
+  links: FullTextLink[]
+}
+const cache = new Map<string, { expires: number; result: ProviderResult }>()
+const inFlight = new Map<string, Promise<ProviderResult>>()
+const TTL = 10 * 60_000
+
+async function lookup(provider: Provider, doi: string): Promise<ProviderResult> {
+  const key = provider.id + ':' + doi
+  const cached = cache.get(key)
+  if (cached && cached.expires > Date.now()) return cached.result
+  const pending = inFlight.get(key)
+  if (pending) return pending
+  const promise = (async (): Promise<ProviderResult> => {
+    const controller = new AbortController()
+    const timer = setTimeout(() => controller.abort(), 8000)
+    let result: ProviderResult
+    try {
+      const response = await fetch(provider.url(doi), { signal: controller.signal, credentials: 'omit', referrerPolicy: 'no-referrer' })
+      if (response.status === 404) result = { provider: provider.id, status: 'no-match', links: [] }
+      else if (!response.ok) result = { provider: provider.id, status: 'unavailable', links: [] }
+      else {
+        const links = provider.parse(await response.json(), doi)
+        result = { provider: provider.id, status: links.length ? 'found' : 'no-match', links }
+      }
+    } catch { result = { provider: provider.id, status: 'unavailable', links: [] } }
+    finally { clearTimeout(timer) }
+    if (cache.size >= 200) cache.delete(cache.keys().next().value!)
+    cache.set(key, { expires: Date.now() + (result.status === 'unavailable' ? 30_000 : TTL), result })
+    return result
+  })()
+  inFlight.set(key, promise)
+  try { return await promise } finally { inFlight.delete(key) }
+}
+
+export async function discoverFullText(doi: string | null | undefined): Promise<ProviderResult[]> {
+  const normalized = normalizeLookupDoi(doi)
+  return normalized ? Promise.all(providers.map(provider => lookup(provider, normalized))) : []
+}
+
+export function mergeFullTextLinks(...groups: FullTextLink[][]): FullTextLink[] {
+  const unique = new Map<string, FullTextLink>()
+  for (const link of groups.flat()) {
+    const previous = unique.get(link.url)
+    if (!previous) unique.set(link.url, link)
+    else unique.set(link.url, { ...previous, format: previous.format === 'pdf' || link.format === 'pdf' ? 'pdf' : 'landing', license: previous.license ?? link.license, version: previous.version ?? link.version })
+  }
+  return [...unique.values()]
+}
