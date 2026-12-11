@@ -1,6 +1,6 @@
 import test from 'node:test'
 import assert from 'node:assert/strict'
-import { parsePublisherManifest, discoverPublisherManifest } from './publisher-manifest.ts'
+import { parsePublisherManifest, discoverPublisherManifest, validPublisherReviewDate } from './publisher-manifest.ts'
 
 const record = {
   doi: '10.63802/hn.v2.2026.308',
@@ -46,4 +46,12 @@ test('pilot loader only queries same-origin manifest for PSG DOI', async t => {
 test('invalid manifest envelope is unavailable rather than a negative hit', async t => {
   t.mock.method(globalThis, 'fetch', async () => new Response(JSON.stringify({ records: [] }), { status: 200 }))
   assert.equal((await discoverPublisherManifest(record.doi)).status, 'unavailable')
+})
+
+test('review dates are UTC calendar days and reject impossible or future dates', () => {
+  const now = Date.parse('2026-12-11T22:49:28Z')
+  assert.equal(validPublisherReviewDate('2026-12-11', now), true)
+  assert.equal(validPublisherReviewDate('2026-12-12', now), false)
+  assert.equal(validPublisherReviewDate('2026-02-30', now), false)
+  assert.equal(validPublisherReviewDate('2026-12-11T00:00:00Z', now), false)
 })
