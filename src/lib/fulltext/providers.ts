@@ -102,6 +102,18 @@ export function parseOpenAire(payload: unknown, doi: string): FullTextLink[] {
   return resolveFullText({ registry: 'OpenAIRE', locations })
 }
 
+/** Upgrade only the known legacy Europe PMC article URL form found in DOAJ.
+ * Other HTTP destinations remain excluded; no arbitrary redirect or network probe.
+ */
+function doajFullTextUrl(value: unknown): string | null {
+  const raw = str(value)
+  if (!raw) return null
+  if (/^http:\/\/europepmc\.org\/articles\/PMC[1-9]\d*(?:\?pdf=render)?\/?$/i.test(raw)) {
+    return safeFullTextUrl('https://' + raw.slice(7))
+  }
+  return safeFullTextUrl(raw)
+}
+
 /** DOAJ only supplies full-text URLs for its exact DOI-matched article records. */
 export function parseDoaj(payload: unknown, doi: string): FullTextLink[] {
   const locations: FullTextLocation[] = []
@@ -112,7 +124,7 @@ export function parseDoaj(payload: unknown, doi: string): FullTextLink[] {
     for (const value of arr(article.link)) {
       const link = obj(value)
       if (str(link.type)?.toLowerCase() !== 'fulltext') continue
-      locations.push({ is_oa: true, landing_page_url: str(link.url), source: { display_name: 'DOAJ' } })
+      locations.push({ is_oa: true, landing_page_url: doajFullTextUrl(link.url), source: { display_name: 'DOAJ' } })
     }
   }
   return resolveFullText({ registry: 'DOAJ', locations })
