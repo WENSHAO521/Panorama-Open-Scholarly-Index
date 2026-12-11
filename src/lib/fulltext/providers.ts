@@ -145,6 +145,7 @@ interface Provider {
   parse: (payload: unknown, doi: string) => FullTextLink[]
   valid: (payload: unknown) => boolean
   notFoundMeansNoMatch?: boolean
+  timeoutMs?: number
 }
 const psgProvider: Provider = { id: 'PSG Journals (Crossref)', url: doi => 'https://api.crossref.org/works/' + doi.split('/').map(encodeURIComponent).join('/') + '?mailto=posi%40panorama-sg.com', parse: parsePsgPublisher, valid: p => typeof obj(obj(p).message).DOI === 'string', notFoundMeansNoMatch: true }
 
@@ -153,7 +154,7 @@ const providers: readonly Provider[] = [
   { id: 'OpenAIRE', url: doi => 'https://api.openaire.eu/graph/v3/research-products?' + new URLSearchParams({ pid: doi, type: 'publication', pageSize: '10' }), parse: parseOpenAire, valid: p => Array.isArray(obj(p).results) },
   { id: 'HAL', url: doi => 'https://api.hal.science/search/?' + new URLSearchParams({ q: 'doiId_s:"' + doi.replace(/["\\]/g, c => '\\' + c) + '"', fq: 'submitType_s:file', fl: 'doiId_s,openAccess_bool,submitType_s,halId_s,fileMain_s', wt: 'json', rows: '20' }), parse: parseHal, valid: p => Array.isArray(obj(obj(p).response).docs) },
   { id: 'Unpaywall', url: doi => 'https://api.unpaywall.org/v2/' + doi.split('/').map(encodeURIComponent).join('/') + '?email=posi%40panorama-sg.com', parse: parseUnpaywall, valid: p => typeof obj(p).doi === 'string' && typeof obj(p).is_oa === 'boolean', notFoundMeansNoMatch: true },
-  { id: 'Europe PMC', url: doi => 'https://www.ebi.ac.uk/europepmc/webservices/rest/search?' + new URLSearchParams({ query: 'DOI:"' + doi.replace(/["\\]/g, '\\$&') + '"', format: 'json', resultType: 'core', pageSize: '20' }), parse: parseEuropePmc, valid: p => Array.isArray(obj(obj(p).resultList).result) || obj(obj(p).resultList).result === undefined && obj(p).hitCount === 0 },
+  { id: 'Europe PMC', timeoutMs: 15000, url: doi => 'https://www.ebi.ac.uk/europepmc/webservices/rest/search?' + new URLSearchParams({ query: 'DOI:"' + doi.replace(/["\\]/g, '\\$&') + '"', format: 'json', resultType: 'core', pageSize: '20' }), parse: parseEuropePmc, valid: p => Array.isArray(obj(obj(p).resultList).result) || obj(obj(p).resultList).result === undefined && obj(p).hitCount === 0 },
 ]
 
 export interface ProviderResult {
@@ -181,7 +182,7 @@ async function lookup(provider: Provider, doi: string): Promise<ProviderResult> 
   if (pending) return pending
   const promise = (async (): Promise<ProviderResult> => {
     const controller = new AbortController()
-    const timer = setTimeout(() => controller.abort(), 8000)
+    const timer = setTimeout(() => controller.abort(), provider.timeoutMs ?? 8000)
     let result: ProviderResult
     try {
       const response = await fetch(provider.url(doi), { signal: controller.signal, credentials: 'omit', referrerPolicy: 'no-referrer' })
@@ -217,6 +218,7 @@ export async function discoverBiomedicalFullText(id: string | null, retryUnavail
   if (!id || !/^(?:pmcid:PMC[1-9]\d{0,11}|pmid:[1-9]\d{0,11})$/.test(id)) return []
   const provider: Provider = {
     id: 'Europe PMC',
+    timeoutMs: 15000,
     url: key => 'https://www.ebi.ac.uk/europepmc/webservices/rest/search?' + new URLSearchParams({
       query: key.startsWith('pmcid:') ? 'PMCID:' + key.slice(6) : 'EXT_ID:' + key.slice(5) + ' AND SRC:MED',
       format: 'json', resultType: 'core', pageSize: '10',
@@ -228,7 +230,7 @@ export async function discoverBiomedicalFullText(id: string | null, retryUnavail
   return [await lookup(provider, id)]
 }
 
-export async function discoverFullText(doi: string | null | undefined, retryUnavailable = false): Promise<ProviderResult[]> {
+export async function discoverFullText(doi: string | null | undefined, retryUnavailable = false, onResult?: (result: ProviderResult) => void): Promise<ProviderResult[]> {
   const normalized = normalizeLookupDoi(doi)
   if (!normalized) return []
   const selected = normalized.startsWith('10.63802/') ? [psgProvider, ...providers] : providers
@@ -236,7 +238,11 @@ export async function discoverFullText(doi: string | null | undefined, retryUnav
     const key = provider.id + ':' + normalized
     if (cache.get(key)?.result.status === 'unavailable') cache.delete(key)
   }
-  return Promise.all(selected.map(provider => lookup(provider, normalized)))
+  return Promise.all(selected.map(async provider => {
+    const result = await lookup(provider, normalized)
+    onResult?.(result)
+    return result
+  }))
 }
 
 export function mergeFullTextLinks(...groups: FullTextLink[][]): FullTextLink[] {
