@@ -6,6 +6,7 @@ on:
     paths:
       - 'src/lib/fulltext/**'
       - 'scripts/check-fulltext-live.mjs'
+      - 'scripts/check-fulltext-browser.mjs'
       - '.github/workflows/fulltext-live.yml'
 
 permissions:
@@ -26,3 +27,15 @@ jobs:
           node-version: '24'
       - name: Live provider diagnostics (advisory)
         run: node scripts/check-fulltext-live.mjs
+  browser:
+    runs-on: ubuntu-latest
+    timeout-minutes: 4
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-node@v7
+        with:
+          node-version: '24'
+      - name: Check installed Chrome
+        run: google-chrome --version
+      - name: Browser CORS and discovery diagnostics
+        run: node scripts/check-fulltext-browser.mjs
