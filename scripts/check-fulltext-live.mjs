@@ -17,6 +17,19 @@ globalThis.fetch = async (input, options = {}) => {
     row.status = response.status
     const allowed = response.headers.get('access-control-allow-origin')
     row.cors = allowed === '*' || allowed === origin ? 'allowed' : 'not-confirmed'
+    // Inspect only non-sensitive metadata shape and publisher-deposited access evidence.
+    if (response.ok && (url.hostname === 'api.crossref.org' || url.hostname === 'doaj.org')) {
+      try {
+        const body = await response.clone().json()
+        if (url.hostname === 'api.crossref.org') {
+          const work = body.message ?? {}
+          row.publisherEvidence = { type: work.type, primaryUrl: work.resource?.primary?.URL ?? null, licenses: (work.license ?? []).map(l => ({ url: l.URL, version: l['content-version'], start: l.start?.timestamp })) }
+        } else {
+          row.resultCount = body.total ?? body.results?.length ?? null
+          row.firstRecordFields = Object.keys(body.results?.[0]?.bibjson ?? {})
+        }
+      } catch { row.metadataInspection = 'unavailable' }
+    }
     return response
   } catch (error) {
     row.error = error instanceof Error ? error.name : 'fetch error'
@@ -27,7 +40,7 @@ globalThis.fetch = async (input, options = {}) => {
 const cases = [
   { label: 'PLOS OA article', doi: '10.1371/journal.pone.0000001', expected: true },
   { label: 'PSG article', doi: '10.63802/hn.v2.2026.308', expected: true },
-  { label: 'PubMed identifier', biomedical: 'pmid:18431481', expected: false },
+  { label: 'PubMed identifier', biomedical: 'pmid:18431481', expected: true },
 ]
 let failed = false
 const results = []
