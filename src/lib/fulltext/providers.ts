@@ -125,11 +125,19 @@ export interface ProviderResult {
 const cache = new Map<string, { expires: number; result: ProviderResult }>()
 const inFlight = new Map<string, Promise<ProviderResult>>()
 const TTL = 10 * 60_000
+const blockedUntil = new Map<string, number>()
+
+export function retryAfterMs(value: string | null, now = Date.now()): number {
+  if (value && /^\d+$/.test(value.trim())) return Math.max(1000, Number(value) * 1000)
+  const date = value ? Date.parse(value) : NaN
+  return Number.isFinite(date) ? Math.max(1000, date - now) : 60_000
+}
 
 async function lookup(provider: Provider, doi: string): Promise<ProviderResult> {
   const key = provider.id + ':' + doi
   const cached = cache.get(key)
   if (cached && cached.expires > Date.now()) return cached.result
+  if ((blockedUntil.get(provider.id) ?? 0) > Date.now()) return { provider: provider.id, status: 'unavailable', links: [] }
   const pending = inFlight.get(key)
   if (pending) return pending
   const promise = (async (): Promise<ProviderResult> => {
@@ -139,7 +147,12 @@ async function lookup(provider: Provider, doi: string): Promise<ProviderResult> 
     try {
       const response = await fetch(provider.url(doi), { signal: controller.signal, credentials: 'omit', referrerPolicy: 'no-referrer' })
       if (response.status === 404) result = { provider: provider.id, status: 'no-match', links: [] }
-      else if (!response.ok) result = { provider: provider.id, status: 'unavailable', links: [] }
+      else if (!response.ok) {
+        if (response.status === 429 || (response.status === 503 && response.headers.has('Retry-After'))) {
+          blockedUntil.set(provider.id, Date.now() + retryAfterMs(response.headers.get('Retry-After')))
+        }
+        result = { provider: provider.id, status: 'unavailable', links: [] }
+      }
       else {
         const links = provider.parse(await response.json(), doi)
         result = { provider: provider.id, status: links.length ? 'found' : 'no-match', links }
