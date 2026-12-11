@@ -7,7 +7,7 @@ const str = (v: unknown): string | null => typeof v === 'string' && v.trim() ? v
 
 export function normalizeLookupDoi(value: string | null | undefined): string | null {
   const doi = value?.trim().replace(/^https?:\/\/(?:dx\.)?doi\.org\//i, '').toLowerCase()
-  return doi && /^10\.\d{4,}\/[\x21-\x7e]+$/.test(doi) && doi.length <= 512 ? doi : null
+  return doi && /^10\.\d{4,}\/[\x21-\x7e]+$/.test(doi) && doi.length <= 512 && !doi.split('/').some(part => part === '.' || part === '..') ? doi : null
 }
 
 export function parseUnpaywall(payload: unknown, doi: string): FullTextLink[] {
@@ -81,7 +81,10 @@ async function lookup(provider: Provider, doi: string): Promise<ProviderResult> 
       }
     } catch { result = { provider: provider.id, status: 'unavailable', links: [] } }
     finally { clearTimeout(timer) }
-    if (cache.size >= 200) cache.delete(cache.keys().next().value!)
+    if (cache.size >= 200) {
+      const oldest = cache.keys().next().value
+      if (oldest !== undefined) cache.delete(oldest)
+    }
     cache.set(key, { expires: Date.now() + (result.status === 'unavailable' ? 30_000 : TTL), result })
     return result
   })()
