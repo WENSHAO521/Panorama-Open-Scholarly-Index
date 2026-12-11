@@ -13,3 +13,7 @@ Replace the pilot with a publisher-controlled export of published OA records fro
 Public evidence:
 - https://journals.panorama-sg.com/HealthNexus/article/view/308
 - https://journals.panorama-sg.com/HealthNexus/article/download/308/196/1521
+
+## Validated import
+
+Use `node scripts/import-publisher-manifest.mjs export.json` to validate an authorized complete snapshot, or append `public/fulltext/psg-publisher.json` to replace the public manifest atomically after every record passes validation. CI checks the committed manifest. An empty export, duplicate DOI, invalid review date, ambiguous rights or invalid galley URL blocks import; no partial snapshot is published. The importer is not an OJS extractor. The pilot PDF uses the actual three-ID download route linked by the public galley viewer. The public OAI endpoint could not be confirmed in the current environment; no live OAI or REST connection is claimed.
