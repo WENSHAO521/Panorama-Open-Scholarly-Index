@@ -5,7 +5,7 @@ import { parsePublisherManifest, discoverPublisherManifest } from './publisher-m
 const record = {
   doi: '10.63802/hn.v2.2026.308',
   landingUrl: 'https://journals.panorama-sg.com/HealthNexus/article/view/308',
-  pdfUrls: ['https://journals.panorama-sg.com/HealthNexus/article/download/308/196'],
+  pdfUrls: ['https://journals.panorama-sg.com/HealthNexus/article/download/308/196/1521'],
   license: 'https://creativecommons.org/licenses/by/4.0/',
   verifiedAt: '2026-12-12',
 }
@@ -27,8 +27,8 @@ test('manifest rejects untrusted hosts, absent rights, duplicate records and unr
 test('manifest rejects PDFs for another article, journal, host or query-bearing URL', () => {
   const links = parsePublisherManifest(manifest([{ ...record, pdfUrls: [
     'https://journals.panorama-sg.com/HealthNexus/article/download/309/196',
-    'https://journals.panorama-sg.com/other/article/download/308/196',
-    'https://evil.example/HealthNexus/article/download/308/196',
+    'https://journals.panorama-sg.com/other/article/download/308/196/1521',
+    'https://evil.example/HealthNexus/article/download/308/196/1521',
     record.pdfUrls[0] + '?redirect=example.org',
     record.pdfUrls[0],
   ] }]), record.doi)
