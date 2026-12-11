@@ -17,3 +17,7 @@ Public evidence:
 ## Validated import
 
 Use `node scripts/import-publisher-manifest.mjs export.json` to validate an authorized complete snapshot, or append `public/fulltext/psg-publisher.json` to replace the public manifest atomically after every record passes validation. CI checks the committed manifest. An empty export, duplicate DOI, invalid review date, ambiguous rights or invalid galley URL blocks import; no partial snapshot is published. The importer is not an OJS extractor. The pilot PDF uses the actual three-ID download route linked by the public galley viewer. The public OAI endpoint could not be confirmed in the current environment; no live OAI or REST connection is claimed.
+
+## Snapshot lifecycle and review dates
+
+Review dates are real UTC calendar dates (YYYY-MM-DD), not local dates or future timestamps. A replacement cannot overwrite an existing DOI with an earlier review date. The importer reports added, updated, unchanged and removed record counts. Omitted DOI records block replacement unless the operator explicitly passes --allow-removals after publisher review. An intentionally empty replacement requires that same flag and an existing nonempty manifest; validation-only mode accepts an empty valid manifest. This removes first-party links from the next published snapshot; it does not remove links reported independently by other metadata providers or mark an article retracted. A publisher-controlled withdrawal/retraction status feed and actual OJS extraction remain separate tasks.
