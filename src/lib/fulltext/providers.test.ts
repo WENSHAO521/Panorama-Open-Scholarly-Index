@@ -182,3 +182,17 @@ test('PSG provider is queried only for the designated DOI prefix', async t => {
   assert.equal(calls.length, 1)
   assert.equal(new URL(String(calls[0].arguments[0])).pathname, '/works/10.63802/psg-scope-test')
 })
+
+test('successful HTTP responses with unknown provider schemas are not reported as empty searches', async t => {
+  t.mock.method(globalThis, 'fetch', async (_url: string) => new Response(JSON.stringify({ unexpected: true }), { status: 200 }))
+  const results = await discoverFullText('10.1234/schema-drift')
+  assert.equal(results.length, 5)
+  assert.ok(results.every(r => r.status === 'unavailable'))
+})
+
+test('search endpoint 404 means unavailable, unlike direct record lookup 404', async t => {
+  t.mock.method(globalThis, 'fetch', async (_url: string) => new Response(null, { status: 404 }))
+  const results = await discoverFullText('10.63802/endpoint-not-found')
+  assert.equal(results.find(r => r.provider === 'PSG Journals (Crossref)')?.status, 'no-match')
+  for (const provider of ['HAL', 'OpenAIRE', 'DOAJ', 'Europe PMC']) assert.equal(results.find(r => r.provider === provider)?.status, 'unavailable')
+})
