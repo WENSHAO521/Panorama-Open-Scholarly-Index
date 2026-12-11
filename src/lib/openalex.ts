@@ -21,7 +21,7 @@ const MAILTO = 'posi@panorama-sg.com'
 
 const SELECT = [
   'id', 'doi', 'title', 'publication_date', 'publication_year', 'type', 'language',
-  'open_access', 'cited_by_count', 'authorships', 'primary_location', 'biblio',
+  'open_access', 'cited_by_count', 'authorships', 'primary_location', 'best_oa_location', 'biblio',
   'is_retracted', 'abstract_inverted_index', 'referenced_works_count', 'primary_topic', 'keywords',
 ].join(',')
 
@@ -51,7 +51,8 @@ export interface Work {
     author: { id: string; display_name: string; orcid: string | null; given?: string; family?: string }
     institutions: { id: string; display_name: string; country_code: string | null }[]
   }[]
-  primary_location: { source: WorkSource | null; landing_page_url: string | null; pdf_url: string | null; license: string | null } | null
+  primary_location: { source: WorkSource | null; landing_page_url: string | null; pdf_url: string | null; license: string | null; is_oa?: boolean; version?: string | null } | null
+  best_oa_location?: import('./fulltext/resolver').FullTextLocation | null
   biblio: { volume: string | null; issue: string | null; first_page: string | null; last_page: string | null }
   abstract_inverted_index?: Record<string, number[]> | null
   primary_topic?: { display_name: string; field?: { display_name: string } } | null
