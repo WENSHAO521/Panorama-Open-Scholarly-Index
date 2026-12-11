@@ -5,7 +5,8 @@ import { discoverFullText } from './providers.ts'
 
 test('deployed CSP permits every fixed full-text metadata API without wildcard origins', async t => {
   const headers = readFileSync(new URL('../../../public/_headers', import.meta.url), 'utf8')
-  const directive = /connect-src ([^;]+);/.exec(headers)?.[1] ?? ''
+  const policy = headers.split('\n').find(line => /^\s*Content-Security-Policy:/i.test(line)) ?? ''
+  const directive = /\bconnect-src\s+([^;]+);/.exec(policy)?.[1] ?? ''
   const sources = directive.split(/\s+/)
   assert.ok(sources.includes("'self'"))
   assert.ok(!sources.some(s => s === '*' || s === 'https:' || s.includes('*')))
