@@ -56,7 +56,10 @@ export function safeFullTextUrl(value?: string | null): string | null {
   if (!value || /\s/.test(value) || [...value].some(c => c.charCodeAt(0) < 32 || c.charCodeAt(0) === 127)) return null
   try {
     const u = new URL(value)
-    if (u.protocol !== 'https:' || u.username || u.password) return null
+    if (u.protocol !== 'https:' || u.username || u.password || u.port) return null
+    // Browser navigation only: reject literal IP addresses and local/intranet host names.
+    const host = u.hostname.toLowerCase().replace(/\.$/, '')
+    if (!host.includes('.') || /^\d+(?:\.\d+){3}$/.test(host) || host.includes(':') || /(?:^|\.)(?:localhost|local|internal|lan|home|test|invalid|onion)$/.test(host)) return null
     return u.href
   } catch { return null }
 }
