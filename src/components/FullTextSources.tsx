@@ -1,0 +1,33 @@
+import type { Locale } from '@/i18n/config'
+import { resolveFullText, type FullTextRecord } from '@/lib/fulltext/resolver'
+
+const words = {
+  en: { title: 'Full-text sources', pdf: 'Open PDF', read: 'Read full text', none: 'No open full-text link found in the available metadata. Check the publisher or your library.', note: 'Access is reported by metadata providers and has not been independently verified.', version: 'Version', license: 'Licence', versions: { publishedVersion: 'Published version', acceptedVersion: 'Accepted manuscript', submittedVersion: 'Submitted manuscript' } },
+  'zh-Hans': { title: '全文来源', pdf: '打开 PDF', read: '阅读全文', none: '现有元数据中未找到开放全文链接，请访问出版商网站或通过图书馆获取。', note: '获取状态由元数据来源报告，尚未经过独立验证。', version: '版本', license: '许可协议', versions: { publishedVersion: '正式出版版', acceptedVersion: '作者接受稿', submittedVersion: '投稿稿' } },
+} satisfies Record<Locale, { title: string; pdf: string; read: string; none: string; note: string; version: string; license: string; versions: Record<string, string> }>
+
+export function FullTextSources({ work, locale }: { work: FullTextRecord; locale: Locale }) {
+  const links = resolveFullText(work)
+  const t = words[locale]
+  const versions: Record<string, string> = t.versions
+  return (
+    <section className="mt-6 panel p-4" aria-labelledby="full-text-sources">
+      <h2 id="full-text-sources" className="font-medium">{t.title}</h2>
+      {links.length ? <>
+        <ul className="mt-3 space-y-3">
+          {links.map(link => (
+            <li key={link.url} className="flex flex-wrap items-center gap-x-3 gap-y-1">
+              <a href={link.url} target="_blank" rel="noopener noreferrer" className="btn btn-sm">{link.format === 'pdf' ? t.pdf : t.read}</a>
+              <span className="text-[13px] break-words min-w-0" style={{ color: 'var(--muted)' }}>
+                {link.source}
+                {link.version && <> · {t.version}: {versions[link.version] ?? link.version}</>}
+                {link.license && <> · {t.license}: {link.license}</>}
+              </span>
+            </li>
+          ))}
+        </ul>
+        <p className="mt-3 text-[13px]" style={{ color: 'var(--muted)' }}>{t.note}</p>
+      </> : <p className="mt-2 text-[13px]" style={{ color: 'var(--muted)' }}>{t.none}</p>}
+    </section>
+  )
+}
