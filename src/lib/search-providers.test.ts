@@ -2,6 +2,7 @@ import { test } from 'node:test'
 import assert from 'node:assert/strict'
 import { europePmcProvider, europePmcUrl, semanticScholarProvider, semanticScholarUrl, EXTRA_PROVIDERS } from './search-providers.ts'
 import type { WorkQuery } from './openalex.ts'
+import { readFileSync } from 'node:fs'
 
 const qy: WorkQuery = { q: 'open access', page: 2, perPage: 5, sort: 'newest', from: '2020-01-01', to: '2024-12-31', oa: true }
 
@@ -89,4 +90,14 @@ test('abstract words like constructor do not break mapping; S2 exact date filter
   const page = await semanticScholarProvider.search({ q: 'x', page: 1, perPage: 5, sort: 'newest', from: '2026-12-09' }, getJson as never)
   assert.deepEqual(page.results.map(w => w.title), ['New'])
   assert.ok(page.results[0].abstract_inverted_index?.['constructor'])
+})
+
+test('deployed CSP connect-src permits every extra search provider origin', () => {
+  const headers = readFileSync(new URL('../../public/_headers', import.meta.url), 'utf8')
+  const policy = headers.split('\n').find(line => /^\s*Content-Security-Policy:/i.test(line)) ?? ''
+  const sources = (/\bconnect-src\s+([^;]+);/.exec(policy)?.[1] ?? '').split(/\s+/)
+  for (const url of [europePmcUrl(qy), semanticScholarUrl(qy)]) {
+    const origin = new URL(url).origin
+    assert.ok(sources.includes(origin), 'Missing connect-src origin: ' + origin)
+  }
 })
