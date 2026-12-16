@@ -71,9 +71,11 @@ export function WorkItem({ w, expand, posi }: { w: Work; expand: boolean; posi: 
       </div>
 
       <h3 className="mt-1.5 text-[17px] font-medium leading-snug">
-        <Link href={href(`/work/?id=${shortId(w)}`)} className="hover:underline" style={{ color: 'var(--teal)' }}>
-          {w.title || t.untitled}
-        </Link>
+        {/^(europepmc|semanticscholar):/.test(w.id) && w.primary_location?.landing_page_url
+          ? <a href={w.primary_location.landing_page_url} target="_blank" rel="noopener noreferrer" className="hover:underline" style={{ color: 'var(--teal)' }}>{w.title || t.untitled}</a>
+          : <Link href={href(`/work/?id=${shortId(w)}`)} className="hover:underline" style={{ color: 'var(--teal)' }}>
+              {w.title || t.untitled}
+            </Link>}
       </h3>
 
       <p className="mt-1 text-[14px] leading-relaxed" style={{ color: 'var(--ink-2)' }}><Authors w={w} t={t} /></p>
