@@ -198,7 +198,7 @@ export function semanticScholarToWork(m: S2Item): Work {
     })),
     primary_location: {
       source: venue ? { id: issn[0] ?? '', display_name: venue, issn_l: issn[0] ?? null, issn, host_organization_name: null, type: 'journal' } : null,
-      landing_page_url: m.url ?? (doi ? `https://doi.org/${doi}` : null),
+      landing_page_url: m.url ?? (m.paperId ? `https://www.semanticscholar.org/paper/${m.paperId}` : doi ? `https://doi.org/${doi}` : null),
       pdf_url: m.openAccessPdf?.url ?? null,
       license: null,
     },
