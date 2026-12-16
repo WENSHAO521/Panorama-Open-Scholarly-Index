@@ -27,7 +27,7 @@ export interface SearchProvider {
 const inv = (abstract: string | null | undefined): Record<string, number[]> | null => {
   const text = (abstract ?? '').replace(/<[^>]+>/g, ' ').replace(/\s+/g, ' ').trim()
   if (!text) return null
-  const out: Record<string, number[]> = {}
+  const out: Record<string, number[]> = Object.create(null)
   text.split(' ').forEach((w, i) => { if (w) (out[w] ??= []).push(i) })
   return out
 }
@@ -57,16 +57,31 @@ interface EpmcItem {
   fullTextUrlList?: { fullTextUrl?: { url?: string; availabilityCode?: string; documentStyle?: string }[] }
 }
 
+const fullDate = (v: string | undefined, end: boolean) =>
+  !v ? (end ? '2100-12-31' : '1800-01-01') : v.length === 4 ? `${v}-${end ? '12-31' : '01-01'}` : v
+
+/** Exact date-boundary check for providers that only filter by year. */
+const inDateRange = (w: Work, qy: WorkQuery) => {
+  const d = w.publication_date
+  if (!d) return true
+  const lo = qy.from ? fullDate(qy.from, false) : null
+  const hi = qy.to ? fullDate(qy.to, true) : null
+  // Year-only dates can only be checked at year granularity.
+  if (d.length === 4) return (!lo || d >= lo.slice(0, 4)) && (!hi || d <= hi.slice(0, 4))
+  return (!lo || d >= lo) && (!hi || d <= hi)
+}
+
 export function europePmcUrl(qy: WorkQuery): string {
   const parts = [qy.q.trim()]
-  const from = yearOf(qy, 'from'), to = yearOf(qy, 'to')
-  if (from || to) parts.push(`FIRST_PDATE:[${from ?? '1800'}-01-01 TO ${to ?? '2100'}-12-31]`)
+  if (qy.from || qy.to) parts.push(`FIRST_PDATE:[${fullDate(qy.from, false)} TO ${fullDate(qy.to, true)}]`)
   if (qy.oa) parts.push('OPEN_ACCESS:Y')
   if (qy.issn) parts.push(`ISSN:"${qy.issn.replace(/"/g, '')}"`)
+  // Europe PMC paginates by cursorMark, not a numeric page: fetch through
+  // the requested page in one cursor step and slice it out in search().
   const sp = new URLSearchParams({
     query: parts.filter(Boolean).join(' AND '),
     format: 'json', resultType: 'core',
-    pageSize: String(qy.perPage), page: String(qy.page),
+    pageSize: String(Math.min(qy.perPage * qy.page, 1000)), cursorMark: '*',
   })
   if (qy.sort === 'newest') sp.set('sort', 'FIRST_PDATE_D desc')
   else if (qy.sort === 'cited') sp.set('sort', 'CITED desc')
@@ -98,7 +113,7 @@ export function europePmcToWork(m: EpmcItem): Work {
       source: m.journalInfo?.journal?.title
         ? { id: issn[0] ?? '', display_name: m.journalInfo.journal.title, issn_l: issn[0] ?? null, issn, host_organization_name: null, type: 'journal' }
         : null,
-      landing_page_url: m.pmcid ? `https://europepmc.org/article/PMC/${m.pmcid}` : doi ? `https://doi.org/${doi}` : null,
+      landing_page_url: m.pmcid ? `https://europepmc.org/article/PMC/${m.pmcid}` : m.id ? `https://europepmc.org/article/${m.source ?? 'MED'}/${m.id}` : doi ? `https://doi.org/${doi}` : null,
       pdf_url: ft?.documentStyle === 'pdf' ? ft.url ?? null : null,
       license: null,
     },
@@ -113,7 +128,8 @@ export const europePmcProvider: SearchProvider = {
   name: 'Europe PMC',
   async search(qy, getJson, signal) {
     const j = await getJson(europePmcUrl(qy), 'Europe PMC', signal) as { hitCount?: number; resultList?: { result?: EpmcItem[] } }
-    return { count: j.hitCount ?? 0, results: (j.resultList?.result ?? []).map(europePmcToWork) }
+    const all = (j.resultList?.result ?? []).map(europePmcToWork)
+    return { count: j.hitCount ?? 0, results: all.slice((qy.page - 1) * qy.perPage, qy.page * qy.perPage).filter(w => inDateRange(w, qy)) }
   },
 }
 
@@ -197,7 +213,7 @@ export const semanticScholarProvider: SearchProvider = {
   name: 'Semantic Scholar',
   async search(qy, getJson, signal) {
     const j = await getJson(semanticScholarUrl(qy), 'Semantic Scholar', signal) as { total?: number; data?: S2Item[] }
-    return { count: j.total ?? 0, results: (j.data ?? []).map(semanticScholarToWork) }
+    return { count: j.total ?? 0, results: (j.data ?? []).map(semanticScholarToWork).filter(w => inDateRange(w, qy)) }
   },
 }
 
