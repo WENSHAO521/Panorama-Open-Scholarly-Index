@@ -758,7 +758,7 @@ export function toCslJson(ws: Work[]): string {
     page: pages(w) ?? undefined,
     DOI: doiOf(w) ?? undefined,
     ISSN: w.primary_location?.source?.issn_l ?? undefined,
-    URL: w.doi ?? w.id,
+    URL: w.doi ?? w.primary_location?.landing_page_url ?? w.id,
     language: w.language ?? undefined,
     abstract: abstractOf(w) ?? undefined,
   })), null, 2)
