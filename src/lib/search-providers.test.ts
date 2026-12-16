@@ -10,7 +10,9 @@ test('Europe PMC URL carries query, date range, OA filter and sort', () => {
   assert.equal(u.hostname, 'www.ebi.ac.uk')
   assert.match(u.searchParams.get('query')!, /open access AND FIRST_PDATE:\[2020-01-01 TO 2024-12-31\] AND OPEN_ACCESS:Y/)
   assert.equal(u.searchParams.get('sort'), 'FIRST_PDATE_D desc')
-  assert.equal(u.searchParams.get('page'), '2')
+  assert.equal(u.searchParams.get('cursorMark'), '*')
+  assert.equal(u.searchParams.get('pageSize'), '10')
+  assert.equal(u.searchParams.get('page'), null)
 })
 
 test('Europe PMC records map to Works with per-source citations and provenance', async () => {
@@ -25,7 +27,7 @@ test('Europe PMC records map to Works with per-source citations and provenance',
       pubTypeList: { pubType: ['Journal Article'] },
     }] },
   })
-  const page = await europePmcProvider.search(qy, getJson as never)
+  const page = await europePmcProvider.search({ ...qy, page: 1 }, getJson as never)
   assert.equal(page.count, 42)
   const w = page.results[0]
   assert.equal(w.registry, 'Europe PMC')
@@ -68,4 +70,23 @@ test('a failing provider rejects so the caller can degrade that source only', as
   const getJson = async () => { throw new Error('429') }
   await assert.rejects(() => semanticScholarProvider.search(qy, getJson as never))
   assert.deepEqual(EXTRA_PROVIDERS.map(p => p.name), ['Europe PMC', 'Semantic Scholar'])
+})
+
+test('Europe PMC page 2 slices past page 1 via cursor fetch; exact dates preserved', async () => {
+  const items = Array.from({ length: 10 }, (_, i) => ({ id: String(i), source: 'MED', title: `T${i}`, pubYear: '2026', firstPublicationDate: '2026-12-10' }))
+  const getJson = async () => ({ hitCount: 99, resultList: { result: items } })
+  const page = await europePmcProvider.search({ q: 'x', page: 2, perPage: 5, sort: 'newest', from: '2026-12-09' }, getJson as never)
+  assert.deepEqual(page.results.map(w => w.title), ['T5', 'T6', 'T7', 'T8', 'T9'])
+  const u = new URL(europePmcUrl({ q: 'x', page: 1, perPage: 5, sort: 'newest', from: '2026-12-09' }))
+  assert.match(u.searchParams.get('query')!, /FIRST_PDATE:\[2026-12-09 TO 2100-12-31\]/)
+})
+
+test('abstract words like constructor do not break mapping; S2 exact date filter', async () => {
+  const getJson = async () => ({ total: 2, data: [
+    { paperId: 'a', title: 'Old', year: 2026, publicationDate: '2026-01-05', authors: [], abstract: 'The constructor is defined.' },
+    { paperId: 'b', title: 'New', year: 2026, publicationDate: '2026-12-10', authors: [], abstract: 'toString __proto__ constructor' },
+  ] })
+  const page = await semanticScholarProvider.search({ q: 'x', page: 1, perPage: 5, sort: 'newest', from: '2026-12-09' }, getJson as never)
+  assert.deepEqual(page.results.map(w => w.title), ['New'])
+  assert.ok(page.results[0].abstract_inverted_index?.['constructor'])
 })
