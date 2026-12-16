@@ -742,7 +742,8 @@ export function toRis(w: Work): string {
 export function toCslJson(ws: Work[]): string {
   const type = (w: Work) => w.type === 'dataset' ? 'dataset' : w.type === 'book' ? 'book'
     : w.type === 'book-chapter' ? 'chapter' : w.type === 'conference-paper' ? 'paper-conference'
-    : w.type === 'preprint' ? 'article' : 'article-journal'
+    : w.type === 'software' ? 'software' : w.type === 'dissertation' ? 'thesis'
+    : w.type === 'report' ? 'report' : w.type === 'preprint' ? 'article' : 'article-journal'
   return JSON.stringify(ws.map(w => ({
     id: doiOf(w) ?? shortId(w),
     type: type(w),
