@@ -15,6 +15,7 @@ import { mergeRepositories } from './repository-merge'
 import { extractDoi } from './utils'
 import { plausibleYear } from './cite-text'
 import { getJournalProfile } from './journal-profile'
+import { EXTRA_PROVIDERS } from './search-providers'
 
 const API = 'https://api.openalex.org'
 const MAILTO = 'posi@panorama-sg.com'
@@ -60,7 +61,7 @@ export interface Work {
   primary_topic?: { display_name: string; field?: { display_name: string } } | null
   keywords?: { display_name: string }[]
   /** the record came from this registry, searched alongside OpenAlex, which does not hold it */
-  registry?: 'Crossref' | 'DataCite' | 'Zenodo'
+  registry?: 'Crossref' | 'DataCite' | 'Zenodo' | 'Europe PMC' | 'Semantic Scholar'
 }
 
 export type SortKey = 'relevance' | 'newest' | 'cited'
@@ -391,7 +392,7 @@ const EXTRA_WAIT_MS = 2500
 /** A journal's listing waits longer: for a journal OpenAlex does not list, Crossref or DataCite is the main source. */
 const JOURNAL_EXTRA_WAIT_MS = 8000
 
-export type RegistrySource = 'OpenAlex' | 'Crossref' | 'DataCite' | 'Zenodo'
+export type RegistrySource = 'OpenAlex' | 'Crossref' | 'DataCite' | 'Zenodo' | 'Europe PMC' | 'Semantic Scholar'
 
 interface Extras {
   /** one list per registry asked, in the order their records take turns on the page */
@@ -434,6 +435,7 @@ function registryWorks(qy: WorkQuery, signal?: AbortSignal, skip?: RegistrySourc
       { name: 'Crossref', run: () => crossrefSearch(rq, signal), map: asCrossref },
       { name: 'Zenodo', run: () => zenodoWorks(rq, signal), map: same },
       { name: 'DataCite', run: () => dataciteWorks(rq, signal), map: same },
+      ...EXTRA_PROVIDERS.map(pr => ({ name: pr.name, run: () => pr.search(rq, getJson, signal), map: same })),
     ]
   } else return Promise.resolve({ lists: [], totals: [], journal: false, failed: [], asked: [] })
   // Crossref has no open access flag, so an open-access-only page cannot use it.
@@ -734,6 +736,32 @@ export function toRis(w: Work): string {
   if (doiOf(w)) lines.push(`DO  - ${doiOf(w)}`)
   lines.push('ER  - ')
   return lines.join('\n')
+}
+
+/** CSL-JSON (one item per work), for Zotero and other reference managers. */
+export function toCslJson(ws: Work[]): string {
+  const type = (w: Work) => w.type === 'dataset' ? 'dataset' : w.type === 'book' ? 'book'
+    : w.type === 'book-chapter' ? 'chapter' : w.type === 'conference-paper' ? 'paper-conference'
+    : w.type === 'software' ? 'software' : w.type === 'dissertation' ? 'thesis'
+    : w.type === 'report' ? 'report' : w.type === 'preprint' ? 'article' : 'article-journal'
+  return JSON.stringify(ws.map(w => ({
+    id: doiOf(w) ?? shortId(w),
+    type: type(w),
+    title: w.title ?? undefined,
+    author: w.authorships.map(a => a.author.family || a.author.given
+      ? { family: a.author.family, given: a.author.given }
+      : { literal: a.author.display_name }),
+    'container-title': w.primary_location?.source?.display_name ?? undefined,
+    issued: w.publication_year ? { 'date-parts': [[w.publication_year]] } : undefined,
+    volume: w.biblio?.volume ?? undefined,
+    issue: w.biblio?.issue ?? undefined,
+    page: pages(w) ?? undefined,
+    DOI: doiOf(w) ?? undefined,
+    ISSN: w.primary_location?.source?.issn_l ?? undefined,
+    URL: w.doi ?? w.primary_location?.landing_page_url ?? w.id,
+    language: w.language ?? undefined,
+    abstract: abstractOf(w) ?? undefined,
+  })), null, 2)
 }
 
 export function toCsvRows(ws: Work[]): string {
