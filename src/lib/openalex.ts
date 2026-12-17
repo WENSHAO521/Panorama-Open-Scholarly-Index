@@ -337,7 +337,7 @@ function recordToWork(r: RegistryRecord): Work {
     publication_year: r.year,
     type: r.kind,
     language: r.language,
-    open_access: { is_oa: r.openAccess, oa_status: r.openAccess ? (r.source === 'zenodo' ? 'green' : 'unknown') : 'unknown', oa_url: r.openAccess ? r.url : null },
+    open_access: { is_oa: r.openAccess, oa_status: 'unknown', oa_url: r.openAccess ? r.url : null },
     cited_by_count: r.citations,
     referenced_works_count: r.references || undefined,
     authorships: r.creators.map(c => ({
