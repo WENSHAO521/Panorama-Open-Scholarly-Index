@@ -7,9 +7,9 @@ import { resolveFullText, type FullTextRecord } from '@/lib/fulltext/resolver'
 import { discoverIntegrityNotices, type IntegrityNotice } from '@/lib/fulltext/integrity'
 
 const words = {
-  en: { title: 'Full-text sources', pdf: 'Open PDF', read: 'Read full text', none: 'No open full-text link found in the available metadata. Check the publisher or your library.', note: 'Access is reported by metadata providers and has not been independently verified.', version: 'Version', license: 'Licence', oa: 'OA route', versions: { publishedVersion: 'Published version', acceptedVersion: 'Accepted manuscript', submittedVersion: 'Submitted manuscript' }, oaStatuses: { gold: 'Gold OA', hybrid: 'Hybrid OA', green: 'Green OA', bronze: 'Bronze OA (free to read, no open licence reported)', diamond: 'Diamond OA' }, integrity: 'Post-publication updates', integrityNote: 'Recorded by Crossref (publisher deposits and Retraction Watch data). No notice here does not guarantee none exists.', notices: { retraction: 'Retraction', withdrawal: 'Withdrawal', expression_of_concern: 'Expression of concern', correction: 'Correction', erratum: 'Erratum', corrigendum: 'Corrigendum', addendum: 'Addendum', new_version: 'New version', reinstatement: 'Reinstatement' } },
-  'zh-Hans': { title: '全文来源', pdf: '打开 PDF', read: '阅读全文', none: '现有元数据中未找到开放全文链接，请访问出版商网站或通过图书馆获取。', note: '获取状态由元数据来源报告，尚未经过独立验证。', version: '版本', license: '许可协议', oa: '开放获取类型', versions: { publishedVersion: '正式出版版', acceptedVersion: '作者接受稿', submittedVersion: '投稿稿' }, oaStatuses: { gold: '金色开放获取', hybrid: '混合开放获取', green: '绿色开放获取', bronze: '青铜开放获取（可免费阅读，未报告开放许可）', diamond: '钻石开放获取' }, integrity: '出版后更新', integrityNote: '由 Crossref 记录（出版商存缴与 Retraction Watch 数据）。此处无通知不保证不存在通知。', notices: { retraction: '撤稿', withdrawal: '撤回', expression_of_concern: '关注声明', correction: '更正', erratum: '勘误', corrigendum: '更正', addendum: '补遗', new_version: '新版本', reinstatement: '恢复' } },
-} satisfies Record<Locale, { title: string; pdf: string; read: string; none: string; note: string; version: string; license: string; oa: string; versions: Record<string, string>; oaStatuses: Record<string, string>; integrity: string; integrityNote: string; notices: Record<string, string> }>
+  en: { title: 'Full-text sources', pdf: 'Open PDF', read: 'Read full text', none: 'No open full-text link found in the available metadata. Check the publisher or your library.', note: 'Access is reported by metadata providers and has not been independently verified.', version: 'Version', license: 'Licence', oa: 'OA route', versions: { publishedVersion: 'Published version', acceptedVersion: 'Accepted manuscript', submittedVersion: 'Submitted manuscript' }, oaStatuses: { gold: 'Gold OA', hybrid: 'Hybrid OA', green: 'Green OA', bronze: 'Bronze OA (free to read, no open licence reported)', diamond: 'Diamond OA' }, integrity: 'Post-publication updates', integrityNote: 'Recorded by Crossref (publisher deposits and Retraction Watch data). No notice here does not guarantee none exists.', integrityNone: 'No post-publication update notices recorded by Crossref.', integrityUnavailable: 'Crossref could not be checked just now; update status is unknown.', notices: { retraction: 'Retraction', withdrawal: 'Withdrawal', expression_of_concern: 'Expression of concern', correction: 'Correction', erratum: 'Erratum', corrigendum: 'Corrigendum', addendum: 'Addendum', new_version: 'New version', reinstatement: 'Reinstatement' } },
+  'zh-Hans': { title: '全文来源', pdf: '打开 PDF', read: '阅读全文', none: '现有元数据中未找到开放全文链接，请访问出版商网站或通过图书馆获取。', note: '获取状态由元数据来源报告，尚未经过独立验证。', version: '版本', license: '许可协议', oa: '开放获取类型', versions: { publishedVersion: '正式出版版', acceptedVersion: '作者接受稿', submittedVersion: '投稿稿' }, oaStatuses: { gold: '金色开放获取', hybrid: '混合开放获取', green: '绿色开放获取', bronze: '青铜开放获取（可免费阅读，未报告开放许可）', diamond: '钻石开放获取' }, integrity: '出版后更新', integrityNote: '由 Crossref 记录（出版商存缴与 Retraction Watch 数据）。此处无通知不保证不存在通知。', integrityNone: 'Crossref 未记录出版后更新通知。', integrityUnavailable: '暂时无法检索 Crossref，更新状态未知。', notices: { retraction: '撤稿', withdrawal: '撤回', expression_of_concern: '关注声明', correction: '更正', erratum: '勘误', corrigendum: '更正', addendum: '补遗', new_version: '新版本', reinstatement: '恢复' } },
+} satisfies Record<Locale, { title: string; pdf: string; read: string; none: string; note: string; version: string; license: string; oa: string; versions: Record<string, string>; oaStatuses: Record<string, string>; integrity: string; integrityNote: string; integrityNone: string; integrityUnavailable: string; notices: Record<string, string> }>
 
 export function FullTextSources({ work, locale }: { work: FullTextRecord & { doi?: string | null; ids?: PublicationIds | null }; locale: Locale }) {
   const doi = normalizeLookupDoi(work.doi)
@@ -31,11 +31,11 @@ export function FullTextSources({ work, locale }: { work: FullTextRecord & { doi
     request.then(results => { if (active) setLookup({ key, retry, results, complete: true }) })
     return () => { active = false }
   }, [key, doi, biomedical, retry])
-  const [notices, setNotices] = useState<{ doi: string; items: IntegrityNotice[] } | null>(null)
+  const [notices, setNotices] = useState<{ doi: string; items: IntegrityNotice[] | null } | null>(null)
   useEffect(() => {
     if (!doi) return
     let active = true
-    discoverIntegrityNotices(doi).then(items => { if (active && items?.length) setNotices({ doi, items }) })
+    discoverIntegrityNotices(doi).then(items => { if (active) setNotices({ doi, items }) })
     return () => { active = false }
   }, [doi])
   const results = lookup?.key === key ? lookup?.results : undefined
@@ -81,16 +81,20 @@ export function FullTextSources({ work, locale }: { work: FullTextRecord & { doi
         </ul>
         <p className="mt-3 text-[13px]" style={{ color: 'var(--muted)' }}>{t.note}</p>
       </> : !loading && <p className="mt-2 text-[13px]" style={{ color: 'var(--muted)' }}>{noLinksMessage}</p>}
-      {notices?.doi === doi && notices.items.length > 0 && <div className="mt-3" role="note">
+      {notices?.doi === doi && <div className="mt-3" role="note">
         <h3 className="text-[13px] font-medium">{t.integrity}</h3>
-        <ul className="mt-1 space-y-1 text-[13px]" style={{ color: 'var(--muted)' }}>
+        {notices.items === null
+          ? <p className="mt-1 text-[13px]" style={{ color: 'var(--muted)' }}>{t.integrityUnavailable}</p>
+          : notices.items.length === 0
+            ? <p className="mt-1 text-[13px]" style={{ color: 'var(--muted)' }}>{t.integrityNone}</p>
+            : <ul className="mt-1 space-y-1 text-[13px]" style={{ color: 'var(--muted)' }}>
           {notices.items.map((n, i) => <li key={i}>
             <strong style={{ color: 'var(--ink)' }}>{noticeLabels[n.type] ?? n.type}</strong>
             {n.date && <> · {n.date}</>}
             {n.source && <> · {n.source === 'retraction-watch' ? 'Retraction Watch' : locale === 'en' ? 'Publisher' : '出版商'}</>}
             {n.noticeDoi && <> · <a className="link" href={'https://doi.org/' + n.noticeDoi} target="_blank" rel="noopener noreferrer">{n.noticeDoi}</a></>}
           </li>)}
-        </ul>
+        </ul>}
         <p className="mt-1 text-[12px]" style={{ color: 'var(--muted)' }}>{t.integrityNote}</p>
       </div>}
       {arxiv && !links.some(link => link.url === arxiv.url) && <p className="mt-3 text-[13px]" style={{ color: 'var(--muted)' }}>
