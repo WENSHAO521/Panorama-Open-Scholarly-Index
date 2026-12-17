@@ -19,3 +19,12 @@ test('missing values stay missing, never zero; metric year travels', () => {
   assert.deepEqual(rows.metricYear, ['2026', null])
   assert.deepEqual(rows.citations, [null, null])
 })
+
+test('recorded negatives differ from missing; AJR carries status and date', () => {
+  const neg = { k: '3333-3333', pid: 'POSI-J-3', t: 'C', is: ['3333-3333'], oa: false, dj: false, ev: { ajr: ['B', 'AJR-E', 61, 'provisional', '2026-02-01'] } } as JournalProfile
+  const bare = { k: '2222-2222', pid: 'POSI-J-2', t: 'B', is: ['2222-2222'] } as JournalProfile
+  const rows = Object.fromEntries(compareRows([neg, bare]).map(r => [r.id, r.values]))
+  assert.deepEqual(rows.oa, ['Not OA', null])
+  assert.deepEqual(rows.doaj, ['Not listed', null])
+  assert.deepEqual(rows.ajr, ['B (provisional, 2026-02-01)', null])
+})
