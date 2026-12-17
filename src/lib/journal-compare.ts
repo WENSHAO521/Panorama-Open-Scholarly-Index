@@ -41,15 +41,23 @@ export function compareRows(profiles: JournalProfile[]): CompareRow[] {
     row('publisher', j => j.pub ?? null),
     row('country', j => j.cc ?? null),
     row('subject', j => j.ev?.cat ?? j.s ?? null),
-    row('oa', j => (j.oa == null ? null : j.oa ? 'OA' : '—')),
-    row('doaj', j => (j.dj ? 'DOAJ' : null)),
+    row('oa', j => (j.oa == null ? null : j.oa ? 'OA' : 'Not OA')),
+    row('doaj', j => (j.dj == null ? null : j.dj ? 'Listed' : 'Not listed')),
     row('years', j => (j.y0 ? (j.y1 ? `${j.y0}–${j.y1}` : `${j.y0}–`) : null)),
     row('works', j => num(j.w ?? j.cr)),
     row('citations', j => num(j.c)),
     row('hIndex', j => num(j.h)),
     row('apc', j => j.apcx ?? (j.apc != null ? (j.apc === 0 ? 'None' : `USD ${num(j.apc)}`) : null)),
     row('pqf', j => (j.ev?.pqf == null ? null : fmtPqf(j.ev.pqf))),
-    row('ajr', j => j.ev?.ajr?.[0] ?? null),
+    row('ajr', j => {
+      const a = j.ev?.ajr
+      if (!a) return null
+      const status = a[3] && a[3] !== 'official' ? a[3] : null
+      const date = a[4] ?? null
+      const note = [status, date].filter(Boolean).join(', ')
+      if (!a[0]) return note || null
+      return note ? `${a[0]} (${note})` : a[0]
+    }),
     row('pci', j => score(j.ev?.pci)),
     row('pnci', j => score(j.ev?.pnci)),
     row('pcs', j => score(j.ev?.pcs)),
