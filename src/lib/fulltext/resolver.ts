@@ -7,11 +7,12 @@ export interface FullTextLocation {
   pdf_url?: string | null
   license?: string | null
   version?: string | null
+  oa_status?: string | null
   source?: { display_name?: string | null } | null
 }
 
 export interface FullTextRecord {
-  open_access?: { is_oa: boolean; oa_url: string | null } | null
+  open_access?: { is_oa: boolean; oa_url: string | null; oa_status?: string | null } | null
   best_oa_location?: FullTextLocation | null
   primary_location?: FullTextLocation | null
   locations?: FullTextLocation[] | null
@@ -24,8 +25,15 @@ export interface FullTextLink {
   source: string
   license: string | null
   version: string | null
+  oaStatus?: string | null
   sources?: string[]
-  conflicts?: ('license' | 'version')[]
+  conflicts?: ('license' | 'version' | 'oaStatus')[]
+}
+
+/** OA route as classified by the source (Unpaywall/OpenAlex); never inferred here. */
+export function normalizeOaStatus(value: string | null | undefined): string | null {
+  const key = value?.trim().toLowerCase()
+  return key && ['gold', 'hybrid', 'green', 'bronze', 'diamond'].includes(key) ? key : null
 }
 
 /** Canonicalise recognised spellings without inferring a missing CC version. */
@@ -80,6 +88,8 @@ export function resolveFullText(record: FullTextRecord): FullTextLink[] {
     const next: FullTextLink = {
       url, format, source: location?.source?.display_name || provider,
       license: normalizeFullTextLicense(location?.license), version: normalizeFullTextVersion(location?.version),
+      ...(normalizeOaStatus(location?.oa_status ?? record.open_access?.oa_status)
+        ? { oaStatus: normalizeOaStatus(location?.oa_status ?? record.open_access?.oa_status) } : {}),
     }
     const previous = links.get(url)
     links.set(url, previous ? combineFullTextLink(previous, next) : next)
@@ -98,18 +108,21 @@ export function resolveFullText(record: FullTextRecord): FullTextLink[] {
 
 /** Preserve provenance and avoid claiming a disputed licence or version. */
 export function combineFullTextLink(a: FullTextLink, b: FullTextLink): FullTextLink {
-  a = { ...a, license: normalizeFullTextLicense(a.license), version: normalizeFullTextVersion(a.version) }
-  b = { ...b, license: normalizeFullTextLicense(b.license), version: normalizeFullTextVersion(b.version) }
+  a = { ...a, license: normalizeFullTextLicense(a.license), version: normalizeFullTextVersion(a.version), oaStatus: normalizeOaStatus(a.oaStatus) }
+  b = { ...b, license: normalizeFullTextLicense(b.license), version: normalizeFullTextVersion(b.version), oaStatus: normalizeOaStatus(b.oaStatus) }
   const sources = [...new Set([...(a.sources ?? [a.source]), ...(b.sources ?? [b.source])])]
   const conflicts = new Set(a.conflicts ?? [])
-  for (const field of ['license', 'version'] as const) {
+  for (const field of ['license', 'version', 'oaStatus'] as const) {
     if (b.conflicts?.includes(field) || (a[field] && b[field] && a[field] !== b[field] && !(field === 'license' && compatibleLicense(a[field], b[field])))) conflicts.add(field)
   }
+  const rest = { ...a }
+  delete rest.oaStatus
   return {
-    ...a,
+    ...rest,
     format: a.format === 'pdf' || b.format === 'pdf' ? 'pdf' : 'landing',
     license: conflicts.has('license') ? null : preferredLicense(a.license, b.license),
     version: conflicts.has('version') ? null : a.version ?? b.version,
+    ...(!conflicts.has('oaStatus') && (a.oaStatus ?? b.oaStatus) ? { oaStatus: a.oaStatus ?? b.oaStatus } : {}),
     ...(sources.length > 1 ? { sources } : {}),
     ...(conflicts.size ? { conflicts: [...conflicts] } : {}),
   }
