@@ -339,7 +339,7 @@ export function PublicationSearch() {
                 <option value="newest">{t.sorts.newest}</option>
                 <option value="cited">{t.sorts.cited}</option>
               </select>
-              <details className="relative">
+              <details className="relative" onKeyDown={e => { if (e.key === 'Escape') (e.currentTarget as HTMLDetailsElement).open = false }}>
                 <summary className="btn btn-sm list-none cursor-pointer"><DownloadSimple className="h-4 w-4" /> {t.export}</summary>
                 <div className="absolute right-0 mt-1 z-20 panel p-1 w-44 text-[13px]">
                   {[
@@ -348,7 +348,7 @@ export function PublicationSearch() {
                     ['RIS', () => download('posi-publications.ris', results.map(toRis).join('\n'), 'application/x-research-info-systems')],
                     ['CSL-JSON', () => download('posi-publications.json', toCslJson(results), 'application/json')],
                   ].map(([label, fn]) => (
-                    <button key={label as string} type="button" disabled={!results.length} onClick={fn as () => void} className="block w-full text-left px-3 py-1.5 rounded-[var(--radius)] hover:bg-[var(--hover)]">
+                    <button key={label as string} type="button" disabled={!results.length} onClick={e => { (fn as () => void)(); e.currentTarget.closest('details')?.removeAttribute('open') }} className="block w-full text-left px-3 py-1.5 rounded-[var(--radius)] hover:bg-[var(--hover)]">
                       {fill(t.thisPage, { format: label as string })}
                     </button>
                   ))}
