@@ -254,7 +254,7 @@ export function filterItems(items: readonly WorkspaceItem[], filter: ItemFilter)
 
 /** Back to the Work shape, so the existing BibTeX/RIS/CSL-JSON/CSV exporters apply unchanged. */
 export function itemToWork(item: WorkspaceItem): Work {
-  const inv: Record<string, number[]> = {}
+  const inv: Record<string, number[]> = Object.create(null)
   if (item.abstract) item.abstract.split(/\s+/).forEach((word, i) => { if (word) (inv[word] ??= []).push(i) })
   return {
     id: item.openalexId ? `https://openalex.org/${item.openalexId}` : item.doi ?? item.id,
@@ -277,7 +277,7 @@ export function itemToWork(item: WorkspaceItem): Work {
       landing_page_url: item.url, pdf_url: null, license: null,
     },
     biblio: { volume: item.volume, issue: item.issue, first_page: item.firstPage, last_page: item.lastPage },
-    abstract_inverted_index: item.abstract ? inv : null,
+    abstract_inverted_index: item.abstract ? { ...inv } : null,
   }
 }
 
@@ -422,11 +422,33 @@ export function parseBibtex(text: string, now: string = new Date().toISOString()
     const body = text.slice(start, i - 1)
     entry.lastIndex = i
     const fields = new Map<string, string>()
-    const fieldRe = /(\w+)\s*=\s*(\{(?:[^{}]|\{[^{}]*\})*\}|"[^"]*"|[^,]+)/g
-    let f: RegExpExecArray | null
-    while ((f = fieldRe.exec(body))) {
-      const raw = f[2].trim().replace(/^\{([\s\S]*)\}$/, '$1').replace(/^"([\s\S]*)"$/, '$1')
-      fields.set(f[1].toLowerCase(), raw.trim())
+    // Field values parsed with brace balancing so commas inside nested
+    // braces (e.g. title = {{A {Complex, Nested} Title}}) do not truncate.
+    let j = 0
+    while (j < body.length) {
+      const nameMatch = /^\s*,?\s*(\w+)\s*=\s*/.exec(body.slice(j))
+      if (!nameMatch) break
+      j += nameMatch[0].length
+      let raw: string
+      if (body[j] === '{') {
+        let d = 0
+        const from = j
+        while (j < body.length) {
+          if (body[j] === '{') d++
+          else if (body[j] === '}' && --d === 0) { j++; break }
+          j++
+        }
+        raw = body.slice(from + 1, j - 1)
+      } else if (body[j] === '"') {
+        const end = body.indexOf('"', j + 1)
+        raw = body.slice(j + 1, end === -1 ? body.length : end)
+        j = end === -1 ? body.length : end + 1
+      } else {
+        const end = body.indexOf(',', j)
+        raw = body.slice(j, end === -1 ? body.length : end)
+        j = end === -1 ? body.length : end
+      }
+      fields.set(nameMatch[1].toLowerCase(), raw.trim())
     }
     const get = (k: string) => { const v = fields.get(k); return v ? cleanBib(v) || null : null }
     const item = blankItem(now)
@@ -474,7 +496,7 @@ export function parseRis(text: string, now: string = new Date().toISOString()): 
       case 'TI': case 'T1': item.title = value || item.title; break
       case 'AU': case 'A1': if (value) item.authors.push(...bibAuthors(value)); break
       case 'PY': case 'Y1': { const y = value.match(/\d{4}/); if (y) item.year = Number(y[0]); item.date = value || item.date; break }
-      case 'JO': case 'JF': case 'JA': item.source = value || item.source; break
+      case 'JO': case 'JF': case 'JA': case 'T2': item.source = value || item.source; break
       case 'PB': item.publisher = value || item.publisher; break
       case 'VL': item.volume = value || null; break
       case 'IS': item.issue = value || null; break
@@ -609,8 +631,17 @@ export async function listItems(): Promise<WorkspaceItem[]> {
 export async function saveItem(incoming: WorkspaceItem): Promise<{ item: WorkspaceItem; created: boolean }> {
   const existing = (await listItems()).find(i => sameWork(i, incoming))
   const item = existing ? mergeItems(existing, incoming) : { ...incoming, id: itemKey(incoming), tags: normalizeTags(incoming.tags) }
-  if (existing && existing.id !== item.id) await remove('items', existing.id)
-  await put('items', item)
+  if (existing && existing.id !== item.id) {
+    // Delete + replacement in one transaction: a failed put (e.g. quota)
+    // rolls the deletion back instead of losing the saved item.
+    await withStore('items', 'readwrite', async s => {
+      const del = request(s.delete(existing.id))
+      const add = request(s.put(item))
+      await Promise.all([del, add])
+    })
+  } else {
+    await put('items', item)
+  }
   return { item, created: !existing }
 }
 
