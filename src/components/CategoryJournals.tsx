@@ -157,7 +157,7 @@ export function CategoryJournals({ code, files, total }: { code: string; files: 
               <tr key={r.id}>
                 <td className="max-w-[420px]">
                   <Link href={localizedHref(locale, r.h)} prefetch={false} className="font-medium hover:underline" style={{ color: 'var(--teal)' }}>{r.t}</Link>
-                  {r.p && <div className="text-[13px] truncate" style={{ color: 'var(--muted)' }}>{r.p}</div>}
+                  {r.p && <div className="text-[13px] truncate" title={r.p} style={{ color: 'var(--muted)' }}>{r.p}</div>}
                 </td>
                 <td className="font-mono text-[13px] whitespace-nowrap">{r.i[0] ?? ''}</td>
                 <td className="text-[13px]">{countryNameIn(locale, r.co) ?? ''}</td>
