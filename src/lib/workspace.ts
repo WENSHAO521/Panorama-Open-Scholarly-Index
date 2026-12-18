@@ -440,9 +440,18 @@ export function parseBibtex(text: string, now: string = new Date().toISOString()
         }
         raw = body.slice(from + 1, j - 1)
       } else if (body[j] === '"') {
-        const end = body.indexOf('"', j + 1)
-        raw = body.slice(j + 1, end === -1 ? body.length : end)
-        j = end === -1 ? body.length : end + 1
+        // Only an unprotected quote terminates: brace-protected TeX
+        // accents such as Schr{\"o}dinger keep their quote inside.
+        let d = 0
+        let end = j + 1
+        while (end < body.length) {
+          if (body[end] === '{') d++
+          else if (body[end] === '}') d--
+          else if (body[end] === '"' && d === 0) break
+          end++
+        }
+        raw = body.slice(j + 1, end)
+        j = end + 1
       } else {
         const end = body.indexOf(',', j)
         raw = body.slice(j, end === -1 ? body.length : end)
