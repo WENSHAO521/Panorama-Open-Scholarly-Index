@@ -18,7 +18,7 @@ test('header search ids are unique per instance (desktop + mobile copies)', () =
 
 test('nav dropdown toggles closed on second click and declares popup', () => {
   assert.match(header, /aria-haspopup="true"/)
-  assert.match(header, /open \? onClose\(\) : onOpen\(\)/)
+  assert.match(header, /hoverOpened\.current = false/)
   assert.match(header, /aria-controls="mobile-menu"/)
 })
 
