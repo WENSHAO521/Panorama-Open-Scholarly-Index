@@ -11,7 +11,7 @@ website at `/openapi.json` (source: `public/openapi.json`).
    snapshot (`manifest`) and the latest formal release
    (`latest_release_manifest`). A snapshot updated since a release is
    **not** itself a release: `is_official_release` says which you have.
-2. **Read the manifest.** `/snapshots/<date>/manifest.json` (or
+2. **Read the manifest.** `/snapshots/<date>/manifest.json` (the identifier is a date, optionally with a revision suffix such as `2026-10-11-3`) (or
    `/releases/<POSI-R-YYYY.N>/manifest.json`) records provenance
    (`data_commit`, `engine_commit`, `data_cutoff`) and the exact
    methodology versions that produced the data (`ajr_e_version`,
@@ -23,7 +23,7 @@ website at `/openapi.json` (source: `public/openapi.json`).
 4. **Download whole collections.** Files live under
    `/snapshots/<date>/collections/` (e.g. `core-collection.json`,
    `publisher-catalog.json`, `citation-rankings.json`, `pcs.json`,
-   `pci.json`; large ones are `.json.gz`). There is **no server-side
+   `pci.json`; large ones are `.json.gz`; most collections are top-level JSON arrays). There is **no server-side
    filtering, search or pagination** — filter client-side.
 5. **Site data.** `/site/v1/…` is the sharded JSON the website itself
    loads. The format is versioned: an incompatible change ships as
