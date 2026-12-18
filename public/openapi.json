@@ -1,0 +1,326 @@
+{
+ "components": {
+  "schemas": {
+   "Current": {
+    "properties": {
+     "is_official_release": {
+      "type": "boolean"
+     },
+     "latest_release": {
+      "example": "POSI-R-2026.1",
+      "type": "string"
+     },
+     "latest_release_manifest": {
+      "example": "/releases/POSI-R-2026.1/manifest.json",
+      "type": "string"
+     },
+     "manifest": {
+      "example": "/snapshots/2026-12-17/manifest.json",
+      "type": "string"
+     },
+     "note": {
+      "type": "string"
+     },
+     "release": {
+      "type": [
+       "string",
+       "null"
+      ]
+     },
+     "snapshot": {
+      "example": "2026-12-17",
+      "type": "string"
+     },
+     "type": {
+      "example": "post_release_data_snapshot",
+      "type": "string"
+     }
+    },
+    "required": [
+     "is_official_release",
+     "latest_release",
+     "snapshot",
+     "manifest"
+    ],
+    "type": "object"
+   },
+   "Manifest": {
+    "description": "Provenance and versioning record. Methodology version fields (ajr_e_version, pcs_version, pnci_version, zones_version, …) state exactly which evaluation versions produced the data; counts state coverage. Fields may be added; existing fields keep their meaning within a release line.",
+    "properties": {
+     "core_collection_count": {
+      "type": "integer"
+     },
+     "data_commit": {
+      "type": "string"
+     },
+     "data_cutoff": {
+      "type": "string"
+     },
+     "engine_commit": {
+      "type": "string"
+     },
+     "files": {
+      "additionalProperties": {
+       "type": "string"
+      },
+      "description": "Release manifests only: relative path to SHA-256 hex digest.",
+      "type": "object"
+     },
+     "generated_at": {
+      "format": "date-time",
+      "type": "string"
+     },
+     "is_official_release": {
+      "type": "boolean"
+     },
+     "journal_count": {
+      "type": "integer"
+     },
+     "release": {
+      "type": [
+       "string",
+       "null"
+      ]
+     },
+     "snapshot": {
+      "type": "string"
+     }
+    },
+    "type": "object"
+   }
+  }
+ },
+ "info": {
+  "contact": {
+   "email": "posi@panorama-sg.com"
+  },
+  "description": "Read-only static data interface of the Panorama Open Scholarly Index (POSI). There is no query server: clients follow current.json to a dated snapshot or a formal release, read its manifest for provenance and methodology versions, verify files against SHA256SUMS, and download whole collections. No authentication, no API key. POSI data is CC BY 4.0; third-party metadata keeps its original licence. Missing values are absent or null, never zero-filled.",
+  "license": {
+   "name": "CC BY 4.0",
+   "url": "https://creativecommons.org/licenses/by/4.0/"
+  },
+  "title": "POSI Static Data API",
+  "version": "1.0.0"
+ },
+ "openapi": "3.1.0",
+ "paths": {
+  "/current.json": {
+   "get": {
+    "description": "Start here. `manifest` is the current snapshot manifest path; `latest_release_manifest` is the newest formal release. A snapshot updated since a release is not itself a release (`is_official_release: false`). Cache: max-age=600, CORS `Access-Control-Allow-Origin: *`.",
+    "responses": {
+     "200": {
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/Current"
+        }
+       }
+      },
+      "description": "Current pointer"
+     }
+    },
+    "summary": "Pointer to the current snapshot and latest formal release"
+   }
+  },
+  "/releases/{release}/manifest.json": {
+   "get": {
+    "description": "A formal release is a fixed, citable edition (e.g. POSI-R-2026.1). Its manifest additionally lists per-file SHA-256 hashes under `files`. Cite the release identifier, not a snapshot date, for reproducible work.",
+    "parameters": [
+     {
+      "example": "POSI-R-2026.1",
+      "in": "path",
+      "name": "release",
+      "required": true,
+      "schema": {
+       "pattern": "^POSI-R-\\d{4}\\.\\d+$",
+       "type": "string"
+      }
+     }
+    ],
+    "responses": {
+     "200": {
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/Manifest"
+        }
+       }
+      },
+      "description": "Release manifest"
+     },
+     "404": {
+      "description": "Unknown release"
+     }
+    },
+    "summary": "Formal release manifest"
+   }
+  },
+  "/site/v1/{path}": {
+   "get": {
+    "description": "Sharded JSON the website itself loads (journal shards, indexes, metadata). The v1 format is versioned: an incompatible change is published as v2 alongside v1. Prefer snapshot collections for research use; site files may be reshaped within v1 only in backward-compatible ways.",
+    "parameters": [
+     {
+      "example": "meta/publishers.json",
+      "in": "path",
+      "name": "path",
+      "required": true,
+      "schema": {
+       "type": "string"
+      }
+     }
+    ],
+    "responses": {
+     "200": {
+      "content": {
+       "application/json": {
+        "schema": {
+         "oneOf": [
+          {
+           "type": "array",
+           "items": {}
+          },
+          {
+           "type": "object"
+          }
+         ]
+        }
+       }
+      },
+      "description": "Site data file"
+     },
+     "404": {
+      "description": "Unknown site data path"
+     }
+    },
+    "summary": "Site data files (format v1) used by posi.panorama-sg.com"
+   }
+  },
+  "/snapshots/{date}/SHA256SUMS": {
+   "get": {
+    "description": "One `<sha256>  <relative path>` line per file. Verify downloads against this before use.",
+    "parameters": [
+     {
+      "in": "path",
+      "name": "date",
+      "required": true,
+      "schema": {
+       "pattern": "^\\d{4}-\\d{2}-\\d{2}(-\\d+)?$",
+       "type": "string"
+      },
+      "description": "Snapshot identifier: a date, optionally with a revision suffix (e.g. 2026-10-11-3)."
+     }
+    ],
+    "responses": {
+     "200": {
+      "content": {
+       "text/plain": {
+        "schema": {
+         "type": "string"
+        }
+       }
+      },
+      "description": "Checksum list"
+     },
+     "404": {
+      "description": "No snapshot on that date"
+     }
+    },
+    "summary": "SHA-256 checksums of every file in the snapshot"
+   }
+  },
+  "/snapshots/{date}/collections/{collection}": {
+   "get": {
+    "description": "Collection names are listed in SHA256SUMS, e.g. collections/core-collection.json, collections/publisher-catalog.json, collections/citation-rankings.json, collections/pcs.json, collections/pci.json; large collections are gzip-compressed (.json.gz). Whole-file download only: there is no server-side filtering, search or pagination; filter client-side.",
+    "parameters": [
+     {
+      "in": "path",
+      "name": "date",
+      "required": true,
+      "schema": {
+       "pattern": "^\\d{4}-\\d{2}-\\d{2}(-\\d+)?$",
+       "type": "string"
+      },
+      "description": "Snapshot identifier: a date, optionally with a revision suffix (e.g. 2026-10-11-3)."
+     },
+     {
+      "example": "core-collection.json",
+      "in": "path",
+      "name": "collection",
+      "required": true,
+      "schema": {
+       "type": "string"
+      }
+     }
+    ],
+    "responses": {
+     "200": {
+      "content": {
+       "application/gzip": {
+        "schema": {
+         "format": "binary",
+         "type": "string"
+        }
+       },
+       "application/json": {
+        "schema": {
+         "oneOf": [
+          {
+           "type": "array",
+           "items": {}
+          },
+          {
+           "type": "object"
+          }
+         ]
+        }
+       }
+      },
+      "description": "Collection file (JSON, or gzip when the name ends .json.gz)"
+     },
+     "404": {
+      "description": "Unknown snapshot or collection"
+     }
+    },
+    "summary": "Download one collection file from a snapshot"
+   }
+  },
+  "/snapshots/{date}/manifest.json": {
+   "get": {
+    "parameters": [
+     {
+      "example": "2026-12-17",
+      "in": "path",
+      "name": "date",
+      "required": true,
+      "schema": {
+       "pattern": "^\\d{4}-\\d{2}-\\d{2}(-\\d+)?$",
+       "type": "string"
+      },
+      "description": "Snapshot identifier: a date, optionally with a revision suffix (e.g. 2026-10-11-3)."
+     }
+    ],
+    "responses": {
+     "200": {
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/Manifest"
+        }
+       }
+      },
+      "description": "Manifest"
+     },
+     "404": {
+      "description": "No snapshot on that date"
+     }
+    },
+    "summary": "Snapshot manifest: provenance, methodology versions, counts"
+   }
+  }
+ },
+ "servers": [
+  {
+   "url": "https://data.posi.panorama-sg.com"
+  }
+ ]
+}
