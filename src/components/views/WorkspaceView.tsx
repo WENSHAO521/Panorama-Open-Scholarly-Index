@@ -238,7 +238,7 @@ export function WorkspaceView() {
                     <div className="mt-2 grid gap-3">
                       {shown.map(item => (
                         <ItemCard
-                          key={item.id}
+                          key={JSON.stringify([item.id, item.tags, item.note, item.status])}
                           item={item}
                           w={w}
                           checked={selected.has(item.id)}
