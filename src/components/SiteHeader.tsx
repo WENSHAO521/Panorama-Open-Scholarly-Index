@@ -77,13 +77,16 @@ function groupActive(g: NavGroup, pathname: string) {
 /** Desktop dropdown: opens on click or hover, closes on Escape, outside focus or navigation. */
 function Dropdown({ group, active, open, onOpen, onClose }: { group: NavGroup; active: boolean; open: boolean; onOpen: () => void; onClose: () => void }) {
   const ref = useRef<HTMLDivElement>(null)
+  // Hover opens the menu before a click lands; the first click pins it
+  // open instead of dismissing it, the second click closes it.
+  const hoverOpened = useRef(false)
   const id = `menu-${group.id}`
   return (
     <div
       ref={ref}
       className="relative"
-      onMouseEnter={onOpen}
-      onMouseLeave={onClose}
+      onMouseEnter={() => { hoverOpened.current = true; onOpen() }}
+      onMouseLeave={() => { hoverOpened.current = false; onClose() }}
       onBlur={e => { if (!ref.current?.contains(e.relatedTarget as Node)) onClose() }}
     >
       <button
@@ -92,7 +95,7 @@ function Dropdown({ group, active, open, onOpen, onClose }: { group: NavGroup; a
         aria-haspopup="true"
         aria-controls={id}
         aria-current={active ? 'true' : undefined}
-        onClick={() => (open ? onClose() : onOpen())}
+        onClick={() => { if (open && hoverOpened.current) { hoverOpened.current = false } else if (open) { onClose() } else { onOpen() } }}
         className="nav-item inline-flex h-9 items-center gap-1 px-3 rounded-[var(--radius)] text-[14px] font-medium transition-colors hover:bg-[var(--hover)] hover:text-[var(--ink)]"
         data-active={active || undefined}
         style={{ color: active || open ? 'var(--ink)' : 'var(--muted)' }}
