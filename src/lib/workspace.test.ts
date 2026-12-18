@@ -180,3 +180,20 @@ test('item converts back to a Work carrying the export fields', () => {
   assert.equal(w.publication_year, 2024)
   assert.deepEqual(w.abstract_inverted_index, { Hello: [0], world: [1] })
 })
+
+test('BibTeX nested-brace field with inner comma is not truncated', () => {
+  const items = parseBibtex('@article{x, title = {{A {Complex, Nested} Title}}, year = {2024}}', NOW)
+  assert.equal(items[0].title, 'A Complex, Nested Title')
+  assert.equal(items[0].year, 2024)
+})
+
+test('RIS T2 carries the publication title', () => {
+  const items = parseRis(['TY  - JOUR', 'TI  - Paper', 'T2  - Journal of Things', 'ER  - '].join('\n'), NOW)
+  assert.equal(items[0].source, 'Journal of Things')
+})
+
+test('abstract words colliding with Object.prototype export safely', () => {
+  const item: WorkspaceItem = { ...workToItem(work(), NOW), abstract: 'A constructor for this class' }
+  const w = itemToWork(item)
+  assert.deepEqual(w.abstract_inverted_index?.constructor, [1])
+})
