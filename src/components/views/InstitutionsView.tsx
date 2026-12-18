@@ -61,7 +61,10 @@ export function InstitutionsView() {
   const q = (sp.get('q') ?? '').trim()
   const page = Math.max(1, Number(sp.get('page')) || 1)
   const [result, setResult] = useState<{ key: string; state: State } | null>(null)
-  const key = `${q}|${page}`
+  // Resubmitting the same query after a failure must retry: the URL does not
+  // change, so an explicit attempt counter re-triggers the fetch effect.
+  const [attempt, setAttempt] = useState(0)
+  const key = `${q}|${page}|${attempt}`
   const state: State = !q ? { kind: 'idle' } : result?.key === key ? result.state : { kind: 'loading' }
 
   useEffect(() => {
@@ -75,8 +78,10 @@ export function InstitutionsView() {
     return () => ctrl.abort()
   }, [q, page, key])
 
-  const go = (nextQ: string, nextPage = 1) =>
+  const go = (nextQ: string, nextPage = 1) => {
+    if (nextQ === q && nextPage === page) setAttempt(a => a + 1)
     router.replace(href(nextQ ? `/institutions/?q=${encodeURIComponent(nextQ)}${nextPage > 1 ? `&page=${nextPage}` : ''}` : '/institutions/'))
+  }
 
   return (
     <article className="py-8 pb-12">
