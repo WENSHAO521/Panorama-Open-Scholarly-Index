@@ -41,3 +41,12 @@ test('openapi schemas keep snapshot and release distinguishable', () => {
   assert.ok(current.required.includes('latest_release'))
   assert.ok(spec.components.schemas.Manifest.properties.files)
 })
+
+test('openapi collections allow top-level arrays and snapshot revision suffixes', () => {
+  const coll = spec.paths['/snapshots/{date}/collections/{collection}'].get
+  const schema = coll.responses['200'].content['application/json'].schema
+  assert.ok(schema.oneOf.some((s: { type?: string }) => s.type === 'array'))
+  const date = coll.parameters.find((p: { name: string }) => p.name === 'date')
+  assert.match('2026-10-11-3', new RegExp(date.schema.pattern))
+  assert.match('2026-12-17', new RegExp(date.schema.pattern))
+})
