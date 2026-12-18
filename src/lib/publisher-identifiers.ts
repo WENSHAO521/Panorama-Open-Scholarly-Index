@@ -5,7 +5,32 @@
 // a candidate matched by name — labelled with its match basis, never
 // presented as a verified identity and never merged into POSI records.
 
-import { publisherKey } from './publishers.ts'
+const LEGAL_FORMS = new Set(['the', 'bv', 'sa', 'ltd', 'limited', 'inc', 'llc', 'gmbh', 'ag', 'co', 'kg', 'plc', 'srl', 'spa', 'pvt', 'private', 'corp', 'corporation', 'company'])
+
+/**
+ * Unicode-preserving comparison key for match labelling. publisherKey is
+ * Latin-only (slug-based) and reduces any non-Latin name to the fallback
+ * 'publisher', which would label unrelated non-Latin names exact matches.
+ * Here letters/numbers of every script survive; only diacritics, punctuation
+ * and legal-form tokens are dropped. Empty key never matches.
+ */
+function matchKey(name: string): string {
+  const tokens = name
+    .normalize('NFKD')
+    .replace(/\p{M}/gu, '')
+    .toLowerCase()
+    .replace(/&/g, ' and ')
+    .split(/[^\p{L}\p{N}]+/u)
+    .filter(Boolean)
+  // Fold dotted legal forms split letter by letter (B.V. -> b, v -> bv).
+  const folded: string[] = []
+  tokens.forEach((t, i) => {
+    if (/^[a-z]$/.test(t) && i > 0 && tokens[i - 1].length === 1 && folded.length) {
+      folded[folded.length - 1] += t
+    } else folded.push(t)
+  })
+  return folded.filter(t => !LEGAL_FORMS.has(t)).join('-')
+}
 
 export interface PublisherIdentifierCandidate {
   /** OpenAlex publisher id, e.g. P4310319965 */
@@ -61,7 +86,7 @@ interface RawPublisher {
 export function parsePublisherCandidates(json: unknown, registeredName: string): PublisherIdentifierCandidate[] {
   const results = (json as { results?: unknown })?.results
   if (!Array.isArray(results)) return []
-  const key = publisherKey(registeredName)
+  const key = matchKey(registeredName)
   const out: PublisherIdentifierCandidate[] = []
   for (const raw of results as RawPublisher[]) {
     const idUri = registryUri(raw?.id, 'openalex.org')
@@ -72,9 +97,9 @@ export function parsePublisherCandidates(json: unknown, registeredName: string):
     const alternateNames = Array.isArray(raw.alternate_titles)
       ? raw.alternate_titles.map(str).filter((s): s is string => !!s).slice(0, 8)
       : []
-    const match = publisherKey(displayName) === key
+    const match = key && matchKey(displayName) === key
       ? 'exact-name'
-      : alternateNames.some(a => publisherKey(a) === key) ? 'alternate-name' : 'similar-name'
+      : key && alternateNames.some(a => matchKey(a) === key) ? 'alternate-name' : 'similar-name'
     out.push({
       openalexId,
       displayName,
