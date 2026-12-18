@@ -7,6 +7,7 @@ import { type Work, abstractOf, doiOf, pages, shortId, TYPE_LABEL } from '@/lib/
 import { PUBLICATION_TYPE_ZH } from '@/i18n/publication-types'
 import { recordHref, type IndexRecord } from '@/lib/records'
 import { CollectionTag } from './db'
+import { SaveToWorkspaceButton } from './SaveToWorkspaceButton'
 import type { Locale } from '@/i18n/config'
 import { useLocale } from '@/i18n/LocaleProvider'
 import { localizedHref } from '@/i18n/alternates'
@@ -104,6 +105,7 @@ export function WorkItem({ w, expand, posi }: { w: Work; expand: boolean; posi: 
           <a href={fullText.url} target="_blank" rel="noopener noreferrer" className="btn btn-sm">{t.fullText}</a>
         )}
         {doi && <Link href={href(`/cite/?doi=${encodeURIComponent(doi)}`)} prefetch={false} className="btn btn-sm">{t.cite}</Link>}
+        <SaveToWorkspaceButton work={w} />
         <span className="inline-flex items-center gap-1 ml-1" style={{ color: 'var(--muted)' }} title={w.registry ? fill(t.registryCitations, { source: w.registry }) : t.citationsTitle}>
           <Quotes className="h-3.5 w-3.5" /> <span className="font-mono tnum">{w.cited_by_count.toLocaleString('en-US')}</span>{t.citations}
         </span>

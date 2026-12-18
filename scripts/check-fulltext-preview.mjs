@@ -14,15 +14,21 @@ const profile = await mkdtemp(join(tmpdir(), 'posi-preview-'))
 let chrome, socket
 const report = []
 try {
+  // --no-sandbox/--disable-gpu: CI runners may deny the user-namespace
+  // sandbox or GPU init, which makes headless Chrome exit before opening
+  // its debugging port. This does not change what is checked on the page.
   chrome = spawn(process.env.CHROME_BIN || 'google-chrome', ['--headless', '--disable-dev-shm-usage',
-    '--no-first-run', '--no-default-browser-check', '--remote-debugging-port=0', '--user-data-dir=' + profile, 'about:blank'], { stdio: 'ignore' })
+    '--no-sandbox', '--disable-gpu',
+    '--no-first-run', '--no-default-browser-check', '--remote-debugging-port=0', '--user-data-dir=' + profile, 'about:blank'], { stdio: ['ignore', 'ignore', 'pipe'] })
+  let chromeStderr = ''
+  chrome.stderr.on('data', chunk => { if (chromeStderr.length < 4000) chromeStderr += chunk })
   chrome.on('error', error => console.error(error.message))
   let port
-  for (let i = 0; i < 50 && !port; i++) {
+  for (let i = 0; i < 150 && !port; i++) {
     try { port = Number((await readFile(join(profile, 'DevToolsActivePort'), 'utf8')).split('\n')[0]) } catch {}
     if (!port) await delay(200)
   }
-  if (!port) throw new Error('Chrome debugging port unavailable')
+  if (!port) throw new Error('Chrome debugging port unavailable; chrome stderr: ' + chromeStderr.slice(-2000))
   const tabs = await (await fetch('http://127.0.0.1:' + port + '/json/list', { signal: AbortSignal.timeout(5000) })).json()
   const tab = tabs.find(t => t.type === 'page')
   if (!tab) throw new Error('Chrome page unavailable')

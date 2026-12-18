@@ -68,9 +68,11 @@ function En() {
 
           <h3>3.3 Information kept in your browser</h3>
           <p>
-            Two things are stored on your own device and are never sent to us: your light or dark theme choice
+            A few things are stored on your own device and are never sent to us: your light or dark theme choice
             (local storage, until you clear it), and recent publication search results (session storage, deleted when
-            you close the tab) so that the same request is not repeated.
+            you close the tab) so that the same request is not repeated. Your research workspace — saved
+            publications, tags, notes, saved searches and search history — is stored only in your browser
+            (IndexedDB) and is never uploaded to POSI.
           </p>
 
           <h3>3.4 Requests your browser makes to scholarly registries</h3>
@@ -272,7 +274,7 @@ function Zh() {
 
           <h3>3.3 保存在您浏览器中的信息</h3>
           <p>
-            有两类信息保存在您自己的设备上，从不发送给我们：您选择的浅色或深色主题（本地存储，直至您清除为止），以及最近的文献检索结果（会话存储，关闭标签页即删除），以免重复发出相同请求。
+            有几类信息保存在您自己的设备上，从不发送给我们：您选择的浅色或深色主题（本地存储，直至您清除为止），以及最近的文献检索结果（会话存储，关闭标签页即删除），以免重复发出相同请求。您的研究工作区——保存的文献、标签、笔记、保存的检索与检索历史——只存放在您的浏览器中（IndexedDB），从不上传到 POSI。
           </p>
 
           <h3>3.4 您的浏览器向学术注册机构发出的请求</h3>
