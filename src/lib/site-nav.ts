@@ -15,6 +15,7 @@ export const PRIMARY_STRUCTURE: GroupDef[] = [
       { id: 'coreCollection', href: '/core-collection/' },
       { id: 'openAccessDirectory', href: '/journals/open-access/' },
       { id: 'publishers', href: '/publishers/' },
+      { id: 'institutions', href: '/institutions/' },
       { id: 'subjectCategories', href: '/subjects/' },
     ]
   },
@@ -61,6 +62,7 @@ export const FOOTER_STRUCTURE: { id: string; links: LinkDef[] }[] = [
       { id: 'publications', href: '/publications/' },
       { id: 'journals', href: '/journals/' },
       { id: 'publishers', href: '/publishers/' },
+      { id: 'institutions', href: '/institutions/' },
       { id: 'subjectCategories', href: '/subjects/' },
       { id: 'citationRankings', href: '/rankings/' },
     ],
