@@ -197,3 +197,10 @@ test('abstract words colliding with Object.prototype export safely', () => {
   const w = itemToWork(item)
   assert.deepEqual(w.abstract_inverted_index?.constructor, [1])
 })
+
+test('BibTeX quoted value keeps brace-protected accent quotes', () => {
+  const items = parseBibtex('@article{x, title = "Schr{\\"o}dinger equation", year = {2024}, doi = {10.1000/xyz}}', NOW)
+  assert.match(items[0].title, /dinger equation/)
+  assert.equal(items[0].year, 2024)
+  assert.equal(items[0].doi, '10.1000/xyz')
+})
