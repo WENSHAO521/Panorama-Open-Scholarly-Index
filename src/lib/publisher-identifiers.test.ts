@@ -40,6 +40,19 @@ test('alternate-name match is labelled, empty/garbage responses stay empty', () 
   assert.deepEqual(parsePublisherCandidates({ results: 'no' }, 'X'), [])
 })
 
+test('non-Latin names are preserved, not collapsed to a shared fallback', () => {
+  const zh = {
+    results: [
+      { id: 'https://openalex.org/P10', display_name: '北京大学医学出版社', alternate_titles: [] },
+      { id: 'https://openalex.org/P11', display_name: '北京大学出版社', alternate_titles: [] },
+    ],
+  }
+  const out = parsePublisherCandidates(zh, '北京大学出版社')
+  assert.equal(out[0].openalexId, 'P11')
+  assert.equal(out[0].match, 'exact-name')
+  assert.equal(out[1].match, 'similar-name')
+})
+
 test('search url targets the OpenAlex publishers registry only', () => {
   const u = new URL(publisherCandidatesUrl('A & B'))
   assert.equal(u.origin, 'https://api.openalex.org')
