@@ -42,13 +42,17 @@ export function parseCurrent(json: unknown): DataLayerCurrent {
 
 /** Whole days from an ISO date (yyyy-mm-dd) to another; null when either is not a date. */
 export function lagDays(fromIso: string | null, toIso: string | null): number | null {
-  if (!fromIso || !toIso) return null
-  const a = Date.parse(`${fromIso}T00:00:00Z`), b = Date.parse(`${toIso}T00:00:00Z`)
+  // Snapshot ids may carry a revision suffix (2026-10-11-3); the date
+  // portion is what lag is measured on.
+  const day = (v: string | null) => /^\d{4}-\d{2}-\d{2}(?:-\d+)?$/.test(v ?? '') ? (v as string).slice(0, 10) : null
+  const from = day(fromIso), to = day(toIso)
+  if (!from || !to) return null
+  const a = Date.parse(`${from}T00:00:00Z`), b = Date.parse(`${to}T00:00:00Z`)
   if (Number.isNaN(a) || Number.isNaN(b)) return null
   return Math.round((b - a) / 86_400_000)
 }
 
-type FetchLike = (url: string, init: { signal: AbortSignal }) => Promise<{ ok: boolean; status: number; json: () => Promise<unknown> }>
+type FetchLike = (url: string, init: { signal: AbortSignal; cache: 'no-store' }) => Promise<{ ok: boolean; status: number; json: () => Promise<unknown> }>
 
 /**
  * Run one probe. Never throws: a network failure is 'unreachable', an
@@ -64,7 +68,9 @@ export async function runCheck(
   const started = now()
   const at = new Date().toISOString()
   try {
-    const res = await fetchFn(def.url, { signal: AbortSignal.timeout(timeoutMs) })
+    // no-store: a cached response must not make a live probe report a
+    // service reachable during an outage (current.json caches 600s).
+    const res = await fetchFn(def.url, { signal: AbortSignal.timeout(timeoutMs), cache: 'no-store' })
     const ms = Math.round(now() - started)
     if (!res.ok) return { outcome: { kind: 'http', status: res.status, ms, at } }
     if (def.id === 'data-layer') {
