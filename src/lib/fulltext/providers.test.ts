@@ -245,3 +245,15 @@ test('DOAJ legacy Europe PMC link resolves only a known exact article identifier
   ] } }] }
   assert.deepEqual(parseDoaj(payload, doi).map(l => l.url), ['https://pmc.ncbi.nlm.nih.gov/articles/PMC1762328/'])
 })
+
+test('OA route comes from source classification, conflicts are not claimed', () => {
+  const payload = { doi, is_oa: true, oa_status: 'bronze', best_oa_location: { url: 'https://example.org/paper' }, oa_locations: [] }
+  assert.equal(parseUnpaywall(payload, doi)[0].oaStatus, 'bronze')
+  assert.equal(parseUnpaywall({ ...payload, oa_status: 'closed' }, doi)[0].oaStatus, undefined)
+  const merged = mergeFullTextLinks(
+    resolveFullText({ open_access: { is_oa: true, oa_url: 'https://example.org/paper', oa_status: 'gold' } }),
+    parseUnpaywall(payload, doi),
+  )
+  assert.equal(merged[0].oaStatus, undefined)
+  assert.ok(merged[0].conflicts?.includes('oaStatus'))
+})

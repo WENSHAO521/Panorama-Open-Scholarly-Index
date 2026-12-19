@@ -84,7 +84,7 @@ function En() {
               <thead><tr><th>Service</th><th>Used for</th></tr></thead>
               <tbody>
                 <tr><td className={td}>OpenAlex (api.openalex.org)</td><td className={td}>Publication search and details, certificate checks</td></tr>
-                <tr><td className={td}>Crossref (api.crossref.org)</td><td className={td}>DOI metadata and search, and fallback when OpenAlex cannot answer</td></tr>
+                <tr><td className={td}>Crossref (api.crossref.org)</td><td className={td}>DOI metadata and search, post-publication update notices (corrections, retractions), and fallback when OpenAlex cannot answer</td></tr>
                 <tr><td className={td}>DataCite (api.datacite.org), Zenodo (zenodo.org)</td><td className={td}>DOIs registered outside Crossref</td></tr>
                 <tr><td className={td}>Europe PMC (www.ebi.ac.uk), Semantic Scholar (api.semanticscholar.org)</td><td className={td}>Publication search, searched alongside OpenAlex</td></tr>
                 <tr><td className={td}>ROR (api.ror.org)</td><td className={td}>Institution search; publisher identifier candidates come from OpenAlex above</td></tr>
@@ -285,7 +285,7 @@ function Zh() {
               <thead><tr><th>服务</th><th>用途</th></tr></thead>
               <tbody>
                 <tr><td className={td}>OpenAlex（api.openalex.org）</td><td className={td}>文献检索与详情、证书核查</td></tr>
-                <tr><td className={td}>Crossref（api.crossref.org）</td><td className={td}>DOI 元数据与检索，以及 OpenAlex 无法提供结果时的备用来源</td></tr>
+                <tr><td className={td}>Crossref（api.crossref.org）</td><td className={td}>DOI 元数据与检索、出版后更新通知（更正、撤稿），以及 OpenAlex 无法提供结果时的备用来源</td></tr>
                 <tr><td className={td}>DataCite（api.datacite.org）、Zenodo（zenodo.org）</td><td className={td}>在 Crossref 以外注册的 DOI</td></tr>
                 <tr><td className={td}>Europe PMC（www.ebi.ac.uk）、Semantic Scholar（api.semanticscholar.org）</td><td className={td}>文献检索，与 OpenAlex 同步检索</td></tr>
                 <tr><td className={td}>ROR（api.ror.org）</td><td className={td}>机构检索；出版商标识候选来自上方的 OpenAlex</td></tr>

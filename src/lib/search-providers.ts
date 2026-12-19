@@ -103,7 +103,7 @@ export function europePmcToWork(m: EpmcItem): Work {
     publication_year: m.pubYear ? Number(m.pubYear) || null : null,
     type: types.some(t => /preprint/i.test(t)) ? 'preprint' : types.some(t => /review/i.test(t)) ? 'review' : 'article',
     language: m.language ?? null,
-    open_access: { is_oa: oa, oa_status: oa ? 'green' : 'unknown', oa_url: oa ? ft?.url ?? null : null },
+    open_access: { is_oa: oa, oa_status: 'unknown', oa_url: oa ? ft?.url ?? null : null },
     cited_by_count: m.citedByCount ?? 0,
     authorships: (m.authorList?.author ?? []).map(a => ({
       author: { id: '', display_name: a.fullName ?? [a.firstName, a.lastName].filter(Boolean).join(' '), orcid: null, given: a.firstName, family: a.lastName },
@@ -189,7 +189,7 @@ export function semanticScholarToWork(m: S2Item): Work {
     publication_year: m.year ?? null,
     type: (m.publicationTypes ?? []).map(t => S2_TYPE[t]).find(Boolean) ?? 'article',
     language: null,
-    open_access: { is_oa: !!m.isOpenAccess, oa_status: m.isOpenAccess ? 'green' : 'unknown', oa_url: m.openAccessPdf?.url ?? null },
+    open_access: { is_oa: !!m.isOpenAccess, oa_status: 'unknown', oa_url: m.openAccessPdf?.url ?? null },
     cited_by_count: m.citationCount ?? 0,
     referenced_works_count: m.referenceCount,
     authorships: (m.authors ?? []).map(a => ({
