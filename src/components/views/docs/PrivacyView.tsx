@@ -88,6 +88,7 @@ function En() {
                 <tr><td className={td}>DataCite (api.datacite.org), Zenodo (zenodo.org)</td><td className={td}>DOIs registered outside Crossref</td></tr>
                 <tr><td className={td}>Europe PMC (www.ebi.ac.uk), Semantic Scholar (api.semanticscholar.org)</td><td className={td}>Publication search, searched alongside OpenAlex</td></tr>
                 <tr><td className={td}>ROR (api.ror.org)</td><td className={td}>Institution search; publisher identifier candidates come from OpenAlex above</td></tr>
+                <tr><td className={td}>The services above, and the POSI data layer</td><td className={td}>The status page sends each of them one minimal read request from your browser to check reachability; it carries no query about you</td></tr>
                 <tr><td className={td}>doi.org</td><td className={td}>Finding which agency registered a DOI</td></tr>
                 <tr><td className={td}>Open Library (openlibrary.org), Google Books (googleapis.com)</td><td className={td}>Book details when you cite by ISBN</td></tr>
               </tbody>
@@ -288,6 +289,7 @@ function Zh() {
                 <tr><td className={td}>DataCite（api.datacite.org）、Zenodo（zenodo.org）</td><td className={td}>在 Crossref 以外注册的 DOI</td></tr>
                 <tr><td className={td}>Europe PMC（www.ebi.ac.uk）、Semantic Scholar（api.semanticscholar.org）</td><td className={td}>文献检索，与 OpenAlex 同步检索</td></tr>
                 <tr><td className={td}>ROR（api.ror.org）</td><td className={td}>机构检索；出版商标识候选来自上方的 OpenAlex</td></tr>
+                <tr><td className={td}>上述服务与 POSI 数据层</td><td className={td}>服务状态页由你的浏览器向每个服务发送一次最轻量的只读请求以检查可达性；不携带关于你的查询</td></tr>
                 <tr><td className={td}>doi.org</td><td className={td}>查明 DOI 的注册机构</td></tr>
                 <tr><td className={td}>Open Library（openlibrary.org）、Google Books（googleapis.com）</td><td className={td}>按 ISBN 引用时获取图书信息</td></tr>
               </tbody>

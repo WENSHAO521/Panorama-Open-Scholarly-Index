@@ -269,6 +269,7 @@ export const zhHans: Messages = {
           methodology: '评价方法',
           documentation: '文档',
           news: '新闻动态',
+          status: '服务状态',
           contact: '联系我们',
         },
       },

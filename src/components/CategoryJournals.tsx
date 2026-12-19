@@ -11,6 +11,7 @@ import { DownloadSimple, MagnifyingGlass } from '@phosphor-icons/react/dist/ssr'
 import type { DirRecord } from '@/lib/global-journals'
 import { fmt } from './db'
 import { dataUrl } from '@/lib/data-base'
+import { csvCell } from '@/lib/csv'
 import { useLocale } from '@/i18n/LocaleProvider'
 import { localizedHref } from '@/i18n/alternates'
 import { fill } from '@/i18n/format'
@@ -42,7 +43,7 @@ const WORDS: Record<'en' | 'zh-Hans', typeof en> = {
 }
 
 function csv(rows: DirRecord[]) {
-  const cell = (v: unknown) => { const s = v == null ? '' : String(v); return /[",\n]/.test(s) ? `"${s.replace(/"/g, '""')}"` : s }
+  const cell = csvCell
   return ['id,title,publisher,issn,country,open_access,doaj,works,status',
     ...rows.map(r => [r.id, r.t, r.p, r.i.join(' '), r.co, r.oa, r.dj, r.w, r.core ? 'core' : 'indexed'].map(cell).join(','))].join('\n')
 }
