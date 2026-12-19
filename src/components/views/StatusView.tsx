@@ -105,7 +105,9 @@ export function StatusView() {
       const { outcome, current: cur } = await runCheck(def)
       if (generation.current !== gen) return
       setOutcomes(prev => ({ ...prev, [def.id]: outcome }))
-      if (cur) setCurrent(cur)
+      // Every completed data-layer check replaces the pointer; a failed
+      // recheck clears it instead of presenting the old one as live.
+      if (def.id === 'data-layer') setCurrent(cur ?? null)
     }))
     if (generation.current === gen) setRunning(false)
   }, [])
