@@ -25,6 +25,7 @@ import { fileURLToPath } from 'url'
 import { execFileSync } from 'child_process'
 import { gunzipSync } from 'zlib'
 import { buildDiscovered } from './lib/discovered-sync.mjs'
+import { withoutWithdrawn } from './lib/withdrawn.mjs'
 
 const ROOT = join(dirname(fileURLToPath(import.meta.url)), '..')
 const DATA = process.env.POSI_DATA_BASE || 'https://data.posi.panorama-sg.com'
@@ -71,14 +72,23 @@ try {
 
   const manifest = await getJson(`${DATA}${current.manifest}`)
   const core = read('core-collection.json')
+  // The vendored pcs.json drops withdrawn journals (sync-corpus.mjs), while
+  // manifest.journal_count still includes them — comparing against the raw
+  // count left a permanent WARN. Compare against the upstream collection
+  // with the same withdrawn filter applied.
+  let pcsExpected = manifest.journal_count
+  try {
+    const upstreamPcs = await getJson(`${DATA}${current.manifest.replace(/manifest\.json$/, '')}collections/pcs.json`)
+    pcsExpected = withoutWithdrawn(upstreamPcs, 'pcs').length
+  } catch { /* older snapshot without pcs collection: fall back to manifest */ }
   const counts = [
     ['core-collection', core.length, manifest.core_collection_count],
     ['global-benchmark', read('global-benchmark.json').length, manifest.benchmark_curated_count],
-    ['pcs records', read('pcs.json').length, manifest.journal_count],
+    ['pcs records', read('pcs.json').length, pcsExpected],
     ['pcs with a value', read('pcs.json').filter((r) => r.pcs != null).length, manifest.pcs_computed_count],
   ]
   for (const [name, local, upstream] of counts) {
-    add(local === upstream ? 'ok' : 'warn', `${name} count`, `site ${local}; upstream manifest ${upstream}`)
+    add(local === upstream ? 'ok' : 'warn', `${name} count`, `site ${local}; upstream ${upstream}`)
   }
 } catch (e) {
   add('skip', 'upstream checks', `data layer unreachable (${e.message})`)
