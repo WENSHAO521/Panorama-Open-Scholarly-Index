@@ -28,13 +28,17 @@ test('lagDays counts whole days and refuses non-dates', () => {
   assert.equal(lagDays('2026-12-18', '2026-12-18'), 0)
   assert.equal(lagDays(null, '2026-12-18'), null)
   assert.equal(lagDays('soon', '2026-12-18'), null)
+  assert.equal(lagDays('2026-10-11-3', '2026-10-13'), 2)
+  assert.equal(lagDays('2026-10-11-x', '2026-10-13'), null)
 })
 
 test('runCheck reports ok, http and unreachable without throwing', async () => {
   const def = STATUS_CHECKS[1]
   let t = 0
   const now = () => (t += 40)
-  const ok = await runCheck(def, async () => ({ ok: true, status: 200, json: async () => ({}) }), now)
+  let seenCache: string | undefined
+  const ok = await runCheck(def, async (_url, init) => { seenCache = init.cache; return { ok: true, status: 200, json: async () => ({}) } }, now)
+  assert.equal(seenCache, 'no-store')
   assert.equal(ok.outcome.kind, 'ok')
   const http = await runCheck(def, async () => ({ ok: false, status: 429, json: async () => ({}) }), now)
   assert.deepEqual(http.outcome.kind === 'http' ? http.outcome.status : null, 429)
