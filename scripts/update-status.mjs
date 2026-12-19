@@ -25,7 +25,7 @@ import { fileURLToPath } from 'url'
 import { execFileSync } from 'child_process'
 import { gunzipSync } from 'zlib'
 import { buildDiscovered } from './lib/discovered-sync.mjs'
-import { withoutWithdrawn } from './lib/withdrawn.mjs'
+import { isWithdrawn } from './lib/withdrawn.mjs'
 
 const ROOT = join(dirname(fileURLToPath(import.meta.url)), '..')
 const DATA = process.env.POSI_DATA_BASE || 'https://data.posi.panorama-sg.com'
@@ -79,7 +79,9 @@ try {
   let pcsExpected = manifest.journal_count
   try {
     const upstreamPcs = await getJson(`${DATA}${current.manifest.replace(/manifest\.json$/, '')}collections/pcs.json`)
-    pcsExpected = withoutWithdrawn(upstreamPcs, 'pcs').length
+    // Silent filter (not withoutWithdrawn, which logs to stdout and would
+    // corrupt --json output).
+    pcsExpected = upstreamPcs.filter((r) => !isWithdrawn(r)).length
   } catch { /* older snapshot without pcs collection: fall back to manifest */ }
   const counts = [
     ['core-collection', core.length, manifest.core_collection_count],
