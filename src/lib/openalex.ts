@@ -16,6 +16,7 @@ import { extractDoi } from './utils'
 import { plausibleYear } from './cite-text'
 import { getJournalProfile } from './journal-profile'
 import { EXTRA_PROVIDERS } from './search-providers'
+import { csvCell } from './csv'
 
 const API = 'https://api.openalex.org'
 const MAILTO = 'posi@panorama-sg.com'
@@ -765,7 +766,7 @@ export function toCslJson(ws: Work[]): string {
 }
 
 export function toCsvRows(ws: Work[]): string {
-  const cell = (v: unknown) => { const s = v == null ? '' : String(v); return /[",\n]/.test(s) ? `"${s.replace(/"/g, '""')}"` : s }
+  const cell = csvCell
   const head = 'openalex_id,doi,title,authors,source,issn_l,publisher,date,type,open_access,cited_by'
   return [head, ...ws.map(w => [
     shortId(w), doiOf(w), w.title, authorsList(w).join('; '), w.primary_location?.source?.display_name,
