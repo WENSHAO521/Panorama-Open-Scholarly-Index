@@ -267,6 +267,7 @@ export const en = {
           methodology: 'Methodology',
           documentation: 'Documentation',
           news: 'News',
+          status: 'Status',
           contact: 'Contact',
         },
       },
