@@ -88,6 +88,7 @@ export const FOOTER_STRUCTURE: { id: string; links: LinkDef[] }[] = [
       { id: 'methodology', href: '/methodology/' },
       { id: 'documentation', href: '/docs/' },
       { id: 'news', href: '/announcements/' },
+      { id: 'status', href: '/status/' },
       { id: 'contact', href: '/contact/' },
     ],
   },
