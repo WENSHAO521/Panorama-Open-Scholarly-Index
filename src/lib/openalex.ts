@@ -734,7 +734,7 @@ export function toBibtex(w: Work): string {
   const container = w.type === 'book-chapter' || w.type === 'conference-paper' ? 'booktitle'
     : w.type === 'book' || w.type === 'dataset' || w.type === 'software' || w.type === 'report' || w.type === 'dissertation' || w.type === 'preprint' ? null
     : 'journal'
-  const publisherField = w.type === 'dissertation' ? 'school' : 'publisher'
+  const publisherField = w.type === 'dissertation' ? 'school' : w.type === 'report' ? 'institution' : 'publisher'
   const f: [string, string | null | undefined][] = [
     ['title', w.title], ['author', author],
     ...(container ? [[container, w.primary_location?.source?.display_name] as [string, string | null | undefined]] : []),
@@ -781,7 +781,8 @@ export function toCslJson(ws: Work[]): string {
     author: w.authorships.map(a => a.author.family || a.author.given
       ? { family: a.author.family, given: a.author.given }
       : { literal: a.author.display_name }),
-    'container-title': w.primary_location?.source?.display_name ?? undefined,
+    'container-title': w.primary_location?.source?.display_name || undefined,
+    publisher: w.primary_location?.source?.host_organization_name ?? undefined,
     issued: w.publication_year ? { 'date-parts': [[w.publication_year]] } : undefined,
     volume: w.biblio?.volume ?? undefined,
     issue: w.biblio?.issue ?? undefined,
