@@ -187,6 +187,17 @@ test('BibTeX nested-brace field with inner comma is not truncated', () => {
   assert.equal(items[0].year, 2024)
 })
 
+test('RIS corporate author is one author and continuation lines are kept', () => {
+  const items = parseRis([
+    'TY  - JOUR', 'TI  - Paper', 'AU  - Research and Development Group',
+    'N1  - First note line.', 'Second note line.',
+    'AB  - First abstract line.', 'Second abstract line.', 'ER  - ',
+  ].join('\n'), NOW)
+  assert.deepEqual(items[0].authors.map(a => a.name), ['Research and Development Group'])
+  assert.equal(items[0].note, 'First note line.\nSecond note line.')
+  assert.equal(items[0].abstract, 'First abstract line.\nSecond abstract line.')
+})
+
 test('RIS T2 carries the publication title', () => {
   const items = parseRis(['TY  - JOUR', 'TI  - Paper', 'T2  - Journal of Things', 'ER  - '].join('\n'), NOW)
   assert.equal(items[0].source, 'Journal of Things')
