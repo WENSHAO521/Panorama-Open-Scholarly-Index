@@ -689,10 +689,27 @@ export async function saveItem(incoming: WorkspaceItem): Promise<{ item: Workspa
   })
 }
 
-export async function updateItem(item: WorkspaceItem): Promise<WorkspaceItem> {
-  const next = { ...item, tags: normalizeTags(item.tags), updatedAt: new Date().toISOString() }
-  await put('items', next)
-  return next
+export async function updateItem(item: WorkspaceItem, base?: WorkspaceItem): Promise<WorkspaceItem> {
+  // Apply only fields changed relative to the caller's snapshot onto the
+  // current stored record, in one transaction, so edits made in another
+  // tab (note/tags/status) are not overwritten by a stale full item.
+  return withStore('items', 'readwrite', async s => {
+    const current = await request(s.get(item.id) as IDBRequest<WorkspaceItem | undefined>)
+    let next: WorkspaceItem
+    if (current && base) {
+      next = { ...current }
+      for (const key of Object.keys(item) as (keyof WorkspaceItem)[]) {
+        if (JSON.stringify(item[key]) !== JSON.stringify(base[key])) {
+          ;(next as Record<string, unknown>)[key] = item[key]
+        }
+      }
+    } else {
+      next = { ...item }
+    }
+    next = { ...next, tags: normalizeTags(next.tags), updatedAt: new Date().toISOString() }
+    await request(s.put(next))
+    return next
+  })
 }
 
 export const deleteItem = (id: string) => remove('items', id)
