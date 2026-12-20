@@ -7,7 +7,7 @@ import { useEffect, useMemo, useState, type FormEvent } from 'react'
 import { useRouter, useSearchParams } from 'next/navigation'
 import { CaretLeft, CaretRight, DownloadSimple, MagnifyingGlass, Funnel, X } from '@phosphor-icons/react/dist/ssr'
 import { openalexTotals } from '@/lib/openalex-totals'
-import { searchWorks, typeFacets, openalexBlockedUntil, toBibtex, toRis, toCsvRows, toCslJson, download, TYPE_LABEL, type WorkQuery, type WorkPage, type SortKey, type Facet, type JournalTotal, journalWorksTotal, RegistryError } from '@/lib/openalex'
+import { searchWorks, typeFacets, openalexBlockedUntil, toBibtexList, toRis, toCsvRows, toCslJson, download, TYPE_LABEL, type WorkQuery, type WorkPage, type SortKey, type Facet, type JournalTotal, journalWorksTotal, RegistryError } from '@/lib/openalex'
 import type { ProviderErrorKind } from '@/lib/scholarly-api/errors'
 import { Note } from './db'
 import { usePosiIssnMap, matchIssn } from '@/lib/use-posi-issn'
@@ -371,7 +371,7 @@ export function PublicationSearch() {
                 <div className="absolute right-0 mt-1 z-20 panel p-1 w-44 text-[13px]">
                   {[
                     ['CSV', () => download('posi-publications.csv', toCsvRows(results), 'text/csv')],
-                    ['BibTeX', () => download('posi-publications.bib', results.map(toBibtex).join('\n\n'), 'application/x-bibtex')],
+                    ['BibTeX', () => download('posi-publications.bib', toBibtexList(results), 'application/x-bibtex')],
                     ['RIS', () => download('posi-publications.ris', results.map(toRis).join('\n'), 'application/x-research-info-systems')],
                     ['CSL-JSON', () => download('posi-publications.json', toCslJson(results), 'application/json')],
                   ].map(([label, fn]) => (
