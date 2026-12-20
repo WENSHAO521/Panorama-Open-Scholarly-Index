@@ -231,12 +231,14 @@ test('BibTeX #-concatenated values keep following fields', () => {
 
 test('BibTeX @string macros resolve in field values', () => {
   const items = parseBibtex([
-    '@string{jot = "Journal of Tests"}',
-    '@article{x, title = {Paper}, journal = jot, year = {2024}}',
+    '@string{jot = {Journal of {Applied} Tests}}',
+    '@string{yr = 2024}',
+    '@article{x, title = {Paper}, journal = jot, year = yr}',
     '@article{y, title = {Other}, journal = jot # " (special issue)", year = {2024}}',
   ].join('\n'), NOW)
-  assert.equal(items[0].source, 'Journal of Tests')
-  assert.equal(items[1].source, 'Journal of Tests (special issue)')
+  assert.equal(items[0].source, 'Journal of Applied Tests')
+  assert.equal(items[0].year, 2024)
+  assert.equal(items[1].source, 'Journal of Applied Tests (special issue)')
 })
 
 test('RIS corporate author is one author and continuation lines are kept', () => {
