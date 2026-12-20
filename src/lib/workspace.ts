@@ -455,6 +455,9 @@ export function parseBibtex(text: string, now: string = new Date().toISOString()
       const nameMatch = /^\s*,?\s*(\w+)\s*=\s*/.exec(body.slice(j))
       if (!nameMatch) break
       j += nameMatch[0].length
+      // Consume a complete value, including #-concatenated fragments.
+      const parts: string[] = []
+      for (;;) {
       let raw: string
       if (body[j] === '{') {
         let d = 0
@@ -479,11 +482,16 @@ export function parseBibtex(text: string, now: string = new Date().toISOString()
         raw = body.slice(j + 1, end)
         j = end + 1
       } else {
-        const end = body.indexOf(',', j)
-        raw = body.slice(j, end === -1 ? body.length : end)
-        j = end === -1 ? body.length : end
+        const m2 = /^[^,#]+/.exec(body.slice(j))
+        raw = m2 ? m2[0] : ''
+        j += raw.length
       }
-      fields.set(nameMatch[1].toLowerCase(), raw.trim())
+      parts.push(raw)
+      const concat = /^\s*#\s*/.exec(body.slice(j))
+      if (!concat) break
+      j += concat[0].length
+      }
+      fields.set(nameMatch[1].toLowerCase(), parts.join('').trim())
     }
     const get = (k: string) => { const v = fields.get(k); return v ? cleanBib(v) || null : null }
     const item = blankItem(now)
