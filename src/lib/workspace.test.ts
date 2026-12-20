@@ -222,6 +222,13 @@ test('BibTeX directives do not swallow the following reference', () => {
   assert.deepEqual(items.map(i => i.title), ['First', 'Second'])
 })
 
+test('BibTeX #-concatenated values keep following fields', () => {
+  const items = parseBibtex('@article{x, title = "First" # " Second", year = {2024}, doi = {10.1000/abc}}', NOW)
+  assert.equal(items[0].title, 'First Second')
+  assert.equal(items[0].year, 2024)
+  assert.equal(items[0].doi, '10.1000/abc')
+})
+
 test('RIS corporate author is one author and continuation lines are kept', () => {
   const items = parseRis([
     'TY  - JOUR', 'TI  - Paper', 'AU  - Research and Development Group',
