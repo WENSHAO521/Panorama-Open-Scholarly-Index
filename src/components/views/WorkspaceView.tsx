@@ -7,7 +7,7 @@
 
 import Link from 'next/link'
 import { useEffect, useMemo, useRef, useState } from 'react'
-import { download, toBibtex, toCslJson, toCsvRows, toRis } from '@/lib/openalex'
+import { download, toBibtexList, toCslJson, toCsvRows, toRis } from '@/lib/openalex'
 import {
   allTags, clearHistory, deleteItem, deleteSearch, detectImportFormat, filterItems,
   importItems, itemToWork, normalizeTags, parseBackup, parseImport, readWorkspace,
@@ -141,7 +141,7 @@ export function WorkspaceView() {
 
   function exportSelected(format: 'bibtex' | 'ris' | 'csl' | 'csv') {
     const works = selectedItems.map(itemToWork)
-    if (format === 'bibtex') download('posi-workspace.bib', works.map(toBibtex).join('\n\n'), 'application/x-bibtex')
+    if (format === 'bibtex') download('posi-workspace.bib', toBibtexList(works), 'application/x-bibtex')
     else if (format === 'ris') download('posi-workspace.ris', works.map(toRis).join('\n'), 'application/x-research-info-systems')
     else if (format === 'csl') download('posi-workspace.json', toCslJson(works), 'application/json')
     else download('posi-workspace.csv', toCsvRows(works), 'text/csv')
