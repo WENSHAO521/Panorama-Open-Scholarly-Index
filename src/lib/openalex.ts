@@ -13,7 +13,7 @@ import {
 import type { ProviderErrorKind } from './scholarly-api/errors'
 import { mergeRepositories } from './repository-merge'
 import { extractDoi } from './utils'
-import { plausibleYear } from './cite-text'
+import { cslIssued, plausibleYear } from './cite-text'
 import { getJournalProfile } from './journal-profile'
 import { EXTRA_PROVIDERS } from './search-providers'
 import { csvCell } from './csv'
@@ -800,7 +800,7 @@ export function toCslJson(ws: Work[]): string {
       : { literal: a.author.display_name }),
     'container-title': w.primary_location?.source?.display_name || undefined,
     publisher: w.primary_location?.source?.host_organization_name ?? undefined,
-    issued: w.publication_year ? { 'date-parts': [[w.publication_year]] } : undefined,
+    issued: cslIssued(w.publication_date, w.publication_year),
     volume: w.biblio?.volume ?? undefined,
     issue: w.biblio?.issue ?? undefined,
     page: pages(w) ?? undefined,
