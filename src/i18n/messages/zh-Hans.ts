@@ -211,6 +211,7 @@ export const zhHans: Messages = {
             label: '引文生成器',
             description: '将单个或批量 DOI、题名或参考文献转换为 PSG、APA、MLA 与 Chicago 格式',
           },
+          researchWorkspace: { label: '研究工作区', description: '保存的文献、标签与笔记，只存放在你的浏览器中' },
           pSGCitationFormat: { label: 'PSG 引文格式', description: 'PSG 著者-出版年引文标准' },
           logosAndJournalMarks: {
             label: '标识与期刊徽标',
@@ -256,6 +257,7 @@ export const zhHans: Messages = {
           zoneCertificate: 'POSI Zone 证书',
           journalCertification: '期刊认证',
           citationGenerator: '引文生成器',
+          researchWorkspace: '研究工作区',
           pSGCitationFormat: 'PSG 引文格式',
           logosAndJournalMarks: '标识与期刊徽标',
           dataDownloads: '数据下载',

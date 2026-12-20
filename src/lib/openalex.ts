@@ -13,7 +13,7 @@ import {
 import type { ProviderErrorKind } from './scholarly-api/errors'
 import { mergeRepositories } from './repository-merge'
 import { extractDoi } from './utils'
-import { plausibleYear } from './cite-text'
+import { cslIssued, plausibleYear } from './cite-text'
 import { getJournalProfile } from './journal-profile'
 import { EXTRA_PROVIDERS } from './search-providers'
 import { csvCell } from './csv'
@@ -708,33 +708,79 @@ function authorsList(w: Work) { return w.authorships.map(a => a.author.display_n
 
 /** Data sets and software (mostly from DataCite / Zenodo) are exported as such, not as journal articles. */
 export function resourceOf(w: Work): { bibtex: string; ris: string; apa: string } | null {
-  if (w.type === 'dataset') return { bibtex: 'misc', ris: 'DATA', apa: 'Data set' }
-  if (w.type === 'software') return { bibtex: 'misc', ris: 'COMP', apa: 'Computer software' }
-  return null
+  switch (w.type) {
+    case 'dataset': return { bibtex: 'misc', ris: 'DATA', apa: 'Data set' }
+    case 'software': return { bibtex: 'misc', ris: 'COMP', apa: 'Computer software' }
+    case 'book': return { bibtex: 'book', ris: 'BOOK', apa: 'Book' }
+    case 'book-chapter': return { bibtex: 'incollection', ris: 'CHAP', apa: 'Book chapter' }
+    case 'conference-paper': return { bibtex: 'inproceedings', ris: 'CONF', apa: 'Conference paper' }
+    case 'dissertation': return { bibtex: 'phdthesis', ris: 'THES', apa: 'Dissertation' }
+    case 'report': return { bibtex: 'techreport', ris: 'RPRT', apa: 'Report' }
+    case 'preprint': return { bibtex: 'misc', ris: 'GEN', apa: 'Preprint' }
+    default: return null
+  }
 }
 
-export function toBibtex(w: Work): string {
+export function bibtexKey(w: Work): string {
   const first = authorsList(w)[0]?.split(' ').pop()?.replace(/[^A-Za-z]/g, '') || 'anon'
-  const key = `${first}${w.publication_year ?? ''}${shortId(w).slice(-4)}`
+  return `${first}${w.publication_year ?? ''}${shortId(w).slice(-4)}`
+}
+
+export function toBibtex(w: Work, keyOverride?: string): string {
+  const key = keyOverride ?? bibtexKey(w)
+  // Literal (corporate) authors keep brace protection so "and"/commas in the
+  // name survive an export/reimport round trip as one author.
+  const author = w.authorships.map(a => {
+    const name = a.author.display_name
+    const literal = !a.author.given && !a.author.family && /\band\b|,/i.test(name)
+    return literal ? `{${name}}` : name
+  }).join(' and ')
+  const container = w.type === 'book-chapter' || w.type === 'conference-paper' ? 'booktitle'
+    : w.type === 'book' || w.type === 'dataset' || w.type === 'software' || w.type === 'report' || w.type === 'dissertation' || w.type === 'preprint' ? null
+    : 'journal'
+  const publisherField = w.type === 'dissertation' ? 'school' : w.type === 'report' ? 'institution' : 'publisher'
   const f: [string, string | null | undefined][] = [
-    ['title', w.title], ['author', authorsList(w).join(' and ')], [resourceOf(w) ? 'publisher' : 'journal', w.primary_location?.source?.display_name],
+    ['title', w.title], ['author', author],
+    ...(container ? [[container, w.primary_location?.source?.display_name] as [string, string | null | undefined]] : []),
+    [publisherField, w.primary_location?.source?.host_organization_name
+      ?? (container === 'booktitle' ? null : w.primary_location?.source?.display_name)],
     ['year', w.publication_year?.toString()], ['volume', w.biblio?.volume], ['number', w.biblio?.issue],
     ['pages', pages(w)?.replace('-', '--')], ['doi', doiOf(w)], ['url', w.doi ?? w.id],
   ]
   return `@${resourceOf(w)?.bibtex ?? 'article'}{${key},\n${f.filter(([, v]) => v).map(([k, v]) => `  ${k} = {${v}}`).join(',\n')}\n}`
 }
 
+/** BibTeX for a list, with citation keys made unique across the export. */
+export function toBibtexList(ws: Work[]): string {
+  const seen = new Map<string, number>()
+  return ws.map(w => {
+    const base = bibtexKey(w)
+    const n = seen.get(base) ?? 0
+    seen.set(base, n + 1)
+    let suffix = ''
+    for (let x = n; x > 0; x = Math.floor((x - 1) / 26)) suffix = String.fromCharCode(97 + ((x - 1) % 26)) + suffix
+    return toBibtex(w, n === 0 ? base : `${base}${suffix}`)
+  }).join('\n\n')
+}
+
 export function toRis(w: Work): string {
   const lines = [`TY  - ${resourceOf(w)?.ris ?? 'JOUR'}`]
   if (w.title) lines.push(`TI  - ${w.title}`)
   for (const a of authorsList(w)) lines.push(`AU  - ${a}`)
-  if (w.primary_location?.source?.display_name) lines.push(`${resourceOf(w) ? 'PB' : 'JO'}  - ${w.primary_location.source.display_name}`)
+  const containerTag = w.type === 'book-chapter' || w.type === 'conference-paper' ? 'T2'
+    : w.type === 'book' || w.type === 'dataset' || w.type === 'software' || w.type === 'report' || w.type === 'dissertation' || w.type === 'preprint' ? null : 'JO'
+  if (containerTag && w.primary_location?.source?.display_name) lines.push(`${containerTag}  - ${w.primary_location.source.display_name}`)
+  const publisher = w.primary_location?.source?.host_organization_name
+    ?? (containerTag === 'T2' ? null : w.primary_location?.source?.display_name)
+  if (publisher && containerTag !== 'JO') lines.push(`PB  - ${publisher}`)
   if (w.publication_year) lines.push(`PY  - ${w.publication_year}`)
   if (w.biblio?.volume) lines.push(`VL  - ${w.biblio.volume}`)
   if (w.biblio?.issue) lines.push(`IS  - ${w.biblio.issue}`)
   if (w.biblio?.first_page) lines.push(`SP  - ${w.biblio.first_page}`)
   if (w.biblio?.last_page) lines.push(`EP  - ${w.biblio.last_page}`)
   if (doiOf(w)) lines.push(`DO  - ${doiOf(w)}`)
+  const url = w.primary_location?.landing_page_url ?? (w.doi ? null : w.id?.startsWith('http') ? w.id : null)
+  if (url) lines.push(`UR  - ${url}`)
   lines.push('ER  - ')
   return lines.join('\n')
 }
@@ -752,8 +798,9 @@ export function toCslJson(ws: Work[]): string {
     author: w.authorships.map(a => a.author.family || a.author.given
       ? { family: a.author.family, given: a.author.given }
       : { literal: a.author.display_name }),
-    'container-title': w.primary_location?.source?.display_name ?? undefined,
-    issued: w.publication_year ? { 'date-parts': [[w.publication_year]] } : undefined,
+    'container-title': w.primary_location?.source?.display_name || undefined,
+    publisher: w.primary_location?.source?.host_organization_name ?? undefined,
+    issued: cslIssued(w.publication_date, w.publication_year),
     volume: w.biblio?.volume ?? undefined,
     issue: w.biblio?.issue ?? undefined,
     page: pages(w) ?? undefined,
