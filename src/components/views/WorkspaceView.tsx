@@ -164,7 +164,7 @@ export function WorkspaceView() {
               aria-label={w.importFile}
               onChange={e => { const f = e.target.files?.[0]; e.target.value = ''; if (f) void onImport(f) }} />
             <button type="button" className="btn btn-sm"
-              onClick={() => download('posi-workspace-backup.json', serializeBackup(data), 'application/json')}>
+              onClick={() => { void readWorkspace().then(fresh => { setData(fresh); download('posi-workspace-backup.json', serializeBackup(fresh), 'application/json') }).catch(() => setUnavailable(true)) }}>
               {w.backup}
             </button>
             <button type="button" className="btn btn-sm" onClick={() => restoreRef.current?.click()}>{w.restore}</button>
