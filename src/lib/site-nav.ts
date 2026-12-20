@@ -32,6 +32,7 @@ export const PRIMARY_STRUCTURE: GroupDef[] = [
       { id: 'zoneCertificate', href: '/certificate/zone/' },
       { id: 'journalCertification', href: '/certification/' },
       { id: 'citationGenerator', href: '/cite/' },
+      { id: 'researchWorkspace', href: '/workspace/' },
       { id: 'pSGCitationFormat', href: '/psg-format/' },
       { id: 'logosAndJournalMarks', href: '/logos/' },
     ]
@@ -75,6 +76,7 @@ export const FOOTER_STRUCTURE: { id: string; links: LinkDef[] }[] = [
       { id: 'zoneCertificate', href: '/certificate/zone/' },
       { id: 'journalCertification', href: '/certification/' },
       { id: 'citationGenerator', href: '/cite/' },
+      { id: 'researchWorkspace', href: '/workspace/' },
       { id: 'pSGCitationFormat', href: '/psg-format/' },
       { id: 'logosAndJournalMarks', href: '/logos/' },
       { id: 'dataDownloads', href: '/datasets/' },
