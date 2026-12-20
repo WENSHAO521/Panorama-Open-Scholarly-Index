@@ -6,6 +6,7 @@ import {
   type WorkspaceItem,
 } from './workspace.ts'
 import type { Work } from './openalex.ts'
+import { cslIssued } from './cite-text.ts'
 
 const NOW = '2026-12-18T00:00:00.000Z'
 
@@ -203,6 +204,8 @@ test('CSL-JSON import retains the full publication date', () => {
   assert.equal(items[0].year, 2024)
   assert.equal(items[0].date, '2024-05-17')
   assert.equal(itemToWork(items[0]).publication_date, '2024-05-17')
+  assert.deepEqual(cslIssued(items[0].date, items[0].year), { 'date-parts': [[2024, 5, 17]] })
+  assert.deepEqual(cslIssued(null, 2024), { 'date-parts': [[2024]] })
 })
 
 test('BibTeX school/institution map to publisher metadata', () => {
