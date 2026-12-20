@@ -81,6 +81,21 @@ function En() {
           </p>
         </section>
 
+        <section aria-labelledby="api">
+          <h2 id="api">Developer API</h2>
+          <p>
+            There is no query server and no API key. The developer interface is the versioned static data
+            layer at <span className="font-mono text-[13px]">data.posi.panorama-sg.com</span>, described by an{' '}
+            <a href="/openapi.json">OpenAPI 3.1 document</a>: start at{' '}
+            <span className="font-mono text-[13px]">/current.json</span>, read the snapshot or release
+            manifest for provenance and methodology versions, verify files against{' '}
+            <span className="font-mono text-[13px]">SHA256SUMS</span>, and download whole collections.
+            There is no server-side filtering, search or pagination; filter client-side. A dated snapshot
+            is not a formal release — cite the release identifier (for example POSI-R-2026.1) for
+            reproducible work. Missing values are absent or null, never zero-filled.
+          </p>
+        </section>
+
         <section aria-labelledby="corrections">
           <h2 id="corrections">Corrections</h2>
           <p>
@@ -174,6 +189,20 @@ function Zh() {
           <h2 id="license">许可与署名</h2>
           <p>
             POSI 数据以 CC BY 4.0 许可发布。引用格式：<em>Panorama Open Scholarly Index (POSI), Panorama Scholarly Group Ltd., accessed [date]</em>。第三方元数据保留其原始许可：OpenAlex 数据为 CC0，Crossref 元数据可无限制使用。
+          </p>
+        </section>
+
+        <section aria-labelledby="api">
+          <h2 id="api">开发者 API</h2>
+          <p>
+            POSI 没有查询服务器，也不需要 API 密钥。开发者接口是版本化静态数据层{' '}
+            <span className="font-mono text-[13px]">data.posi.panorama-sg.com</span>，由{' '}
+            <a href="/openapi.json">OpenAPI 3.1 文档</a>描述：从{' '}
+            <span className="font-mono text-[13px]">/current.json</span> 开始，读取快照或正式发布版的
+            manifest 了解溯源与方法版本，用 <span className="font-mono text-[13px]">SHA256SUMS</span>{' '}
+            校验文件，再整份下载数据集合。服务端不提供过滤、检索或分页，请在客户端处理。带日期的快照
+            不是正式发布版——可复现工作请引用发布版标识（例如 POSI-R-2026.1）。缺失值为空缺或 null，
+            从不以零填充。
           </p>
         </section>
 

@@ -2,6 +2,7 @@
 // Generated at build time from the vendored corpus — there is no server.
 import { toIndexRecord, type IndexRecord, type Collection } from '@/lib/records'
 import { getAllRecords } from '@/lib/records-data'
+import { csvCell } from '@/lib/csv'
 
 const GROUPS: Record<string, Collection[]> = {
   core: ['core'],
@@ -27,12 +28,6 @@ const CSV_COLUMNS: [string, (r: IndexRecord) => unknown][] = [
   ['psc_category', r => r.s], ['collection', r => r.k], ['verification', r => r.v],
   ['open_access', r => r.oa], ['doaj_status', r => r.d], ['article_count', r => r.n], ['updated', r => r.u],
 ]
-
-function csvCell(v: unknown): string {
-  if (v === null || v === undefined) return ''
-  const s = String(v)
-  return /[",\n]/.test(s) ? `"${s.replace(/"/g, '""')}"` : s
-}
 
 export async function GET(_req: Request, { params }: { params: Promise<{ file: string }> }) {
   const { file } = await params

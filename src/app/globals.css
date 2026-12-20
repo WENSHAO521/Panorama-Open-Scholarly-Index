@@ -460,3 +460,11 @@ pre.code {
 
 /* Partner logos supplied as dark-on-transparent rasters: turned light on the dark scheme. */
 :root[data-theme="dark"] .partner-raster { filter: invert(1) hue-rotate(180deg); }
+
+/* Touch: small controls grow to a comfortable target on coarse pointers
+   (WCAG 2.2 target size), without changing the dense desktop layout. */
+@media (pointer: coarse) {
+  .btn-sm { min-height: 40px; }
+  .map-zoom { width: 36px; height: 36px; }
+  .chip { height: 28px; }
+}

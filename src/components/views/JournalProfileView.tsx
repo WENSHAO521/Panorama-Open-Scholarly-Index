@@ -49,7 +49,7 @@ const en = {
   sources: 'Sources: ', apply: 'Apply for certification',
   identifiers: 'Identifiers', crossrefDois: 'Crossref DOIs', country: 'Country', society: 'Society',
   evaluation: 'Evaluation', history: 'Ranking history', zoneCertificate: 'Zone certificate', how: 'How journals are evaluated',
-  loading: 'Loading journal', search: 'Search journals',
+  loading: 'Loading journal', search: 'Search journals', compare: 'Compare', appeal: 'Corrections and appeals',
 }
 const WORDS: Record<Locale, typeof en> = {
   en,
@@ -74,7 +74,7 @@ const WORDS: Record<Locale, typeof en> = {
     sources: '数据来源：', apply: '申请认证',
     identifiers: '标识符', crossrefDois: 'Crossref DOI 数', country: '国家/地区', society: '学会',
     evaluation: '评价', history: '排名历史', zoneCertificate: 'POSI Zone 证书', how: '期刊评价方法',
-    loading: '正在加载期刊', search: '检索期刊',
+    loading: '正在加载期刊', search: '检索期刊', compare: '对比', appeal: '更正与申诉',
   },
 }
 
@@ -167,6 +167,7 @@ export function JournalProfileView() {
           )}
           {curated && <Link href={href(recordHref(curated))} className="link" prefetch={false}>{w.record}</Link>}
           <Link href={href('/certificate/')} className="link inline-flex items-center gap-1"><Certificate className="h-4 w-4" /> {w.certificate}</Link>
+          <Link href={href(`/journals/compare/?issn=${encodeURIComponent(j.k)}`)} className="link" prefetch={false}>{w.compare}</Link>
         </div>
         </div>
       </header>
@@ -296,6 +297,7 @@ function EvaluationCard({ j, core, w, locale }: { j: JournalProfile; core: boole
         </Link>
       )}
       <Link href={href('/methodology/')} className="link mt-3 inline-block text-[13px]">{w.how}</Link>
+      <Link href={href('/editorial-policy/#appeals')} className="link mt-3 ml-4 inline-block text-[13px]">{w.appeal}</Link>
     </section>
   )
 }

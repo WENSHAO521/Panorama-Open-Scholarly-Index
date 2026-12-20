@@ -47,7 +47,7 @@ const en = {
   copy: 'Copy', copied: 'Copied',
   fmt: { psg: 'PSG Format', apa: 'APA 7th', mla: 'MLA 9th', chicago: 'Chicago 17th', footnote: 'Footnote (Chicago notes)' } as Record<string, string>,
   inText: 'In-text', shortNote: 'Short note',
-  authors: 'Authors', add: 'Add', given: 'Given name(s)', family: 'Family name',
+  authors: 'Authors', add: 'Add', removeAuthor: 'Remove author', given: 'Given name(s)', family: 'Family name',
   articleTitle: 'Article Title', articleTitlePh: 'Title of the article', journal: 'Journal Name', journalPh: 'Name of the journal',
   year: 'Year', volume: 'Volume', issue: 'Issue', pages: 'Pages', doiOptional: 'DOI (optional)',
   bookTitle: 'Book Title', bookTitlePh: 'Title of the book', subtitle: 'Subtitle', subtitlePh: 'Subtitle (if any)',
@@ -92,7 +92,7 @@ const WORDS: Record<Locale, typeof en> = {
     copy: '复制', copied: '已复制',
     fmt: { psg: 'PSG 引文格式', apa: 'APA 第 7 版', mla: 'MLA 第 9 版', chicago: 'Chicago 第 17 版', footnote: '脚注（Chicago 注释体）' },
     inText: '文内引用', shortNote: '简注',
-    authors: '作者', add: '添加', given: '名', family: '姓',
+    authors: '作者', add: '添加', removeAuthor: '删除作者', given: '名', family: '姓',
     articleTitle: '论文标题', articleTitlePh: '论文标题', journal: '期刊名称', journalPh: '期刊名称',
     year: '年份', volume: '卷', issue: '期', pages: '页码', doiOptional: 'DOI（选填）',
     bookTitle: '书名', bookTitlePh: '图书书名', subtitle: '副书名', subtitlePh: '副书名（如有）',
@@ -598,7 +598,8 @@ function AuthorList({ authors, onChange }: { authors: ManualAuthor[]; onChange: 
             <FInput value={a.last} onChange={e => update(i, 'last', e.target.value)} placeholder={w.family} className={inputCls} />
             {authors.length > 1 && (
               <button type="button" onClick={() => onChange(authors.filter((_, idx) => idx !== i))}
-                className="p-1.5 hover:opacity-70 shrink-0" style={{ color: 'var(--posi-muted)' }}>
+                aria-label={`${w.removeAuthor} ${i + 1}`} title={w.removeAuthor}
+                className="inline-flex h-9 w-9 items-center justify-center hover:opacity-70 shrink-0" style={{ color: 'var(--posi-muted)' }}>
                 <Trash className="h-3.5 w-3.5" />
               </button>
             )}
