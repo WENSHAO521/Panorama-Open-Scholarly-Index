@@ -11,6 +11,7 @@ import type { Article } from '@/lib/types'
 import { usePosiIssnMap, matchIssn } from '@/lib/use-posi-issn'
 import { recordHref } from '@/lib/records'
 import { CollectionTag, SectionTitle } from '@/components/db'
+import { SaveToWorkspaceButton } from '@/components/SaveToWorkspaceButton'
 import { PUBLICATION_TYPE_ZH } from '@/i18n/publication-types'
 import type { Locale } from '@/i18n/config'
 import { useLocale } from '@/i18n/LocaleProvider'
@@ -210,6 +211,7 @@ export function WorkViewer() {
           <div className="mt-6 flex flex-wrap gap-2">
             {doi && <a href={`https://doi.org/${doi}`} target="_blank" rel="noopener noreferrer" className="btn btn-primary">{t.publisherPage}</a>}
             {w.id.startsWith('https://openalex.org/') && <a href={w.id} target="_blank" rel="noopener noreferrer" className="btn">OpenAlex</a>}
+            <SaveToWorkspaceButton work={w} />
           </div>
 
           <FullTextSources work={w} locale={locale} />
