@@ -192,6 +192,19 @@ test('URL-only imported item keeps its URL as the export identifier', () => {
   assert.equal(itemToWork(item).id, 'https://example.org/book')
 })
 
+test('BibTeX brace-protected corporate author stays one literal author', () => {
+  const items = parseBibtex('@book{x, title = {T}, author = {{Research and Development Group} and Doe, Jane}, year = {2024}}', NOW)
+  assert.deepEqual(items[0].authors.map(a => a.name), ['Research and Development Group', 'Jane Doe'])
+  assert.equal(items[0].authors[0].family, null)
+})
+
+test('CSL-JSON import retains the full publication date', () => {
+  const items = parseCslJson(JSON.stringify([{ type: 'book', title: 'T', issued: { 'date-parts': [[2024, 5, 17]] } }]), NOW)
+  assert.equal(items[0].year, 2024)
+  assert.equal(items[0].date, '2024-05-17')
+  assert.equal(itemToWork(items[0]).publication_date, '2024-05-17')
+})
+
 test('RIS corporate author is one author and continuation lines are kept', () => {
   const items = parseRis([
     'TY  - JOUR', 'TI  - Paper', 'AU  - Research and Development Group',
