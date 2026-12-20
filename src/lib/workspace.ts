@@ -750,24 +750,32 @@ export async function saveItem(incoming: WorkspaceItem): Promise<{ item: Workspa
   })
 }
 
-export async function updateItem(item: WorkspaceItem, base?: WorkspaceItem): Promise<WorkspaceItem> {
-  // Apply only fields changed relative to the caller's snapshot onto the
-  // current stored record, in one transaction, so edits made in another
-  // tab (note/tags/status) are not overwritten by a stale full item.
-  return withStore('items', 'readwrite', async s => {
-    const current = await request(s.get(item.id) as IDBRequest<WorkspaceItem | undefined>)
-    let next: WorkspaceItem
-    if (current && base) {
-      next = { ...current }
-      for (const key of Object.keys(item) as (keyof WorkspaceItem)[]) {
-        if (JSON.stringify(item[key]) !== JSON.stringify(base[key])) {
-          ;(next as unknown as Record<string, unknown>)[key] = item[key]
-        }
-      }
-    } else {
-      next = { ...item }
+/**
+ * Resolve where a stale edit lands: the record with the same key, or — when
+ * another tab re-keyed it (e.g. an identifier-less copy gained a DOI) — the
+ * matching record, so the edit merges instead of resurrecting the stale copy.
+ * Only fields changed relative to the caller's snapshot are applied.
+ */
+export function resolveItemEdit(stored: readonly WorkspaceItem[], item: WorkspaceItem, base?: WorkspaceItem): WorkspaceItem {
+  const current = stored.find(i => i.id === item.id) ?? (base ? stored.find(i => sameWork(i, base)) : undefined)
+  if (!current || !base) return { ...item }
+  const next = { ...current }
+  for (const key of Object.keys(item) as (keyof WorkspaceItem)[]) {
+    if (key === 'id') continue
+    if (JSON.stringify(item[key]) !== JSON.stringify(base[key])) {
+      ;(next as unknown as Record<string, unknown>)[key] = item[key]
     }
-    next = { ...next, tags: normalizeTags(next.tags), updatedAt: new Date().toISOString() }
+  }
+  next.id = itemKey(next)
+  return next
+}
+
+export async function updateItem(item: WorkspaceItem, base?: WorkspaceItem): Promise<WorkspaceItem> {
+  return withStore('items', 'readwrite', async s => {
+    const stored = await request(s.getAll() as IDBRequest<WorkspaceItem[]>)
+    const next = { ...resolveItemEdit(stored, item, base), updatedAt: new Date().toISOString() }
+    next.tags = normalizeTags(next.tags)
+    for (const old of stored) if (old.id !== next.id && sameWork(old, next)) await request(s.delete(old.id))
     await request(s.put(next))
     return next
   })
