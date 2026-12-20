@@ -448,9 +448,41 @@ export function parseBibtex(text: string, now: string = new Date().toISOString()
     if (type === 'string') {
       const def = /^\s*([A-Za-z][\w-]*)\s*=\s*([\s\S]*)$/.exec(full)
       if (def) {
+        // Same balanced, concatenation-aware value grammar as fields.
+        const rest = def[2]
         let value = ''
-        for (const frag of def[2].matchAll(/"([^"]*)"|\{([^{}]*)\}|([A-Za-z][\w-]*)/g)) {
-          value += frag[1] ?? frag[2] ?? macros.get(frag[3].toLowerCase()) ?? frag[3]
+        let j = 0
+        for (;;) {
+          while (j < rest.length && /\s/.test(rest[j])) j++
+          if (rest[j] === '{') {
+            let d = 0
+            const from = j
+            while (j < rest.length) {
+              if (rest[j] === '{') d++
+              else if (rest[j] === '}' && --d === 0) { j++; break }
+              j++
+            }
+            value += rest.slice(from + 1, j - 1)
+          } else if (rest[j] === '"') {
+            let d = 0
+            let end = j + 1
+            while (end < rest.length) {
+              if (rest[end] === '{') d++
+              else if (rest[end] === '}') d--
+              else if (rest[end] === '"' && d === 0) break
+              end++
+            }
+            value += rest.slice(j + 1, end)
+            j = end + 1
+          } else {
+            const m2 = /^[^#]+/.exec(rest.slice(j))
+            const raw = m2 ? m2[0] : ''
+            j += raw.length
+            value += macros.get(raw.trim().toLowerCase()) ?? raw.trim()
+          }
+          const concat = /^\s*#\s*/.exec(rest.slice(j))
+          if (!concat) break
+          j += concat[0].length
         }
         macros.set(def[1].toLowerCase(), value)
       }
