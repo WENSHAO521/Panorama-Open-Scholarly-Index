@@ -271,8 +271,8 @@ export function itemToWork(item: WorkspaceItem): Work {
       institutions: [],
     })),
     primary_location: {
-      source: item.source
-        ? { id: '', display_name: item.source, issn_l: item.issnL, issn: item.issnL ? [item.issnL] : null, host_organization_name: item.publisher, type: 'journal' }
+      source: item.source || item.publisher
+        ? { id: '', display_name: item.source ?? '', issn_l: item.issnL, issn: item.issnL ? [item.issnL] : null, host_organization_name: item.publisher, type: 'journal' }
         : null,
       landing_page_url: item.url, pdf_url: null, license: null,
     },
