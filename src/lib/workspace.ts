@@ -257,7 +257,7 @@ export function itemToWork(item: WorkspaceItem): Work {
   const inv: Record<string, number[]> = Object.create(null)
   if (item.abstract) item.abstract.split(/\s+/).forEach((word, i) => { if (word) (inv[word] ??= []).push(i) })
   return {
-    id: item.openalexId ? `https://openalex.org/${item.openalexId}` : item.doi ?? item.id,
+    id: item.openalexId ? `https://openalex.org/${item.openalexId}` : item.doi ?? item.url ?? item.id,
     doi: item.doi ? `https://doi.org/${item.doi}` : null,
     title: item.title,
     publication_date: item.date,
