@@ -9,7 +9,7 @@ if (!/^[A-Za-z0-9_.-]+\/[A-Za-z0-9_.-]+$/.test(GITHUB_REPOSITORY ?? '') ||
 const endpoint = 'https://api.github.com/repos/' + GITHUB_REPOSITORY + '/issues/' + PR_NUMBER + '/comments?per_page=100'
 const headers = { Authorization: 'Bearer ' + GITHUB_TOKEN, Accept: 'application/vnd.github+json' }
 const short = PR_HEAD_SHA.slice(0, 7)
-for (let i = 0; i < 70; i++) {
+for (let i = 0; i < 48; i++) {
   const response = await fetch(endpoint, { headers, signal: AbortSignal.timeout(10000), redirect: 'error' })
   if (!response.ok) throw new Error('PR comments HTTP ' + response.status)
   const comments = await response.json()
@@ -24,6 +24,6 @@ for (let i = 0; i < 70; i++) {
       process.exit(0)
     }
   }
-  if (i < 69) await delay(15000)
+  if (i < 47) await delay(15000)
 }
 throw new Error('No successful exact-head Cloudflare preview found within the bounded polling window')
