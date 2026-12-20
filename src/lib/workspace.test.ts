@@ -2,7 +2,7 @@ import { test } from 'node:test'
 import assert from 'node:assert/strict'
 import {
   dedupeItems, detectImportFormat, filterItems, itemToWork, mergeItems, normalizeTags,
-  parseBackup, parseBibtex, parseCslJson, parseRis, sameWork, serializeBackup, workToItem,
+  parseBackup, parseBibtex, parseCslJson, parseRis, resolveItemEdit, sameWork, serializeBackup, workToItem,
   type WorkspaceItem,
 } from './workspace.ts'
 import type { Work } from './openalex.ts'
@@ -285,4 +285,15 @@ test('dedupe merges every record a both-identifier copy matches', () => {
   assert.match(out[0].note, /oa note/)
   assert.match(out[0].note, /doi note/)
   assert.equal(out[0].status, 'read')
+})
+
+
+test('stale edit lands on the re-keyed record instead of resurrecting the old copy', () => {
+  const base = { ...workToItem(work(), NOW), id: 'title:a-study-of-things', doi: null, openalexId: null }
+  const rekeyed = { ...base, id: 'doi:10.1000/abc', doi: '10.1000/abc', note: 'from import' }
+  const edited = { ...base, status: 'read' as const }
+  const next = resolveItemEdit([rekeyed], edited, base)
+  assert.equal(next.id, 'doi:10.1000/abc')
+  assert.equal(next.status, 'read')
+  assert.equal(next.note, 'from import')
 })
