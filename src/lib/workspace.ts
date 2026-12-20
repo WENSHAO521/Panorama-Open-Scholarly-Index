@@ -427,12 +427,13 @@ const BIB_TYPE: Record<string, string> = {
 
 export function parseBibtex(text: string, now: string = new Date().toISOString()): WorkspaceItem[] {
   const items: WorkspaceItem[] = []
-  const entry = /@(\w+)\s*\{\s*([^,]*),/g
+  const entry = /@(\w+)\s*\{/g
   let m: RegExpExecArray | null
   while ((m = entry.exec(text))) {
     const type = m[1].toLowerCase()
-    if (type === 'string' || type === 'preamble' || type === 'comment') continue
-    // Scan the entry body with brace balancing, then split top-level fields.
+    // Scan the entry body with brace balancing first, so comma-free
+    // directives (@string/@comment/@preamble) are skipped within their own
+    // boundaries and never swallow the following reference.
     let depth = 1
     let i = entry.lastIndex
     const start = i
@@ -441,8 +442,11 @@ export function parseBibtex(text: string, now: string = new Date().toISOString()
       else if (text[i] === '}') depth--
       i++
     }
-    const body = text.slice(start, i - 1)
     entry.lastIndex = i
+    if (type === 'string' || type === 'preamble' || type === 'comment') continue
+    const full = text.slice(start, i - 1)
+    const comma = full.indexOf(',')
+    const body = comma >= 0 ? full.slice(comma + 1) : ''
     const fields = new Map<string, string>()
     // Field values parsed with brace balancing so commas inside nested
     // braces (e.g. title = {{A {Complex, Nested} Title}}) do not truncate.
