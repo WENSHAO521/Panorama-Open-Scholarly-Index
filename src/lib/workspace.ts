@@ -427,6 +427,7 @@ const BIB_TYPE: Record<string, string> = {
 
 export function parseBibtex(text: string, now: string = new Date().toISOString()): WorkspaceItem[] {
   const items: WorkspaceItem[] = []
+  const macros = new Map<string, string>()
   const entry = /@(\w+)\s*\{/g
   let m: RegExpExecArray | null
   while ((m = entry.exec(text))) {
@@ -443,8 +444,19 @@ export function parseBibtex(text: string, now: string = new Date().toISOString()
       i++
     }
     entry.lastIndex = i
-    if (type === 'string' || type === 'preamble' || type === 'comment') continue
     const full = text.slice(start, i - 1)
+    if (type === 'string') {
+      const def = /^\s*([A-Za-z][\w-]*)\s*=\s*([\s\S]*)$/.exec(full)
+      if (def) {
+        let value = ''
+        for (const frag of def[2].matchAll(/"([^"]*)"|\{([^{}]*)\}|([A-Za-z][\w-]*)/g)) {
+          value += frag[1] ?? frag[2] ?? macros.get(frag[3].toLowerCase()) ?? frag[3]
+        }
+        macros.set(def[1].toLowerCase(), value)
+      }
+      continue
+    }
+    if (type === 'preamble' || type === 'comment') continue
     const comma = full.indexOf(',')
     const body = comma >= 0 ? full.slice(comma + 1) : ''
     const fields = new Map<string, string>()
@@ -485,6 +497,7 @@ export function parseBibtex(text: string, now: string = new Date().toISOString()
         const m2 = /^[^,#]+/.exec(body.slice(j))
         raw = m2 ? m2[0] : ''
         j += raw.length
+        raw = macros.get(raw.trim().toLowerCase()) ?? raw
       }
       parts.push(raw)
       const concat = /^\s*#\s*/.exec(body.slice(j))
