@@ -25,7 +25,7 @@ export function parseUnpaywall(payload: unknown, doi: string): FullTextLink[] {
   if (normalizeLookupDoi(str(data.doi)) !== doi || data.is_oa !== true) return []
   const locations: FullTextLocation[] = [data.best_oa_location, ...arr(data.oa_locations)].map(v => {
     const l = obj(v)
-    return { is_oa: true, pdf_url: str(l.url_for_pdf), landing_page_url: str(l.url_for_landing_page) ?? str(l.url), license: str(l.license), version: str(l.version) }
+    return { is_oa: true, pdf_url: str(l.url_for_pdf), landing_page_url: str(l.url_for_landing_page) ?? str(l.url), license: str(l.license), version: str(l.version), oa_status: str(data.oa_status) }
   })
   return resolveFullText({ registry: 'Unpaywall', locations })
 }
