@@ -12,6 +12,7 @@ import type { ProviderErrorKind } from '@/lib/scholarly-api/errors'
 import { Note } from './db'
 import { usePosiIssnMap, matchIssn } from '@/lib/use-posi-issn'
 import { WorkItem } from './WorkItem'
+import { recordHistory, saveSearch } from '@/lib/workspace'
 import type { Locale } from '@/i18n/config'
 import { useLocale } from '@/i18n/LocaleProvider'
 import { localizedHref } from '@/i18n/alternates'
@@ -34,6 +35,7 @@ const en = {
   filtersCount: ' ({n})', failed: 'Search failed', searching: 'Searching…', publications: ' publications',
   abstracts: 'Show abstracts', sort: 'Sort', sorts: { relevance: 'Most relevant', newest: 'Newest first', cited: 'Most cited' },
   export: 'Export', thisPage: '{format} (this page)',
+  saveSearch: 'Save this search', searchSaved: 'Search saved to workspace', searchSaveFailed: 'Could not save (browser storage unavailable)',
   unavailable: 'Search is temporarily unavailable',
   errRate: 'The request limit for your connection has been reached on every registry. Wait a few minutes before searching again.',
   errTimeout: 'The registries did not answer in time. Check your connection and try again.',
@@ -69,6 +71,7 @@ const WORDS: Record<Locale, typeof en> = {
     filtersCount: '（{n}）', failed: '检索失败', searching: '正在检索…', publications: ' 篇文献',
     abstracts: '显示摘要', sort: '排序', sorts: { relevance: '相关度优先', newest: '最新优先', cited: '被引最多' },
     export: '导出', thisPage: '{format}（本页）',
+    saveSearch: '保存此检索', searchSaved: '检索已保存到工作区', searchSaveFailed: '无法保存（浏览器存储不可用）',
     unavailable: '检索暂时不可用',
     errRate: '您的网络连接在所有注册机构均已达到请求上限，请等待几分钟后再检索。',
     errTimeout: '注册机构未能及时响应，请检查网络连接后重试。',
@@ -193,6 +196,27 @@ export function PublicationSearch() {
       .catch(e => { if (e.name !== 'AbortError') setMerged({ issn, total: null }) })
     return () => ctrl.abort()
   }, [issn, attempt])
+
+  // A successful search is recorded in the local workspace history (IndexedDB only).
+  const okKey = status.kind === 'ok' ? queryKey : null
+  useEffect(() => {
+    if (!okKey || !sp.toString()) return
+    recordHistory(sp.toString(), q).catch(() => { /* storage unavailable: history is best-effort */ })
+  }, [okKey, sp, q])
+
+  const [savedFor, setSavedFor] = useState<string | null>(null)
+  const [failedFor, setFailedFor] = useState<string | null>(null)
+  const searchSaved = savedFor !== null && savedFor === sp.toString()
+  const searchSaveFailed = failedFor !== null && failedFor === sp.toString()
+  async function onSaveSearch() {
+    try {
+      await saveSearch(q || sp.toString(), sp.toString())
+      setSavedFor(sp.toString())
+      setFailedFor(null)
+    } catch {
+      setFailedFor(sp.toString())
+    }
+  }
 
   function update(patch: Record<string, string | null>, resetPage = true) {
     const n = new URLSearchParams(sp.toString())
@@ -339,6 +363,9 @@ export function PublicationSearch() {
                 <option value="newest">{t.sorts.newest}</option>
                 <option value="cited">{t.sorts.cited}</option>
               </select>
+              <button type="button" className="btn btn-sm" disabled={!sp.toString() || searchSaved} onClick={onSaveSearch}>
+                {searchSaved ? t.searchSaved : searchSaveFailed ? t.searchSaveFailed : t.saveSearch}
+              </button>
               <details className="relative" onKeyDown={e => { if (e.key === 'Escape') (e.currentTarget as HTMLDetailsElement).open = false }}>
                 <summary className="btn btn-sm list-none cursor-pointer"><DownloadSimple className="h-4 w-4" /> {t.export}</summary>
                 <div className="absolute right-0 mt-1 z-20 panel p-1 w-44 text-[13px]">
