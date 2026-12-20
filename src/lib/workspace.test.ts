@@ -187,6 +187,11 @@ test('BibTeX nested-brace field with inner comma is not truncated', () => {
   assert.equal(items[0].year, 2024)
 })
 
+test('URL-only imported item keeps its URL as the export identifier', () => {
+  const [item] = parseBibtex('@book{x, title = {Example Book}, year = {2024}, url = {https://example.org/book}}', NOW)
+  assert.equal(itemToWork(item).id, 'https://example.org/book')
+})
+
 test('RIS corporate author is one author and continuation lines are kept', () => {
   const items = parseRis([
     'TY  - JOUR', 'TI  - Paper', 'AU  - Research and Development Group',
