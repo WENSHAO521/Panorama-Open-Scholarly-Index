@@ -68,7 +68,7 @@ export function plausibleYear(y: string | number | null | undefined, now = new D
 
 /** CSL-JSON `issued` from a full ISO date when available, else the year alone. */
 export function cslIssued(date: string | null | undefined, year: number | null | undefined): { 'date-parts': number[][] } | undefined {
-  const m = date?.match(/^(\d{4})(?:-(\d{2})(?:-(\d{2}))?)?/)
+  const m = date?.match(/^(\d{4})(?:[-/](\d{1,2})(?:[-/](\d{1,2}))?)?/)
   if (m) {
     const parts = [Number(m[1])]
     if (m[2] && Number(m[2]) >= 1 && Number(m[2]) <= 12) {
