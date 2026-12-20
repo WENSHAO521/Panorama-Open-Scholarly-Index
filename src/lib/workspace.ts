@@ -227,9 +227,16 @@ export function mergeItems(existing: WorkspaceItem, incoming: WorkspaceItem, now
 export function dedupeItems(items: readonly WorkspaceItem[], now?: string): WorkspaceItem[] {
   const out: WorkspaceItem[] = []
   for (const item of items) {
-    const at = out.findIndex(o => sameWork(o, item))
-    if (at === -1) out.push({ ...item, tags: normalizeTags(item.tags), id: itemKey(item) })
-    else out[at] = mergeItems(out[at], item, now)
+    const matches = out.filter(o => sameWork(o, item))
+    if (!matches.length) out.push({ ...item, tags: normalizeTags(item.tags), id: itemKey(item) })
+    else {
+      // A copy carrying both DOI and OpenAlex id can match two records that
+      // could not match each other; merge every match so no reader data is lost.
+      let merged = item
+      for (const m of matches) merged = mergeItems(m, merged, now)
+      for (const m of matches) out.splice(out.indexOf(m), 1)
+      out.push(merged)
+    }
   }
   return out
 }
@@ -734,11 +741,12 @@ export async function saveItem(incoming: WorkspaceItem): Promise<{ item: Workspa
   // snapshot and overwriting each other's tags/notes. Delete + replacement
   // in the same transaction also rolls back together on a failed put.
   return withStore('items', 'readwrite', async s => {
-    const existing = (await request(s.getAll() as IDBRequest<WorkspaceItem[]>)).find(i => sameWork(i, incoming))
-    const item = existing ? mergeItems(existing, incoming) : { ...incoming, id: itemKey(incoming), tags: normalizeTags(incoming.tags) }
-    if (existing && existing.id !== item.id) await request(s.delete(existing.id))
+    const matches = (await request(s.getAll() as IDBRequest<WorkspaceItem[]>)).filter(i => sameWork(i, incoming))
+    let item: WorkspaceItem = { ...incoming, id: itemKey(incoming), tags: normalizeTags(incoming.tags) }
+    for (const m of matches) item = mergeItems(m, item)
+    for (const m of matches) if (m.id !== item.id) await request(s.delete(m.id))
     await request(s.put(item))
-    return { item, created: !existing }
+    return { item, created: !matches.length }
   })
 }
 
