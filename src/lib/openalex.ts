@@ -757,7 +757,9 @@ export function toBibtexList(ws: Work[]): string {
     const base = bibtexKey(w)
     const n = seen.get(base) ?? 0
     seen.set(base, n + 1)
-    return toBibtex(w, n === 0 ? base : `${base}${String.fromCharCode(96 + n)}`)
+    let suffix = ''
+    for (let x = n; x > 0; x = Math.floor((x - 1) / 26)) suffix = String.fromCharCode(97 + ((x - 1) % 26)) + suffix
+    return toBibtex(w, n === 0 ? base : `${base}${suffix}`)
   }).join('\n\n')
 }
 
