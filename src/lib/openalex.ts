@@ -762,6 +762,8 @@ export function toRis(w: Work): string {
   if (w.biblio?.first_page) lines.push(`SP  - ${w.biblio.first_page}`)
   if (w.biblio?.last_page) lines.push(`EP  - ${w.biblio.last_page}`)
   if (doiOf(w)) lines.push(`DO  - ${doiOf(w)}`)
+  const url = w.primary_location?.landing_page_url ?? (w.doi ? null : w.id?.startsWith('http') ? w.id : null)
+  if (url) lines.push(`UR  - ${url}`)
   lines.push('ER  - ')
   return lines.join('\n')
 }
