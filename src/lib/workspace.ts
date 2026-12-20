@@ -700,7 +700,7 @@ export async function updateItem(item: WorkspaceItem, base?: WorkspaceItem): Pro
       next = { ...current }
       for (const key of Object.keys(item) as (keyof WorkspaceItem)[]) {
         if (JSON.stringify(item[key]) !== JSON.stringify(base[key])) {
-          ;(next as Record<string, unknown>)[key] = item[key]
+          ;(next as unknown as Record<string, unknown>)[key] = item[key]
         }
       }
     } else {
