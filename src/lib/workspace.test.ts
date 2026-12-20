@@ -273,3 +273,16 @@ test('BibTeX quoted value keeps brace-protected accent quotes', () => {
   assert.equal(items[0].year, 2024)
   assert.equal(items[0].doi, '10.1000/xyz')
 })
+
+test('dedupe merges every record a both-identifier copy matches', () => {
+  const base = workToItem(work(), NOW)
+  const oaOnly = { ...base, id: 'openalex:W123', doi: null, note: 'oa note', tags: ['a'] }
+  const doiOnly = { ...base, id: 'doi:10.1000/abc', openalexId: null, note: 'doi note', tags: ['b'], status: 'read' as const }
+  const both = { ...base, note: '', tags: [] as string[] }
+  const out = dedupeItems([oaOnly, doiOnly, both], NOW)
+  assert.equal(out.length, 1)
+  assert.deepEqual(out[0].tags.sort(), ['a', 'b'])
+  assert.match(out[0].note, /oa note/)
+  assert.match(out[0].note, /doi note/)
+  assert.equal(out[0].status, 'read')
+})
