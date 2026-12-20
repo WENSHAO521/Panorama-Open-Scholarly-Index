@@ -384,8 +384,7 @@ function finish(item: WorkspaceItem): WorkspaceItem {
 
 const cleanBib = (v: string) => v.replace(/[{}]/g, '').replace(/\\([&%$#_])/g, '$1').replace(/\s+/g, ' ').trim()
 
-function bibAuthors(value: string): WorkspaceAuthor[] {
-  return value.split(/\s+and\s+/i).map(name => cleanBib(name)).filter(Boolean).map(name => {
+function parseAuthor(name: string): WorkspaceAuthor {
     const comma = name.indexOf(',')
     if (comma > 0) {
       const family = name.slice(0, comma).trim()
@@ -394,7 +393,10 @@ function bibAuthors(value: string): WorkspaceAuthor[] {
     }
     const parts = name.split(' ')
     return { name, given: parts.length > 1 ? parts.slice(0, -1).join(' ') : null, family: parts.length > 1 ? parts[parts.length - 1] : null }
-  })
+}
+
+function bibAuthors(value: string): WorkspaceAuthor[] {
+  return value.split(/\s+and\s+/i).map(name => cleanBib(name)).filter(Boolean).map(parseAuthor)
 }
 
 const BIB_TYPE: Record<string, string> = {
@@ -494,16 +496,24 @@ const RIS_TYPE: Record<string, string> = {
 export function parseRis(text: string, now: string = new Date().toISOString()): WorkspaceItem[] {
   const items: WorkspaceItem[] = []
   let item: WorkspaceItem | null = null
+  // Continuation lines belong to the preceding field (multi-line abstracts/notes).
+  const logical: string[] = []
   for (const line of text.split(/\r?\n/)) {
-    const m = line.match(/^([A-Z][A-Z0-9])\s+-\s?(.*)$/)
+    if (/^[A-Z][A-Z0-9]\s+-/.test(line) || logical.length === 0) logical.push(line)
+    else if (line.trim()) logical[logical.length - 1] += `\n${line.trim()}`
+  }
+  for (const line of logical) {
+    const m = line.match(/^([A-Z][A-Z0-9])\s+-\s?([\s\S]*)$/)
     if (!m) continue
-    const [, tag, value] = [m[0], m[1], m[2].trim()]
+    const tag = m[1]
+    const raw = m[2].trim()
+    const value = raw.replace(/\s*\n\s*/g, ' ')
     if (tag === 'TY') { item = blankItem(now); item.type = RIS_TYPE[value.toUpperCase()] ?? 'other'; continue }
     if (!item) continue
     if (tag === 'ER') { items.push(finish(item)); item = null; continue }
     switch (tag) {
       case 'TI': case 'T1': item.title = value || item.title; break
-      case 'AU': case 'A1': if (value) item.authors.push(...bibAuthors(value)); break
+      case 'AU': case 'A1': if (value) item.authors.push(parseAuthor(value)); break
       case 'PY': case 'Y1': { const y = value.match(/\d{4}/); if (y) item.year = Number(y[0]); item.date = value || item.date; break }
       case 'JO': case 'JF': case 'JA': case 'T2': item.source = value || item.source; break
       case 'PB': item.publisher = value || item.publisher; break
@@ -513,11 +523,11 @@ export function parseRis(text: string, now: string = new Date().toISOString()): 
       case 'EP': item.lastPage = value || null; break
       case 'DO': item.doi = value || null; break
       case 'UR': item.url = value || item.url; break
-      case 'AB': case 'N2': item.abstract = value || item.abstract; break
+      case 'AB': case 'N2': item.abstract = raw || item.abstract; break
       case 'KW': if (value) item.tags.push(value); break
       case 'SN': item.issnL = value || null; break
       case 'LA': item.language = value || null; break
-      case 'N1': item.note = item.note ? `${item.note}\n${value}` : value; break
+      case 'N1': item.note = item.note ? `${item.note}\n${raw}` : raw; break
     }
   }
   if (item) items.push(finish(item))
@@ -638,20 +648,17 @@ export async function listItems(): Promise<WorkspaceItem[]> {
 
 /** Save one item, merging into the existing copy when the work is already saved. */
 export async function saveItem(incoming: WorkspaceItem): Promise<{ item: WorkspaceItem; created: boolean }> {
-  const existing = (await listItems()).find(i => sameWork(i, incoming))
-  const item = existing ? mergeItems(existing, incoming) : { ...incoming, id: itemKey(incoming), tags: normalizeTags(incoming.tags) }
-  if (existing && existing.id !== item.id) {
-    // Delete + replacement in one transaction: a failed put (e.g. quota)
-    // rolls the deletion back instead of losing the saved item.
-    await withStore('items', 'readwrite', async s => {
-      const del = request(s.delete(existing.id))
-      const add = request(s.put(item))
-      await Promise.all([del, add])
-    })
-  } else {
-    await put('items', item)
-  }
-  return { item, created: !existing }
+  // Read, merge and write in one read-write transaction: concurrent saves
+  // (e.g. imports in two tabs) serialize instead of merging against a stale
+  // snapshot and overwriting each other's tags/notes. Delete + replacement
+  // in the same transaction also rolls back together on a failed put.
+  return withStore('items', 'readwrite', async s => {
+    const existing = (await request(s.getAll() as IDBRequest<WorkspaceItem[]>)).find(i => sameWork(i, incoming))
+    const item = existing ? mergeItems(existing, incoming) : { ...incoming, id: itemKey(incoming), tags: normalizeTags(incoming.tags) }
+    if (existing && existing.id !== item.id) await request(s.delete(existing.id))
+    await request(s.put(item))
+    return { item, created: !existing }
+  })
 }
 
 export async function updateItem(item: WorkspaceItem): Promise<WorkspaceItem> {
