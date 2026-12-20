@@ -721,9 +721,13 @@ export function resourceOf(w: Work): { bibtex: string; ris: string; apa: string 
   }
 }
 
-export function toBibtex(w: Work): string {
+export function bibtexKey(w: Work): string {
   const first = authorsList(w)[0]?.split(' ').pop()?.replace(/[^A-Za-z]/g, '') || 'anon'
-  const key = `${first}${w.publication_year ?? ''}${shortId(w).slice(-4)}`
+  return `${first}${w.publication_year ?? ''}${shortId(w).slice(-4)}`
+}
+
+export function toBibtex(w: Work, keyOverride?: string): string {
+  const key = keyOverride ?? bibtexKey(w)
   // Literal (corporate) authors keep brace protection so "and"/commas in the
   // name survive an export/reimport round trip as one author.
   const author = w.authorships.map(a => {
@@ -744,6 +748,17 @@ export function toBibtex(w: Work): string {
     ['pages', pages(w)?.replace('-', '--')], ['doi', doiOf(w)], ['url', w.doi ?? w.id],
   ]
   return `@${resourceOf(w)?.bibtex ?? 'article'}{${key},\n${f.filter(([, v]) => v).map(([k, v]) => `  ${k} = {${v}}`).join(',\n')}\n}`
+}
+
+/** BibTeX for a list, with citation keys made unique across the export. */
+export function toBibtexList(ws: Work[]): string {
+  const seen = new Map<string, number>()
+  return ws.map(w => {
+    const base = bibtexKey(w)
+    const n = seen.get(base) ?? 0
+    seen.set(base, n + 1)
+    return toBibtex(w, n === 0 ? base : `${base}${String.fromCharCode(96 + n)}`)
+  }).join('\n\n')
 }
 
 export function toRis(w: Work): string {
