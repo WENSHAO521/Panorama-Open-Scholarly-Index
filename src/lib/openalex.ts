@@ -708,9 +708,17 @@ function authorsList(w: Work) { return w.authorships.map(a => a.author.display_n
 
 /** Data sets and software (mostly from DataCite / Zenodo) are exported as such, not as journal articles. */
 export function resourceOf(w: Work): { bibtex: string; ris: string; apa: string } | null {
-  if (w.type === 'dataset') return { bibtex: 'misc', ris: 'DATA', apa: 'Data set' }
-  if (w.type === 'software') return { bibtex: 'misc', ris: 'COMP', apa: 'Computer software' }
-  return null
+  switch (w.type) {
+    case 'dataset': return { bibtex: 'misc', ris: 'DATA', apa: 'Data set' }
+    case 'software': return { bibtex: 'misc', ris: 'COMP', apa: 'Computer software' }
+    case 'book': return { bibtex: 'book', ris: 'BOOK', apa: 'Book' }
+    case 'book-chapter': return { bibtex: 'incollection', ris: 'CHAP', apa: 'Book chapter' }
+    case 'conference-paper': return { bibtex: 'inproceedings', ris: 'CONF', apa: 'Conference paper' }
+    case 'dissertation': return { bibtex: 'phdthesis', ris: 'THES', apa: 'Dissertation' }
+    case 'report': return { bibtex: 'techreport', ris: 'RPRT', apa: 'Report' }
+    case 'preprint': return { bibtex: 'misc', ris: 'GEN', apa: 'Preprint' }
+    default: return null
+  }
 }
 
 export function toBibtex(w: Work): string {
