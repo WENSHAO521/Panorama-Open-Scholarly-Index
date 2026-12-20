@@ -206,6 +206,7 @@ test('CSL-JSON import retains the full publication date', () => {
   assert.equal(itemToWork(items[0]).publication_date, '2024-05-17')
   assert.deepEqual(cslIssued(items[0].date, items[0].year), { 'date-parts': [[2024, 5, 17]] })
   assert.deepEqual(cslIssued(null, 2024), { 'date-parts': [[2024]] })
+  assert.deepEqual(cslIssued('2024/05/17/', 2024), { 'date-parts': [[2024, 5, 17]] })
 })
 
 test('BibTeX school/institution map to publisher metadata', () => {
