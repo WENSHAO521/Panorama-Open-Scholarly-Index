@@ -144,7 +144,7 @@ export function IndexChecks({ issns }: { issns: string[] }) {
         <p className="flex flex-wrap items-center gap-x-2 gap-y-1 text-[12px]" style={{ color: 'var(--muted)' }}>
           {w.searchIssn}
           <span className="font-mono whitespace-nowrap select-all" style={{ color: 'var(--ink)' }}>{issn}</span>
-          <button type="button" onClick={copy} className="inline-flex items-center gap-1 whitespace-nowrap rounded-[3px] px-1.5 py-0.5 hover:bg-[var(--hover)]"
+          <button type="button" onClick={copy} className="inline-flex min-h-6 items-center gap-1 whitespace-nowrap rounded-[3px] px-2 py-1 hover:bg-[var(--hover)]"
             style={{ border: '1px solid var(--line)', color: copied ? 'var(--verified)' : 'var(--ink-2)' }} aria-label={`${w.copyIssn} ${issn}`}>
             {copied ? <><Check className="h-3 w-3" /> {w.copied}</> : <><Copy className="h-3 w-3" /> {w.copy}</>}
           </button>

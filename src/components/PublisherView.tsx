@@ -9,6 +9,7 @@ import { useDeferredValue, useEffect, useMemo, useRef, useState } from 'react'
 import { MagnifyingGlass } from '@phosphor-icons/react/dist/ssr'
 import psc from '@/lib/psc-v1.0.snapshot.json'
 import { publisherHref, publisherJsonHref, type PublisherDetail, type PublisherJournal } from '@/lib/publishers'
+import { fetchPublisherCandidates, type PublisherIdentifierCandidate } from '@/lib/publisher-identifiers'
 import { Note, PageHeader, SectionTitle, fmt } from './db'
 import { useLocale } from '@/i18n/LocaleProvider'
 import { localizedHref } from '@/i18n/alternates'
@@ -36,6 +37,12 @@ const en = {
   cols: { journal: 'Journal', issn: 'ISSN', subject: 'Subject', oa: 'Open access', works: 'Works' },
   core: 'Core', unclassified: 'Not yet classified', yesDoaj: 'Yes, in DOAJ', yes: 'Yes', no: 'No', none: 'No journal matches that filter.',
   pagination: 'Pagination', previous: 'Previous', next: 'Next', page: 'page {page} of {pages}',
+  variantBasis: 'Variants are grouped by normalised registered name (legal form and punctuation removed) — a name match, not a verified identity.',
+  identifiers: 'Standard identifiers', identifiersNote: 'POSI records no verified identifier for this publisher. Candidates below are matched by name in the OpenAlex publishers registry (grounded in ROR and Wikidata) and are not merged into POSI records — check the match basis before using one.',
+  idLoading: 'Looking up identifier candidates…', idError: 'OpenAlex did not answer, so identifier candidates are unknown — not absent.',
+  idNone: 'No candidate publisher with a similar name in the OpenAlex registry.',
+  match: { 'exact-name': 'exact normalised-name match', 'alternate-name': 'matches a recorded alternate name', 'similar-name': 'similar name only' },
+  idWorks: '{n} works', idSources: '{n} sources',
 }
 const WORDS: Record<'en' | 'zh-Hans', typeof en> = {
   en,
@@ -53,6 +60,12 @@ const WORDS: Record<'en' | 'zh-Hans', typeof en> = {
     cols: { journal: '期刊', issn: 'ISSN', subject: '学科', oa: '开放获取', works: '发文量' },
     core: '核心合集', unclassified: '尚未分类', yesDoaj: '是，已收录于 DOAJ', yes: '是', no: '否', none: '没有符合筛选条件的期刊。',
     pagination: '分页', previous: '上一页', next: '下一页', page: '第 {page} 页，共 {pages} 页',
+    variantBasis: '变体按规范化注册名称分组（去除法律形式与标点）——只是名称匹配，不是已核实的身份。',
+    identifiers: '标准标识符', identifiersNote: 'POSI 未记录该出版商的已核实标识符。以下候选按名称在 OpenAlex 出版商注册库（以 ROR 与 Wikidata 为据）中匹配，未合并进 POSI 记录——使用前请核对匹配依据。',
+    idLoading: '正在查找标识符候选…', idError: 'OpenAlex 未响应，标识符候选为未知——不等于不存在。',
+    idNone: 'OpenAlex 注册库中没有名称相近的候选出版商。',
+    match: { 'exact-name': '规范化名称完全匹配', 'alternate-name': '匹配其记录的别名', 'similar-name': '仅名称相近' },
+    idWorks: '{n} 篇作品', idSources: '{n} 个来源',
   },
 }
 
@@ -78,6 +91,15 @@ export function PublisherView({ p }: { p: PublisherDetail }) {
       .catch(() => {})
     return () => { cancelled = true }
   }, [p.slug, partial])
+
+  const [ids, setIds] = useState<{ name: string; items: PublisherIdentifierCandidate[] | null } | null>(null)
+  useEffect(() => {
+    const ctrl = new AbortController()
+    fetchPublisherCandidates(p.name, ctrl.signal)
+      .then(items => setIds({ name: p.name, items }))
+      .catch(e => { if ((e as Error).name !== 'AbortError') setIds({ name: p.name, items: null }) })
+    return () => ctrl.abort()
+  }, [p.name])
 
   const [q, setQ] = useState('')
   const [sort, setSort] = useState<Sort>('works')
@@ -146,10 +168,40 @@ export function PublisherView({ p }: { p: PublisherDetail }) {
                 <Link href={href(publisherHref(v))} prefetch={false} className="link">{v.name}</Link> ({fmt(v.n)})
               </span>
             ))}
-            {t.noMerge}
+            {t.noMerge} {t.variantBasis}
           </Note>
         </div>
       )}
+
+      <section aria-labelledby="pub-identifiers" className="mt-10">
+        <SectionTitle id="pub-identifiers">{t.identifiers}</SectionTitle>
+        <p className="max-w-[76ch] text-[14px]" style={{ color: 'var(--muted)' }}>{t.identifiersNote}</p>
+        {ids?.name !== p.name ? (
+          <p className="mt-3 text-[14px]" style={{ color: 'var(--muted)' }} aria-live="polite">{t.idLoading}</p>
+        ) : ids.items === null ? (
+          <p className="mt-3 text-[14px]" style={{ color: 'var(--muted)' }}>{t.idError}</p>
+        ) : ids.items.length === 0 ? (
+          <p className="mt-3 text-[14px]" style={{ color: 'var(--muted)' }}>{t.idNone}</p>
+        ) : (
+          <ul className="panel mt-3 overflow-hidden text-[14px]">
+            {ids.items.map((c, i) => (
+              <li key={c.openalexId} className="px-4 py-3" style={i ? { borderTop: '1px solid var(--line-soft)' } : undefined}>
+                <span className="font-medium" style={{ color: 'var(--ink)' }}>{c.displayName}</span>
+                <span className="chip ml-2">{t.match[c.match]}</span>
+                <span className="block mt-1 font-mono text-[13px]" style={{ color: 'var(--muted)' }}>
+                  <a href={`https://openalex.org/${c.openalexId}`} target="_blank" rel="noreferrer" className="link">OpenAlex {c.openalexId}</a>
+                  {c.ror && <> · <a href={c.ror} target="_blank" rel="noreferrer" className="link">ROR {c.ror.replace('https://ror.org/', '')}</a></>}
+                  {c.wikidata && <> · <a href={c.wikidata} target="_blank" rel="noreferrer" className="link">Wikidata {c.wikidata.split('/').pop()}</a></>}
+                </span>
+                <span className="block text-[13px]" style={{ color: 'var(--muted)' }}>
+                  {[c.countryCodes.join(', '), c.worksCount !== null && fill(t.idWorks, { n: fmt(c.worksCount) }),
+                    c.sourcesCount !== null && fill(t.idSources, { n: fmt(c.sourcesCount) })].filter(Boolean).join(' · ')}
+                </span>
+              </li>
+            ))}
+          </ul>
+        )}
+      </section>
 
       <div className="mt-10 grid gap-10 lg:grid-cols-2">
         <section aria-labelledby="pub-subjects">

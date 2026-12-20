@@ -32,3 +32,6 @@ jobs:
         run: npm run lint
       - name: Unit tests
         run: npm test
+
+      - name: Validate first-party publisher manifest
+        run: node scripts/import-publisher-manifest.mjs public/fulltext/psg-publisher.json

@@ -8,6 +8,7 @@ import { AJR_RATING_SCALE, type CitationQuartile, type CitationRankingStatus, ty
 import { fmtPercentile, fmtScore, quartileLabel } from '@/lib/evaluation/display'
 import { QuartileBadge, ZoneBadge, RankingStatusBadge, rankingStatusLabel } from './Evaluation'
 import { fmt } from './db'
+import { csvCell } from '@/lib/csv'
 import type { Locale } from '@/i18n/config'
 import { useLocale } from '@/i18n/LocaleProvider'
 import { localizedHref } from '@/i18n/alternates'
@@ -23,7 +24,7 @@ function journalHref(r: RankedJournal) {
 }
 
 function csv(rows: RankedJournal[]) {
-  const cell = (v: unknown) => { const s = v == null ? '' : String(v); return /[",\n]/.test(s) ? `"${s.replace(/"/g, '""')}"` : s }
+  const cell = csvCell
   const head = 'citation_rank,citation_rank_total,psc_category,pnci,citation_percentile,citation_quartile,posi_zone,zone_status,ajr_rating,citation_ranking_status,posi_id,title,publisher,issn,collection,eligible_items,citation_coverage,pci,pcs'
   return [head, ...rows.map(r => [
     r.rank, r.n, r.cat, r.pnci, r.pct, r.q, r.zone, r.zoneStatus, r.ajr, r.status,

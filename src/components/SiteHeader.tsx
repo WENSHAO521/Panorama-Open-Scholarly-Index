@@ -1,7 +1,7 @@
 'use client'
 
 import { usePathname, useRouter } from 'next/navigation'
-import { useEffect, useRef, useState, type FormEvent } from 'react'
+import { useEffect, useId, useRef, useState, type FormEvent } from 'react'
 import { MagnifyingGlass, List, X, CaretDown } from '@phosphor-icons/react/dist/ssr'
 import { extractDoi } from '@/lib/utils'
 import { ThemeToggle } from './ThemeToggle'
@@ -42,6 +42,8 @@ function HeaderSearch({ onDone }: { onDone?: () => void }) {
   const locale = useLocale()
   const { header } = useMessages()
   const [q, setQ] = useState('')
+  // Desktop and mobile copies render together; ids must not collide.
+  const inputId = useId()
   function submit(e: FormEvent) {
     e.preventDefault()
     const v = q.trim()
@@ -52,10 +54,10 @@ function HeaderSearch({ onDone }: { onDone?: () => void }) {
   }
   return (
     <form onSubmit={submit} role="search" className="relative w-full">
-      <label htmlFor="header-search" className="sr-only">{header.searchLabel}</label>
+      <label htmlFor={inputId} className="sr-only">{header.searchLabel}</label>
       <MagnifyingGlass className="absolute left-2.5 top-1/2 -translate-y-1/2 h-4 w-4 pointer-events-none" style={{ color: 'var(--soft)' }} />
       <input
-        id="header-search"
+        id={inputId}
         value={q}
         onChange={e => setQ(e.target.value)}
         placeholder={header.searchPlaceholder}
@@ -75,20 +77,25 @@ function groupActive(g: NavGroup, pathname: string) {
 /** Desktop dropdown: opens on click or hover, closes on Escape, outside focus or navigation. */
 function Dropdown({ group, active, open, onOpen, onClose }: { group: NavGroup; active: boolean; open: boolean; onOpen: () => void; onClose: () => void }) {
   const ref = useRef<HTMLDivElement>(null)
+  // Hover opens the menu before a click lands; the first click pins it
+  // open instead of dismissing it, the second click closes it.
+  const hoverOpened = useRef(false)
   const id = `menu-${group.id}`
   return (
     <div
       ref={ref}
       className="relative"
-      onMouseEnter={onOpen}
-      onMouseLeave={onClose}
+      onMouseEnter={() => { hoverOpened.current = true; onOpen() }}
+      onMouseLeave={() => { hoverOpened.current = false; onClose() }}
       onBlur={e => { if (!ref.current?.contains(e.relatedTarget as Node)) onClose() }}
     >
       <button
         type="button"
         aria-expanded={open}
+        aria-haspopup="true"
         aria-controls={id}
-        onClick={onOpen}
+        aria-current={active ? 'true' : undefined}
+        onClick={() => { if (open && hoverOpened.current) { hoverOpened.current = false } else if (open) { onClose() } else { onOpen() } }}
         className="nav-item inline-flex h-9 items-center gap-1 px-3 rounded-[var(--radius)] text-[14px] font-medium transition-colors hover:bg-[var(--hover)] hover:text-[var(--ink)]"
         data-active={active || undefined}
         style={{ color: active || open ? 'var(--ink)' : 'var(--muted)' }}
@@ -123,9 +130,10 @@ export function SiteHeader() {
   const [mobileOpen, setMobileOpen] = useState(false)
   const [openMenu, setOpenMenu] = useState<string | null>(null)
   const [expanded, setExpanded] = useState<string | null>(null)
+  const menuButtonRef = useRef<HTMLButtonElement>(null)
 
   useEffect(() => {
-    const onKey = (e: KeyboardEvent) => { if (e.key === 'Escape') { setOpenMenu(null); setMobileOpen(false) } }
+    const onKey = (e: KeyboardEvent) => { if (e.key === 'Escape') { setOpenMenu(null); setMobileOpen(o => { if (o) menuButtonRef.current?.focus(); return false }) } }
     window.addEventListener('keydown', onKey)
     return () => window.removeEventListener('keydown', onKey)
   }, [])
@@ -174,9 +182,11 @@ export function SiteHeader() {
         </div>
         <div className="md:hidden ml-auto"><LanguageSwitcher /></div>
         <button
+          ref={menuButtonRef}
           type="button"
           className="lg:hidden md:ml-0 btn btn-sm !px-2 shrink-0"
           aria-expanded={mobileOpen}
+          aria-controls="mobile-menu"
           aria-label={mobileOpen ? header.menuClose : header.menuOpen}
           onClick={() => setMobileOpen(o => !o)}
         >
@@ -185,7 +195,7 @@ export function SiteHeader() {
       </div>
 
       {mobileOpen && (
-        <div className="lg:hidden max-h-[calc(100dvh-64px)] overflow-y-auto" style={{ borderTop: '1px solid var(--line)', background: 'var(--surface)' }}>
+        <div id="mobile-menu" className="lg:hidden max-h-[calc(100dvh-64px)] overflow-y-auto" style={{ borderTop: '1px solid var(--line)', background: 'var(--surface)' }}>
           <div className="wrap py-3 space-y-3">
             <div className="md:hidden"><HeaderSearch onDone={() => setMobileOpen(false)} /></div>
             <div className="md:hidden flex items-center justify-between text-[13px]" style={{ color: 'var(--muted)' }}>{header.colourScheme} <ThemeToggle /></div>

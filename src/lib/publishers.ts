@@ -10,7 +10,7 @@
 // /publisher/?id=<slug>, reading a hashed shard under /data/publishers/, to
 // stay inside Cloudflare Pages' 20,000-file limit.
 
-import { dataUrl } from './data-base'
+import { dataUrl } from './data-base.ts'
 
 export interface PublisherRow {
   /** publisher name as registered */
@@ -80,6 +80,9 @@ export function slugify(name: string): string {
 /** Key used to group spelling variants: legal-form suffixes and punctuation removed. */
 export function publisherKey(name: string): string {
   return slugify(name)
+    // Dotted legal forms slugify letter by letter (B.V. -> b-v); fold them
+    // back so the legal-form filter below can remove them.
+    .replace(/-(b-v|s-a|s-r-l|s-p-a)(?=-|$)/g, '')
     .split('-')
     .filter(w => !LEGAL_FORMS.has(w))
     .join('-')
