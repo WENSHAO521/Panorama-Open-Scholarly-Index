@@ -248,7 +248,7 @@ export function WorkspaceView() {
                             else next.delete(item.id)
                             return next
                           })}
-                          onSave={next => act(() => updateItem(next), w.saved)}
+                          onSave={next => act(() => updateItem(next, item), w.saved)}
                           onDelete={() => act(() => deleteItem(item.id), w.deleted)}
                         />
                       ))}
