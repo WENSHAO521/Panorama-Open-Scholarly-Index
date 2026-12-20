@@ -205,6 +205,13 @@ test('CSL-JSON import retains the full publication date', () => {
   assert.equal(itemToWork(items[0]).publication_date, '2024-05-17')
 })
 
+test('BibTeX school/institution map to publisher metadata', () => {
+  const thesis = parseBibtex('@phdthesis{x, title = {A Thesis}, school = {Example University}, year = {2024}}', NOW)
+  assert.equal(thesis[0].publisher, 'Example University')
+  const report = parseBibtex('@techreport{x, title = {A Report}, institution = {Example Institute}, year = {2024}}', NOW)
+  assert.equal(report[0].publisher, 'Example Institute')
+})
+
 test('RIS corporate author is one author and continuation lines are kept', () => {
   const items = parseRis([
     'TY  - JOUR', 'TI  - Paper', 'AU  - Research and Development Group',
