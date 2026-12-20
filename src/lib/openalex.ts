@@ -724,8 +724,22 @@ export function resourceOf(w: Work): { bibtex: string; ris: string; apa: string 
 export function toBibtex(w: Work): string {
   const first = authorsList(w)[0]?.split(' ').pop()?.replace(/[^A-Za-z]/g, '') || 'anon'
   const key = `${first}${w.publication_year ?? ''}${shortId(w).slice(-4)}`
+  // Literal (corporate) authors keep brace protection so "and"/commas in the
+  // name survive an export/reimport round trip as one author.
+  const author = w.authorships.map(a => {
+    const name = a.author.display_name
+    const literal = !a.author.given && !a.author.family && /\band\b|,/i.test(name)
+    return literal ? `{${name}}` : name
+  }).join(' and ')
+  const container = w.type === 'book-chapter' || w.type === 'conference-paper' ? 'booktitle'
+    : w.type === 'book' || w.type === 'dataset' || w.type === 'software' || w.type === 'report' || w.type === 'dissertation' || w.type === 'preprint' ? null
+    : 'journal'
+  const publisherField = w.type === 'dissertation' ? 'school' : 'publisher'
   const f: [string, string | null | undefined][] = [
-    ['title', w.title], ['author', authorsList(w).join(' and ')], [resourceOf(w) ? 'publisher' : 'journal', w.primary_location?.source?.display_name],
+    ['title', w.title], ['author', author],
+    ...(container ? [[container, w.primary_location?.source?.display_name] as [string, string | null | undefined]] : []),
+    [publisherField, w.primary_location?.source?.host_organization_name
+      ?? (container === 'booktitle' ? null : w.primary_location?.source?.display_name)],
     ['year', w.publication_year?.toString()], ['volume', w.biblio?.volume], ['number', w.biblio?.issue],
     ['pages', pages(w)?.replace('-', '--')], ['doi', doiOf(w)], ['url', w.doi ?? w.id],
   ]
@@ -736,7 +750,12 @@ export function toRis(w: Work): string {
   const lines = [`TY  - ${resourceOf(w)?.ris ?? 'JOUR'}`]
   if (w.title) lines.push(`TI  - ${w.title}`)
   for (const a of authorsList(w)) lines.push(`AU  - ${a}`)
-  if (w.primary_location?.source?.display_name) lines.push(`${resourceOf(w) ? 'PB' : 'JO'}  - ${w.primary_location.source.display_name}`)
+  const containerTag = w.type === 'book-chapter' || w.type === 'conference-paper' ? 'T2'
+    : w.type === 'book' || w.type === 'dataset' || w.type === 'software' || w.type === 'report' || w.type === 'dissertation' || w.type === 'preprint' ? null : 'JO'
+  if (containerTag && w.primary_location?.source?.display_name) lines.push(`${containerTag}  - ${w.primary_location.source.display_name}`)
+  const publisher = w.primary_location?.source?.host_organization_name
+    ?? (containerTag === 'T2' ? null : w.primary_location?.source?.display_name)
+  if (publisher && containerTag !== 'JO') lines.push(`PB  - ${publisher}`)
   if (w.publication_year) lines.push(`PY  - ${w.publication_year}`)
   if (w.biblio?.volume) lines.push(`VL  - ${w.biblio.volume}`)
   if (w.biblio?.issue) lines.push(`IS  - ${w.biblio.issue}`)
