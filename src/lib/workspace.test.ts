@@ -212,6 +212,16 @@ test('BibTeX school/institution map to publisher metadata', () => {
   assert.equal(report[0].publisher, 'Example Institute')
 })
 
+test('BibTeX directives do not swallow the following reference', () => {
+  const items = parseBibtex([
+    '@string{abbr = "Journal of Tests"}',
+    '@comment{Exported bibliography}',
+    '@article{a, title = {First}, year = {2023}}',
+    '@article{b, title = {Second}, year = {2024}}',
+  ].join('\n'), NOW)
+  assert.deepEqual(items.map(i => i.title), ['First', 'Second'])
+})
+
 test('RIS corporate author is one author and continuation lines are kept', () => {
   const items = parseRis([
     'TY  - JOUR', 'TI  - Paper', 'AU  - Research and Development Group',
