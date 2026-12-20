@@ -396,7 +396,27 @@ function parseAuthor(name: string): WorkspaceAuthor {
 }
 
 function bibAuthors(value: string): WorkspaceAuthor[] {
-  return value.split(/\s+and\s+/i).map(name => cleanBib(name)).filter(Boolean).map(parseAuthor)
+  // Split only at unprotected "and": {{Research and Development Group}} is one
+  // brace-protected corporate author, kept literal.
+  const parts: string[] = []
+  let depth = 0
+  let start = 0
+  for (let i = 0; i < value.length; i++) {
+    if (value[i] === '{') depth++
+    else if (value[i] === '}') depth = Math.max(0, depth - 1)
+    else if (depth === 0 && /^\s+and\s+/i.test(value.slice(i))) {
+      const sep = value.slice(i).match(/^\s+and\s+/i)![0]
+      parts.push(value.slice(start, i))
+      i += sep.length - 1
+      start = i + 1
+    }
+  }
+  parts.push(value.slice(start))
+  return parts.map(part => part.trim()).filter(Boolean).map(part => {
+    const protectedName = /^\{([\s\S]*)\}$/.test(part) && part.indexOf('}') === part.length - 1
+    if (protectedName) return { name: cleanBib(part.slice(1, -1)), given: null, family: null }
+    return parseAuthor(cleanBib(part))
+  }).filter(a => a.name)
 }
 
 const BIB_TYPE: Record<string, string> = {
@@ -559,6 +579,10 @@ export function parseCslJson(text: string, now: string = new Date().toISOString(
     const issued = isRecord(entry.issued) ? entry.issued['date-parts'] : null
     const parts = Array.isArray(issued) && Array.isArray(issued[0]) ? issued[0] : []
     item.year = num(parts[0]) ?? (str(entry.issued) ? Number((entry.issued as string).match(/\d{4}/)?.[0]) || null : null)
+    if (num(parts[0])) {
+      const pad = (n: unknown) => String(num(n)).padStart(2, '0')
+      item.date = num(parts[1]) ? `${parts[0]}-${pad(parts[1])}${num(parts[2]) ? `-${pad(parts[2])}` : ''}` : String(parts[0])
+    } else if (str(entry.issued)) item.date = entry.issued as string
     item.volume = str(entry.volume) ?? num(entry.volume)?.toString() ?? null
     item.issue = str(entry.issue) ?? num(entry.issue)?.toString() ?? null
     const pages = str(entry.page)?.split(/[-–]/)
