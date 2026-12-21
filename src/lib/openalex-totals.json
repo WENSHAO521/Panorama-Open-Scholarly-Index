@@ -1,132 +1,132 @@
 {
-  "fetched_at": "2026-12-14",
-  "works": 299696802,
-  "journals": 229765,
+  "fetched_at": "2026-12-21",
+  "works": 301145994,
+  "journals": 229309,
   "types": [
     {
       "key": "article",
       "label": "article",
-      "count": 176165160
+      "count": 176567847
     },
     {
       "key": "book-chapter",
       "label": "book-chapter",
-      "count": 24967838
+      "count": 24957597
     },
     {
       "key": "conference-paper",
       "label": "conference-paper",
-      "count": 18759288
+      "count": 18875967
     },
     {
       "key": "dataset",
       "label": "dataset",
-      "count": 13901867
+      "count": 13703588
     },
     {
       "key": "dissertation",
       "label": "dissertation",
-      "count": 12881167
+      "count": 13430779
     },
     {
       "key": "other",
       "label": "other",
-      "count": 11664455
+      "count": 11866849
     },
     {
       "key": "conference-abstract",
       "label": "conference-abstract",
-      "count": 8150027
+      "count": 8180468
     },
     {
       "key": "book",
       "label": "book",
-      "count": 7432590
+      "count": 7460506
     },
     {
       "key": "book-review",
       "label": "book-review",
-      "count": 4614293
-    },
-    {
-      "key": "preprint",
-      "label": "preprint",
-      "count": 3519431
+      "count": 4606434
     },
     {
       "key": "review",
       "label": "review",
-      "count": 3434832
+      "count": 3452022
     },
     {
       "key": "report",
       "label": "report",
-      "count": 3256360
+      "count": 3326525
     },
     {
-      "key": "paratext",
-      "label": "paratext",
-      "count": 2641345
+      "key": "preprint",
+      "label": "preprint",
+      "count": 3324051
     },
     {
       "key": "reference-entry",
       "label": "reference-entry",
-      "count": 2397693
+      "count": 2775364
+    },
+    {
+      "key": "paratext",
+      "label": "paratext",
+      "count": 2643516
     },
     {
       "key": "editorial",
       "label": "editorial",
-      "count": 1909500
+      "count": 1912816
     },
     {
       "key": "peer-review",
       "label": "peer-review",
-      "count": 1402642
+      "count": 1406969
     },
     {
       "key": "letter",
       "label": "letter",
-      "count": 964299
+      "count": 965453
     },
     {
       "key": "erratum",
       "label": "erratum",
-      "count": 673996
+      "count": 675211
     },
     {
       "key": "standard",
       "label": "standard",
-      "count": 402235
+      "count": 402481
     },
     {
       "key": "software",
       "label": "software",
-      "count": 217317
+      "count": 227768
     },
     {
       "key": "supplementary-materials",
       "label": "supplementary-materials",
-      "count": 152453
+      "count": 153465
     },
     {
       "key": "study-registration",
       "label": "study-registration",
-      "count": 98526
+      "count": 140399
     },
     {
       "key": "retraction",
       "label": "retraction",
-      "count": 61091
+      "count": 61427
     },
     {
       "key": "data-paper",
       "label": "data-paper",
-      "count": 23187
+      "count": 23254
     },
     {
       "key": "software-paper",
       "label": "software-paper",
-      "count": 5210
+      "count": 5238
     }
   ]
 }
