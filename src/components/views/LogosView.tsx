@@ -104,16 +104,16 @@ function Gallery({ marks }: { marks: MarkFile[] }) {
   return (
     <ul className="grid gap-4 sm:grid-cols-2">
       {marks.map(m => (
-        <li key={m.file} className="panel overflow-hidden">
-          <div className="flex items-center justify-center p-6" style={{ background: /dark|white/.test(m.file) ? '#1e2b26' : 'var(--surface-2)', minHeight: 150 }}>
+        <li key={m.file}>
+          <div className="flex items-center justify-center rounded-[20px] p-6" style={{ background: /dark|white/.test(m.file) ? '#26251e' : 'var(--surface)', minHeight: 190 }}>
             {/* eslint-disable-next-line @next/next/no-img-element */}
             <img src={`/logos/${m.file}`} alt="" width={m.width} height={m.height} style={{ maxWidth: '100%', height: 'auto' }} />
           </div>
-          <div className="flex items-center justify-between gap-3 px-4 py-2.5 text-[13px]" style={{ borderTop: '1px solid var(--line)' }}>
+          <div className="flex items-center justify-between gap-3 pt-3 text-[15px]">
             <span style={{ color: 'var(--ink)' }}>{m.label}</span>
             <span className="flex gap-3">
-              <a href={`/logos/${m.file}`} download className="link">SVG</a>
-              <a href={`/logos/${m.file.replace(/\.svg$/, '.png')}`} download className="link">PNG</a>
+              <a href={`/logos/${m.file}`} download className="tlink">SVG</a>
+              <a href={`/logos/${m.file.replace(/\.svg$/, '.png')}`} download className="tlink">PNG</a>
             </span>
           </div>
         </li>
@@ -128,29 +128,29 @@ export function LogosView({ locale }: { locale: Locale }) {
   const core = getCoreCollection().map(j => ({ code: j.journal_code, title: j.title })).sort((a, b) => a.title.localeCompare(b.title))
   return (
     <div className="wrap pb-12">
-      <PageHeader locale={locale} title={w.title} crumbs={[{ label: 'POSI', href: href('/') }, { label: w.title }]}>
+      <PageHeader tone="green" art="marks" locale={locale} title={w.title} crumbs={[{ label: 'POSI', href: href('/') }, { label: w.title }]}>
         <p className="max-w-[68ch]">{w.lead}</p>
       </PageHeader>
 
-      <div className="space-y-14">
+      <div className="space-y-20">
         <section aria-labelledby="which">
           <SectionTitle id="which">{w.which}</SectionTitle>
           <div className="grid gap-4 md:grid-cols-2">
-            <div className="panel p-5">
+            <div className="box p-8">
               {/* eslint-disable-next-line @next/next/no-img-element */}
               <img src="/logos/posi-indexed.svg" alt="Indexed in the Panorama Open Scholarly Index" width={INDEXED[0].width} height={INDEXED[0].height} style={{ maxWidth: '100%', height: 'auto' }} />
-              <h3 className="mt-4 text-[15px] font-semibold" style={{ color: 'var(--ink)' }}>{w.indexed}</h3>
-              <p className="mt-1.5 text-[14px] leading-relaxed" style={{ color: 'var(--ink-2)' }}>
-                {w.indexedBody}<Link href={href('/journals/')} className="link">{w.findJournal}</Link>{w.end}
+              <h3 className="h3 mt-6">{w.indexed}</h3>
+              <p className="mt-1.5 text-[15px] leading-relaxed" style={{ color: 'var(--ink-2)' }}>
+                {w.indexedBody}<Link href={href('/journals/')} className="tlink">{w.findJournal}</Link>{w.end}
               </p>
             </div>
-            <div className="panel p-5">
+            <div className="box p-8">
               {/* eslint-disable-next-line @next/next/no-img-element */}
               <img src="/logos/posi-core.svg" alt="Panorama Open Scholarly Index Core Collection" width={CORE[0].width} height={CORE[0].height} style={{ maxWidth: '100%', height: 'auto' }} />
-              <h3 className="mt-4 text-[15px] font-semibold" style={{ color: 'var(--ink)' }}>{w.core}</h3>
-              <p className="mt-1.5 text-[14px] leading-relaxed" style={{ color: 'var(--ink-2)' }}>
-                {w.coreBodyA}<Link href={href('/core-collection/')} className="link">{w.coreLink}</Link>{w.coreBodyB}
-                <Link href={href('/certification/')} className="link">{w.apply}</Link>{w.end}
+              <h3 className="h3 mt-6">{w.core}</h3>
+              <p className="mt-1.5 text-[15px] leading-relaxed" style={{ color: 'var(--ink-2)' }}>
+                {w.coreBodyA}<Link href={href('/core-collection/')} className="tlink">{w.coreLink}</Link>{w.coreBodyB}
+                <Link href={href('/certification/')} className="tlink">{w.apply}</Link>{w.end}
               </p>
             </div>
           </div>
@@ -158,7 +158,7 @@ export function LogosView({ locale }: { locale: Locale }) {
 
         <section aria-labelledby="embed">
           <SectionTitle id="embed">{w.embed}</SectionTitle>
-          <p className="text-[14px] mb-4 max-w-[70ch]" style={{ color: 'var(--muted)' }}>
+          <p className="text-[15px] mb-4 max-w-[70ch]" style={{ color: 'var(--muted)' }}>
             {w.embedLead}
           </p>
           <LogoEmbed core={core} indexedMarks={named(INDEXED, w)} coreMarks={named(CORE, w)} />
@@ -176,15 +176,15 @@ export function LogosView({ locale }: { locale: Locale }) {
 
         <section aria-labelledby="rules" className="max-w-[820px]">
           <SectionTitle id="rules">{w.rules}</SectionTitle>
-          <ul className="space-y-2.5 text-[14px] leading-relaxed list-disc pl-5" style={{ color: 'var(--ink-2)' }}>
+          <ul className="lines">
             {w.ruleItems.map(r => <li key={r}>{r}</li>)}
-            <li>{w.reportA}<Link href={href('/contact/')} className="link">{w.contact}</Link>{locale === 'zh-Hans' ? '告知我们。' : '.'}</li>
+            <li>{w.reportA}<Link href={href('/contact/')} className="tlink">{w.contact}</Link>{locale === 'zh-Hans' ? '告知我们。' : '.'}</li>
           </ul>
         </section>
 
         <section aria-labelledby="logo">
           <SectionTitle id="logo">{w.logo}</SectionTitle>
-          <p className="text-[14px] mb-4 max-w-[70ch]" style={{ color: 'var(--muted)' }}>
+          <p className="text-[15px] mb-4 max-w-[70ch]" style={{ color: 'var(--muted)' }}>
             {w.logoLead}
           </p>
           <Gallery marks={named(LOGOS, w)} />

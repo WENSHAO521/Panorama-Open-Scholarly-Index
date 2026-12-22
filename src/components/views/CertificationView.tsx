@@ -113,69 +113,52 @@ export function CertificationView({ locale }: { locale: Locale }) {
   const core = getCoreCollection().length
   return (
     <div className="wrap pb-10">
-      <PageHeader locale={locale} title={w.title} crumbs={[{ label: 'POSI', href: localizedHref(locale, '/') }, { label: w.crumb }]}>
+      <PageHeader tone="green" art="path" locale={locale} title={w.title} crumbs={[{ label: 'POSI', href: localizedHref(locale, '/') }, { label: w.crumb }]}>
         <p className="max-w-[68ch]">{fill(w.lead, { n: fmt(core) })}</p>
       </PageHeader>
 
-      <section aria-labelledby="tiers" className="grid gap-px rounded-[var(--radius)] overflow-hidden md:grid-cols-2 mb-14" style={{ background: 'var(--line)', border: '1px solid var(--line)' }}>
-        <div className="p-6" style={{ background: 'var(--surface)' }}>
-          <h2 id="tiers" className="text-[18px] font-medium">{w.indexed}</h2>
-          <p className="mt-1 text-[13px]" style={{ color: 'var(--muted)' }}>{w.indexedNote}</p>
-          <ul className="mt-4 space-y-2 text-[14px]" style={{ color: 'var(--ink-2)' }}>
-            {w.indexedItems.map(t => <li key={t}>{t}</li>)}
-          </ul>
+      <section aria-labelledby="tiers" className="tiers">
+        <div>
+          <h2 id="tiers" className="h2">{w.indexed}</h2>
+          <p>{w.indexedNote}</p>
+          <ul>{w.indexedItems.map(t => <li key={t}>{t}</li>)}</ul>
         </div>
-        <div className="p-6" style={{ background: 'var(--teal-soft)' }}>
-          <h2 className="text-[18px] font-medium" style={{ color: 'var(--teal)' }}>{w.core}</h2>
-          <p className="mt-1 text-[13px]" style={{ color: 'var(--muted)' }}>{w.coreNote}</p>
-          <ul className="mt-4 space-y-2 text-[14px]" style={{ color: 'var(--ink-2)' }}>
-            {w.coreItems.map(t => <li key={t}>{t}</li>)}
-          </ul>
+        <div data-core="">
+          <h2 className="h2">{w.core}</h2>
+          <p>{w.coreNote}</p>
+          <ul>{w.coreItems.map(t => <li key={t}>{t}</li>)}</ul>
         </div>
       </section>
 
-      <div className="grid gap-12 lg:grid-cols-[minmax(0,1fr)_minmax(0,1fr)] mb-14">
+      <div className="grid gap-16 lg:grid-cols-2 mb-20">
         <section aria-labelledby="eligibility">
           <SectionTitle id="eligibility">{w.eligibility}</SectionTitle>
-          <ul className="space-y-2 text-[14px]" style={{ color: 'var(--ink-2)' }}>
-            {w.eligible.map(e => <li key={e} className="pl-4" style={{ borderLeft: '2px solid var(--teal)' }}>{e}</li>)}
-          </ul>
-          <p className="mt-6 text-[14px] font-medium">{w.notEligibleTitle}</p>
-          <ul className="mt-2 space-y-2 text-[14px]" style={{ color: 'var(--muted)' }}>
-            {w.notEligible.map(e => <li key={e} className="pl-4" style={{ borderLeft: '2px solid var(--line)' }}>{e}</li>)}
-          </ul>
+          <ul className="lines">{w.eligible.map(e => <li key={e}>{e}</li>)}</ul>
+          <h3 className="h3 mt-10">{w.notEligibleTitle}</h3>
+          <ul className="lines mt-3" style={{ color: 'var(--muted)' }}>{w.notEligible.map(e => <li key={e}>{e}</li>)}</ul>
         </section>
         <section aria-labelledby="pqf">
-          <SectionTitle id="pqf" aside={<Link href={localizedHref(locale, '/editorial-policy/#certification')} className="link">{w.fullMethod}</Link>}>{w.evaluated}</SectionTitle>
-          <div className="panel overflow-x-auto">
-            <table className="dtable">
-              <thead><tr><th>{w.factor}</th><th className="text-right">{w.points}</th></tr></thead>
-              <tbody>
-                {w.pqf.map((f, i) => (
-                  <tr key={f}><td>{f}</td><td className="text-right font-mono tnum">{PQF_POINTS[i]}</td></tr>
-                ))}
-                <tr><td className="font-medium">{w.total}</td><td className="text-right font-mono tnum font-medium">100</td></tr>
-              </tbody>
-            </table>
-          </div>
-          <p className="mt-3 text-[13px]" style={{ color: 'var(--muted)' }}>{w.reassess}</p>
+          <SectionTitle id="pqf" aside={<Link href={localizedHref(locale, '/editorial-policy/#certification')} className="tlink">{w.fullMethod}</Link>}>{w.evaluated}</SectionTitle>
+          <ol className="topics">
+            {w.pqf.map((f, i) => (
+              <li key={f}><span>{f}</span><b>{PQF_POINTS[i]}</b><i aria-hidden style={{ ['--v' as string]: `${PQF_POINTS[i]}%` }} /></li>
+            ))}
+            <li><span className="font-medium">{w.total}</span><b>100</b></li>
+          </ol>
+          <p className="mt-3 text-[14px]" style={{ color: 'var(--muted)' }}>{w.reassess}</p>
         </section>
       </div>
 
-      <section aria-labelledby="process" className="mb-14">
+      <section aria-labelledby="process" className="mb-20">
         <SectionTitle id="process">{w.process}</SectionTitle>
-        <ol className="stat-strip md:grid-cols-4">
+        <ol className="steps">
           {w.steps.map(s => (
-            <li key={s.verb}>
-              <p className="text-[16px] font-medium" style={{ color: 'var(--teal)' }}>{s.verb}</p>
-              <p className="mt-0.5 font-mono text-[12px]" style={{ color: 'var(--muted)' }}>{s.time}</p>
-              <p className="mt-2 text-[14px] leading-relaxed" style={{ color: 'var(--ink-2)' }}>{s.body}</p>
-            </li>
+            <li key={s.verb}><h3 className="h3">{s.verb}</h3><p className="steps__time">{s.time}</p><p>{s.body}</p></li>
           ))}
         </ol>
       </section>
 
-      <section aria-labelledby="apply" className="max-w-[900px]">
+      <section aria-labelledby="apply">
         <SectionTitle id="apply">{w.application}</SectionTitle>
         <CertificationApply />
       </section>

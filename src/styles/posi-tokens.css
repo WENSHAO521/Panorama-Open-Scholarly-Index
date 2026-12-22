@@ -2,8 +2,8 @@
  * POSI design tokens: the stone-and-blueprint system (December 2026).
  *
  * One file owns every colour. Components read the semantic tokens below
- * (--posi-*); they never hold raw hex. The older short names used across the
- * code base (--paper, --ink, --teal, --line, --verified ...) are aliases in
+ * (--posi-*); they never hold raw hex. Four short names shared with the design
+ * kit (--paper, --surface, --line, --ink) are aliases in
  * globals.css, so every page follows the palette and the colour scheme.
  *
  * Palette dealt by the taste-skill for a software / research-database site

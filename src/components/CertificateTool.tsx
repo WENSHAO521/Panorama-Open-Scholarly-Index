@@ -124,55 +124,55 @@ export function CertificateTool() {
   const indexedCount = items.filter(i => i?.status === 'indexed').length
 
   return (
-    <div className="space-y-10">
-      <form onSubmit={submit} className="no-print panel p-5 md:p-6 grid gap-5 md:grid-cols-2" noValidate>
-        <div className="flex flex-col gap-2">
-          <label htmlFor="req" className="text-[13.5px] font-medium">{t.requester}</label>
+    <div className="space-y-16">
+      <form onSubmit={submit} className="no-print form" noValidate>
+        <div className="field">
+          <label htmlFor="req">{t.requester}</label>
           <input id="req" className="input" value={requester} onChange={e => setRequester(e.target.value)} autoComplete="name" />
-          <p className="text-[12.5px]" style={{ color: 'var(--muted)' }}>{t.requesterHelp}</p>
+          <p className="help">{t.requesterHelp}</p>
         </div>
-        <div className="flex flex-col gap-2">
-          <label htmlFor="aff" className="text-[13.5px] font-medium">{t.affiliation} <span style={{ color: 'var(--muted)', fontWeight: 400 }}>{t.optional}</span></label>
+        <div className="field">
+          <label htmlFor="aff">{t.affiliation} <small>{t.optional}</small></label>
           <input id="aff" className="input" value={affiliation} onChange={e => setAffiliation(e.target.value)} autoComplete="organization" />
-          <p className="text-[12.5px]" style={{ color: 'var(--muted)' }}>{t.optionalHelp}</p>
+          <p className="help">{t.optionalHelp}</p>
         </div>
-        <div className="flex flex-col gap-2 md:col-span-2">
-          <label htmlFor="pur" className="text-[13.5px] font-medium">{t.purpose} <span style={{ color: 'var(--muted)', fontWeight: 400 }}>{t.optional}</span></label>
+        <div className="field md:col-span-2">
+          <label htmlFor="pur">{t.purpose} <small>{t.optional}</small></label>
           <input id="pur" className="input" value={purpose} onChange={e => setPurpose(e.target.value)} />
         </div>
-        <div className="flex flex-col gap-2 md:col-span-2">
-          <label htmlFor="dois" className="text-[13.5px] font-medium">{t.dois} <span style={{ color: 'var(--muted)', fontWeight: 400 }}>{fill(t.doisHint, { max: MAX_DOIS })}</span></label>
+        <div className="field md:col-span-2">
+          <label htmlFor="dois">{t.dois} <small>{fill(t.doisHint, { max: MAX_DOIS })}</small></label>
           <textarea
             id="dois"
             value={dois}
             onChange={e => setDois(e.target.value)}
             rows={6}
-            className="input font-mono text-[13px] py-2 h-auto"
+            className="input font-mono"
             placeholder={'10.63802/grhas.v1.i3.44\nhttps://doi.org/10.xxxx/...'}
             aria-invalid={!!formError}
             aria-describedby="dois-help dois-error"
           />
-          <p id="dois-help" className="text-[12.5px]" style={{ color: 'var(--muted)' }}>{t.doisHelp}</p>
-          {formError && <p id="dois-error" className="text-[13px]" style={{ color: 'var(--rejected)' }}>{formError}</p>}
+          <p id="dois-help" className="help">{t.doisHelp}</p>
+          {formError && <p id="dois-error" className="text-[14px]" style={{ color: 'var(--posi-danger)' }}>{formError}</p>}
         </div>
         <div className="md:col-span-2 flex flex-wrap items-center gap-3">
           <button type="submit" className="btn btn-primary" disabled={phase === 'checking'}>
             {phase === 'checking' ? t.checking : t.submit}
           </button>
-          <span className="text-[12.5px]" style={{ color: 'var(--muted)' }}>{t.submitNote}</span>
+          <span className="help">{t.submitNote}</span>
         </div>
       </form>
 
       {phase !== 'form' && (
         <section aria-labelledby="results" className="no-print">
-          <h2 id="results" className="text-[17px] font-semibold tracking-tight mb-3">
+          <h2 id="results" className="h2">
             {t.results}
-            <span className="ml-2 font-normal text-[14px]" style={{ color: 'var(--muted)' }}>
+            <span className="ml-3 text-[17px]" style={{ color: 'var(--muted)', letterSpacing: 0 }}>
               {fill(t.indexedOf, { n: indexedCount, total: inputs.length })}
             </span>
           </h2>
-          <div className="panel overflow-x-auto">
-            <table className="dtable min-w-[680px]">
+          <div className="ledger-scroll mt-6">
+            <table className="ledger min-w-[680px]">
               <thead><tr><th>{t.cols.doi}</th><th>{t.cols.publication}</th><th>{t.cols.result}</th></tr></thead>
               <tbody>
                 {inputs.map((input, i) => {
@@ -180,22 +180,22 @@ export function CertificateTool() {
                   const st = it ? STATUS_TEXT[it.status] : null
                   return (
                     <tr key={input}>
-                      <td className="font-mono text-[12.5px] max-w-[220px] break-all">{it?.doi ?? input}</td>
-                      <td className="text-[13.5px]">
+                      <td className="font-mono text-[14px] max-w-[220px] break-all">{it?.doi ?? input}</td>
+                      <td className="text-[15px]">
                         {it?.work
                           ? <><span className="font-medium">{it.work.title}</span><br /><span style={{ color: 'var(--muted)' }}>{it.work.container}{it.work.year ? `, ${it.work.year}` : ''}</span></>
-                          : it ? <span style={{ color: 'var(--soft)' }}>{t.noMetadata}</span>
-                          : <span className="inline-block h-3.5 w-48 rounded-[2px] animate-pulse" style={{ background: 'var(--surface-3)' }} />}
+                          : it ? <span style={{ color: 'var(--posi-faint)' }}>{t.noMetadata}</span>
+                          : <span className="inline-block h-3.5 w-48 rounded-[8px] animate-pulse" style={{ background: 'var(--posi-surface-sunken)' }} />}
                       </td>
-                      <td className="text-[13px]">
+                      <td className="text-[14px]">
                         <div className="flex items-start justify-between gap-3">
                           {st && (
-                            <span className="inline-flex items-start gap-1.5" style={{ color: st.ok ? 'var(--verified)' : 'var(--check)' }}>
+                            <span className="inline-flex items-start gap-1.5" style={{ color: st.ok ? 'var(--posi-success)' : 'var(--posi-caution)' }}>
                               {st.ok ? <CheckCircle className="h-4 w-4 shrink-0 mt-0.5" /> : <XCircle className="h-4 w-4 shrink-0 mt-0.5" />}
                               <span>{t.status?.[it!.status] ?? st.text}{it?.status === 'indexed' && <><br /><span style={{ color: 'var(--muted)' }}>{fill(t.journalStatus, { tier: it.tier === 'core' ? t.core : t.indexed, via: it.via ?? '' })}</span></>}</span>
                             </span>
                           )}
-                          {it && it.status !== 'invalid' && <a href={scholarUrl(it)} target="_blank" rel="noopener noreferrer" className="link shrink-0 whitespace-nowrap text-[12.5px]">Google Scholar</a>}
+                          {it && it.status !== 'invalid' && <a href={scholarUrl(it)} target="_blank" rel="noopener noreferrer" className="tlink shrink-0 whitespace-nowrap text-[14px]">Google Scholar</a>}
                         </div>
                       </td>
                     </tr>
@@ -217,7 +217,7 @@ export function CertificateTool() {
       {cert && (
         <section aria-labelledby="cert-heading">
           <div className="no-print flex flex-wrap items-center justify-between gap-3 mb-4">
-            <h2 id="cert-heading" className="text-[17px] font-semibold tracking-tight">{t.certificate}</h2>
+            <h2 id="cert-heading" className="h2">{t.certificate}</h2>
             <div className="flex gap-2">
               <a href={cert.verifyUrl} target="_blank" rel="noopener noreferrer" className="btn">{t.verify}</a>
               <button type="button" className="btn btn-primary" onClick={downloadPdf} disabled={pdfState === 'working'} aria-busy={pdfState === 'working'}>
@@ -226,9 +226,9 @@ export function CertificateTool() {
             </div>
           </div>
           {pdfState === 'error' && (
-            <p className="no-print mb-3 text-[13.5px]" style={{ color: 'var(--check)' }}>{t.pdfError}</p>
+            <p className="no-print mb-3 text-[15px]" style={{ color: 'var(--posi-caution)' }}>{t.pdfError}</p>
           )}
-          {t.certificateNote && <p className="no-print mb-3 text-[13px]" style={{ color: 'var(--muted)' }}>{t.certificateNote}</p>}
+          {t.certificateNote && <p className="no-print mb-3 text-[14px]" style={{ color: 'var(--muted)' }}>{t.certificateNote}</p>}
           <div ref={sheet} lang="en"><CertificateDocument data={cert} /></div>
         </section>
       )}

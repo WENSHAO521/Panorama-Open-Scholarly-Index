@@ -7,10 +7,11 @@ import { ajrOf } from '@/lib/evaluation/journal'
 import { getPQFStatus, PQF_DISCLAIMER, type PqfStatus } from '@/lib/evaluation/rules'
 import { fmtScore, pqfStatusLabel } from '@/lib/evaluation/display'
 import { QuartileBadge, ZoneBadge } from '@/components/Evaluation'
-import { PageHeader, fmt } from '@/components/db'
+import { Figures, PageHeader, fmt } from '@/components/db'
 import type { Locale } from '@/i18n/config'
 import { localizedHref, pageAlternates } from '@/i18n/alternates'
 import { fill, subjectName } from '@/i18n/format'
+import { Binding } from '@/components/Binding'
 import { countryNameIn } from '@/i18n/places'
 
 const en = {
@@ -79,43 +80,37 @@ export function CoreCollectionView({ locale }: { locale: Locale }) {
   return (
     <div className="wrap pb-12">
       <PageHeader
+        tone="blue"
+        art="spread"
         locale={locale}
         title={w.title}
         crumbs={[{ label: 'POSI', href: href('/') }, { label: w.journals, href: href('/journals/') }, { label: w.title }]}
         actions={<Link href={href('/certification/')} className="btn btn-primary">{w.apply}</Link>}
       >
-        <p className="max-w-[68ch]">
-          {w.leadA}<Link href={href('/journals/')} className="link">{w.directory}</Link>{w.leadB}
-          <Link href={href('/editorial-policy/#certification')} className="link">{w.policy}</Link>{w.leadC}
+        <p>
+          {w.leadA}<Link href={href('/journals/')} className="tlink">{w.directory}</Link>{w.leadB}
+          <Link href={href('/editorial-policy/#certification')} className="tlink">{w.policy}</Link>{w.leadC}
         </p>
       </PageHeader>
 
-      <dl className="stat-strip grid-cols-2 sm:grid-cols-3 max-w-[720px]">
-        {[
-          [w.stats.certified, fmt(journals.length)],
-          // Before the first ranking edition this would always read 0.
-          RANKING_AVAILABLE ? [w.stats.ranked, fmt(ranked)] : [w.stats.rated, fmt(journals.filter(j => ajrOf(j).rating).length)],
-          [w.stats.publishers, fmt(new Set(journals.map(j => j.publisher)).size)],
-        ].map(([k, v]) => (
-          <div key={k}>
-            <dt>{k}</dt>
-            <dd className="mt-1 figure text-[24px]">{v}</dd>
-          </div>
-        ))}
-      </dl>
+      <Figures items={[
+        { label: w.stats.certified, value: fmt(journals.length) },
+        // Before the first ranking edition the ranked count would always read 0.
+        RANKING_AVAILABLE ? { label: w.stats.ranked, value: fmt(ranked) } : { label: w.stats.rated, value: fmt(journals.filter(j => ajrOf(j).rating).length) },
+        { label: w.stats.publishers, value: fmt(new Set(journals.map(j => j.publisher)).size) },
+      ]} />
 
-      <div className="panel overflow-x-auto mt-8">
-        <table className="dtable">
+      <div className="ledger-scroll mt-16">
+        <table className="ledger">
           <thead>
             <tr>
               <th>{w.cols.journal}</th>
-              <th>{w.cols.publisher}</th>
               <th>{w.cols.issn}</th>
               <th>{w.cols.subject}</th>
               <th>{w.cols.pqf}</th>
               <th>{w.cols.ajr}</th>
               {RANKING_AVAILABLE && <>
-                <th className="text-right">{w.cols.pnci}</th>
+                <th className="num">{w.cols.pnci}</th>
                 <th>{w.cols.quartile}</th>
                 <th>{w.cols.zone}</th>
               </>}
@@ -127,19 +122,21 @@ export function CoreCollectionView({ locale }: { locale: Locale }) {
               const a = ajrOf(j)
               return (
                 <tr key={j.id}>
-                  <td className="min-w-[240px]">
-                    <Link href={href(`/journal/${j.journal_code}/`)} className="font-medium hover:underline" style={{ color: 'var(--teal)' }}>{j.title}</Link>
+                  <td className="min-w-[320px]">
+                    <span className="flex items-center gap-4">
+                      <Binding id={j.posi_id ?? j.journal_code} title={j.title} size="sm" />
+                      <span className="min-w-0">
+                        <Link href={href(`/journal/${j.journal_code}/`)} className="entry__title hover:underline" style={{ fontSize: 19 }}>{j.title}</Link>
+                        <span style={{ color: 'var(--muted)' }}>{j.publisher}{country && `${w.sep}${country}`}</span>
+                      </span>
+                    </span>
                   </td>
-                  <td className="text-[14px]" style={{ color: 'var(--ink-2)' }}>
-                    {j.publisher}
-                    {country && <span style={{ color: 'var(--muted)' }}>{w.sep}{country}</span>}
-                  </td>
-                  <td className="font-mono text-[13px] whitespace-nowrap">{j.issn_online ?? j.issn_print ?? '-'}</td>
-                  <td className="text-[13px]">{j.psc_category ? subjectName(locale, j.psc_category, categoryName(j.psc_category) ?? j.psc_category) : <span style={{ color: 'var(--muted)' }}>{w.unclassified}</span>}</td>
-                  <td className="text-[13px] whitespace-nowrap">{pqfLabel(getPQFStatus((j.pqf ?? j.ojqf)?.total))}</td>
-                  <td className="text-[13px] whitespace-nowrap">{a.rating ? fill(w.rating, { model: a.model ?? '', r: a.rating }) : <span style={{ color: 'var(--muted)' }}>{a.lifecycle === 'observation' ? w.observation : a.model === 'AJR-M' ? w.ajrMUnrated : w.notRated}</span>}</td>
+                  <td className="align-middle font-mono text-[14px] whitespace-nowrap">{j.issn_online ?? j.issn_print ?? '-'}</td>
+                  <td className="align-middle text-[15px]">{j.psc_category ? subjectName(locale, j.psc_category, categoryName(j.psc_category) ?? j.psc_category) : <span style={{ color: 'var(--muted)' }}>{w.unclassified}</span>}</td>
+                  <td className="align-middle text-[15px] whitespace-nowrap">{pqfLabel(getPQFStatus((j.pqf ?? j.ojqf)?.total))}</td>
+                  <td className="align-middle text-[15px] whitespace-nowrap">{a.rating ? fill(w.rating, { model: a.model ?? '', r: a.rating }) : <span style={{ color: 'var(--muted)' }}>{a.lifecycle === 'observation' ? w.observation : a.model === 'AJR-M' ? w.ajrMUnrated : w.notRated}</span>}</td>
                   {RANKING_AVAILABLE && <>
-                    <td className="text-right font-mono tnum text-[13px]">{fmtScore(r?.pnci, '-')}</td>
+                    <td className="num">{fmtScore(r?.pnci, '-')}</td>
                     <td><QuartileBadge q={r?.q} provisional={r?.status === 'provisional'} locale={locale} /></td>
                     <td><ZoneBadge z={r?.zone} status={r?.zoneStatus} locale={locale} /></td>
                   </>}
@@ -149,8 +146,8 @@ export function CoreCollectionView({ locale }: { locale: Locale }) {
           </tbody>
         </table>
       </div>
-      <p className="mt-3 text-[13px]" style={{ color: 'var(--muted)' }}>
-        {w.noteA}{RANKING_AVAILABLE ? '' : w.notePending}{w.noteB}<Link href={href('/methodology/')} className="link">{w.methodology}</Link>{w.noteC}
+      <p className="mt-3 text-[14px]" style={{ color: 'var(--muted)' }}>
+        {w.noteA}{RANKING_AVAILABLE ? '' : w.notePending}{w.noteB}<Link href={href('/methodology/')} className="tlink">{w.methodology}</Link>{w.noteC}
       </p>
     </div>
   )

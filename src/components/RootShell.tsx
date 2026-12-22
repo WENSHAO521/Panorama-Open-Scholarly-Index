@@ -44,7 +44,7 @@ export function RootShell({ locale, children }: Readonly<{ locale: Locale; child
       <body className="min-h-full flex flex-col antialiased">
         <a
           href="#main-content"
-          className="sr-only focus:not-sr-only focus:fixed focus:top-2 focus:left-2 focus:z-[100] focus:px-4 focus:py-2 focus:text-sm focus:font-medium"
+          className="sr-only focus:not-sr-only focus:fixed focus:top-2 focus:left-2 focus:z-[100] focus:px-4 focus:py-2 focus:text-[15px] focus:font-medium"
           style={{ background: 'var(--posi-brand)', color: 'var(--posi-on-brand)' }}
         >
           {messages.common.skipToContent}

@@ -70,6 +70,6 @@ export function LiveJournalsCount() {
     return () => c.abort()
   }, [])
   return n === null
-    ? <span className="inline-block h-6 w-24 align-middle rounded-[var(--radius)] animate-pulse" style={{ background: 'var(--surface-3)' }} aria-label={t.loading} />
+    ? <span className="inline-block h-6 w-24 align-middle rounded-[var(--radius)] animate-pulse" style={{ background: 'var(--posi-surface-sunken)' }} aria-label={t.loading} />
     : <>{n.toLocaleString('en-US')}</>
 }

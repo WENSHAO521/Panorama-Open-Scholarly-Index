@@ -33,19 +33,19 @@ function En() {
         <p><strong>{PQF_DISCLAIMER}</strong></p>
         <h2 id="score">Score</h2>
         <p>Six factors, 100 points in all. Each criterion is met or not met, on published evidence.</p>
-        <div className="panel overflow-x-auto max-w-[480px]">
-          <table className="dtable">
-            <thead><tr><th>Factor</th><th className="text-right">Points</th></tr></thead>
-            <tbody>{FACTORS.map(([c, n, pts]) => <tr key={c}><td><span className="font-mono text-[13px] mr-2">{c}</span>{n}</td><td className="text-right font-mono">{pts}</td></tr>)}</tbody>
+        <div className="ledger-scroll max-w-[480px]">
+          <table className="ledger">
+            <thead><tr><th>Factor</th><th className="num">Points</th></tr></thead>
+            <tbody>{FACTORS.map(([c, n, pts]) => <tr key={c}><td><span className="font-mono text-[14px] mr-2">{c}</span>{n}</td><td className="text-right font-mono">{pts}</td></tr>)}</tbody>
           </table>
         </div>
         <h2 id="status">Status</h2>
-        <div className="panel overflow-x-auto max-w-[480px]">
-          <table className="dtable">
+        <div className="ledger-scroll max-w-[480px]">
+          <table className="ledger">
             <thead><tr><th>PQF score</th><th>Status</th></tr></thead>
             <tbody>
               {PQF_STATUS_BANDS.map(([s, min], i) => (
-                <tr key={s}><td className="font-mono text-[13px]">{i === 0 ? `≥ ${min}` : min === 0 ? `< ${PQF_STATUS_BANDS[i - 1][1]}` : `${min}–${(PQF_STATUS_BANDS[i - 1][1] - 0.01).toFixed(2)}`}</td><td>{PQF_STATUS_LABEL[s]}</td></tr>
+                <tr key={s}><td className="font-mono text-[14px]">{i === 0 ? `≥ ${min}` : min === 0 ? `< ${PQF_STATUS_BANDS[i - 1][1]}` : `${min}–${(PQF_STATUS_BANDS[i - 1][1] - 0.01).toFixed(2)}`}</td><td>{PQF_STATUS_LABEL[s]}</td></tr>
               ))}
             </tbody>
           </table>
@@ -98,19 +98,19 @@ function Zh() {
         <p><strong>PQF 是资格与质量框架评估，并非引文排名指标，不决定引文分区或 POSI Zone。</strong></p>
         <h2 id="score">得分</h2>
         <p>共六个因子，总计 100 分。每项标准依据公开证据判定为满足或不满足。</p>
-        <div className="panel overflow-x-auto max-w-[480px]">
-          <table className="dtable">
-            <thead><tr><th>因子</th><th className="text-right">分值</th></tr></thead>
-            <tbody>{FACTORS.map(([c, , pts]) => <tr key={c}><td><span className="font-mono text-[13px] mr-2">{c}</span>{FACTOR_ZH[c]}</td><td className="text-right font-mono">{pts}</td></tr>)}</tbody>
+        <div className="ledger-scroll max-w-[480px]">
+          <table className="ledger">
+            <thead><tr><th>因子</th><th className="num">分值</th></tr></thead>
+            <tbody>{FACTORS.map(([c, , pts]) => <tr key={c}><td><span className="font-mono text-[14px] mr-2">{c}</span>{FACTOR_ZH[c]}</td><td className="text-right font-mono">{pts}</td></tr>)}</tbody>
           </table>
         </div>
         <h2 id="status">状态</h2>
-        <div className="panel overflow-x-auto max-w-[480px]">
-          <table className="dtable">
+        <div className="ledger-scroll max-w-[480px]">
+          <table className="ledger">
             <thead><tr><th>PQF 得分</th><th>状态</th></tr></thead>
             <tbody>
               {PQF_STATUS_BANDS.map(([s, min], i) => (
-                <tr key={s}><td className="font-mono text-[13px]">{i === 0 ? `≥ ${min}` : min === 0 ? `< ${PQF_STATUS_BANDS[i - 1][1]}` : `${min}–${(PQF_STATUS_BANDS[i - 1][1] - 0.01).toFixed(2)}`}</td><td>{STATUS_ZH[s]}</td></tr>
+                <tr key={s}><td className="font-mono text-[14px]">{i === 0 ? `≥ ${min}` : min === 0 ? `< ${PQF_STATUS_BANDS[i - 1][1]}` : `${min}–${(PQF_STATUS_BANDS[i - 1][1] - 0.01).toFixed(2)}`}</td><td>{STATUS_ZH[s]}</td></tr>
               ))}
             </tbody>
           </table>

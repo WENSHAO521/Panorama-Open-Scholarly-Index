@@ -96,27 +96,27 @@ function En() {
             PQF scores six factors from 100 points. Each criterion within a factor is met or not met, and points
             are awarded in proportion to the criteria met.
           </p>
-          <div className="panel overflow-x-auto">
-            <table className="dtable">
-              <thead><tr><th>Factor</th><th>Assesses</th><th className="text-right">Points</th></tr></thead>
+          <div className="ledger-scroll">
+            <table className="ledger">
+              <thead><tr><th>Factor</th><th>Assesses</th><th className="num">Points</th></tr></thead>
               <tbody>
                 {PQF.map(f => (
                   <tr key={f.code}>
-                    <td className="whitespace-nowrap"><span className="font-mono text-[13px] mr-2" style={{ color: 'var(--muted)' }}>{f.code}</span>{f.name}</td>
-                    <td className="text-[14px]">{f.body}</td>
-                    <td className="text-right font-mono tnum">{f.pts}</td>
+                    <td className="whitespace-nowrap"><span className="font-mono text-[14px] mr-2" style={{ color: 'var(--muted)' }}>{f.code}</span>{f.name}</td>
+                    <td className="text-[15px]">{f.body}</td>
+                    <td className="num">{f.pts}</td>
                   </tr>
                 ))}
               </tbody>
             </table>
           </div>
           <h3>Outcomes</h3>
-          <div className="panel overflow-x-auto">
-            <table className="dtable">
+          <div className="ledger-scroll">
+            <table className="ledger">
               <thead><tr><th>Status</th><th>PQF score</th><th>Result</th></tr></thead>
               <tbody>
                 {OUTCOMES.map(([s, r, d]) => (
-                  <tr key={s}><td className="whitespace-nowrap font-medium">{s}</td><td className="whitespace-nowrap font-mono text-[13px]">{r}</td><td className="text-[14px]">{d}</td></tr>
+                  <tr key={s}><td className="whitespace-nowrap font-medium">{s}</td><td className="whitespace-nowrap font-mono text-[14px]">{r}</td><td className="text-[15px]">{d}</td></tr>
                 ))}
               </tbody>
             </table>
@@ -143,11 +143,11 @@ function En() {
 
         <section aria-labelledby="review">
           <h2 id="review">4. Continuing review and coverage changes</h2>
-          <div className="panel overflow-x-auto">
-            <table className="dtable">
+          <div className="ledger-scroll">
+            <table className="ledger">
               <tbody>
                 {STATES.map(([s, d]) => (
-                  <tr key={s}><td className="whitespace-nowrap font-medium align-top">{s}</td><td className="text-[14px]">{d}</td></tr>
+                  <tr key={s}><td className="whitespace-nowrap font-medium align-top">{s}</td><td className="text-[15px]">{d}</td></tr>
                 ))}
               </tbody>
             </table>
@@ -270,27 +270,27 @@ function Zh() {
           <p>
             PQF 按六个因子评分，满分 100 分。每个因子下的每项标准判定为满足或不满足，按满足标准的比例给分。
           </p>
-          <div className="panel overflow-x-auto">
-            <table className="dtable">
-              <thead><tr><th>因子</th><th>评估内容</th><th className="text-right">分值</th></tr></thead>
+          <div className="ledger-scroll">
+            <table className="ledger">
+              <thead><tr><th>因子</th><th>评估内容</th><th className="num">分值</th></tr></thead>
               <tbody>
                 {PQF.map(f => (
                   <tr key={f.code}>
-                    <td className="whitespace-nowrap"><span className="font-mono text-[13px] mr-2" style={{ color: 'var(--muted)' }}>{f.code}</span>{PQF_ZH[f.code].name}</td>
-                    <td className="text-[14px]">{PQF_ZH[f.code].body}</td>
-                    <td className="text-right font-mono tnum">{f.pts}</td>
+                    <td className="whitespace-nowrap"><span className="font-mono text-[14px] mr-2" style={{ color: 'var(--muted)' }}>{f.code}</span>{PQF_ZH[f.code].name}</td>
+                    <td className="text-[15px]">{PQF_ZH[f.code].body}</td>
+                    <td className="num">{f.pts}</td>
                   </tr>
                 ))}
               </tbody>
             </table>
           </div>
           <h3>评估结果</h3>
-          <div className="panel overflow-x-auto">
-            <table className="dtable">
+          <div className="ledger-scroll">
+            <table className="ledger">
               <thead><tr><th>状态</th><th>PQF 得分</th><th>结果</th></tr></thead>
               <tbody>
                 {OUTCOMES_ZH.map(([s, r, d]) => (
-                  <tr key={s}><td className="whitespace-nowrap font-medium">{s}</td><td className="whitespace-nowrap font-mono text-[13px]">{r}</td><td className="text-[14px]">{d}</td></tr>
+                  <tr key={s}><td className="whitespace-nowrap font-medium">{s}</td><td className="whitespace-nowrap font-mono text-[14px]">{r}</td><td className="text-[15px]">{d}</td></tr>
                 ))}
               </tbody>
             </table>
@@ -315,11 +315,11 @@ function Zh() {
 
         <section aria-labelledby="review">
           <h2 id="review">4. 持续复核与收录范围调整</h2>
-          <div className="panel overflow-x-auto">
-            <table className="dtable">
+          <div className="ledger-scroll">
+            <table className="ledger">
               <tbody>
                 {STATES_ZH.map(([s, d]) => (
-                  <tr key={s}><td className="whitespace-nowrap font-medium align-top">{s}</td><td className="text-[14px]">{d}</td></tr>
+                  <tr key={s}><td className="whitespace-nowrap font-medium align-top">{s}</td><td className="text-[15px]">{d}</td></tr>
                 ))}
               </tbody>
             </table>

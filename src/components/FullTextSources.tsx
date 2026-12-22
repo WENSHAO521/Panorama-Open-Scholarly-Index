@@ -60,21 +60,21 @@ export function FullTextSources({ work, locale }: { work: FullTextRecord & { doi
   const oaStatuses: Record<string, string> = t.oaStatuses
   const noticeLabels: Record<string, string> = t.notices
   return (
-    <section className="mt-6 panel p-4" aria-labelledby="full-text-sources">
+    <section className="mt-14" aria-labelledby="full-text-sources">
       <div className="flex flex-wrap items-center justify-between gap-2">
-        <h2 id="full-text-sources" className="font-medium">{t.title}</h2>
-        {!!links.length && <span className="chip" style={{ color: 'var(--muted)' }}>{locale === 'en' ? `${links.length} reported ${links.length === 1 ? 'link' : 'links'}` : `已发现 ${links.length} 个来源链接`}</span>}
+        <h2 id="full-text-sources" className="h2">{t.title}</h2>
+        {!!links.length && <span className="tag">{locale === 'en' ? `${links.length} reported ${links.length === 1 ? 'link' : 'links'}` : `已发现 ${links.length} 个来源链接`}</span>}
       </div>
-      {key && <p className="mt-2 text-[12px]" style={{ color: 'var(--muted)' }}>{locale === 'en' ? 'Additional sources are searched automatically using this publication’s identifier. Your browser sends it to external metadata services.' : '系统使用本文献标识符自动检索其他来源，浏览器会将该标识符发送至外部元数据服务。'}</p>}
-      {loading && <p role="status" className="mt-2 text-[13px]" style={{ color: 'var(--muted)' }}>{locale === 'en' ? 'Searching additional open-access sources…' : '正在检索其他开放获取来源…'}</p>}
+      {key && <p className="mt-2 text-[14px]" style={{ color: 'var(--muted)' }}>{locale === 'en' ? 'Additional sources are searched automatically using this publication’s identifier. Your browser sends it to external metadata services.' : '系统使用本文献标识符自动检索其他来源，浏览器会将该标识符发送至外部元数据服务。'}</p>}
+      {loading && <p role="status" className="mt-2 text-[15px]" style={{ color: 'var(--muted)' }}>{locale === 'en' ? 'Searching additional open-access sources…' : '正在检索其他开放获取来源…'}</p>}
       {links.length ? <>
-        <ul className="mt-3 space-y-3">
+        <ul className="fulltext">
           {links.map(link => (
-            <li key={link.url} className="flex flex-wrap items-start gap-x-3 gap-y-1">
+            <li key={link.url}>
               <a href={link.url} target="_blank" rel="noopener noreferrer" className="btn btn-sm" aria-label={`${link.format === 'pdf' ? t.pdf : t.read} — ${(link.sources ?? [link.source]).join(', ')} (${new URL(link.url).hostname})`}>{link.format === 'pdf' ? t.pdf : t.read}</a>
-              <span className="text-[13px] break-words min-w-0 flex-1 basis-40" style={{ color: 'var(--muted)' }}>
+              <span>
                 <span className="block font-medium" style={{ color: 'var(--ink)' }}>{(link.sources ?? [link.source]).join(' · ')}</span>
-                <span className="block break-all">{new URL(link.url).hostname}</span>
+                <span className="break-all">{new URL(link.url).hostname}</span>
                 {link.version && <> · {t.version}: {versions[link.version] ?? link.version}</>}
                 {link.license && <> · {t.license}: {link.license}</>}
                 {link.oaStatus && <> · {t.oa}: {oaStatuses[link.oaStatus] ?? link.oaStatus}</>}
@@ -85,28 +85,28 @@ export function FullTextSources({ work, locale }: { work: FullTextRecord & { doi
             </li>
           ))}
         </ul>
-        <p className="mt-3 text-[13px]" style={{ color: 'var(--muted)' }}>{t.note}</p>
-      </> : !loading && <p className="mt-2 text-[13px]" style={{ color: 'var(--muted)' }}>{noLinksMessage}</p>}
-      {notices?.doi === doi && <div className="mt-3" role="note">
-        <h3 className="text-[13px] font-medium">{t.integrity}</h3>
+        <p className="mt-3 text-[15px]" style={{ color: 'var(--muted)' }}>{t.note}</p>
+      </> : !loading && <p className="mt-2 text-[15px]" style={{ color: 'var(--muted)' }}>{noLinksMessage}</p>}
+      {notices?.doi === doi && <div className="callout mt-6" role="note">
+        <h3 className="h3">{t.integrity}</h3>
         {notices.items === null
-          ? <p className="mt-1 text-[13px]" style={{ color: 'var(--muted)' }}>{t.integrityUnavailable}</p>
+          ? <p className="mt-1 text-[15px]" style={{ color: 'var(--muted)' }}>{t.integrityUnavailable}</p>
           : notices.items.length === 0
-            ? <p className="mt-1 text-[13px]" style={{ color: 'var(--muted)' }}>{t.integrityNone}</p>
-            : <ul className="mt-1 space-y-1 text-[13px]" style={{ color: 'var(--muted)' }}>
+            ? <p className="mt-1 text-[15px]" style={{ color: 'var(--muted)' }}>{t.integrityNone}</p>
+            : <ul className="mt-1 space-y-1 text-[15px]" style={{ color: 'var(--muted)' }}>
           {notices.items.map((n, i) => <li key={i}>
             <strong style={{ color: 'var(--ink)' }}>{noticeLabels[n.type] ?? n.type}</strong>
             {n.date && <> · {n.date}</>}
             {n.source && <> · {n.source === 'retraction-watch' ? 'Retraction Watch' : locale === 'en' ? 'Publisher' : '出版商'}</>}
-            {n.noticeDoi && <> · <a className="link" href={'https://doi.org/' + n.noticeDoi} target="_blank" rel="noopener noreferrer">{n.noticeDoi}</a></>}
+            {n.noticeDoi && <> · <a className="tlink" href={'https://doi.org/' + n.noticeDoi} target="_blank" rel="noopener noreferrer">{n.noticeDoi}</a></>}
           </li>)}
         </ul>}
-        <p className="mt-1 text-[12px]" style={{ color: 'var(--muted)' }}>{t.integrityNote}</p>
+        <p className="mt-1 text-[14px]" style={{ color: 'var(--muted)' }}>{t.integrityNote}</p>
       </div>}
-      {arxiv && !links.some(link => link.url === arxiv.url) && <p className="mt-3 text-[13px]" style={{ color: 'var(--muted)' }}>
-        <a className="link" href={arxiv.url} target="_blank" rel="noopener noreferrer">{locale === 'en' ? 'View arXiv record' : '查看 arXiv 记录'}</a>{' · '}{locale === 'en' ? 'Identifier-derived link; availability not checked.' : '根据标识符生成的链接，尚未验证可用性。'}
+      {arxiv && !links.some(link => link.url === arxiv.url) && <p className="mt-3 text-[15px]" style={{ color: 'var(--muted)' }}>
+        <a className="tlink" href={arxiv.url} target="_blank" rel="noopener noreferrer">{locale === 'en' ? 'View arXiv record' : '查看 arXiv 记录'}</a>{' · '}{locale === 'en' ? 'Identifier-derived link; availability not checked.' : '根据标识符生成的链接，尚未验证可用性。'}
       </p>}
-      {!!results?.length && <details className="mt-3 text-[13px]" style={{ color: 'var(--muted)' }}>
+      {!!results?.length && <details className="mt-3 text-[15px]" style={{ color: 'var(--muted)' }}>
         <summary className="cursor-pointer">{locale === 'en' ? 'Search source status' : '检索来源状态'}</summary>
         <dl className="mt-2 grid gap-y-1">
           {results.map(r => <div key={r.provider} className="flex flex-wrap justify-between gap-x-3">
@@ -115,7 +115,7 @@ export function FullTextSources({ work, locale }: { work: FullTextRecord & { doi
           </div>)}
         </dl>
       </details>}
-      {incomplete && <div className="mt-2 flex flex-wrap items-center gap-2 text-[13px]" style={{ color: 'var(--muted)' }}>
+      {incomplete && <div className="mt-2 flex flex-wrap items-center gap-2 text-[15px]" style={{ color: 'var(--muted)' }}>
         <p role="status">{locale === 'en' ? 'Some sources could not be reached: ' : '部分来源暂时无法访问：'}{unavailable.map(r => r.provider).join(', ')}</p>
         <button type="button" disabled={loading} className="btn btn-sm" onClick={() => setRetry(n => n + 1)}>{locale === 'en' ? 'Retry unavailable sources' : '重试不可用来源'}</button>
       </div>}

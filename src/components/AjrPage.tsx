@@ -7,10 +7,10 @@ import { localizedHref } from '@/i18n/alternates'
 export function AjrRatingScale({ locale = 'en' }: { locale?: Locale }) {
   const zh = locale === 'zh-Hans'
   return (
-    <div className="panel overflow-x-auto max-w-[420px]">
-      <table className="dtable">
+    <div className="ledger-scroll max-w-[420px]">
+      <table className="ledger">
         <thead><tr><th>{zh ? 'AJR 得分' : 'AJR Score'}</th><th>{zh ? 'AJR 评级' : 'AJR Rating'}</th></tr></thead>
-        <tbody>{AJR_RATING_SCALE.map(([r]) => <tr key={r}><td className="font-mono text-[13px]">{ajrRatingRange(r)}</td><td className="font-medium">{zh ? `评级 ${r}` : `Rating ${r}`}</td></tr>)}</tbody>
+        <tbody>{AJR_RATING_SCALE.map(([r]) => <tr key={r}><td className="font-mono text-[14px]">{ajrRatingRange(r)}</td><td className="font-medium">{zh ? `评级 ${r}` : `Rating ${r}`}</td></tr>)}</tbody>
       </table>
     </div>
   )

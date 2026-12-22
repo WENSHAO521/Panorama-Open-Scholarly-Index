@@ -17,11 +17,12 @@ import { BASIS, FIELD_BY_KEY } from '@/lib/schema'
 import { buildJournalEvaluation, type JournalEvaluation } from '@/lib/evaluation/journal'
 import { fmtScore } from '@/lib/evaluation/display'
 import { EvaluationCards } from './Evaluation'
+import { JournalHeader } from './JournalHeader'
 import { RankingHistory, type RankingHistoryRow } from './RankingHistory'
 import { PosiGrades } from './PosiGrades'
 import { IndexChecks } from './IndexChecks'
 import { alternateTitleLabel } from '@/lib/titles'
-import { FreshnessTag, VerificationPill, SectionTitle, Note, fmt } from './db'
+import { SectionTitle, Note, fmt } from './db'
 import type { Locale } from '@/i18n/config'
 import { localizedHref } from '@/i18n/alternates'
 import { countryNameIn } from '@/i18n/places'
@@ -43,7 +44,7 @@ export interface RecordMetrics {
 const en = {
   illustrative: 'Illustrative, n < 5', limited: 'Limited sample', adequate: 'Adequate sample',
   notRecorded: 'Not recorded: ', listSep: ', ', notComputed: 'Not computed', how: 'How it is calculated',
-  breadcrumb: 'Breadcrumb', journals: 'Journals', website: 'Journal website', publications: 'Publications', json: 'Record JSON',
+  journals: 'Journals', website: 'Journal website', publications: 'Publications', json: 'Record JSON',
   discoveredA: 'This journal is indexed but not certified. POSI built this record from open registries and has not reviewed it, so treat each field as ',
   needsCheck: 'needs check', discoveredB: '. The journal can ', apply: 'apply for certification', end: '.',
   evaluation: 'Evaluation status', figures: 'Citations and output',
@@ -62,7 +63,7 @@ const en = {
 const ZH: typeof en = {
   illustrative: '仅供示意，n < 5', limited: '样本有限', adequate: '样本充足',
   notRecorded: '未记录：', listSep: '、', notComputed: '未计算', how: '计算方法',
-  breadcrumb: '面包屑导航', journals: '期刊', website: '期刊网站', publications: '文献', json: '记录 JSON',
+  journals: '期刊', website: '期刊网站', publications: '文献', json: '记录 JSON',
   discoveredA: '该期刊已被收录，但未经认证。此记录由 POSI 依据开放注册机构的数据建立，尚未经过审阅，请将各字段视为',
   needsCheck: '待核查', discoveredB: '。该期刊可', apply: '申请认证', end: '。',
   evaluation: '评价状态', figures: '引文与发文',
@@ -83,9 +84,9 @@ const WORDS: Record<Locale, typeof en> = { en, 'zh-Hans': ZH }
 // scholarly-corpus-builder small-sample rule: n < 5 illustrative, 5-19 limited.
 function sampleLabel(n: number | null | undefined, w: typeof en = en): { label: string; tone: string } | null {
   if (n === null || n === undefined || n === 0) return null
-  if (n < 5) return { label: w.illustrative, tone: 'var(--check)' }
-  if (n < 20) return { label: w.limited, tone: 'var(--partial)' }
-  return { label: w.adequate, tone: 'var(--verified)' }
+  if (n < 5) return { label: w.illustrative, tone: 'var(--posi-caution)' }
+  if (n < 20) return { label: w.limited, tone: 'var(--posi-warning)' }
+  return { label: w.adequate, tone: 'var(--posi-success)' }
 }
 
 type FieldSpec = { k: string; value: React.ReactNode; mono?: boolean }
@@ -104,28 +105,32 @@ function FieldGroup({ id, title, intro, fields, locale }: { id: string; title: s
   const have = fields.filter(f => !isEmpty(f.value))
   const missing = fields.filter(f => isEmpty(f.value)).map(f => label(f.k))
   return (
-    <section aria-labelledby={id} className="px-4 sm:px-5 py-4 first:border-t-0" style={{ borderTop: '1px solid var(--line-soft)' }}>
-      <h3 id={id} className="text-[12px] font-medium" style={{ color: 'var(--muted)' }}>{title}</h3>
-      {intro && <p className="mt-1 text-[13px] max-w-[65ch]" style={{ color: 'var(--soft)' }}>{intro}</p>}
+    <section aria-labelledby={id} className="record-group">
+      <div>
+        <h3 id={id} className="h3">{title}</h3>
+        {intro && <p>{intro}</p>}
+      </div>
+      <div className="min-w-0">
       {have.length > 0 && (
-        <dl className="mt-3 grid sm:grid-cols-2 gap-x-8 gap-y-3 text-[14px]">
+        <dl className="facts">
           {have.map(({ k, value, mono }) => {
             const f = FIELD_BY_KEY[k]
             return (
               <div key={k} className="min-w-0">
-                <dt className="text-[13px]" style={{ color: 'var(--muted)' }}>
+                <dt>
                   {label(k)}
                   {f && (zh
-                    ? <span style={{ color: 'var(--soft)' }} title={BASIS_ZH[f.basis].description}> · {fieldSourceZh(f.source)} · {BASIS_ZH[f.basis].label}</span>
-                    : <span style={{ color: 'var(--soft)' }} title={BASIS[f.basis].description}> · {f.source} · {BASIS[f.basis].label.toLowerCase()}</span>)}
+                    ? <small title={BASIS_ZH[f.basis].description}>{fieldSourceZh(f.source)} · {BASIS_ZH[f.basis].label}</small>
+                    : <small title={BASIS[f.basis].description}>{f.source} · {BASIS[f.basis].label.toLowerCase()}</small>)}
                 </dt>
-                <dd className={`mt-0.5 break-words ${mono ? 'font-mono text-[13px]' : ''}`} style={{ color: 'var(--ink)' }}>{value}</dd>
+                <dd className={mono ? 'font-mono' : undefined}>{value}</dd>
               </div>
             )
           })}
         </dl>
       )}
-      {missing.length > 0 && <p className="mt-3 text-[13px]" style={{ color: 'var(--soft)' }}>{w.notRecorded}{missing.join(w.listSep)}</p>}
+      {missing.length > 0 && <p className="mt-6 text-[15px]" style={{ color: 'var(--muted)' }}>{w.notRecorded}{missing.join(w.listSep)}</p>}
+      </div>
     </section>
   )
 }
@@ -139,14 +144,14 @@ function Figure({ label, value, note, sample, href, w }: {
   href?: string
 }) {
   return (
-    <div className="flex flex-col">
+    <div>
       <dt>{label}</dt>
       {value === null
-        ? <dd className="text-[15px] py-1.5" style={{ color: 'var(--soft)' }}>{w.notComputed}</dd>
-        : <dd className="figure text-[24px] sm:text-[28px] leading-tight mt-1 tnum break-words">{value}</dd>}
+        ? <dd data-none>{w.notComputed}</dd>
+        : <dd>{value}</dd>}
       {note && <dd className="note">{note}</dd>}
-      {sample && <dd className="text-[12px] mt-0.5" style={{ color: sample.tone }}>{sample.label}</dd>}
-      {href && <dd className="mt-1 text-[13px]"><Link href={href} className="link">{w.how}</Link></dd>}
+      {sample && <dd className="note" style={{ color: sample.tone }}>{sample.label}</dd>}
+      {href && <dd className="note"><Link href={href} className="tlink">{w.how}</Link></dd>}
     </div>
   )
 }
@@ -178,68 +183,42 @@ export function RecordView({ journal: j, metrics = {}, jsonHref, links, locale =
 
   return (
     <article>
-      <header className="pt-6 pb-6 md:pt-8">
-        <nav aria-label={w.breadcrumb} className="mb-2.5 text-[13px]" style={{ color: 'var(--muted)' }}>
-          <Link href={href('/')} className="hover:underline">POSI</Link>
-          <span className="mx-1.5" style={{ color: 'var(--soft)' }}>&rsaquo;</span>
-          <Link href={href('/journals/')} className="hover:underline">{w.journals}</Link>
-          <span className="mx-1.5" style={{ color: 'var(--soft)' }}>&rsaquo;</span>
-          <Link href={href(k === 'core' ? '/core-collection/' : `/journals/?collection=${k}`)} className="hover:underline">{(zh ? COLLECTIONS_ZH : COLLECTIONS)[k].label}</Link>
-        </nav>
-        <div className="panel p-5 md:p-7 flex flex-wrap items-start justify-between gap-x-8 gap-y-5">
-          <div className="min-w-0 flex-1 basis-[420px]">
-            <div className="flex flex-wrap items-center gap-2">
-              <PosiGrades size="md" showEmpty tier={k === 'core' ? 'core' : 'indexed'} locale={locale}
-                ajr={evaluation.ajr.rating} quartile={evaluation.ranking.quartile} quartileProvisional={evaluation.ranking.status === 'provisional'}
-                zone={evaluation.ranking.zone} zoneStatus={evaluation.ranking.zoneStatus} />
-              <VerificationPill v={v} locale={locale} />
-              <FreshnessTag f={f} locale={locale} />
-            </div>
-            <h1 className="mt-4 text-[24px] md:text-[32px] font-medium leading-tight tracking-tight" style={{ color: 'var(--ink)' }}>{j.title}</h1>
-            <p className="mt-2 text-[16px]" style={{ color: 'var(--ink-2)' }}>
-              {[j.publisher, country(j.registration_country || j.country)].filter(Boolean).join(' · ')}
-            </p>
-            <p className="mt-2 flex flex-wrap gap-x-4 gap-y-1 font-mono text-[13px]" style={{ color: 'var(--muted)' }}>
-              {j.posi_id && <span>{j.posi_id}</span>}
-              {j.issn_online && <span>eISSN {j.issn_online}</span>}
-              {j.issn_print && j.issn_print !== j.issn_online && <span>pISSN {j.issn_print}</span>}
-            </p>
-          </div>
-          <div className="flex flex-wrap items-center gap-2">
-            {j.website_url && (
-              <a href={j.website_url} target="_blank" rel="noopener noreferrer" className="btn btn-primary">
-                <Globe className="h-4 w-4" /> {w.website}
-              </a>
-            )}
-            {issn && <Link href={href(`/publications/?issn=${issn}&sort=newest`)} className="btn">{w.publications}</Link>}
-            {jsonHref && (
-              <a href={jsonHref} className="btn" download>
-                <DownloadSimple className="h-4 w-4" /> {w.json}
-              </a>
-            )}
-          </div>
-        </div>
-      </header>
+      <JournalHeader
+        locale={locale} title={j.title} id={j.issn_online ?? j.issn_print ?? j.journal_code} issn={issn}
+        publisher={[j.publisher, country(j.registration_country || j.country)].filter(Boolean).join(' · ')}
+        ids={[j.posi_id, j.issn_online && `eISSN ${j.issn_online}`, j.issn_print && j.issn_print !== j.issn_online && `pISSN ${j.issn_print}`].filter((x): x is string => !!x)}
+        crumbs={[{ label: 'POSI', href: href('/') }, { label: w.journals, href: href('/journals/') }, { label: (zh ? COLLECTIONS_ZH : COLLECTIONS)[k].label, href: href(k === 'core' ? '/core-collection/' : `/journals/?collection=${k}`) }]}
+        grades={
+          <PosiGrades size="md" showEmpty tier={k === 'core' ? 'core' : 'indexed'} locale={locale}
+            ajr={evaluation.ajr.rating} quartile={evaluation.ranking.quartile} quartileProvisional={evaluation.ranking.status === 'provisional'}
+            zone={evaluation.ranking.zone} zoneStatus={evaluation.ranking.zoneStatus} />
+        }
+        actions={<>
+          {j.website_url && <a href={j.website_url} target="_blank" rel="noopener noreferrer" className="btn btn-primary"><Globe className="h-4 w-4" /> {w.website}</a>}
+          {issn && <Link href={href(`/publications/?issn=${issn}&sort=newest`)} className="btn">{w.publications}</Link>}
+          {jsonHref && <a href={jsonHref} className="btn" download><DownloadSimple className="h-4 w-4" /> {w.json}</a>}
+        </>}
+      />
 
       {k === 'discovered' && (
-        <div className="mb-6">
+        <div className="mb-12">
           <Note tone="warn">
             {w.discoveredA}<strong>{w.needsCheck}</strong>{w.discoveredB}{zh ? '' : ' '}
-            <Link href={href('/certification/')} className="link">{w.apply}</Link>{w.end}
+            <Link href={href('/certification/')} className="tlink">{w.apply}</Link>{w.end}
           </Note>
         </div>
       )}
 
-      <div className="grid gap-x-8 gap-y-10 lg:grid-cols-[minmax(0,1fr)_320px]">
-        <div className="min-w-0 space-y-10">
+      <div className="split">
+        <div className="min-w-0 space-y-16">
           <section aria-labelledby="indicators">
-            <SectionTitle id="indicators" aside={<span className="font-mono text-[12px]">{evaluation.evaluationVersion}</span>}>{w.evaluation}</SectionTitle>
+            <SectionTitle id="indicators" aside={<span className="font-mono text-[13px]">{evaluation.evaluationVersion}</span>}>{w.evaluation}</SectionTitle>
             <EvaluationCards ev={evaluation} core={k === 'core' ? 'core' : 'indexed'} autoPqf={autoPqf} locale={locale} />
           </section>
 
           <section aria-labelledby="figures">
             <SectionTitle id="figures">{w.figures}</SectionTitle>
-            <dl className={`stat-strip grid-cols-2 ${k === 'core' ? 'lg:grid-cols-4' : 'lg:grid-cols-3'} gap-y-2`}>
+            <dl className="figures">
               {/* PCI is a Core Collection indicator: other journals do not show it at all. */}
               {k === 'core' && (
                 <Figure w={w}
@@ -262,51 +241,51 @@ export function RecordView({ journal: j, metrics = {}, jsonHref, links, locale =
                 value={j.article_count != null ? fmt(j.article_count) : null}
                 note={FIELD_BY_KEY.article_count?.source && (zh ? fieldSourceZh(FIELD_BY_KEY.article_count.source) : FIELD_BY_KEY.article_count.source)}
               />
-              <div className="flex flex-col min-w-0">
+              <div>
                 <dt>{w.subject}</dt>
                 {j.psc_category
-                  ? <dd className="text-[16px] sm:text-[17px] font-medium leading-snug mt-1.5" style={{ color: 'var(--ink)' }}>{pscName ?? j.psc_category}</dd>
-                  : <dd className="text-[15px] py-1.5" style={{ color: 'var(--soft)' }}>{w.notClassified}</dd>}
+                  ? <dd data-text>{pscName ?? j.psc_category}</dd>
+                  : <dd data-none>{w.notClassified}</dd>}
                 {j.psc_category && <dd className="note"><span className="font-mono">{j.psc_category}</span>{j.psc_confidence && w.confidence(j.psc_confidence)}</dd>}
               </div>
             </dl>
             {oa && (
-              <p className="mt-3 text-[13px]" style={{ color: 'var(--muted)' }}>
+              <p className="mt-6 text-[15px]" style={{ color: 'var(--muted)' }}>
                 {w.openalexStats(<span className="tnum">{fmtScore(oa.two_yr_mean_citedness, 'n/a')}</span>, <span className="tnum">{fmt(oa.h_index)}</span>, citationStats?.fetched_at?.slice(0, 10))}
               </p>
             )}
           </section>
         </div>
 
-        <aside className="space-y-4 lg:row-span-2 lg:col-start-2 lg:row-start-1">
-          <div className="panel p-4 space-y-2">
-            <p className="text-[14px] font-medium" style={{ color: 'var(--ink)' }}>{w.more}</p>
+        <aside className="side lg:row-span-2 lg:col-start-2 lg:row-start-1">
+          <div className="side__links">
+            <h2>{w.more}</h2>
             {links}
-            <Link href={href('/certificate/')} className="btn w-full justify-start"><Certificate className="h-4 w-4" /> {w.certificate}</Link>
+            <Link href={href('/certificate/')} className="btn"><Certificate className="h-4 w-4" /> {w.certificate}</Link>
             {issn && <IndexChecks issns={[j.issn_online, j.issn_print].filter((x): x is string => !!x)} />}
           </div>
-          <div className="panel p-4 space-y-4 text-[14px] hidden lg:block">
+          <div className="hidden lg:block">
             <StatusNotes j={j} k={k} v={v} f={f} locale={locale} />
           </div>
         </aside>
 
-        <div className="min-w-0 space-y-10 lg:col-start-1">
+        <div className="min-w-0 space-y-16 lg:col-start-1">
           {!!metrics.rankingHistory?.length && (
             <section aria-labelledby="ranking-history">
               <SectionTitle id="ranking-history">{w.history}</SectionTitle>
-              <div className="panel p-4 max-w-[560px]"><RankingHistory rows={metrics.rankingHistory} locale={locale} /></div>
+              <div className="max-w-[640px]"><RankingHistory rows={metrics.rankingHistory} locale={locale} /></div>
             </section>
           )}
 
           <section aria-labelledby="details">
             <SectionTitle id="details">{w.details}</SectionTitle>
-            <div className="panel overflow-hidden">
+            <div>
               <FieldGroup id="identity" title={w.identity} locale={locale} fields={[
                 { k: 'posi_id', value: j.posi_id, mono: true },
                 { k: 'issn_online', value: j.issn_online, mono: true },
                 { k: 'issn_print', value: j.issn_print, mono: true },
                 { k: 'openalex_source_id', value: j.openalex_source_id && (
-                  <a href={`https://openalex.org/${j.openalex_source_id}`} target="_blank" rel="noopener noreferrer" className="link inline-flex items-center gap-1">
+                  <a href={`https://openalex.org/${j.openalex_source_id}`} target="_blank" rel="noopener noreferrer" className="tlink inline-flex items-center gap-1">
                     {j.openalex_source_id}
                   </a>
                 ), mono: true },
@@ -320,16 +299,16 @@ export function RecordView({ journal: j, metrics = {}, jsonHref, links, locale =
                 fields={[
                   { k: 'country', value: country(j.country) },
                   { k: 'language', value: j.language },
-                  { k: 'website_url', value: j.website_url && <a href={j.website_url} className="link break-all" target="_blank" rel="noopener noreferrer">{j.website_url.replace(/^https?:\/\//, '')}</a> },
+                  { k: 'website_url', value: j.website_url && <a href={j.website_url} className="tlink break-all" target="_blank" rel="noopener noreferrer">{j.website_url.replace(/^https?:\/\//, '')}</a> },
                   { k: 'frequency', value: j.frequency },
                   { k: 'license', value: j.license },
                   { k: 'peer_review_type', value: j.peer_review_type },
                   { k: 'apc', value: j.apc && (
                     <span className="block">
                       <span className="font-medium">{j.apc.amount === 0 ? w.noApc : `${j.apc.currency} ${j.apc.amount.toLocaleString('en-US')}`}</span>
-                      {j.apc.note && <span className="block text-[13px] mt-0.5" style={{ color: 'var(--ink-2)' }}>{j.apc.note}</span>}
-                      <span className="block text-[12px] mt-0.5" style={{ color: 'var(--muted)' }}>
-                        {w.apcStated(<a href={j.apc.source_url} className="link" target="_blank" rel="noopener noreferrer">{w.apcLink}</a>, j.apc.checked_at)}
+                      {j.apc.note && <span className="block text-[14px] mt-0.5" style={{ color: 'var(--ink-2)' }}>{j.apc.note}</span>}
+                      <span className="block text-[13px] mt-0.5" style={{ color: 'var(--muted)' }}>
+                        {w.apcStated(<a href={j.apc.source_url} className="tlink" target="_blank" rel="noopener noreferrer">{w.apcLink}</a>, j.apc.checked_at)}
                       </span>
                     </span>
                   ) },
@@ -344,8 +323,7 @@ export function RecordView({ journal: j, metrics = {}, jsonHref, links, locale =
           {pqf && (
             <section aria-labelledby="pqf">
               <SectionTitle id="pqf" aside={pqf.version}>{w.pqf}</SectionTitle>
-              <div className="panel p-5">
-                <ul className="grid gap-x-8 gap-y-4 sm:grid-cols-2">
+              <ul className="scores">
                     {([
                       [w.pqfFactors[0], pqf.subfactors.jtf, 25],
                       [w.pqfFactors[1], pqf.subfactors.mqf, 25],
@@ -355,26 +333,21 @@ export function RecordView({ journal: j, metrics = {}, jsonHref, links, locale =
                       [w.pqfFactors[5], pqf.subfactors.rif, 5],
                     ] as const).map(([label, val, max]) => (
                       <li key={label}>
-                        <div className="flex items-baseline justify-between gap-3 text-[14px]">
-                          <span style={{ color: 'var(--ink)' }}>{label}</span>
-                          <span className="tnum shrink-0"><span className="font-medium">{val}</span><span style={{ color: 'var(--muted)' }}> / {max}</span></span>
-                        </div>
-                        <div className="mt-1.5 h-2 rounded-full overflow-hidden" style={{ background: 'var(--surface-3)' }}>
-                          <div className="h-full rounded-full" style={{ width: `${Math.min(100, (val / max) * 100)}%`, background: 'var(--teal)' }} />
-                        </div>
+                        <b>{val}<small>/{max}</small></b>
+                        <span>{label}</span>
+                        <i aria-hidden style={{ ['--v' as string]: `${Math.min(100, (val / max) * 100)}%` }} />
                       </li>
                     ))}
-                </ul>
-              </div>
+              </ul>
             </section>
           )}
 
-          <div className="panel p-4 space-y-4 text-[14px] lg:hidden">
+          <div className="side lg:hidden">
             <StatusNotes j={j} k={k} v={v} f={f} locale={locale} />
           </div>
-          <div className="panel p-4 text-[13px]">
-            <p className="font-medium mb-2" style={{ color: 'var(--ink)' }}>{w.cite}</p>
-            <p className="font-mono text-[12px] leading-relaxed break-words" style={{ color: 'var(--ink-2)' }}>
+          <div>
+            <h2 className="h3">{w.cite}</h2>
+            <p className="mt-3 font-mono text-[14px] leading-relaxed break-words" style={{ color: 'var(--ink-2)' }}>
               Panorama Open Scholarly Index. ({new Date().getFullYear()}). {j.title} [journal record{j.posi_id ? `, ${j.posi_id}` : ''}]. https://posi.panorama-sg.com/journal/{j.journal_code}/
             </p>
           </div>
@@ -392,22 +365,18 @@ function StatusNotes({ j, k, v, f, locale }: { j: Journal; k: ReturnType<typeof 
   const fr = (zh ? FRESHNESS_ZH : FRESHNESS)[f]
   const col = (zh ? COLLECTIONS_ZH : COLLECTIONS)[k]
   return (
-    <>
-      <div>
-        <p className="font-medium" style={{ color: 'var(--ink)' }}>{w.verification}{ver.label}</p>
-        <p className="mt-1 leading-relaxed" style={{ color: 'var(--muted)' }}>{ver.rule}</p>
-      </div>
-      <div style={{ borderTop: '1px solid var(--line-soft)' }} className="pt-4">
-        <p className="font-medium" style={{ color: 'var(--ink)' }}>{w.freshness}{fr.label}</p>
-        <p className="mt-1 leading-relaxed" style={{ color: 'var(--muted)' }}>
-          {w.updated(j.updated_at?.slice(0, 10) || w.unknownDate)}{fr.rule}
-        </p>
-      </div>
-      <div style={{ borderTop: '1px solid var(--line-soft)' }} className="pt-4">
-        <p className="font-medium" style={{ color: 'var(--ink)' }}>{col.label}</p>
-        <p className="mt-1 leading-relaxed" style={{ color: 'var(--muted)' }}>{col.description}</p>
-      </div>
-      <Link href={localizedHref(locale, '/docs/provenance/')} className="link text-[13px] inline-block">{w.howStates}</Link>
-    </>
+    <div className="space-y-6">
+      {([
+        [`${w.verification}${ver.label}`, ver.rule, VERIFICATION[v].color],
+        [`${w.freshness}${fr.label}`, `${w.updated(j.updated_at?.slice(0, 10) || w.unknownDate)}${fr.rule}`, FRESHNESS[f].color],
+        [col.label, col.description, 'var(--posi-brand)'],
+      ] as const).map(([title, rule, color]) => (
+        <div key={title}>
+          <h2 className="flex items-center gap-3"><span aria-hidden className="tag-dot" style={{ background: color }} />{title}</h2>
+          <p className="mt-2 leading-relaxed" style={{ color: 'var(--muted)' }}>{rule}</p>
+        </div>
+      ))}
+      <Link href={localizedHref(locale, '/docs/provenance/')} className="tlink">{w.howStates}</Link>
+    </div>
   )
 }

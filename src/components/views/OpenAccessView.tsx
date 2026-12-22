@@ -43,12 +43,12 @@ export function OpenAccessView({ locale }: { locale: Locale }) {
   const doaj = oa.filter(r => r.dj).length
   return (
     <div className="wrap pb-10">
-      <PageHeader locale={locale} title={w.title} crumbs={[{ label: 'POSI', href: href('/') }, { label: w.journals, href: href('/journals/') }, { label: w.crumb }]}>
-        <p className="max-w-[68ch]">{fill(w.lead, { n: fmt(oa.length), doaj: fmt(doaj) })}</p>
+      <PageHeader tone="sand" art="open" locale={locale} title={w.title} crumbs={[{ label: 'POSI', href: href('/') }, { label: w.journals, href: href('/journals/') }, { label: w.crumb }]}>
+        <p>{fill(w.lead, { n: fmt(oa.length), doaj: fmt(doaj) })}</p>
       </PageHeader>
       <SubjectGrid cats={getDirectoryCategories()} count={c => c.oa} query="?oa=1" locale={locale} />
-      <p className="mt-8 text-[14px]" style={{ color: 'var(--muted)' }}>
-        {w.source} <Link href={href('/journals/')} className="link">{w.all}</Link>
+      <p className="mt-8 text-[15px]" style={{ color: 'var(--muted)' }}>
+        {w.source} <Link href={href('/journals/')} className="tlink">{w.all}</Link>
       </p>
     </div>
   )

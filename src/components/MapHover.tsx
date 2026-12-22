@@ -112,10 +112,10 @@ export function MapHover({ labels, children }: { labels: MapLabels; children: Re
       {tip && (
         <div
           role="status"
-          className="pointer-events-none absolute z-10 px-2.5 py-1.5 text-[12px] whitespace-nowrap"
+          className="pointer-events-none absolute z-10 px-2.5 py-1.5 text-[13px] whitespace-nowrap"
           style={{
             left: tip.x, top: tip.y - 12, transform: `translate(${tip.flip ? '-100%' : '0'}, -100%)`,
-            background: 'var(--band)', color: 'var(--band-ink)', borderRadius: 2,
+            background: 'var(--posi-band)', color: 'var(--posi-band-ink)', borderRadius: 2,
           }}
         >
           <span className="font-medium">{tip.name}</span>

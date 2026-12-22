@@ -23,7 +23,7 @@ export function Logo({ full = false }: { full?: boolean }) {
     <>
       <svg viewBox="20 20 54 54" aria-hidden="true">
         <rect x="20" y="20" width="24" height="24" fill="currentColor" />
-        <rect x="50" y="20" width="24" height="24" fill="var(--brand-red)" />
+        <rect x="50" y="20" width="24" height="24" fill="var(--posi-brand-red)" />
         <rect x="20" y="50" width="24" height="24" fill="currentColor" />
         <rect x="50" y="50" width="24" height="8" fill="currentColor" />
       </svg>

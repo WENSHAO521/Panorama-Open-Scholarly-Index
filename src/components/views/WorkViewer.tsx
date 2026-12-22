@@ -10,7 +10,7 @@ import { generateCitationText, generatePsgInText, generateShortNote } from '@/co
 import type { Article } from '@/lib/types'
 import { usePosiIssnMap, matchIssn } from '@/lib/use-posi-issn'
 import { recordHref } from '@/lib/records'
-import { CollectionTag, SectionTitle } from '@/components/db'
+import { PageHeader, CollectionTag, SectionTitle } from '@/components/db'
 import { SaveToWorkspaceButton } from '@/components/SaveToWorkspaceButton'
 import { PUBLICATION_TYPE_ZH } from '@/i18n/publication-types'
 import type { Locale } from '@/i18n/config'
@@ -92,19 +92,12 @@ function LicenseValue({ value }: { value: string }) {
   const kind = cc?.[1].toLowerCase()
   const label = !cc ? value : kind === 'zero' ? 'CC0' : `CC ${kind!.toUpperCase()} ${cc[2]}`
   return /^https?:\/\//.test(value)
-    ? <a href={value} target="_blank" rel="noopener noreferrer" className="link">{label}</a>
+    ? <a href={value} target="_blank" rel="noopener noreferrer" className="tlink">{label}</a>
     : <>{label}</>
 }
 
 function Skeleton({ label }: { label: string }) {
-  return (
-    <div className="pt-10 space-y-4 max-w-[900px]" aria-busy="true" aria-label={label}>
-      <div className="h-4 w-48 rounded-[var(--radius)] animate-pulse" style={{ background: 'var(--surface-3)' }} />
-      <div className="h-8 w-5/6 rounded-[var(--radius)] animate-pulse" style={{ background: 'var(--surface-3)' }} />
-      <div className="h-4 w-2/3 rounded-[var(--radius)] animate-pulse" style={{ background: 'var(--surface-2)' }} />
-      <div className="h-40 rounded-[var(--radius)] animate-pulse mt-8" style={{ background: 'var(--surface-2)' }} />
-    </div>
-  )
+  return <div className="band animate-pulse" data-tone="sand" aria-busy="true" aria-label={label} />
 }
 
 export function WorkViewer() {
@@ -141,15 +134,11 @@ export function WorkViewer() {
 
   if (state.kind === 'error') {
     return (
-      <div className="pt-16 max-w-xl">
-        <h1 className="text-[24px] font-medium">{state.notFound ? t.notFoundTitle : t.errorTitle}</h1>
-        <p className="mt-2" style={{ color: 'var(--muted)' }}>
-          {state.notFound
-            ? fill(t.notFoundBody, { id })
-            : t.errorBody}
-        </p>
-        <Link href={href(`/publications/?q=${encodeURIComponent(id)}`)} className="btn btn-primary mt-6">{t.search}</Link>
-      </div>
+      <PageHeader tone="blue" art="gap" locale={locale} title={state.notFound ? t.notFoundTitle : t.errorTitle}
+        crumbs={[{ label: 'POSI', href: href('/') }, { label: t.publications, href: href('/publications/') }, { label: id }]}
+        actions={<Link href={href(`/publications/?q=${encodeURIComponent(id)}`)} className="btn btn-primary">{t.search}</Link>}>
+        <p>{state.notFound ? fill(t.notFoundBody, { id }) : t.errorBody}</p>
+      </PageHeader>
     )
   }
 
@@ -165,81 +154,64 @@ export function WorkViewer() {
   const pg = pages(w)
 
   return (
-    <article className="pt-6 md:pt-8">
-      <nav aria-label={t.breadcrumb} className="mb-2.5 text-[13px]" style={{ color: 'var(--muted)' }}>
-        <Link href={href('/')} className="hover:underline">POSI</Link>
-        <span className="mx-1.5" style={{ color: 'var(--soft)' }}>&rsaquo;</span>
-        <Link href={href('/publications/')} className="hover:underline">{t.publications}</Link>
-        <span className="mx-1.5" style={{ color: 'var(--soft)' }}>&rsaquo;</span>
-        <span>{shortId(w)}</span>
-      </nav>
-
-      <div className="grid gap-10 lg:grid-cols-[minmax(0,1fr)_320px]">
-        <div className="min-w-0">
-          <div className="flex flex-wrap items-center gap-x-3 gap-y-1 text-[13px]" style={{ color: 'var(--muted)' }}>
-            {w.type && <span>{t.types?.[w.type] ?? TYPE_LABEL[w.type] ?? w.type}</span>}
-            {w.publication_date && <time className="font-mono" dateTime={w.publication_date}>{w.publication_date}</time>}
-            {w.open_access?.is_oa && (
-              <span className="inline-flex items-center gap-1" style={{ color: 'var(--verified)' }}>
-                <LockOpen className="h-3.5 w-3.5" /> {fill(t.openAccess, { status: w.open_access.oa_status })}
-              </span>
-            )}
-            {w.is_retracted && (
-              <span className="inline-flex items-center gap-1" style={{ color: 'var(--rejected)' }}>
-                <Warning className="h-3.5 w-3.5" /> {t.retracted}
-              </span>
-            )}
-          </div>
-          <h1 className="mt-2 text-[24px] md:text-[32px] font-medium leading-tight tracking-tight" style={{ color: 'var(--ink)' }}>
-            {w.title || t.untitled}
-          </h1>
-
-          <ul className="mt-4 flex flex-wrap gap-x-1 text-[15px] leading-relaxed" style={{ color: 'var(--ink-2)' }}>
+    <article>
+      <header className="band paper" data-tone="sand">
+        <div className="band__text">
+          <nav aria-label={t.breadcrumb} className="crumbs">
+            <Link href={href('/')}>POSI</Link><Link href={href('/publications/')}>{t.publications}</Link><span>{shortId(w)}</span>
+          </nav>
+          <h1 lang={locale === 'zh-Hans' ? w.language ?? undefined : undefined}>{w.title || t.untitled}</h1>
+          <ul className="paper__authors">
             {w.authorships.map((a, i) => (
               <li key={a.author.id + i}>
-                {a.author.orcid
-                  ? <a href={a.author.orcid} target="_blank" rel="noopener noreferrer" className="hover:underline">{a.author.display_name}</a>
-                  : a.author.display_name}
-                {a.institutions[0]?.country_code && (
-                  <sup className="ml-0.5 text-[12px]" style={{ color: 'var(--soft)' }} title={a.institutions[0].display_name}>{a.institutions[0].country_code}</sup>
-                )}
+                {a.author.orcid ? <a href={a.author.orcid} target="_blank" rel="noopener noreferrer">{a.author.display_name}</a> : a.author.display_name}
+                {a.institutions[0]?.country_code && <sup title={a.institutions[0].display_name}>{a.institutions[0].country_code}</sup>}
                 {i < w.authorships.length - 1 && ','}
               </li>
             ))}
           </ul>
-
-          <div className="mt-6 flex flex-wrap gap-2">
+          <p className="entry__meta mt-5">
+            {w.type && <span>{t.types?.[w.type] ?? TYPE_LABEL[w.type] ?? w.type}</span>}
+            {w.publication_date && <time dateTime={w.publication_date}>{w.publication_date}</time>}
+            {w.open_access?.is_oa && <span className="inline-flex items-center gap-1.5"><LockOpen className="h-4 w-4" /> {fill(t.openAccess, { status: w.open_access.oa_status })}</span>}
+            {w.is_retracted && <strong className="inline-flex items-center gap-1.5"><Warning className="h-4 w-4" /> {t.retracted}</strong>}
+          </p>
+          <div className="band__actions">
             {doi && <a href={`https://doi.org/${doi}`} target="_blank" rel="noopener noreferrer" className="btn btn-primary">{t.publisherPage}</a>}
             {w.id.startsWith('https://openalex.org/') && <a href={w.id} target="_blank" rel="noopener noreferrer" className="btn">OpenAlex</a>}
             <SaveToWorkspaceButton work={w} />
           </div>
+        </div>
+      </header>
+
+      <div className="split">
+        <div className="min-w-0 space-y-16">
+          <section aria-labelledby="abstract">
+            <SectionTitle id="abstract">{t.abstract}</SectionTitle>
+            {abs
+              ? <p className="text-[19px] leading-[1.65] max-w-[68ch]" style={{ color: 'var(--ink)' }}>{abs}</p>
+              : <p style={{ color: 'var(--muted)' }}>{t.noAbstract}</p>}
+          </section>
 
           <FullTextSources work={w} locale={locale} />
 
-          <section className="mt-10" aria-labelledby="abstract">
-            <SectionTitle id="abstract">{t.abstract}</SectionTitle>
-            {abs
-              ? <p className="text-[16px] leading-[1.75] max-w-[75ch]" style={{ color: 'var(--ink-2)' }}>{abs}</p>
-              : <p className="text-[14px]" style={{ color: 'var(--muted)' }}>{t.noAbstract}</p>}
-          </section>
-
           {!!w.keywords?.length && (
-            <section className="mt-8" aria-labelledby="kw">
+            <section aria-labelledby="kw">
               <SectionTitle id="kw">{t.keywords}</SectionTitle>
               <ul className="flex flex-wrap gap-2">
                 {w.keywords.map(k => (
                   <li key={k.display_name}>
-                    <Link href={href(`/publications/?q=${encodeURIComponent(k.display_name)}`)} className="chip hover:underline">{k.display_name}</Link>
+                    <Link href={href(`/publications/?q=${encodeURIComponent(k.display_name)}`)} className="tag hover:underline">{k.display_name}</Link>
                   </li>
                 ))}
               </ul>
             </section>
           )}
 
-          <section className="mt-10 panel p-5" aria-labelledby="cite">
-            <div className="flex flex-wrap items-center justify-between gap-3 mb-3">
-              <h2 id="cite" className="font-display text-[24px] leading-tight">{t.cite}</h2>
-              <div className="flex gap-1" role="tablist" aria-label={t.citeFormat}>
+          <section aria-labelledby="cite">
+            <div className="section-title">
+              <h2 id="cite">{t.cite}</h2>
+              <div className="tabs" role="tablist" aria-label={t.citeFormat}>
                 {CITE_FORMATS.map(({ id: f, label }) => (
                   <button
                     key={f}
@@ -247,8 +219,6 @@ export function WorkViewer() {
                     aria-selected={cite === f}
                     type="button"
                     onClick={() => setCite(f)}
-                    className="btn btn-sm"
-                    style={cite === f ? { background: 'var(--teal-soft)', color: 'var(--teal)', borderColor: 'var(--teal-line)' } : undefined}
                   >
                     {f === 'footnote' ? t.footnote : label}
                   </button>
@@ -257,7 +227,7 @@ export function WorkViewer() {
             </div>
             <pre className="code whitespace-pre-wrap break-words"><code>{citeText}</code></pre>
             {citeExtra?.text && (
-              <p className="mt-2 text-[13px]" style={{ color: 'var(--muted)' }}>
+              <p className="mt-2 text-[14px]" style={{ color: 'var(--muted)' }}>
                 {citeExtra.label}: <span className="font-mono" style={{ color: 'var(--ink-2)' }}>{citeExtra.text}</span>
               </p>
             )}
@@ -268,64 +238,54 @@ export function WorkViewer() {
                   {t.download}
                 </button>
               )}
-              {doi && <Link href={href(`/cite/?doi=${encodeURIComponent(doi)}`)} prefetch={false} className="link text-[13px] ml-auto">{t.moreStyles}</Link>}
+              {doi && <Link href={href(`/cite/?doi=${encodeURIComponent(doi)}`)} prefetch={false} className="tlink text-[14px] ml-auto">{t.moreStyles}</Link>}
             </div>
           </section>
         </div>
 
-        <aside className="space-y-4 lg:sticky lg:top-24 lg:self-start text-[14px]">
-          <div className="panel p-4">
-            <p className="text-[13px]" style={{ color: 'var(--muted)' }}>{t.publishedIn}</p>
-            {src ? (
-              (posi || src.id)
-              ? <Link href={href(posi ? recordHref(posi) : `/journal/?id=${src.id.replace('https://openalex.org/', '')}`)} className="mt-1 block font-medium hover:underline" style={{ color: 'var(--ink)' }}>{src.display_name}</Link>
-              : <span className="mt-1 block font-medium" style={{ color: 'var(--ink)' }}>{src.display_name}</span>
-            ) : <p className="mt-1 font-medium">{t.noSource}</p>}
-            {src?.host_organization_name && <p style={{ color: 'var(--muted)' }}>{src.host_organization_name}</p>}
-            <dl className="mt-3 grid grid-cols-[auto_minmax(0,1fr)] gap-x-4 gap-y-1.5">
-              {w.biblio?.volume && <><dt style={{ color: 'var(--muted)' }}>{t.volume}</dt><dd className="font-mono">{w.biblio.volume}</dd></>}
-              {w.biblio?.issue && <><dt style={{ color: 'var(--muted)' }}>{t.issue}</dt><dd className="font-mono">{w.biblio.issue}</dd></>}
-              {pg && <><dt style={{ color: 'var(--muted)' }}>{t.pages}</dt><dd className="font-mono">{pg}</dd></>}
-              {src?.issn_l && <><dt style={{ color: 'var(--muted)' }}>ISSN-L</dt><dd className="font-mono">{src.issn_l}</dd></>}
-              {doi && <><dt style={{ color: 'var(--muted)' }}>DOI</dt><dd className="font-mono break-all">{doi}</dd></>}
-              {w.primary_location?.license && <><dt style={{ color: 'var(--muted)' }}>{t.license}</dt><dd className="break-all"><LicenseValue value={w.primary_location.license} /></dd></>}
+        <aside className="side">
+          <dl className="figures figures--side">
+            <div><dt>{t.citations}</dt><dd>{w.cited_by_count.toLocaleString('en-US')}</dd></div>
+            <div><dt>{t.references}</dt><dd>{(w.referenced_works_count ?? 0).toLocaleString('en-US')}</dd></div>
+          </dl>
+          <section>
+            <p style={{ color: 'var(--muted)' }}>{t.publishedIn}</p>
+            <h2 className="mt-1">
+              {!src ? t.noSource
+                : posi || src.id
+                  ? <Link href={href(posi ? recordHref(posi) : `/journal/?id=${src.id.replace('https://openalex.org/', '')}`)} className="name">{src.display_name}</Link>
+                  : src.display_name}
+            </h2>
+            {src?.host_organization_name && <p className="mt-1" style={{ color: 'var(--muted)' }}>{src.host_organization_name}</p>}
+            <dl className="pairs mt-3">
+              {([
+                [t.volume, w.biblio?.volume], [t.issue, w.biblio?.issue], [t.pages, pg], ['ISSN-L', src?.issn_l], ['DOI', doi],
+                [t.license, w.primary_location?.license && <LicenseValue key="l" value={w.primary_location.license} />],
+              ] as const).filter(([, v]) => v).map(([label, v]) => <div key={label}><dt>{label}</dt><dd>{v}</dd></div>)}
             </dl>
-            {src?.issn_l && <Link href={href(`/publications/?issn=${src.issn_l}&sort=newest`)} className="mt-3 inline-block link">{t.moreFromSource}</Link>}
-          </div>
+            {src?.issn_l && <Link href={href(`/publications/?issn=${src.issn_l}&sort=newest`)} className="mt-3 inline-block tlink">{t.moreFromSource}</Link>}
+          </section>
 
-          <div className="panel p-4">
-            <p className="font-medium" style={{ color: 'var(--ink)' }}>{t.inPosi}</p>
+          <section>
+            <h2>{t.inPosi}</h2>
             {src?.type === 'journal' || posi ? (
               <>
-                <div className="mt-2 flex flex-wrap gap-2">
-                  <span className="chip" style={{ color: 'var(--verified)', background: 'var(--verified-soft)', borderColor: 'transparent' }}>{t.indexed}</span>
+                <p className="mt-3 flex flex-wrap gap-2">
+                  <span className="tag"><span aria-hidden className="tag-dot" style={{ background: 'var(--posi-success)' }} />{t.indexed}</span>
                   {posi?.k === 'core' && <CollectionTag k="core" locale={locale} />}
-                </div>
-                <p className="mt-2 leading-relaxed" style={{ color: 'var(--muted)' }}>
-                  {posi?.k === 'core' ? t.inCore : t.inIndexed}{t.eligible}
                 </p>
-                <Link href={href('/certificate/')} className="mt-2 inline-block link">{t.issueCertificate}</Link>
+                <p className="mt-3 leading-relaxed" style={{ color: 'var(--muted)' }}>{posi?.k === 'core' ? t.inCore : t.inIndexed}{t.eligible}</p>
+                <Link href={href('/certificate/')} className="mt-3 inline-block tlink">{t.issueCertificate}</Link>
               </>
             ) : (
-              <p className="mt-1 leading-relaxed" style={{ color: 'var(--muted)' }}>{t.notJournal}</p>
+              <p className="mt-2 leading-relaxed" style={{ color: 'var(--muted)' }}>{t.notJournal}</p>
             )}
-          </div>
-
-          <div className="panel grid grid-cols-2">
-            <div className="p-4" style={{ borderRight: '1px solid var(--line)' }}>
-              <p className="font-mono text-[22px] tnum">{w.cited_by_count.toLocaleString('en-US')}</p>
-              <p className="text-[13px]" style={{ color: 'var(--muted)' }}>{t.citations}</p>
-            </div>
-            <div className="p-4">
-              <p className="font-mono text-[22px] tnum">{(w.referenced_works_count ?? 0).toLocaleString('en-US')}</p>
-              <p className="text-[13px]" style={{ color: 'var(--muted)' }}>{t.references}</p>
-            </div>
-          </div>
-          {w.primary_topic && (
-            <p className="text-[13px] leading-relaxed" style={{ color: 'var(--muted)' }}>
-              {fill(t.topic, { topic: w.primary_topic.display_name, field: w.primary_topic.field ? (locale === 'zh-Hans' ? `（${w.primary_topic.field.display_name}）` : ` (${w.primary_topic.field.display_name})`) : '' })}
-            </p>
-          )}
+            {w.primary_topic && (
+              <p className="mt-4 leading-relaxed" style={{ color: 'var(--muted)' }}>
+                {fill(t.topic, { topic: w.primary_topic.display_name, field: w.primary_topic.field ? (locale === 'zh-Hans' ? `（${w.primary_topic.field.display_name}）` : ` (${w.primary_topic.field.display_name})`) : '' })}
+              </p>
+            )}
+          </section>
         </aside>
       </div>
     </article>

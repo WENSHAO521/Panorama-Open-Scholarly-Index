@@ -24,15 +24,15 @@ function Example({ children, intext }: { children: React.ReactNode; intext?: str
   return (
     <>
       <div className="formula" style={{ fontSize: 13, lineHeight: 1.6, overflowWrap: 'anywhere', marginTop: '0.75rem' }}>{children}</div>
-      {intext && <p className="text-[13px]">In-text: <code>{intext}</code></p>}
+      {intext && <p className="text-[14px]">In-text: <code>{intext}</code></p>}
     </>
   )
 }
 
 function Table({ head, rows }: { head: [string, string]; rows: [string, string][] }) {
   return (
-    <div className="panel overflow-x-auto">
-      <table className="dtable">
+    <div className="ledger-scroll">
+      <table className="ledger">
         <thead><tr><th>{head[0]}</th><th>{head[1]}</th></tr></thead>
         <tbody>
           {rows.map(([a, b]) => (
@@ -61,9 +61,9 @@ function En() {
       <OnThisPage items={CONTENTS} />
 
       <div className="doc">
-        <div className="panel" style={{ padding: '0.75rem 1rem', marginBottom: '2.75rem' }}>
-          <div className="eyebrow">Core pattern</div>
-          <p style={{ marginTop: 4, overflowWrap: 'anywhere' }} className="font-mono text-[13px]">
+        <div className="formula mb-12">
+          <p>Core pattern</p>
+          <p style={{ overflowWrap: 'anywhere' }}>
             Author. Year. &ldquo;Article Title.&rdquo; <em>Journal Name</em> Volume, no. Issue: Pages. https://doi.org/…
           </p>
         </div>
@@ -202,7 +202,7 @@ function En() {
 
         <section aria-labelledby="definition">
           <h2 id="definition">5. Official definition</h2>
-          <div className="panel" style={{ padding: '1rem 1.25rem', borderLeft: '4px solid var(--teal)' }}>
+          <div className="callout">
             <p>
               <strong>PSG Format</strong> is the official author-date citation format of Panorama Scholarly
               Group. It uses a Chicago-style author-date structure, APA-informed digital metadata practices,
@@ -212,7 +212,7 @@ function En() {
           </div>
         </section>
 
-        <p className="text-[13px]" style={{ marginTop: '2.5rem' }}>
+        <p className="text-[14px]" style={{ marginTop: '2.5rem' }}>
           <Link href="/cite/">Citation generator</Link> · <Link href="/editorial-policy/">Publication policies</Link> · <Link href="/about/">About POSI</Link>
         </p>
       </div>
@@ -249,7 +249,7 @@ function ExampleZh({ children, intext }: { children: React.ReactNode; intext?: s
   return (
     <>
       <div className="formula" style={{ fontSize: 13, lineHeight: 1.6, overflowWrap: 'anywhere', marginTop: '0.75rem' }}>{children}</div>
-      {intext && <p className="text-[13px]">文内引用：<code>{intext}</code></p>}
+      {intext && <p className="text-[14px]">文内引用：<code>{intext}</code></p>}
     </>
   )
 }
@@ -270,9 +270,9 @@ function Zh() {
       <OnThisPage items={CONTENTS_ZH} locale="zh-Hans" />
 
       <div className="doc">
-        <div className="panel" style={{ padding: '0.75rem 1rem', marginBottom: '2.75rem' }}>
-          <div className="eyebrow">基本格式</div>
-          <p style={{ marginTop: 4, overflowWrap: 'anywhere' }} className="font-mono text-[13px]">
+        <div className="formula mb-12">
+          <p>基本格式</p>
+          <p style={{ overflowWrap: 'anywhere' }}>
             Author. Year. &ldquo;Article Title.&rdquo; <em>Journal Name</em> Volume, no. Issue: Pages. https://doi.org/…
           </p>
         </div>
@@ -407,14 +407,14 @@ function Zh() {
 
         <section aria-labelledby="definition">
           <h2 id="definition">5. 官方定义</h2>
-          <div className="panel" style={{ padding: '1rem 1.25rem', borderLeft: '4px solid var(--teal)' }}>
+          <div className="callout">
             <p>
               <strong>PSG 格式</strong>是 Panorama Scholarly Group 的官方著者–出版年引文格式。它采用芝加哥格式的著者–出版年结构、参照 APA 的数字元数据做法，以及 PSG 关于 DOI 规范化、多语种参考文献、数据集、软件、AI 工具与参考文献完整性的专门规则。
             </p>
           </div>
         </section>
 
-        <p className="text-[13px]" style={{ marginTop: '2.5rem' }}>
+        <p className="text-[14px]" style={{ marginTop: '2.5rem' }}>
           <Link href={L('/cite/')}>引文生成器</Link> · <Link href={L('/editorial-policy/')}>出版政策</Link> · <Link href={L('/about/')}>关于 POSI</Link>
         </p>
       </div>

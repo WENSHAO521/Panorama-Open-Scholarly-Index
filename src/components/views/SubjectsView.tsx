@@ -5,6 +5,7 @@ import psc from '@/lib/psc-v1.0.snapshot.json'
 import { getDirectoryCategories } from '@/lib/global-journals'
 import { getCategories } from '@/lib/rankings'
 import { PageHeader, fmt } from '@/components/db'
+import { DOMAIN_COLOR } from '@/components/SubjectGrid'
 import type { Locale } from '@/i18n/config'
 import { localizedHref, pageAlternates } from '@/i18n/alternates'
 import { fill, subjectName } from '@/i18n/format'
@@ -61,69 +62,53 @@ export function SubjectsView({ locale }: { locale: Locale }) {
 
   return (
     <div className="wrap pb-12">
-      <PageHeader locale={locale} title={w.title} crumbs={[{ label: 'POSI', href: href('/') }, { label: w.journals, href: href('/journals/') }, { label: w.title }]}>
-        <p className="max-w-[68ch]">
+      <PageHeader tone="sand" art="tiles" locale={locale} title={w.title} crumbs={[{ label: 'POSI', href: href('/') }, { label: w.journals, href: href('/journals/') }, { label: w.title }]}>
+        <p>
           {fill(w.lead, { version: psc.version, domains: domains.length, cats: CATS.filter(c => c.level === 2).length })}
-          <Link href={href('/methodology/#subjects')} className="link">{w.methodology}</Link>{w.leadEnd}
+          <Link href={href('/methodology/#subjects')} className="tlink">{w.methodology}</Link>{w.leadEnd}
         </p>
       </PageHeader>
 
-      <div className="space-y-8">
-        {domains.map(d => (
-          <section key={d.code} aria-labelledby={`d-${d.code}`}>
-            <h2 id={`d-${d.code}`} className="text-[17px] font-medium tracking-tight mb-3">
-              <span className="font-mono text-[13px] mr-2" style={{ color: 'var(--muted)' }}>{d.code}</span>{subjectName(locale, d.code, d.name)}
-            </h2>
-            <div className="panel overflow-x-auto">
-              <table className="dtable">
-                <thead>
-                  <tr><th className="w-[72px]">{w.cols.code}</th><th>{w.cols.category}</th><th className="text-right">{w.cols.indexed}</th><th className="text-right">{w.cols.ranked}</th><th className="text-right">{w.cols.core}</th><th /></tr>
-                </thead>
-                <tbody>
-                  {CATS.filter(c => c.parent === d.code).map(c => {
-                    const n = dir.get(c.code)
-                    const r = ranked.get(c.code) ?? 0
-                    const name = subjectName(locale, c.code, c.name)
-                    return (
-                      <tr key={c.code}>
-                        <td className="font-mono text-[13px]" style={{ color: 'var(--muted)' }}>{c.code}</td>
-                        <td>
-                          {n?.count
-                            ? <Link href={href(`/journals/subject/${c.code}/`)} className="hover:underline" style={{ color: 'var(--teal)' }}>{name}</Link>
-                            : name}
-                        </td>
-                        <td className="text-right font-mono tnum text-[13px]">{fmt(n?.count ?? 0)}</td>
-                        <td className="text-right font-mono tnum text-[13px]">{fmt(r)}</td>
-                        <td className="text-right font-mono tnum text-[13px]">{fmt(n?.core ?? 0)}</td>
-                        <td className="text-right whitespace-nowrap">
-                          {r > 0 && <Link href={href(`/rankings/${c.code}/`)} className="link text-[13px]">{w.rankings}</Link>}
-                        </td>
-                      </tr>
-                    )
-                  })}
-                </tbody>
-              </table>
-            </div>
-          </section>
-        ))}
+      <div className="domains">
+        {domains.map(d => {
+          const cats = CATS.filter(c => c.parent === d.code)
+          const max = Math.max(1, ...cats.map(c => dir.get(c.code)?.count ?? 0))
+          return (
+            <section key={d.code} aria-labelledby={`d-${d.code}`} className="domain" style={{ ['--c' as string]: DOMAIN_COLOR[d.code] }}>
+              <h2 id={`d-${d.code}`}><i aria-hidden /><span>{subjectName(locale, d.code, d.name)}</span></h2>
+              <ul>
+                {cats.map(c => {
+                  const n = dir.get(c.code)
+                  const r = ranked.get(c.code) ?? 0
+                  const name = subjectName(locale, c.code, c.name)
+                  return (
+                    <li key={c.code}>
+                      <div>
+                        {n?.count
+                          ? <Link href={href(`/journals/subject/${c.code}/`)} className="hover:underline underline-offset-4">{name}</Link>
+                          : <span style={{ color: 'var(--muted)' }}>{name}</span>}
+                        <b>{fmt(n?.count ?? 0)}</b>
+                        <small>
+                          <span className="font-mono">{c.code}</span>
+                          {!!n?.core && <> · {w.cols.core} {fmt(n.core)}</>}
+                          {r > 0 && <> · <Link href={href(`/rankings/${c.code}/`)} className="tlink">{w.cols.ranked} {fmt(r)}</Link></>}
+                        </small>
+                        <u style={{ ['--v' as string]: `${((n?.count ?? 0) / max) * 100}%` }} />
+                      </div>
+                    </li>
+                  )
+                })}
+              </ul>
+            </section>
+          )
+        })}
 
-        <section aria-labelledby="other">
-          <h2 id="other" className="text-[17px] font-medium tracking-tight mb-3">{w.other}</h2>
-          <ul className="panel divide-y divide-[var(--line-soft)] text-[14px]">
-            {multi && (
-              <li className="p-4" style={{ borderColor: 'var(--line-soft)' }}>
-                <Link href={href('/journals/subject/multidisciplinary/')} className="font-medium hover:underline" style={{ color: 'var(--teal)' }}>{w.multi}</Link>
-                <span className="ml-2 font-mono tnum text-[13px]" style={{ color: 'var(--muted)' }}>{fmt(multi.count)}</span>
-                <p className="mt-1 text-[14px]" style={{ color: 'var(--ink-2)' }}>{w.multiNote}</p>
-              </li>
-            )}
-            {unclassified && (
-              <li className="p-4" style={{ borderColor: 'var(--line-soft)' }}>
-                <Link href={href('/journals/subject/unclassified/')} className="font-medium hover:underline" style={{ color: 'var(--teal)' }}>{w.unclassified}</Link>
-                <span className="ml-2 font-mono tnum text-[13px]" style={{ color: 'var(--muted)' }}>{fmt(unclassified.count)}</span>
-                <p className="mt-1 text-[14px]" style={{ color: 'var(--ink-2)' }}>{w.unclassifiedNote}</p>
-              </li>
-            )}
+        <section aria-labelledby="other" className="domain" style={{ ['--c' as string]: DOMAIN_COLOR.P0 }}>
+          <h2 id="other"><i aria-hidden /><span>{w.other}</span></h2>
+          <ul>
+            {([[multi, 'multidisciplinary', w.multi, w.multiNote], [unclassified, 'unclassified', w.unclassified, w.unclassifiedNote]] as const).map(([c, code, name, note]) => c && (
+              <li key={code}><div><Link href={href(`/journals/subject/${code}/`)} className="hover:underline underline-offset-4">{name}</Link><b>{fmt(c.count)}</b><small>{note}</small></div></li>
+            ))}
           </ul>
         </section>
       </div>

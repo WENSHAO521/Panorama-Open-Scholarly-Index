@@ -246,27 +246,27 @@ export function PublicationSearch() {
   const typeOptions = facets === null ? null : [...facets.slice(0, 10), ...types.filter(k => !facets.slice(0, 10).some(f => f.key === k)).map(k => facets.find(f => f.key === k) ?? { key: k, label: k, count: null })]
 
   const filterPanel = (
-    <div className="space-y-6 text-[14px]">
+    <div className="space-y-6 text-[15px]">
       <div className="flex items-center justify-between">
         <p className="font-medium">{t.filters}</p>
         {activeFilters > 0 && (
-          <button type="button" className="link text-[13px]" onClick={() => update({ range: null, from: null, to: null, type: null, oa: null, issn: null })}>
+          <button type="button" className="tlink text-[14px]" onClick={() => update({ range: null, from: null, to: null, type: null, oa: null, issn: null })}>
             {t.clearAll}
           </button>
         )}
       </div>
 
       <fieldset>
-        <legend className="font-medium mb-2" style={{ color: 'var(--ink-2)' }}>{t.published}</legend>
+        <legend>{t.published}</legend>
         <div className="space-y-1.5">
           {PRESETS.map(p => (
             <label key={p.key} className="flex items-center gap-2 cursor-pointer">
-              <input type="radio" name="range" checked={preset === p.key} onChange={() => update({ range: p.key, from: null, to: null })} style={{ accentColor: 'var(--teal)' }} />
+              <input type="radio" name="range" checked={preset === p.key} onChange={() => update({ range: p.key, from: null, to: null })} />
               {t.presets[p.key]}
             </label>
           ))}
           <label className="flex items-center gap-2 cursor-pointer">
-            <input type="radio" name="range" checked={!preset} onChange={() => update({ range: null })} style={{ accentColor: 'var(--teal)' }} />
+            <input type="radio" name="range" checked={!preset} onChange={() => update({ range: null })} />
             {t.anyTime}
           </label>
         </div>
@@ -275,39 +275,39 @@ export function PublicationSearch() {
           onSubmit={e => { e.preventDefault(); update({ range: null, from: yearDraft.from, to: yearDraft.to }) }}
         >
           <div className="flex flex-col gap-1">
-            <label htmlFor="yf" className="text-[12px]" style={{ color: 'var(--muted)' }}>{t.fromYear}</label>
-            <input id="yf" inputMode="numeric" pattern="[0-9]{4}" className="input h-8 text-[13px] px-2" value={yearDraft.from} onChange={e => setYearDraft(d => ({ ...d, from: e.target.value }))} />
+            <label htmlFor="yf" className="text-[13px]" style={{ color: 'var(--muted)' }}>{t.fromYear}</label>
+            <input id="yf" inputMode="numeric" pattern="[0-9]{4}" className="input input-sm" value={yearDraft.from} onChange={e => setYearDraft(d => ({ ...d, from: e.target.value }))} />
           </div>
           <div className="flex flex-col gap-1">
-            <label htmlFor="yt" className="text-[12px]" style={{ color: 'var(--muted)' }}>{t.toYear}</label>
-            <input id="yt" inputMode="numeric" pattern="[0-9]{4}" className="input h-8 text-[13px] px-2" value={yearDraft.to} onChange={e => setYearDraft(d => ({ ...d, to: e.target.value }))} />
+            <label htmlFor="yt" className="text-[13px]" style={{ color: 'var(--muted)' }}>{t.toYear}</label>
+            <input id="yt" inputMode="numeric" pattern="[0-9]{4}" className="input input-sm" value={yearDraft.to} onChange={e => setYearDraft(d => ({ ...d, to: e.target.value }))} />
           </div>
-          <button type="submit" className="btn btn-sm h-8">{t.apply}</button>
+          <button type="submit" className="btn btn-sm">{t.apply}</button>
         </form>
       </fieldset>
 
       <fieldset>
-        <legend className="font-medium mb-2" style={{ color: 'var(--ink-2)' }}>{t.access}</legend>
+        <legend>{t.access}</legend>
         <label className="flex items-center gap-2 cursor-pointer">
-          <input type="checkbox" checked={oa} onChange={() => update({ oa: oa ? null : '1' })} style={{ accentColor: 'var(--teal)' }} />
+          <input type="checkbox" checked={oa} onChange={() => update({ oa: oa ? null : '1' })} />
           {t.oaOnly}
         </label>
       </fieldset>
 
       <fieldset>
-        <legend className="font-medium mb-2" style={{ color: 'var(--ink-2)' }}>{t.type}</legend>
+        <legend>{t.type}</legend>
         {typeOptions === null ? (
           <div className="space-y-2" aria-hidden="true">
-            {Array.from({ length: 5 }).map((_, i) => <div key={i} className="h-3.5 rounded-[var(--radius)] animate-pulse" style={{ background: 'var(--surface-3)', width: `${80 - i * 10}%` }} />)}
+            {Array.from({ length: 5 }).map((_, i) => <div key={i} className="h-3.5 rounded-[var(--radius)] animate-pulse" style={{ background: 'var(--posi-surface-sunken)', width: `${80 - i * 10}%` }} />)}
           </div>
         ) : (
           <ul className="space-y-1.5">
             {typeOptions.map(f => (
               <li key={f.key}>
                 <label className="flex items-center gap-2 cursor-pointer">
-                  <input type="checkbox" checked={types.includes(f.key)} onChange={() => toggleType(f.key)} style={{ accentColor: 'var(--teal)' }} />
+                  <input type="checkbox" checked={types.includes(f.key)} onChange={() => toggleType(f.key)} />
                   <span className="flex-1">{t.types?.[f.key] ?? TYPE_LABEL[f.key] ?? f.label}</span>
-                  {f.count !== null && <span className="font-mono text-[12px] tnum" style={{ color: 'var(--soft)' }}>{f.count.toLocaleString('en-US')}</span>}
+                  {f.count !== null && <span className="font-mono text-[13px] tnum" style={{ color: 'var(--posi-faint)' }}>{f.count.toLocaleString('en-US')}</span>}
                 </label>
               </li>
             ))}
@@ -316,13 +316,13 @@ export function PublicationSearch() {
       </fieldset>
 
       {issn && (
-        <div className="rounded-[var(--radius)] p-3 text-[13px]" style={{ background: 'var(--teal-soft)' }}>
+        <div className="callout">
           {t.issnLimit}<span className="font-mono">{issn}</span>{t.issnEnd}{' '}
-          <button type="button" className="link" onClick={() => update({ issn: null })}>{t.remove}</button>
+          <button type="button" className="tlink" onClick={() => update({ issn: null })}>{t.remove}</button>
         </div>
       )}
 
-      <p className="text-[12px] leading-relaxed" style={{ color: 'var(--soft)' }}>
+      <p className="text-[13px] leading-relaxed" style={{ color: 'var(--posi-faint)' }}>
         {t.source}
       </p>
     </div>
@@ -330,35 +330,33 @@ export function PublicationSearch() {
 
   return (
     <div>
-      <form onSubmit={submit} role="search" className="flex flex-col sm:flex-row gap-2">
-        <div className="relative flex-1">
-          <label htmlFor="pub-q" className="sr-only">{t.label}</label>
-          <MagnifyingGlass className="absolute left-3.5 top-1/2 -translate-y-1/2 h-5 w-5 pointer-events-none" style={{ color: 'var(--soft)' }} />
-          <input id="pub-q" type="search" value={draft} onChange={e => setDraft(e.target.value)} placeholder={t.placeholder} className="input h-12 pl-11 text-[16px] rounded-[var(--radius-lg)]" style={{ boxShadow: 'var(--posi-shadow-card)' }} />
-        </div>
-        <button type="submit" className="btn btn-primary h-12 px-6 text-[15px] rounded-[var(--radius-lg)]">{t.submit}</button>
+      <form onSubmit={submit} role="search" className="float-search">
+        <MagnifyingGlass aria-hidden />
+        <label htmlFor="pub-q" className="sr-only">{t.label}</label>
+        <input id="pub-q" type="search" value={draft} onChange={e => setDraft(e.target.value)} placeholder={t.placeholder} />
+        <button type="submit" className="btn btn-primary">{t.submit}</button>
       </form>
 
-      <div className="mt-6 grid gap-8 lg:grid-cols-[250px_minmax(0,1fr)]">
-        <aside className="hidden lg:block lg:sticky lg:top-24 lg:self-start panel p-5">{filterPanel}</aside>
+      <div className="mt-14 grid gap-x-16 gap-y-8 lg:grid-cols-[232px_minmax(0,1fr)]">
+        <aside className="filters hidden lg:block">{filterPanel}</aside>
 
         <section aria-label={t.results} className="min-w-0">
-          <div className="flex flex-wrap items-center gap-3 pb-3">
+          <div className="flex flex-wrap items-center gap-3 pb-5">
             <button type="button" className="btn btn-sm lg:hidden" onClick={() => setFiltersOpen(o => !o)} aria-expanded={filtersOpen}>
               {filtersOpen ? <X className="h-4 w-4" /> : <Funnel className="h-4 w-4" />} {t.filters}{activeFilters ? fill(t.filtersCount, { n: activeFilters }) : ''}
             </button>
-            <p className="text-[14px]" aria-live="polite" style={{ color: 'var(--muted)' }}>
+            <p className="result-count" aria-live="polite">
               {count === null
                 ? status.kind === 'error' ? t.failed : t.searching
-                : <><span className="font-medium tnum" style={{ color: 'var(--ink)' }}>{count.toLocaleString('en-US')}</span>{t.publications}</>}
+                : <><b>{count.toLocaleString('en-US')}</b>{t.publications}</>}
             </p>
             <div className="ml-auto flex flex-wrap items-center gap-2">
-              <label className="flex items-center gap-2 text-[13px] cursor-pointer" style={{ color: 'var(--ink-2)' }}>
-                <input type="checkbox" checked={expand} onChange={() => update({ expand: expand ? null : '1' }, false)} style={{ accentColor: 'var(--teal)' }} />
+              <label className="flex items-center gap-2 text-[14px] cursor-pointer" style={{ color: 'var(--ink-2)' }}>
+                <input type="checkbox" checked={expand} onChange={() => update({ expand: expand ? null : '1' }, false)} />
                 {t.abstracts}
               </label>
               <label htmlFor="sort" className="sr-only">{t.sort}</label>
-              <select id="sort" value={sort} onChange={e => update({ sort: e.target.value === 'relevance' ? null : e.target.value })} className="input h-8 w-auto text-[13px] pr-8">
+              <select id="sort" value={sort} onChange={e => update({ sort: e.target.value === 'relevance' ? null : e.target.value })} className="input input-sm">
                 <option value="relevance">{t.sorts.relevance}</option>
                 <option value="newest">{t.sorts.newest}</option>
                 <option value="cited">{t.sorts.cited}</option>
@@ -368,14 +366,14 @@ export function PublicationSearch() {
               </button>
               <details className="relative" onKeyDown={e => { if (e.key === 'Escape') (e.currentTarget as HTMLDetailsElement).open = false }}>
                 <summary className="btn btn-sm list-none cursor-pointer"><DownloadSimple className="h-4 w-4" /> {t.export}</summary>
-                <div className="absolute right-0 mt-1 z-20 panel p-1 w-44 text-[13px]">
+                <div className="absolute right-0 mt-1 z-20 menu w-48">
                   {[
                     ['CSV', () => download('posi-publications.csv', toCsvRows(results), 'text/csv')],
                     ['BibTeX', () => download('posi-publications.bib', toBibtexList(results), 'application/x-bibtex')],
                     ['RIS', () => download('posi-publications.ris', results.map(toRis).join('\n'), 'application/x-research-info-systems')],
                     ['CSL-JSON', () => download('posi-publications.json', toCslJson(results), 'application/json')],
                   ].map(([label, fn]) => (
-                    <button key={label as string} type="button" disabled={!results.length} onClick={e => { (fn as () => void)(); e.currentTarget.closest('details')?.removeAttribute('open') }} className="block w-full text-left px-3 py-1.5 rounded-[var(--radius)] hover:bg-[var(--hover)]">
+                    <button key={label as string} type="button" disabled={!results.length} onClick={e => { (fn as () => void)(); e.currentTarget.closest('details')?.removeAttribute('open') }}>
                       {fill(t.thisPage, { format: label as string })}
                     </button>
                   ))}
@@ -384,25 +382,25 @@ export function PublicationSearch() {
             </div>
           </div>
 
-          {filtersOpen && <div className="lg:hidden panel p-4 mb-4">{filterPanel}</div>}
+          {filtersOpen && <div className="filters lg:hidden mb-8">{filterPanel}</div>}
 
           {status.kind === 'loading' && (
-            <div aria-hidden="true">
+            <div aria-hidden="true" className="entries">
               {Array.from({ length: 5 }).map((_, i) => (
-                <div key={i} className="panel p-5 mt-3 space-y-2">
-                  <div className="h-3 w-40 rounded-[var(--radius)] animate-pulse" style={{ background: 'var(--surface-3)' }} />
-                  <div className="h-4 w-4/5 rounded-[var(--radius)] animate-pulse" style={{ background: 'var(--surface-3)' }} />
-                  <div className="h-3 w-3/5 rounded-[var(--radius)] animate-pulse" style={{ background: 'var(--surface-2)' }} />
-                  <div className="h-3 w-2/5 rounded-[var(--radius)] animate-pulse" style={{ background: 'var(--surface-2)' }} />
+                <div key={i} className="py-6 space-y-3" style={{ borderBottom: '1px solid var(--line)' }}>
+                  <div className="h-3 w-40 rounded-[var(--radius)] animate-pulse" style={{ background: 'var(--posi-surface-sunken)' }} />
+                  <div className="h-4 w-4/5 rounded-[var(--radius)] animate-pulse" style={{ background: 'var(--posi-surface-sunken)' }} />
+                  <div className="h-3 w-3/5 rounded-[var(--radius)] animate-pulse" style={{ background: 'var(--posi-surface-soft)' }} />
+                  <div className="h-3 w-2/5 rounded-[var(--radius)] animate-pulse" style={{ background: 'var(--posi-surface-soft)' }} />
                 </div>
               ))}
             </div>
           )}
 
           {status.kind === 'error' && (
-            <div className="panel p-6 mt-2">
+            <div className="callout callout--warn">
               <p className="font-medium">{t.unavailable}</p>
-              <p className="mt-1 text-[14px]" style={{ color: 'var(--muted)' }}>
+              <p className="mt-1 text-[15px]" style={{ color: 'var(--muted)' }}>
                 {status.why === 'rate-limited'
                   ? t.errRate
                   : status.why === 'timeout'
@@ -421,20 +419,20 @@ export function PublicationSearch() {
                 {fill(t.via, { source: { crossref: 'Crossref', datacite: 'DataCite', zenodo: 'Zenodo' }[status.via], why: openalexDown(t, status.viaWhy) })}
                 {snapshot?.fetched_at && fill(t.totalsAsOf, { date: snapshot.fetched_at })}{' '}
                 {/* While the free daily budget is spent the page sends no OpenAlex request, so a retry would change nothing. */}
-                {!openalexBlockedUntil() && <button type="button" className="link" onClick={() => { setRes(null); setAttempt(a => a + 1) }}>{t.retry}</button>}
+                {!openalexBlockedUntil() && <button type="button" className="tlink" onClick={() => { setRes(null); setAttempt(a => a + 1) }}>{t.retry}</button>}
               </Note>
             </div>
           )}
 
           {status.kind === 'ok' && !!status.sources?.length && (
-            <p className="mt-2 mb-3 text-[13px]" style={{ color: 'var(--muted)' }}>
+            <p className="mt-2 mb-3 text-[14px]" style={{ color: 'var(--muted)' }}>
               {fill(t.merged, { names: list(status.sources.filter(s => !s.failed).map(s => s.source)) })}
               {status.sources.some(s => s.failed) && fill(t.noAnswer, { names: list(status.sources.filter(s => s.failed).map(s => s.source)) })}
             </p>
           )}
 
           {status.kind === 'ok' && !results.length && (
-            <div className="panel py-16 mt-3 text-center">
+            <div className="empty">
               {page > 1 && pageable ? (
                 <>
                   <p className="font-medium">{fill(t.beyond, { page })}</p>
@@ -443,27 +441,27 @@ export function PublicationSearch() {
               ) : (
                 <>
                   <p className="font-medium">{t.none}</p>
-                  <p className="mt-1 text-[14px]" style={{ color: 'var(--muted)' }}>{t.noneHint}</p>
+                  <p className="mt-1 text-[15px]" style={{ color: 'var(--muted)' }}>{t.noneHint}</p>
                 </>
               )}
             </div>
           )}
 
-          {status.kind === 'ok' && results.map(w => (
+          {status.kind === 'ok' && !!results.length && <ul className="entries">{results.map(w => (
             <WorkItem
               key={w.id}
               w={w}
               expand={expand}
               posi={matchIssn(issnMap, w.primary_location?.source?.issn ?? (w.primary_location?.source?.issn_l ? [w.primary_location.source.issn_l] : null))}
             />
-          ))}
+          ))}</ul>}
 
           {status.kind === 'ok' && (pageable! > PER_PAGE || page > 1) && (
-            <nav aria-label={t.pagination} className="flex items-center justify-between pt-5">
+            <nav aria-label={t.pagination} className="pager">
               <button type="button" className="btn btn-sm" disabled={page <= 1} onClick={() => update({ page: String(page - 1) }, false)}>
                 <CaretLeft className="h-4 w-4" /> {t.previous}
               </button>
-              <span className="font-mono text-[13px]" style={{ color: 'var(--muted)' }}>
+              <span className="font-mono text-[14px]" style={{ color: 'var(--muted)' }}>
                 {fill(t.page, { page, pages: lastPage.toLocaleString('en-US') })}
               </span>
               <button type="button" className="btn btn-sm" disabled={page >= lastPage} onClick={() => update({ page: String(page + 1) }, false)}>

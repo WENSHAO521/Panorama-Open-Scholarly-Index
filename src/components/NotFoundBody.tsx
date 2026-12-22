@@ -1,5 +1,6 @@
 'use client'
 
+import { PageHeader } from './db'
 import { useEffect, useState } from 'react'
 import Link from 'next/link'
 import { localizedHref } from '@/i18n/alternates'
@@ -20,15 +21,14 @@ export function NotFoundBody({ text }: { text: Record<Locale, Text> }) {
   const t = text[locale]
   const href = (p: string) => localizedHref(locale, p)
   return (
-    <div className="wrap py-24 max-w-2xl" lang={locale === 'zh-Hans' ? 'zh-Hans' : undefined}>
-      <p className="font-mono text-[13px]" style={{ color: 'var(--muted)' }}>404</p>
-      <h1 className="mt-2 font-display text-[26px] leading-tight" style={{ color: 'var(--ink)' }}>{t.title}</h1>
-      <p className="mt-3 text-[16px] leading-relaxed" style={{ color: 'var(--ink-2)' }}>{t.body}</p>
-      <div className="mt-8 flex flex-wrap gap-2">
+    <div className="wrap" lang={locale === 'zh-Hans' ? 'zh-Hans' : undefined}>
+      <PageHeader tone="sand" art="gap" title={t.title} actions={<>
         <Link href={href('/publications/')} className="btn btn-primary">{t.searchPublications}</Link>
         <Link href={href('/journals/')} className="btn">{t.browseSources}</Link>
         <Link href={href('/docs/')} className="btn">{t.documentation}</Link>
-      </div>
+      </>}>
+        <p>{t.body}</p>
+      </PageHeader>
     </div>
   )
 }

@@ -25,7 +25,7 @@ export function PublicationsView({ locale }: { locale: Locale }) {
   const w = WORDS[locale]
   return (
     <div className="wrap">
-      <PageHeader locale={locale} title={w.title} crumbs={[{ label: 'POSI', href: localizedHref(locale, '/') }, { label: w.title }]} />
+      <PageHeader tone="blue" art="results" float locale={locale} title={w.title} crumbs={[{ label: 'POSI', href: localizedHref(locale, '/') }, { label: w.title }]} />
       <Suspense fallback={null}>
         <PublicationSearch />
       </Suspense>

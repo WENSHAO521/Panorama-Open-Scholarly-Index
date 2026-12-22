@@ -33,7 +33,7 @@ function En() {
 
       <div className="doc">
         <h2 id="examples">Examples</h2>
-        <div className="panel p-4 space-y-3 max-w-[560px] text-[14px]">
+        <div className="space-y-4">
           <div className="flex flex-wrap items-center gap-3">
             <PosiGrades size="md" tier="core" ajr="A−" quartile="Q1" zone={1} />
             <span style={{ color: 'var(--muted)' }}>A certified journal, rated and ranked</span>
@@ -49,16 +49,16 @@ function En() {
         </div>
 
         <h2 id="parts">What each part means</h2>
-        <div className="panel overflow-x-auto">
-          <table className="dtable">
+        <div className="ledger-scroll">
+          <table className="ledger">
             <thead><tr><th>Part</th><th>Values</th><th>Meaning</th><th>Method</th></tr></thead>
             <tbody>
               {PARTS.map(([part, values, meaning, link]) => (
                 <tr key={part}>
                   <td className="font-medium whitespace-nowrap">{part}</td>
-                  <td className="font-mono text-[13px] min-w-[150px]">{values}</td>
-                  <td className="text-[14px] min-w-[240px]">{meaning}</td>
-                  <td className="whitespace-nowrap text-[13px]">{link}</td>
+                  <td className="font-mono text-[14px] min-w-[150px]">{values}</td>
+                  <td className="text-[15px] min-w-[240px]">{meaning}</td>
+                  <td className="whitespace-nowrap text-[14px]">{link}</td>
                 </tr>
               ))}
             </tbody>
@@ -122,7 +122,7 @@ function Zh() {
 
       <div className="doc">
         <h2 id="examples">示例</h2>
-        <div className="panel p-4 space-y-3 max-w-[560px] text-[14px]">
+        <div className="space-y-4">
           <div className="flex flex-wrap items-center gap-3">
             <PosiGrades locale="zh-Hans" size="md" tier="core" ajr="A−" quartile="Q1" zone={1} />
             <span style={{ color: 'var(--muted)' }}>已认证期刊，已评级并已排名</span>
@@ -138,16 +138,16 @@ function Zh() {
         </div>
 
         <h2 id="parts">各部分含义</h2>
-        <div className="panel overflow-x-auto">
-          <table className="dtable">
+        <div className="ledger-scroll">
+          <table className="ledger">
             <thead><tr><th>部分</th><th>取值</th><th>含义</th><th>方法</th></tr></thead>
             <tbody>
               {PARTS_ZH.map(([part, values, meaning, link]) => (
                 <tr key={part}>
                   <td className="font-medium whitespace-nowrap">{part}</td>
-                  <td className="font-mono text-[13px] min-w-[150px]">{values}</td>
-                  <td className="text-[14px] min-w-[240px]">{meaning}</td>
-                  <td className="whitespace-nowrap text-[13px]">{link}</td>
+                  <td className="font-mono text-[14px] min-w-[150px]">{values}</td>
+                  <td className="text-[15px] min-w-[240px]">{meaning}</td>
+                  <td className="whitespace-nowrap text-[14px]">{link}</td>
                 </tr>
               ))}
             </tbody>

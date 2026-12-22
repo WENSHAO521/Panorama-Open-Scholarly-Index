@@ -67,18 +67,15 @@ interface Result { key: string; codeOk: boolean; items: CertItem[] }
 
 function Banner({ verdict, t }: { verdict: Verdict; t: typeof en }) {
   const m = {
-    valid: { Icon: CheckCircle, color: 'var(--verified)', bg: 'var(--verified-soft)' },
-    changed: { Icon: WarningCircle, color: 'var(--check)', bg: 'var(--check-soft)' },
-    tampered: { Icon: XCircle, color: 'var(--rejected)', bg: 'var(--rejected-soft)' },
+    valid: { Icon: CheckCircle, color: 'var(--posi-success)', bg: 'var(--posi-success-bg)' },
+    changed: { Icon: WarningCircle, color: 'var(--posi-caution)', bg: 'var(--posi-caution-bg)' },
+    tampered: { Icon: XCircle, color: 'var(--posi-danger)', bg: 'var(--posi-danger-bg)' },
   }[verdict]
   const w = t.verdict[verdict]
   return (
-    <div className="rounded-[2px] p-5 flex gap-4 items-start" style={{ background: m.bg, border: '1px solid var(--line)' }} role="status">
-      <m.Icon className="h-7 w-7 shrink-0" style={{ color: m.color }} />
-      <div>
-        <p className="text-[18px] font-semibold" style={{ color: m.color }}>{w.title}</p>
-        <p className="mt-1 text-[14px]" style={{ color: 'var(--ink-2)' }}>{w.body}</p>
-      </div>
+    <div className="verdict" style={{ ['--v' as string]: m.color, ['--v-bg' as string]: m.bg }} role="status">
+      <m.Icon aria-hidden />
+      <div><h2>{w.title}</h2><p>{w.body}</p></div>
     </div>
   )
 }
@@ -97,14 +94,14 @@ function ManualEntry({ locale }: { locale: Locale }) {
     } catch { setErr(t.badAddress) }
   }
   return (
-    <form onSubmit={go} className="panel p-5 flex flex-col gap-2 max-w-[720px]">
-      <label htmlFor="vurl" className="text-[13.5px] font-medium">{t.address}</label>
-      <input id="vurl" className="input font-mono text-[13px]" value={url} onChange={e => setUrl(e.target.value)} placeholder="https://posi.panorama-sg.com/certificate/verify/?c=PC-..." aria-describedby="vurl-help" />
-      <p id="vurl-help" className="text-[12.5px]" style={{ color: 'var(--muted)' }}>
+    <form onSubmit={go} className="field max-w-[760px]">
+      <label htmlFor="vurl">{t.address}</label>
+      <input id="vurl" className="input font-mono" value={url} onChange={e => setUrl(e.target.value)} placeholder="https://posi.panorama-sg.com/certificate/verify/?c=PC-..." aria-describedby="vurl-help" />
+      <p id="vurl-help" className="help">
         {t.addressHelp}
       </p>
-      {err && <p className="text-[13px]" style={{ color: 'var(--rejected)' }}>{err}</p>}
-      <div><button type="submit" className="btn btn-primary mt-1">{t.verify}</button></div>
+      {err && <p className="text-[14px]" style={{ color: 'var(--posi-danger)' }}>{err}</p>}
+      <div><button type="submit" className="btn btn-primary mt-3">{t.verify}</button></div>
     </form>
   )
 }
@@ -148,30 +145,29 @@ export function CertificateVerifier() {
     : null
 
   return (
-    <div className="space-y-6 max-w-[960px]">
+    <div className="space-y-12">
       {verdict ? <Banner verdict={verdict} t={t} /> : (
-        <div className="rounded-[2px] p-5 animate-pulse" style={{ background: 'var(--surface-2)' }} aria-busy="true">
-          <div className="h-5 w-56 rounded-[2px]" style={{ background: 'var(--surface-3)' }} />
-          <div className="h-4 w-80 rounded-[2px] mt-2" style={{ background: 'var(--surface-3)' }} />
+        <div className="verdict animate-pulse" style={{ ['--v-bg' as string]: 'var(--posi-surface-sunken)' }} aria-busy="true">
+          <div><h2>{t.checking}</h2></div>
         </div>
       )}
 
-      <dl className="panel p-5 grid gap-x-8 gap-y-2 sm:grid-cols-[auto_minmax(0,1fr)] text-[14px]">
-        <dt style={{ color: 'var(--muted)' }}>{t.number}</dt>
-        <dd className="font-mono font-medium">{code}</dd>
-        <dt style={{ color: 'var(--muted)' }}>{t.issued}</dt>
-        <dd className="font-mono">{issued || t.missing}</dd>
-        <dt style={{ color: 'var(--muted)' }}>{t.snapshot}</dt>
+      <dl className="pairs pairs--wide">
+        <div><dt>{t.number}</dt>
+        <dd className="font-mono font-medium">{code}</dd></div>
+        <div><dt>{t.issued}</dt>
+        <dd className="font-mono">{issued || t.missing}</dd></div>
+        <div><dt>{t.snapshot}</dt>
         <dd className="font-mono">
           {snapshot || t.missing}
-          {snapshot && snapshot !== SNAPSHOT && <span className="ml-2 font-sans text-[13px]" style={{ color: 'var(--muted)' }}>{t.recheckedA}{SNAPSHOT}{t.recheckedB}</span>}
-        </dd>
-        <dt style={{ color: 'var(--muted)' }}>{t.integrity}</dt>
-        <dd>{current ? (current.codeOk ? t.integrityOk : t.integrityBad) : t.checking}</dd>
+          {snapshot && snapshot !== SNAPSHOT && <span className="ml-2 font-sans text-[14px]" style={{ color: 'var(--muted)' }}>{t.recheckedA}{SNAPSHOT}{t.recheckedB}</span>}
+        </dd></div>
+        <div><dt>{t.integrity}</dt>
+        <dd>{current ? (current.codeOk ? t.integrityOk : t.integrityBad) : t.checking}</dd></div>
       </dl>
 
-      <div className="panel overflow-x-auto">
-        <table className="dtable min-w-[680px]">
+      <div className="ledger-scroll">
+        <table className="ledger min-w-[680px]">
           <thead><tr><th>{t.publication}</th><th>{t.accession}</th><th>{t.statusToday}</th></tr></thead>
           <tbody>
             {dois.map((d, i) => {
@@ -179,20 +175,20 @@ export function CertificateVerifier() {
               const st = it ? { ok: STATUS_TEXT[it.status].ok, text: t.status[it.status] } : null
               return (
                 <tr key={d}>
-                  <td className="text-[13.5px]">
+                  <td className="text-[15px]">
                     {it?.work ? <><span className="font-medium">{it.work.title}</span><br /><span style={{ color: 'var(--muted)' }}>{it.work.container}{it.work.year ? `, ${it.work.year}` : ''}</span><br /></> : null}
-                    <span className="font-mono text-[12px]" style={{ color: 'var(--muted)' }}>{d}</span>
+                    <span className="font-mono text-[13px]" style={{ color: 'var(--muted)' }}>{d}</span>
                   </td>
-                  <td className="font-mono text-[12px]">{it?.accession ?? ''}</td>
-                  <td className="text-[13px]">
+                  <td className="font-mono text-[13px]">{it?.accession ?? ''}</td>
+                  <td className="text-[14px]">
                     <div className="flex items-start justify-between gap-3">
                       {st ? (
-                        <span className="inline-flex items-start gap-1.5" style={{ color: st.ok ? 'var(--verified)' : 'var(--check)' }}>
+                        <span className="inline-flex items-start gap-1.5" style={{ color: st.ok ? 'var(--posi-success)' : 'var(--posi-caution)' }}>
                           {st.ok ? <CheckCircle className="h-4 w-4 shrink-0 mt-0.5" /> : <XCircle className="h-4 w-4 shrink-0 mt-0.5" />}
                           <span>{st.text}{it?.status === 'indexed' && <><br /><span style={{ color: 'var(--muted)' }}>{t.journalStatus}{it.tier === 'core' ? t.core : t.indexed}{t.via}{it.via}</span></>}</span>
                         </span>
-                      ) : <span className="inline-block h-3.5 w-40 rounded-[2px] animate-pulse" style={{ background: 'var(--surface-3)' }} />}
-                      {it && it.status !== 'invalid' && <a href={scholarUrl(it)} target="_blank" rel="noopener noreferrer" className="link shrink-0 whitespace-nowrap text-[12.5px]">Google Scholar</a>}
+                      ) : <span className="inline-block h-3.5 w-40 rounded-[8px] animate-pulse" style={{ background: 'var(--posi-surface-sunken)' }} />}
+                      {it && it.status !== 'invalid' && <a href={scholarUrl(it)} target="_blank" rel="noopener noreferrer" className="tlink shrink-0 whitespace-nowrap text-[14px]">Google Scholar</a>}
                     </div>
                   </td>
                 </tr>
@@ -202,8 +198,8 @@ export function CertificateVerifier() {
         </table>
       </div>
 
-      <p className="text-[13px] leading-relaxed max-w-[75ch]" style={{ color: 'var(--muted)' }}>
-        {t.footer}<Link href={localizedHref(locale, '/docs/certificates/')} className="link">{t.how}</Link>{t.end}
+      <p className="text-[14px] leading-relaxed max-w-[75ch]" style={{ color: 'var(--muted)' }}>
+        {t.footer}<Link href={localizedHref(locale, '/docs/certificates/')} className="tlink">{t.how}</Link>{t.end}
       </p>
     </div>
   )

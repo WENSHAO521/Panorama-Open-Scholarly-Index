@@ -5,6 +5,8 @@
 // probe (src/lib/status-checks.ts) — there is no fixed "operational"
 // label, and a check that has not run or could not run says so.
 
+import { localizedHref } from '@/i18n/alternates'
+import { PageHeader } from '@/components/db'
 import { useCallback, useEffect, useRef, useState } from 'react'
 import { STATUS_CHECKS, lagDays, runCheck, type CheckOutcome, type DataLayerCurrent } from '@/lib/status-checks'
 import editions from '@/lib/data-editions.json'
@@ -132,23 +134,26 @@ export function StatusView() {
   }
 
   return (
-    <div className="py-10 max-w-3xl">
-      <h1 className="text-3xl font-semibold mb-4">{w.title}</h1>
-      <p className="mb-6 leading-relaxed" style={{ color: 'var(--muted)' }}>{w.intro}</p>
+    <div>
+      <PageHeader tone="red" art="signal" locale={locale} title={w.title} crumbs={[{ label: 'POSI', href: localizedHref(locale, '/') }, { label: w.title }]}>
+        <p>{w.intro}</p>
+      </PageHeader>
       <button type="button" onClick={() => { setRunning(true); setOutcomes(checkingAll()); void run() }} disabled={running}
-        className="btn btn-sm mb-6" aria-disabled={running}>
+        className="btn mb-8" aria-disabled={running}>
         {running ? w.checking : w.recheck}
       </button>
-      <div className="overflow-x-auto mb-10">
-        <table className="w-full text-sm">
+      <div className="ledger-scroll mb-20">
+        <table className="ledger">
           <tbody>
             {STATUS_CHECKS.map(def => {
               const o = outcomes[def.id]
               return (
-                <tr key={def.id} style={{ borderTop: '1px solid var(--line)' }}>
-                  <td className="py-3 pr-4">{w.services[def.id]}</td>
-                  <td className="py-3 pr-4 whitespace-nowrap" aria-live="polite">{label(o)}</td>
-                  <td className="py-3 whitespace-nowrap" style={{ color: 'var(--muted)' }}>
+                <tr key={def.id}>
+                  <td><span className="h3">{w.services[def.id]}</span></td>
+                  <td className="whitespace-nowrap" aria-live="polite">
+                    <span className="inline-flex items-center gap-2.5"><i aria-hidden className="tag-dot" style={{ background: !o || o.kind === 'unknown' || o.kind === 'checking' ? 'var(--posi-faint)' : o.kind === 'ok' ? 'var(--posi-success)' : 'var(--posi-danger)' }} />{label(o)}</span>
+                  </td>
+                  <td className="num whitespace-nowrap" style={{ color: 'var(--muted)' }}>
                     {o && 'ms' in o ? `${fill(w.ms, { ms: o.ms })} · ${fill(w.checkedAt, { time: new Date(o.at).toLocaleTimeString(locale) })}` : ''}
                   </td>
                 </tr>
@@ -157,8 +162,8 @@ export function StatusView() {
           </tbody>
         </table>
       </div>
-      <h2 className="text-xl font-semibold mb-3">{w.dataTitle}</h2>
-      <dl className="grid gap-2 text-sm mb-10">
+      <h2 className="h2 mb-5">{w.dataTitle}</h2>
+      <dl className="pairs pairs--wide mb-20">
         {[
           [w.siteSnapshot, editions.snapshot],
           [w.upstreamSnapshot, current?.snapshot ?? w.unknown],
@@ -167,17 +172,17 @@ export function StatusView() {
           [w.rankingCutoff, DATA_CUTOFF],
           [w.lag, lag === null ? w.lagUnknown : lag > 0 ? fill(w.lagDays, { n: lag }) : w.lagNone],
         ].map(([k, v]) => (
-          <div key={k} className="flex gap-4">
-            <dt className="min-w-56" style={{ color: 'var(--muted)' }}>{k}</dt>
+          <div key={k}>
+            <dt>{k}</dt>
             <dd>{v}</dd>
           </div>
         ))}
       </dl>
-      <h2 className="text-xl font-semibold mb-3">{w.issuesTitle}</h2>
+      <h2 className="h2 mb-5">{w.issuesTitle}</h2>
       {issues.length === 0
-        ? <p className="mb-10 leading-relaxed" style={{ color: 'var(--muted)' }}>{w.issuesNone}</p>
-        : <ul className="list-disc pl-5 mb-10 space-y-1">{issues.map(i => <li key={i}>{i}</li>)}</ul>}
-      <h2 className="text-xl font-semibold mb-3">{w.historyTitle}</h2>
+        ? <p className="mb-20 leading-relaxed" style={{ color: 'var(--muted)' }}>{w.issuesNone}</p>
+        : <ul className="list-disc pl-5 mb-20 space-y-1">{issues.map(i => <li key={i}>{i}</li>)}</ul>}
+      <h2 className="h2 mb-5">{w.historyTitle}</h2>
       <p className="leading-relaxed" style={{ color: 'var(--muted)' }}>{w.historyNone}</p>
     </div>
   )

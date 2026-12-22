@@ -3,16 +3,6 @@
  * motion.css, diagram.css). Heights, the 12 columns, type sizes and motion are the kit's; here are the pictures
  * drawn in HTML and SVG and the lists. Colours come from posi-tokens.css, so both schemes follow.
  */
-:root {
-  --shelf-1: #3a4d7c; --shelf-2: #6f6a5c; --shelf-3: #8a3b32; --shelf-4: #2f5a50; --shelf-5: #a5905f;
-  --shelf-foil: rgba(255, 250, 238, 0.5); --shelf-label: #efe9dc; --shelf-board: #7a6a50;
-}
-:root[data-theme="dark"] {
-  --ground-bg: #1d1c16;
-  --shelf-1: #2f3f68; --shelf-2: #4b483e; --shelf-3: #6d322b; --shelf-4: #274a42; --shelf-5: #75663f;
-  --shelf-foil: rgba(255, 250, 238, 0.28); --shelf-label: #b5afa0; --shelf-board: #3c3529;
-}
-
 /* A section's heading: the h2 on the left, its paragraph on the page's split line. */
 .hm-head { display: grid; gap: 12px 24px; margin-bottom: 40px; }
 .hm-head h2 { max-width: 16em; }
@@ -136,7 +126,7 @@ main > .pubs > .wrap > .sources { flex: 1 1 0; width: 100%; min-height: 340px; m
 /* ── Statement ──────────────────────────────────────────────── */
 .statement .mo-wh__text { max-width: 20em; margin-top: 24px; font-size: clamp(30px, 2.9vw + 19px, 64px); line-height: 1.12; }
 .layers { display: grid; gap: 20px 24px; margin: auto 0 0; padding-top: 32px; }
-.layers > div { padding-top: 16px; border-top: 1px solid var(--line-strong); }
+.layers > div { padding-top: 16px; border-top: 1px solid var(--posi-border-strong); }
 .layers dt { font: 400 24px/1.2 var(--font-display); letter-spacing: -0.02em; }
 .layers dd { max-width: 40ch; margin: 8px 0 0; font-size: 16px; line-height: 1.5; color: var(--ink-2); }
 @media (min-width: 640px) { .layers { grid-template-columns: repeat(3, minmax(0, 1fr)); } }

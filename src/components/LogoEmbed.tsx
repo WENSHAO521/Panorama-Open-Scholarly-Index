@@ -59,51 +59,51 @@ export function LogoEmbed({ core, indexedMarks, coreMarks }: {
   }
 
   return (
-    <div className="panel p-5 grid gap-6 lg:grid-cols-[minmax(0,1fr)_minmax(0,1.2fr)]">
-      <div className="space-y-4">
+    <div className="grid gap-12 lg:grid-cols-2">
+      <div className="space-y-6">
         <fieldset>
-          <legend className="text-[13px] font-medium mb-2" style={{ color: 'var(--ink)' }}>{w.yourJournal}</legend>
-          <div className="flex flex-wrap gap-4 text-[14px]">
-            <label className="flex items-center gap-2"><input type="radio" name="kind" checked={kind === 'indexed'} onChange={() => { setKind('indexed'); setStyle(0) }} /> {w.indexed}</label>
-            <label className="flex items-center gap-2"><input type="radio" name="kind" checked={kind === 'core'} onChange={() => { setKind('core'); setStyle(0) }} /> {w.core}</label>
+          <legend className="mb-2 text-[16px] font-medium">{w.yourJournal}</legend>
+          <div className="toggles">
+            <label><input type="radio" name="kind" checked={kind === 'indexed'} onChange={() => { setKind('indexed'); setStyle(0) }} /> {w.indexed}</label>
+            <label><input type="radio" name="kind" checked={kind === 'core'} onChange={() => { setKind('core'); setStyle(0) }} /> {w.core}</label>
           </div>
         </fieldset>
 
         {kind === 'indexed' ? (
           <div>
-            <label htmlFor="embed-issn" className="block text-[13px] font-medium mb-1.5" style={{ color: 'var(--ink)' }}>{w.issn}</label>
-            <input id="embed-issn" className="input h-10 font-mono" value={issn} onChange={e => setIssn(e.target.value)} placeholder="0000-0000" aria-describedby="embed-issn-help" />
-            <p id="embed-issn-help" className="mt-1.5 text-[12.5px]" style={{ color: issn && !validIssn ? 'var(--check)' : 'var(--muted)' }}>
+            <label htmlFor="embed-issn" className="mb-2 block text-[16px] font-medium">{w.issn}</label>
+            <input id="embed-issn" className="input font-mono" value={issn} onChange={e => setIssn(e.target.value)} placeholder="0000-0000" aria-describedby="embed-issn-help" />
+            <p id="embed-issn-help" className="mt-1.5 text-[14px]" style={{ color: issn && !validIssn ? 'var(--posi-caution)' : 'var(--muted)' }}>
               {issn && !validIssn ? w.badIssn : w.issnHelp}
             </p>
           </div>
         ) : (
           <div>
-            <label htmlFor="embed-core" className="block text-[13px] font-medium mb-1.5" style={{ color: 'var(--ink)' }}>{w.journal}</label>
-            <select id="embed-core" className="input h-10" value={code} onChange={e => setCode(e.target.value)}>
+            <label htmlFor="embed-core" className="mb-2 block text-[16px] font-medium">{w.journal}</label>
+            <select id="embed-core" className="input" value={code} onChange={e => setCode(e.target.value)}>
               {core.map(j => <option key={j.code} value={j.code}>{j.title}</option>)}
             </select>
-            <p className="mt-1.5 text-[12.5px]" style={{ color: 'var(--muted)' }}>{w.coreHelp}</p>
+            <p className="mt-1.5 text-[14px]" style={{ color: 'var(--muted)' }}>{w.coreHelp}</p>
           </div>
         )}
 
         <div>
-          <label htmlFor="embed-style" className="block text-[13px] font-medium mb-1.5" style={{ color: 'var(--ink)' }}>{w.style}</label>
-          <select id="embed-style" className="input h-10" value={style} onChange={e => setStyle(Number(e.target.value))}>
+          <label htmlFor="embed-style" className="mb-2 block text-[16px] font-medium">{w.style}</label>
+          <select id="embed-style" className="input" value={style} onChange={e => setStyle(Number(e.target.value))}>
             {marks.map((m, i) => <option key={m.file} value={i}>{m.label}</option>)}
           </select>
         </div>
       </div>
 
       <div className="min-w-0 space-y-3">
-        <div className="flex items-center justify-center p-5 rounded-[2px]" style={{ background: /dark/.test(mark.file) ? '#1e2b26' : 'var(--surface-2)', minHeight: 120 }}>
+        <div className="flex items-center justify-center p-5 rounded-[20px]" style={{ background: /dark/.test(mark.file) ? '#26251e' : 'var(--surface)', minHeight: 170 }}>
           {/* eslint-disable-next-line @next/next/no-img-element */}
           <img src={`/logos/${mark.file}`} alt={alt} width={mark.width} height={mark.height} style={{ maxWidth: '100%', height: 'auto' }} />
         </div>
-        <pre className="code whitespace-pre-wrap break-all text-[12px]" aria-label={w.code}><code>{html}</code></pre>
+        <pre className="code whitespace-pre-wrap break-all" aria-label={w.code}><code>{html}</code></pre>
         <div className="flex items-center gap-3">
           <button type="button" className="btn btn-primary" onClick={copy} disabled={!ready}>{copied ? w.copied : w.copy}</button>
-          {!ready && <span className="text-[12.5px]" style={{ color: 'var(--muted)' }}>{w.first}</span>}
+          {!ready && <span className="text-[14px]" style={{ color: 'var(--muted)' }}>{w.first}</span>}
         </div>
       </div>
     </div>

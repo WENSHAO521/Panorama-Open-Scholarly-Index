@@ -41,12 +41,12 @@ export function PublishersView({ locale }: { locale: Locale }) {
   const journals = all.reduce((s, r) => s + r.n, 0)
   const { source } = getDirectory()
   return (
-    <div className="wrap">
-      <PageHeader locale={locale} title={w.title} crumbs={[{ label: 'POSI', href: localizedHref(locale, '/') }, { label: w.title }]}>
-        <p className="max-w-[65ch]">
+    <div className="wrap pb-12">
+      <PageHeader tone="olive" art="press" float locale={locale} title={w.title} crumbs={[{ label: 'POSI', href: localizedHref(locale, '/') }, { label: w.title }]}>
+        <p>
           {fill(w.lead, { n: fmt(all.length), journals: fmt(journals) })}
           {source === 'global' ? w.global : w.curated}
-          {w.names}<a href={dataUrl('meta/publishers.json')} className="link">JSON</a>{w.tail}
+          {w.names}<a href={dataUrl('meta/publishers.json')} className="tlink">JSON</a>{w.tail}
         </p>
       </PageHeader>
       <PublisherBrowser top={all.slice(0, 50)} />

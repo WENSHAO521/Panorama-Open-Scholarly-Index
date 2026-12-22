@@ -12,6 +12,7 @@ import { MagnifyingGlass } from '@phosphor-icons/react/dist/ssr'
 import { searchJournals, type JournalHit } from '@/lib/journal-search'
 import { journalHref } from '@/lib/journal-profile'
 import { usePosiIssnMap, matchIssn } from '@/lib/use-posi-issn'
+import { Binding } from './Binding'
 import { fmt } from './db'
 import type { Locale } from '@/i18n/config'
 import { useLocale } from '@/i18n/LocaleProvider'
@@ -78,53 +79,50 @@ export function JournalSearch() {
 
   return (
     <div>
-      <form onSubmit={submit} role="search" className="flex flex-col sm:flex-row gap-2 max-w-[760px]">
-        <div className="relative flex-1">
-          <label htmlFor="journal-q" className="sr-only">{w.label}</label>
-          <MagnifyingGlass className="absolute left-3.5 top-1/2 -translate-y-1/2 h-5 w-5 pointer-events-none" style={{ color: 'var(--soft)' }} />
-          <input id="journal-q" type="search" value={value} onChange={e => setDraft({ for: q, v: e.target.value })}
-            placeholder={w.placeholder} className="input h-12 pl-11 text-[16px] rounded-[var(--radius-lg)]" style={{ boxShadow: 'var(--posi-shadow-card)' }} />
-        </div>
-        <button type="submit" className="btn btn-primary h-12 px-6 text-[15px] rounded-[var(--radius-lg)]">{w.submit}</button>
+      <form onSubmit={submit} role="search" className="float-search">
+        <label htmlFor="journal-q" className="sr-only">{w.label}</label>
+        <MagnifyingGlass aria-hidden />
+        <input id="journal-q" type="search" value={value} onChange={e => setDraft({ for: q, v: e.target.value })} placeholder={w.placeholder} />
+        <button type="submit" className="btn btn-primary">{w.submit}</button>
       </form>
 
       {q.trim() && (
-        <section aria-label={w.results} className="mt-6">
+        <section aria-label={w.results} className="mt-12">
           {!current && (
-            <div className="panel divide-y divide-[var(--line-soft)]" aria-busy="true">
+            <div className="entries" aria-busy="true">
               {Array.from({ length: 4 }).map((_, i) => (
-                <div key={i} className="px-4 py-3 space-y-2" style={{ borderColor: 'var(--line-soft)' }}>
-                  <div className="h-4 w-1/2 rounded-[var(--radius)] animate-pulse" style={{ background: 'var(--surface-3)' }} />
-                  <div className="h-3 w-1/3 rounded-[var(--radius)] animate-pulse" style={{ background: 'var(--surface-2)' }} />
+                <div key={i} className="py-6 space-y-3" style={{ borderBottom: '1px solid var(--line)' }}>
+                  <div className="h-4 w-1/2 rounded-[var(--radius)] animate-pulse" style={{ background: 'var(--posi-surface-sunken)' }} />
+                  <div className="h-3 w-1/3 rounded-[var(--radius)] animate-pulse" style={{ background: 'var(--posi-surface-soft)' }} />
                 </div>
               ))}
             </div>
           )}
-          {current?.error && <p className="text-[14px]" style={{ color: 'var(--check)' }}>{w.error}</p>}
+          {current?.error && <p className="text-[15px]" style={{ color: 'var(--posi-caution)' }}>{w.error}</p>}
           {current && !current.error && !current.hits.length && (
-            <p className="text-[14px]" style={{ color: 'var(--muted)' }}>{fill(w.none, { q })}</p>
+            <p className="text-[15px]" style={{ color: 'var(--muted)' }}>{fill(w.none, { q })}</p>
           )}
           {!!current?.hits.length && (
             <>
-              <p className="mb-2 text-[13px]" style={{ color: 'var(--muted)' }}>
+              <p className="mb-2 text-[14px]" style={{ color: 'var(--muted)' }}>
                 {current.total > current.hits.length
                   ? fill(w.top, { shown: current.hits.length, total: fmt(current.total) })
                   : current.total === 1 ? w.one : fill(w.many, { n: fmt(current.total) })}
               </p>
-              <ul className="panel overflow-hidden">
-                {current.hits.map((h, i) => {
+              <ul className="entries">
+                {current.hits.map(h => {
                   const curated = matchIssn(issnMap, [h.key])
                   return (
-                    <li key={h.key} className="px-5 py-3.5 grid gap-1 sm:grid-cols-[minmax(0,1fr)_auto] sm:items-center" style={i ? { borderTop: '1px solid var(--line-soft)' } : undefined}>
+                    <li key={h.key} className="entry" data-cover="">
+                      <Binding id={h.key} title={h.title} size="sm" />
                       <div className="min-w-0">
-                        <Link href={localizedHref(locale, journalHref(h.key))} prefetch={false} className="font-medium hover:underline" style={{ color: 'var(--teal)' }}>{h.title}</Link>
-                        <p className="text-[13px] truncate" style={{ color: 'var(--muted)' }}>
-                          {[h.publisher, `ISSN ${h.key}`, h.psc ? `PSC ${h.psc}` : null].filter(Boolean).join(', ')}
+                        <Link href={localizedHref(locale, journalHref(h.key))} prefetch={false} className="entry__title">{h.title}</Link>
+                        <p className="entry__meta">
+                          {[h.publisher, `ISSN ${h.key}`, h.oa ? w.openAccess : null].filter(Boolean).map(x => <span key={x}>{x}</span>)}
                         </p>
                       </div>
-                      <div className="flex flex-wrap items-center gap-2 text-[13px]" style={{ color: 'var(--muted)' }}>
-                        {h.works > 0 && <span className="font-mono tnum">{fill(w.works, { n: fmt(h.works) })}</span>}
-                        {h.oa && <span>{w.openAccess}</span>}
+                      <div className="flex flex-wrap items-center gap-x-5 gap-y-2 text-[15px]" style={{ color: 'var(--muted)' }}>
+                        {h.works > 0 && <span className="tnum">{fill(w.works, { n: fmt(h.works) })}</span>}
                         <PosiGrades tier={curated?.k === 'core' ? 'core' : 'indexed'}
                           ajr={h.ajr} quartile={h.quartile} quartileProvisional={h.status === 'provisional'}
                           zone={h.zone} zoneStatus={h.zoneStatus ?? 'not_assigned'} locale={locale} />

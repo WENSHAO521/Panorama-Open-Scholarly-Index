@@ -67,12 +67,12 @@ export function CertificateView({ locale }: { locale: Locale }) {
   return (
     <div className="wrap pb-10">
       <div className="no-print">
-        <PageHeader locale={locale} title={w.title} crumbs={[{ label: 'POSI', href: href('/') }, { label: w.crumb }]}>
+        <PageHeader tone="green" art="certificate" locale={locale} title={w.title} crumbs={[{ label: 'POSI', href: href('/') }, { label: w.crumb }]}>
           <p className="max-w-[68ch]">
-            {w.leadA}<Link href={href('/docs/certificates/')} className="link">{w.how}</Link>{w.leadEnd}
+            {w.leadA}<Link href={href('/docs/certificates/')} className="tlink">{w.how}</Link>{w.leadEnd}
           </p>
           <p className="max-w-[68ch] mt-2">
-            {w.journalsA}<Link href={href('/certificate/zone/')} className="link">{w.zoneLink}</Link>{w.journalsB}
+            {w.journalsA}<Link href={href('/certificate/zone/')} className="tlink">{w.zoneLink}</Link>{w.journalsB}
           </p>
         </PageHeader>
       </div>
@@ -92,9 +92,9 @@ export function ZoneCertificateView({ locale }: { locale: Locale }) {
   return (
     <div className="wrap pb-10">
       <div className="no-print">
-        <PageHeader locale={locale} title={w.zoneTitle} crumbs={[{ label: 'POSI', href: href('/') }, { label: w.crumb, href: href('/certificate/') }, { label: w.zoneCrumb }]}>
+        <PageHeader tone="green" art="certificate" locale={locale} title={w.zoneTitle} crumbs={[{ label: 'POSI', href: href('/') }, { label: w.crumb, href: href('/certificate/') }, { label: w.zoneCrumb }]}>
           <p className="max-w-[68ch]">
-            {w.zoneLead}<Link href={href('/docs/certificates/#zone-certificates')} className="link">{w.zoneHow}</Link>{w.leadEnd}
+            {w.zoneLead}<Link href={href('/docs/certificates/#zone-certificates')} className="tlink">{w.zoneHow}</Link>{w.leadEnd}
           </p>
         </PageHeader>
       </div>
@@ -115,7 +115,7 @@ export function VerifyCertificateView({ locale }: { locale: Locale }) {
   const href = (p: string) => localizedHref(locale, p)
   return (
     <div className="wrap pb-10">
-      <PageHeader locale={locale} title={w.verifyTitle} crumbs={[{ label: 'POSI', href: href('/') }, { label: w.crumb, href: href('/certificate/') }, { label: w.verifyCrumb }]}>
+      <PageHeader tone="green" art="verify" locale={locale} title={w.verifyTitle} crumbs={[{ label: 'POSI', href: href('/') }, { label: w.crumb, href: href('/certificate/') }, { label: w.verifyCrumb }]}>
         <p className="max-w-[65ch]">{w.verifyLead}</p>
       </PageHeader>
       <Suspense fallback={null}>
@@ -135,7 +135,7 @@ export function VerifyZoneCertificateView({ locale }: { locale: Locale }) {
   const href = (p: string) => localizedHref(locale, p)
   return (
     <div className="wrap pb-10">
-      <PageHeader locale={locale} title={w.zoneVerifyTitle} crumbs={[{ label: 'POSI', href: href('/') }, { label: w.crumb, href: href('/certificate/') }, { label: w.zoneCrumb, href: href('/certificate/zone/') }, { label: w.verifyCrumb }]}>
+      <PageHeader tone="green" art="verify" locale={locale} title={w.zoneVerifyTitle} crumbs={[{ label: 'POSI', href: href('/') }, { label: w.crumb, href: href('/certificate/') }, { label: w.zoneCrumb, href: href('/certificate/zone/') }, { label: w.verifyCrumb }]}>
         <p className="max-w-[65ch]">{w.zoneVerifyLead}</p>
       </PageHeader>
       <Suspense fallback={null}>

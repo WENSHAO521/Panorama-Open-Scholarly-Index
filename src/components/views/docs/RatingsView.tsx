@@ -18,8 +18,8 @@ function En() {
       <PageHeader title="AJR: Journal Development Ratings" crumbs={[{ label: 'POSI', href: '/' }, { label: 'Methodology', href: '/methodology/' }, { label: 'AJR' }]}>
         <p className="max-w-[68ch]">
           How strong is a journal&rsquo;s lifecycle and publishing-development profile? AJR answers with an AJR Score and
-          an AJR Rating. Models: <Link href="/ratings/early-stage/" className="link">AJR-E</Link> and{' '}
-          <Link href="/ratings/mature/" className="link">AJR-M</Link>. AJR is published for Core Collection journals only.
+          an AJR Rating. Models: <Link href="/ratings/early-stage/" className="tlink">AJR-E</Link> and{' '}
+          <Link href="/ratings/mature/" className="tlink">AJR-M</Link>. AJR is published for Core Collection journals only.
         </p>
       </PageHeader>
       <div className="doc"><AjrCommon /></div>
@@ -48,8 +48,8 @@ function Zh() {
     <div className="pb-12">
       <PageHeader locale="zh-Hans" title="AJR：期刊发展评级" crumbs={[{ label: 'POSI', href: L('/') }, { label: '评价方法', href: L('/methodology/') }, { label: 'AJR' }]}>
         <p className="max-w-[68ch]">
-          期刊的生命周期与出版发展状况如何？AJR 以 AJR 得分与 AJR 评级作答。模型：<Link href={L('/ratings/early-stage/')} className="link">AJR-E</Link> 与{' '}
-          <Link href={L('/ratings/mature/')} className="link">AJR-M</Link>。AJR 仅对核心合集期刊发布。
+          期刊的生命周期与出版发展状况如何？AJR 以 AJR 得分与 AJR 评级作答。模型：<Link href={L('/ratings/early-stage/')} className="tlink">AJR-E</Link> 与{' '}
+          <Link href={L('/ratings/mature/')} className="tlink">AJR-M</Link>。AJR 仅对核心合集期刊发布。
         </p>
       </PageHeader>
       <div className="doc"><AjrCommon locale="zh-Hans" /></div>

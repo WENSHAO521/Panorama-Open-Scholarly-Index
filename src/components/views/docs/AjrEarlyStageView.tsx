@@ -25,9 +25,9 @@ function En() {
       </PageHeader>
       <div className="doc">
         <h2 id="dimensions">Dimensions</h2>
-        <div className="panel overflow-x-auto max-w-[560px]">
-          <table className="dtable">
-            <thead><tr><th>Dimension</th><th className="text-right">Points</th></tr></thead>
+        <div className="ledger-scroll max-w-[560px]">
+          <table className="ledger">
+            <thead><tr><th>Dimension</th><th className="num">Points</th></tr></thead>
             <tbody>{DIMENSIONS.map(([d, p]) => <tr key={d}><td>{d}</td><td className="text-right font-mono">{p}</td></tr>)}</tbody>
           </table>
         </div>
@@ -69,9 +69,9 @@ function Zh() {
       </PageHeader>
       <div className="doc">
         <h2 id="dimensions">评价维度</h2>
-        <div className="panel overflow-x-auto max-w-[560px]">
-          <table className="dtable">
-            <thead><tr><th>维度</th><th className="text-right">分值</th></tr></thead>
+        <div className="ledger-scroll max-w-[560px]">
+          <table className="ledger">
+            <thead><tr><th>维度</th><th className="num">分值</th></tr></thead>
             <tbody>{DIMENSIONS.map(([d, p], i) => <tr key={d}><td>{DIMENSIONS_ZH[i]}</td><td className="text-right font-mono">{p}</td></tr>)}</tbody>
           </table>
         </div>

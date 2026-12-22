@@ -53,13 +53,13 @@ function IssnForm({ t }: { t: typeof en }) {
     if (v.trim()) router.push(localizedHref(locale, `/certificate/zone/?issn=${encodeURIComponent(v.trim())}`))
   }
   return (
-    <form onSubmit={go} className="panel p-5 flex flex-col gap-2 max-w-[520px]">
-      <label htmlFor="zissn" className="text-[13.5px] font-medium">{t.issn}</label>
-      <input id="zissn" className="input font-mono text-[13px]" value={v} onChange={e => setV(e.target.value)} placeholder="1234-5678" />
-      <p className="text-[12.5px]" style={{ color: 'var(--muted)' }}>
+    <form onSubmit={go} className="field max-w-[560px]">
+      <label htmlFor="zissn">{t.issn}</label>
+      <input id="zissn" className="input font-mono" value={v} onChange={e => setV(e.target.value)} placeholder="1234-5678" />
+      <p className="help">
         {t.issnHelpA}<em>{t.issnHelpB}</em>{t.issnHelpC}
       </p>
-      <div><button type="submit" className="btn btn-primary mt-1">{t.issue}</button></div>
+      <div><button type="submit" className="btn btn-primary mt-3">{t.issue}</button></div>
     </form>
   )
 }
@@ -87,7 +87,7 @@ export function ZoneCertificateTool() {
 
   if (!key) return <IssnForm t={t} />
   const current = state?.key === key ? state : null
-  if (!current) return <div className="h-[480px] max-w-[794px] rounded-[2px] animate-pulse" style={{ background: 'var(--surface-2)' }} aria-busy="true" aria-label={t.loading} />
+  if (!current) return <div className="h-[480px] max-w-[794px] rounded-[8px] animate-pulse" style={{ background: 'var(--posi-surface-soft)' }} aria-busy="true" aria-label={t.loading} />
   if (current.error) return <Note tone="warn">{t.error}</Note>
   if (!current.profile) return <><Note tone="warn">{fill(t.noMatch, { key })}</Note><div className="mt-5"><IssnForm t={t} /></div></>
 
@@ -95,7 +95,7 @@ export function ZoneCertificateTool() {
   if (!cert) {
     return (
       <Note tone="warn">
-        <strong>{j.t}</strong>{t.noZone}<Link href={localizedHref(locale, journalHref(j.k))} className="link">{t.status}</Link>{t.statusEnd}
+        <strong>{j.t}</strong>{t.noZone}<Link href={localizedHref(locale, journalHref(j.k))} className="tlink">{t.status}</Link>{t.statusEnd}
       </Note>
     )
   }
@@ -117,7 +117,7 @@ export function ZoneCertificateTool() {
   return (
     <section aria-labelledby="cert-heading">
       <div className="no-print flex flex-wrap items-center justify-between gap-3 mb-4">
-        <h2 id="cert-heading" className="text-[17px] font-semibold tracking-tight">
+        <h2 id="cert-heading" className="h2">
           <Link href={localizedHref(locale, journalHref(j.k))} className="hover:underline">{j.t}</Link>
         </h2>
         <div className="flex gap-2">
@@ -128,9 +128,9 @@ export function ZoneCertificateTool() {
         </div>
       </div>
       {pdfState === 'error' && (
-        <p className="no-print mb-3 text-[13.5px]" style={{ color: 'var(--check)' }}>{t.pdfError}</p>
+        <p className="no-print mb-3 text-[15px]" style={{ color: 'var(--posi-caution)' }}>{t.pdfError}</p>
       )}
-      {t.note && <p className="no-print mb-3 text-[13px]" style={{ color: 'var(--muted)' }}>{t.note}</p>}
+      {t.note && <p className="no-print mb-3 text-[14px]" style={{ color: 'var(--muted)' }}>{t.note}</p>}
       <div ref={sheet} lang="en" className="overflow-x-auto"><ZoneCertificateDocument data={cert} /></div>
     </section>
   )

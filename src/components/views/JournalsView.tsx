@@ -4,7 +4,7 @@ import Link from 'next/link'
 import type { Metadata } from 'next'
 import { getDirectory, getDirectoryCategories } from '@/lib/global-journals'
 import { JournalSearch } from '@/components/JournalSearch'
-import { PageHeader, SectionTitle, fmt } from '@/components/db'
+import { Figures, PageHeader, SectionTitle, fmt } from '@/components/db'
 import { SubjectGrid } from '@/components/SubjectGrid'
 import type { Locale } from '@/i18n/config'
 import { localizedHref, pageAlternates } from '@/i18n/alternates'
@@ -51,34 +51,29 @@ export function JournalsView({ locale }: { locale: Locale }) {
 
   return (
     <div className="wrap pb-10">
-      <PageHeader locale={locale} title={w.title} crumbs={[{ label: 'POSI', href: href('/') }, { label: w.title }]}>
-        <p className="max-w-[68ch]">{fill(w.lead, { n: fmt(records.length) })}</p>
+      <PageHeader tone="sand" art="shelf" float locale={locale} title={w.title} crumbs={[{ label: 'POSI', href: href('/') }, { label: w.title }]}>
+        <p>{fill(w.lead, { n: fmt(records.length) })}</p>
       </PageHeader>
 
       <Suspense fallback={null}>
         <JournalSearch />
       </Suspense>
 
-      <dl className="mt-10 stat-strip grid-cols-2 lg:grid-cols-4">
-        {[
-          [w.stats.indexed, fmt(records.length), null],
-          [w.stats.core, fmt(core), '/core-collection/'],
-          [w.stats.oa, fmt(oa), '/journals/open-access/'],
-          [w.stats.subjects, fmt(classified.length), '/subjects/'],
-        ].map(([label, value, to]) => {
-          const body = <><dt>{label}</dt><dd className="mt-1 figure text-[24px]">{value}</dd></>
-          return to
-            ? <Link key={label} href={href(to)} className="block">{body}</Link>
-            : <div key={label}>{body}</div>
-        })}
-      </dl>
+      <div className="mt-14">
+        <Figures items={[
+          { label: w.stats.indexed, value: fmt(records.length) },
+          { label: w.stats.core, value: fmt(core), href: href('/core-collection/') },
+          { label: w.stats.oa, value: fmt(oa), href: href('/journals/open-access/') },
+          { label: w.stats.subjects, value: fmt(classified.length), href: href('/subjects/') },
+        ]} />
+      </div>
 
-      <section aria-labelledby="by-subject" className="mt-14">
+      <section aria-labelledby="by-subject" className="mt-20">
         <SectionTitle id="by-subject">{w.bySubject}</SectionTitle>
         <SubjectGrid cats={cats} locale={locale} />
         {unclassified && unclassified.count > 0 && (
-          <div className="panel mt-6 p-5 flex flex-col sm:flex-row sm:items-center gap-3 sm:gap-6">
-            <p className="flex-1 text-[14px] leading-relaxed" style={{ color: 'var(--ink-2)' }}>
+          <div className="callout mt-10 flex flex-col sm:flex-row sm:items-center gap-3 sm:gap-6">
+            <p className="flex-1">
               <span className="font-medium" style={{ color: 'var(--ink)' }}>{fill(w.unclassifiedTitle, { n: fmt(unclassified.count) })}</span>{locale === 'en' ? ' ' : ''}
               {w.unclassifiedBody}
             </p>

@@ -4,7 +4,7 @@ import type { Metadata } from 'next'
 import { getDirectory, getPublishers } from '@/lib/global-journals'
 import { getCoreCollection, PSG_JOURNALS } from '@/lib/data'
 import { getRankings, RANKING_AVAILABLE } from '@/lib/rankings'
-import { PageHeader, fmt } from '@/components/db'
+import { Figures, PageHeader, fmt } from '@/components/db'
 import type { Locale } from '@/i18n/config'
 import { localizedHref, pageAlternates } from '@/i18n/alternates'
 
@@ -45,20 +45,14 @@ export function AboutView({ locale }: { locale: Locale }) {
         <p className="max-w-[68ch]">{w.lead}</p>
       </PageHeader>
 
-      <dl className="stat-strip grid-cols-2 lg:grid-cols-4 max-w-[900px]">
-        {[
-          [w.stats.indexed, fmt(indexed)],
-          [w.stats.core, fmt(core)],
-          // Before the first ranking edition, show a figure that exists rather than "Pending".
-          RANKING_AVAILABLE ? [w.stats.ranked, fmt(ranked.length)] : [w.stats.publishers, fmt(publishers)],
-          [w.stats.publications, w.stats.publicationsValue],
-        ].map(([k, v]) => (
-          <div key={k}>
-            <dt>{k}</dt>
-            <dd className="mt-1 figure text-[22px]">{v}</dd>
-          </div>
-        ))}
-      </dl>
+      <Figures items={([
+        [w.stats.indexed, fmt(indexed)],
+        [w.stats.core, fmt(core)],
+        // Before the first ranking edition, show a figure that exists rather than "Pending".
+        RANKING_AVAILABLE ? [w.stats.ranked, fmt(ranked.length)] : [w.stats.publishers, fmt(publishers)],
+        [w.stats.publications, w.stats.publicationsValue],
+      ] as const).map(([label, value]) => ({ label, value }))} />
+      <div className="h-14" />
 
       {locale === 'zh-Hans' ? <Zh {...d} /> : <En {...d} />}
     </div>
@@ -135,7 +129,7 @@ function En({ core, psg }: Data) {
 
       <section aria-labelledby="publisher">
         <h2 id="publisher">Publisher and contact</h2>
-        <address className="not-italic mt-3 panel p-4 text-[15px] leading-relaxed">
+        <address className="not-italic mt-3">
           <strong style={{ color: 'var(--ink)' }}>Panorama Scholarly Group Ltd.</strong><br />
           Room 1508, 15/F., Office Tower Two, Grand Plaza<br />
           625 Nathan Road, Kowloon, Hong Kong SAR<br />
@@ -214,7 +208,7 @@ function Zh({ core, psg }: Data) {
 
       <section aria-labelledby="publisher">
         <h2 id="publisher">出版方与联系方式</h2>
-        <address className="not-italic mt-3 panel p-4 text-[15px] leading-relaxed">
+        <address className="not-italic mt-3">
           <strong style={{ color: 'var(--ink)' }}>Panorama Scholarly Group Ltd.</strong><br />
           Room 1508, 15/F., Office Tower Two, Grand Plaza<br />
           625 Nathan Road, Kowloon, Hong Kong SAR<br />

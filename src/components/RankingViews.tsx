@@ -9,6 +9,7 @@ import { RANKING_BASIS } from '@/lib/evaluation/rules'
 import { fmtSnapshot } from '@/lib/evaluation/display'
 import { PageHeader, SectionTitle, fmt } from '@/components/db'
 import { RankingsPending } from '@/components/Evaluation'
+import { DOMAIN_COLOR } from './SubjectGrid'
 import { RankingTable } from '@/components/RankingTable'
 import type { Locale } from '@/i18n/config'
 import { localizedHref } from '@/i18n/alternates'
@@ -70,20 +71,15 @@ export function EditionNav({ year, code, locale = 'en' }: { year: number; code?:
   const list = getEditionList()
   const zh = locale === 'zh-Hans'
   return (
-    <nav aria-label={zh ? ZH.editions : 'Ranking editions'} className="mb-6 flex flex-wrap items-center gap-2 text-[13px]">
+    <nav aria-label={zh ? ZH.editions : 'Ranking editions'} className="mb-10 flex flex-wrap items-center gap-4 text-[15px]">
       <span style={{ color: 'var(--muted)' }}>{zh ? ZH.edition : 'Edition'}</span>
-      {list.map(e => {
-        const active = e.year === year
-        return (
-          <Link key={e.year} href={localizedHref(locale, `${editionBase(e)}/${code ? `${code}/` : ''}`)} aria-current={active ? 'page' : undefined}
-            className="rounded-full px-3 py-1 tnum transition-colors hover:border-[var(--posi-brand)]"
-            style={active
-              ? { background: 'var(--posi-brand)', color: 'var(--posi-on-brand)', border: '1px solid var(--posi-brand)' }
-              : { border: '1px solid var(--line)', color: 'var(--ink-2)', background: 'var(--surface)' }}>
+      <span className="tabs">
+        {list.map(e => (
+          <Link key={e.year} href={localizedHref(locale, `${editionBase(e)}/${code ? `${code}/` : ''}`)} aria-current={e.year === year ? 'page' : undefined}>
             {e.year}{e.current ? (zh ? ZH.current : ' · current') : ''}
           </Link>
-        )
-      })}
+        ))}
+      </span>
     </nav>
   )
 }
@@ -92,12 +88,12 @@ function EditionNote({ e, locale = 'en' }: { e: Edition; locale?: Locale }) {
   if (e.current) return null
   const archive = e.info.edition
   if (locale === 'zh-Hans') return (
-    <p className="mb-6 text-[14px] max-w-[75ch] panel px-4 py-3" style={{ color: 'var(--ink-2)' }}>
+    <p className="callout mb-10">
       {fill(ZH.archived, { year: e.year, snapshot: e.snapshot ? fill(ZH.snapshot, { date: snapshotOf(locale, e.snapshot) }) : '', archive: archive ? fill(ZH.archive, { archive }) : '', version: e.version, pnciVersion: e.pnciVersion })}
     </p>
   )
   return (
-    <p className="mb-6 text-[14px] max-w-[75ch] panel px-4 py-3" style={{ color: 'var(--ink-2)' }}>
+    <p className="callout mb-10">
       The {e.year} edition, as published{e.snapshot ? ` (snapshot ${fmtSnapshot(e.snapshot)})` : ''}{archive ? `, archive ${archive}` : ''}.
       Editions are frozen once published; each year is computed under the methodology version it names ({e.version}, {e.pnciVersion}),
       so ranks from different editions compare journals within that year only. Core Collection membership and AJR Ratings describe
@@ -125,6 +121,7 @@ export function RankingsOverview({ e, byYear = false, locale = 'en' }: { e: Edit
   return (
     <div className="wrap pb-10">
       <PageHeader
+        tone="gold" art="ranks"
         locale={locale}
         title={title}
         crumbs={e.current && !byYear ? [{ label: 'POSI', href: href('/') }, { label: w.rankings }] : [{ label: 'POSI', href: href('/') }, { label: w.rankings, href: href('/rankings/') }, { label: String(e.year) }]}
@@ -133,53 +130,51 @@ export function RankingsOverview({ e, byYear = false, locale = 'en' }: { e: Edit
         <p className="max-w-[70ch]">
           {w.leadA}<strong>PNCI</strong>{w.leadB}
           {available ? fill(w.leadAvailable, { n: fmt(e.ranked.length), cats: rankedCats.length, date: snapshotOf(locale, e.snapshot) }) : null}
-          {w.methodologyPre}<Link href={href('/methodology/#ranking')} className="link">{w.methodology}</Link>{w.end}
+          {w.methodologyPre}<Link href={href('/methodology/#ranking')} className="tlink">{w.methodology}</Link>{w.end}
         </p>
       </PageHeader>
 
       <EditionNav year={e.year} locale={locale} />
       <EditionNote e={e} locale={locale} />
-      {!available && <div className="mb-8"><RankingsPending locale={locale} /></div>}
+      {!available && <div className="mb-16"><RankingsPending locale={locale} /></div>}
 
-      <dl className="stat-strip grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 mb-12">
-        {stats.map(([k, v, note]) => (
-          <div key={k}>
-            <dt>{k}</dt>
-            <dd className="mt-1 figure text-[17px]">{v}</dd>
-            <dd className="note">{note}</dd>
-          </div>
-        ))}
+      <dl className="figures figures--text mb-20">
+        {stats.map(([k, v, note]) => <div key={k}><dt>{k}</dt><dd>{v}</dd><dd className="note">{note}</dd></div>)}
       </dl>
 
-      <section aria-labelledby="cats" className="mb-14">
+      <section aria-labelledby="cats" className="mb-20">
         <SectionTitle id="cats" aside={`${e.version}, PSC v1.0`}>{w.cats}</SectionTitle>
-        {!available && <p className="-mt-1 mb-4 text-[14px]" style={{ color: 'var(--muted)' }}>{w.catsPending}</p>}
-        <div className="grid gap-6 md:grid-cols-2 xl:grid-cols-3 items-start">
-          {domains.map(([d, name]) => (
-            <div key={d} className="panel">
-              <h3 className="px-4 py-3 text-[14px] font-medium" style={{ color: 'var(--ink)', borderBottom: '1px solid var(--line)' }}>{name}</h3>
-              <ul>
-                {cats.filter(c => c.domain === d).map((c, i) => (
-                  <li key={c.code} style={i ? { borderTop: '1px solid var(--line-soft)' } : undefined}>
-                    <Link href={href(`${base}/${c.code}/`)} className="grid grid-cols-[52px_minmax(0,1fr)_auto] gap-2 items-baseline px-4 py-2.5 transition-colors hover:bg-[var(--hover)]">
-                      <span className="font-mono text-[12px]" style={{ color: 'var(--muted)' }}>{c.code}</span>
-                      <span className="text-[14px] truncate" style={{ color: 'var(--ink)' }}>{c.name}</span>
-                      <span className="font-mono text-[12px] tnum" style={{ color: 'var(--muted)' }}>
-                        {available && (c.ranked ? fmt(c.ranked) : w.notRanked)}{c.core > 0 && <span style={{ color: 'var(--teal)' }}>{available ? w.sep : ''}{fill(w.core, { n: c.core })}</span>}
-                      </span>
-                    </Link>
-                  </li>
-                ))}
-              </ul>
-            </div>
-          ))}
+        {!available && <p className="-mt-1 mb-4 text-[15px]" style={{ color: 'var(--muted)' }}>{w.catsPending}</p>}
+        <div className="domains">
+          {domains.map(([d, name]) => {
+            const list = cats.filter(c => c.domain === d)
+            const size = (c: typeof list[number]) => (available ? c.ranked : c.core)
+            const max = Math.max(1, ...cats.map(size))
+            return (
+              <div key={d} className="domain" style={{ ['--c' as string]: DOMAIN_COLOR[d] }}>
+                <h3><i aria-hidden />{name}</h3>
+                <ul>
+                  {list.map(c => (
+                    <li key={c.code}>
+                      <Link href={href(`${base}/${c.code}/`)}>
+                        <span>{c.name}</span>
+                        {available && <b>{c.ranked ? fmt(c.ranked) : '–'}</b>}
+                        <small>{[c.code, available && !c.ranked ? w.notRanked : null, c.core > 0 ? fill(w.core, { n: c.core }) : null].filter(Boolean).join(' · ')}</small>
+                        {available && <u aria-hidden style={{ ['--v' as string]: `${(size(c) / max) * 100}%` }} />}
+                      </Link>
+                    </li>
+                  ))}
+                </ul>
+              </div>
+            )
+          })}
         </div>
       </section>
 
       {available && (
         <section aria-labelledby="highest">
-          <SectionTitle id="highest" aside={<Link href={href(`${base}/all/`)} className="link">{w.all}</Link>}>{fill(w.highest, { n: top.length })}</SectionTitle>
-          <p className="mb-4 text-[14px] max-w-[70ch]" style={{ color: 'var(--muted)' }}>{w.highestNote}</p>
+          <SectionTitle id="highest" aside={<Link href={href(`${base}/all/`)} className="tlink">{w.all}</Link>}>{fill(w.highest, { n: top.length })}</SectionTitle>
+          <p className="mb-4 text-[15px] max-w-[70ch]" style={{ color: 'var(--muted)' }}>{w.highestNote}</p>
           <RankingTable rows={top} categories={rankedCats.map(c => ({ code: c.code, name: c.name }))} fileName={`posi-citation-ranking-highest-pnci-top${top.length}-${e.year}.csv`} />
         </section>
       )}
@@ -235,11 +230,12 @@ export function CategoryRankingView({ e, code, byYear = false, locale = 'en' }: 
   const rows = allRows.slice(0, CAP)
   const n = allRows[0]?.n ?? 0
   const yearLabel = e.current && !byYear ? '' : ` ${e.year}`
-  const csv = (f: string, label: string) => <a href={`${RANKING_DOWNLOADS}/${f}`} className="link">{label}</a>
+  const csv = (f: string, label: string) => <a href={`${RANKING_DOWNLOADS}/${f}`} className="tlink">{label}</a>
 
   return (
     <div className="wrap pb-10">
       <PageHeader
+        tone="gold" art="ranks"
         locale={locale}
         title={(all ? w.allTitle : c!.name) + yearLabel}
         crumbs={[
@@ -256,19 +252,19 @@ export function CategoryRankingView({ e, code, byYear = false, locale = 'en' }: 
               ? w.lead(fmt(allRows.length), c!.code, c!.name, c!.domainName, c!.core)
               : w.none(c!.code, c!.name, c!.domainName, e.current ? w.yet : w.inYear(e.year), available ? w.tooFew(t.categoryQuartile) : '')}
           {e.snapshot && <>{w.snapshot(snapshotOf(locale, e.snapshot))}</>}{' '}
-          <Link href={href('/methodology/#ranking')} className="link">{w.how}</Link>{w.end}
+          <Link href={href('/methodology/#ranking')} className="tlink">{w.how}</Link>{w.end}
         </p>
       </PageHeader>
       <EditionNav year={e.year} code={code} locale={locale} />
       <EditionNote e={e} locale={locale} />
-      {!available && <div className="mb-6"><RankingsPending locale={locale} /></div>}
+      {!available && <div className="mb-16"><RankingsPending locale={locale} /></div>}
       {allRows.length > CAP && (
-        <p className="mb-4 text-[14px]" style={{ color: 'var(--muted)' }}>
+        <p className="mb-4 text-[15px]" style={{ color: 'var(--muted)' }}>
           {w.capped(fmt(CAP), fmt(allRows.length), csv(`citation-${e.year}.csv`, w.rankedCsv), csv(`citation-${e.year}-all.csv`, w.completeCsv), csv(`citation-${e.year}.json`, w.editionIndex))}
         </p>
       )}
       {!all && n > 0 && n < t.categoryOfficialZone && (
-        <p className="mb-4 text-[14px]" style={{ color: 'var(--muted)' }}>
+        <p className="mb-4 text-[15px]" style={{ color: 'var(--muted)' }}>
           {n >= t.categoryProvisionalZone ? w.provisionalZones(n, t.categoryOfficialZone) : w.noZones(n, t.categoryProvisionalZone)}
         </p>
       )}
@@ -276,7 +272,7 @@ export function CategoryRankingView({ e, code, byYear = false, locale = 'en' }: 
         <RankingTable rows={rows} fileName={`posi-citation-ranking-${code}-${e.year}.csv`}
           categories={all ? cats.filter(x => x.ranked > 0).map(x => ({ code: x.code, name: x.name })) : undefined} />
       )}
-      <p className="mt-6 text-[13px]" style={{ color: 'var(--muted)' }}>
+      <p className="mt-6 text-[14px]" style={{ color: 'var(--muted)' }}>
         {w.footer(e.version, t.provisionalItems, t.officialItems - 1)}
         {unranked.length > 0 && w.unranked(fmt(unranked.length), e.current)}
       </p>

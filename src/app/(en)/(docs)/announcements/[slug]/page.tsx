@@ -25,7 +25,7 @@ export default async function AnnouncementDetailPage(props: { params: Promise<{ 
   return (
     <div className="pb-12">
       <PageHeader title={a.title} crumbs={[{ label: 'POSI', href: '/' }, { label: 'News', href: '/announcements/' }, { label: date }]}>
-        <time dateTime={a.date} className="font-mono text-[13px]" style={{ color: 'var(--muted)' }}>{date}</time>
+        <time dateTime={a.date} className="font-mono text-[14px]" style={{ color: 'var(--muted)' }}>{date}</time>
       </PageHeader>
       <div className="doc">
         {a.body.map((p, i) => <p key={i}>{p}</p>)}

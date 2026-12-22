@@ -79,7 +79,7 @@ export function SnapshotPanel() {
 
   if (error) {
     return (
-      <div className="panel p-5 text-[14px]" style={{ color: 'var(--muted)' }}>
+      <div className="callout callout--warn">
         {w.failed}
       </div>
     )
@@ -87,9 +87,9 @@ export function SnapshotPanel() {
 
   if (!data) {
     return (
-      <div className="panel p-5 space-y-3" aria-busy="true" aria-label={w.loading}>
+      <div className="space-y-3" aria-busy="true" aria-label={w.loading}>
         {Array.from({ length: 6 }).map((_, i) => (
-          <div key={i} className="h-4 rounded-[var(--radius)] animate-pulse" style={{ background: 'var(--surface-3)', width: `${90 - i * 9}%` }} />
+          <div key={i} className="h-4 rounded-[var(--radius)] animate-pulse" style={{ background: 'var(--posi-surface-sunken)', width: `${90 - i * 9}%` }} />
         ))}
       </div>
     )
@@ -99,12 +99,12 @@ export function SnapshotPanel() {
   const dir = current.manifest.replace(/manifest\.json$/, '')
 
   return (
-    <div className="space-y-4">
-      <div className="panel p-5 grid gap-6 md:grid-cols-[minmax(0,1fr)_minmax(0,1fr)]">
+    <div className="space-y-12">
+      <div className="grid gap-12 md:grid-cols-2">
         <div>
-          <p className="text-[13px]" style={{ color: 'var(--muted)' }}>{current.release ? w.release : w.snapshot}</p>
-          <p className="font-mono text-[22px] mt-1" style={{ color: 'var(--ink)' }}>{current.release ?? current.snapshot}</p>
-          <p className="mt-2 text-[13px] leading-relaxed" style={{ color: 'var(--muted)' }}>
+          <p className="text-[14px]" style={{ color: 'var(--muted)' }}>{current.release ? w.release : w.snapshot}</p>
+          <p className="release">{current.release ?? current.snapshot}</p>
+          <p className="mt-2 text-[14px] leading-relaxed" style={{ color: 'var(--muted)' }}>
             {current.is_official_release
               ? w.official(<span className="font-mono">{current.snapshot}</span>)
               : current.latest_release
@@ -112,42 +112,42 @@ export function SnapshotPanel() {
                 : w.pre}{' '}
             {w.cutoff(<span className="font-mono">{String(manifest.data_cutoff ?? 'n/a')}</span>)}
           </p>
-          <dl className="mt-4 grid grid-cols-[auto_minmax(0,1fr)] gap-x-4 gap-y-1.5 text-[13px]">
+          <dl className="mt-4 grid grid-cols-[auto_minmax(0,1fr)] gap-x-4 gap-y-1.5 text-[14px]">
             <dt style={{ color: 'var(--muted)' }}>{w.dataVersion}</dt>
             <dd className="font-mono truncate">{String(manifest.data_commit).slice(0, 12)}</dd>
             <dt style={{ color: 'var(--muted)' }}>{w.engineVersion}</dt>
             <dd className="font-mono truncate">{String(manifest.engine_commit).slice(0, 12)}</dd>
           </dl>
         </div>
-        <div className="grid grid-cols-2 gap-x-6 gap-y-2 text-[13px] content-start">
+        <div className="grid grid-cols-2 gap-x-6 gap-y-2 text-[14px] content-start">
           {VERSION_KEYS.filter(k => manifest[k]).map(k => (
-            <div key={k} className="flex justify-between gap-2 py-1" style={{ borderBottom: '1px solid var(--line-soft)' }}>
+            <div key={k} className="flex justify-between gap-2 py-1" style={{ borderBottom: '1px solid var(--posi-border-soft)' }}>
               <span style={{ color: 'var(--muted)' }}>{w.label(k)}</span>
-              <span className="font-mono text-[12px]">{String(manifest[k])}</span>
+              <span className="font-mono text-[13px]">{String(manifest[k])}</span>
             </div>
           ))}
         </div>
       </div>
 
-      <div className="stat-strip grid-cols-2 md:grid-cols-4">
+      <dl className="figures">
         {COUNT_KEYS.filter(k => typeof manifest[k] === 'number').map(k => (
           <div key={k}>
-            <p className="label">{w.label(k)}</p>
-            <p className="mt-1 figure text-[20px]">{Number(manifest[k]).toLocaleString('en-US')}</p>
+            <dt>{w.label(k)}</dt>
+            <dd>{Number(manifest[k]).toLocaleString('en-US')}</dd>
           </div>
         ))}
-      </div>
+      </dl>
 
-      <div className="panel overflow-x-auto">
-        <table className="dtable min-w-[640px]">
+      <div className="ledger-scroll">
+        <table className="ledger min-w-[640px]">
           <thead><tr><th>{w.file}</th><th>SHA-256</th><th></th></tr></thead>
           <tbody>
             {sums.map(s => (
               <tr key={s.path}>
-                <td className="font-mono text-[13px]">{s.path}</td>
-                <td className="font-mono text-[12px]" style={{ color: 'var(--muted)' }} title={s.hash}>{s.hash.slice(0, 16)}…</td>
+                <td className="font-mono text-[14px]">{s.path}</td>
+                <td className="font-mono text-[13px]" style={{ color: 'var(--muted)' }} title={s.hash}>{s.hash.slice(0, 16)}…</td>
                 <td className="text-right">
-                  <a href={`${BASE}${dir}${s.path}`} className="inline-flex items-center gap-1 link text-[13px]" target="_blank" rel="noopener noreferrer">
+                  <a href={`${BASE}${dir}${s.path}`} className="inline-flex items-center gap-1 tlink text-[14px]" target="_blank" rel="noopener noreferrer">
                     {w.open}
                   </a>
                 </td>

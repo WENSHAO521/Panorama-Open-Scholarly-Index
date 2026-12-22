@@ -2,23 +2,24 @@
 
 import Link from 'next/link'
 import { useEffect } from 'react'
+import { PageHeader } from '@/components/db'
 
 // Shown in place of a page that failed in the browser, inside the site's
 // header and footer, instead of the framework's bare error screen.
 export default function PageError({ error, retry }: { error: Error & { digest?: string }; retry: () => void }) {
   useEffect(() => { console.error(error) }, [error])
   return (
-    <div className="wrap py-24 max-w-2xl">
-      <h1 className="font-display text-[26px] leading-tight" style={{ color: 'var(--ink)' }}>This page stopped working</h1>
-      <p className="mt-3 text-[16px] leading-relaxed" style={{ color: 'var(--ink-2)' }}>
-        Something went wrong while showing this page. Try again; if you are using your browser&rsquo;s translation,
-        reloading the page and translating it again usually helps.
-      </p>
-      <div className="mt-8 flex flex-wrap gap-2">
+    <div className="wrap">
+      <PageHeader tone="red" art="gap" title="This page stopped working" actions={<>
         <button type="button" className="btn btn-primary" onClick={() => retry()}>Try again</button>
         <button type="button" className="btn" onClick={() => window.location.reload()}>Reload the page</button>
         <Link href="/" className="btn">Home</Link>
-      </div>
+      </>}>
+        <p>
+          Something went wrong while showing this page. Try again; if you are using your browser&rsquo;s translation,
+          reloading the page and translating it again usually helps.
+        </p>
+      </PageHeader>
     </div>
   )
 }

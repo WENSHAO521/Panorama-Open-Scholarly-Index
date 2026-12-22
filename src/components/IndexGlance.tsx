@@ -12,20 +12,14 @@ import { LISTED_PLACES } from '@/lib/country-list'
 import { squarify, type Rect } from '@/lib/treemap'
 import { MAP_H, MAP_W, countryCode, getSmallPlaceDots, getWorldShapes } from '@/lib/world-map'
 import { MapHover } from './MapHover'
+import { DOMAIN_COLOR } from './SubjectGrid'
 import { fmt } from './db'
 import { getMessages, type Messages } from '@/i18n'
 import type { Locale } from '@/i18n/config'
 import { localizedHref } from '@/i18n/alternates'
 import { fill, subjectName } from '@/i18n/format'
 
-// One fixed hue per domain (low-chroma, scheme-aware tokens in posi-tokens.css; identity is also
-// carried by the legend and direct labels). Multidisciplinary is neutral.
-const DOMAIN_COLOR: Record<string, string> = {
-  P1: 'var(--posi-cat-1)', P2: 'var(--posi-cat-2)', P3: 'var(--posi-cat-3)', P4: 'var(--posi-cat-4)',
-  P5: 'var(--posi-cat-5)', P6: 'var(--posi-cat-6)', P0: 'var(--posi-cat-neutral)',
-}
-
-// World map: one hue (the brand green), stronger = more journals, on a log scale.
+// World map: one hue (the brand blue), stronger = more journals, on a log scale.
 // A sequential scale for a continuous measure; the legend lists every bin.
 const MAP_BINS = [
   { min: 1, label: '1-9', mix: 24 },
@@ -36,7 +30,7 @@ const MAP_BINS = [
 ]
 const binFill = (n: number) => {
   const b = [...MAP_BINS].reverse().find(x => n >= x.min)
-  return b ? `color-mix(in srgb, var(--teal) ${b.mix}%, var(--surface))` : 'var(--hover)'
+  return b ? `color-mix(in srgb, var(--posi-brand) ${b.mix}%, var(--surface))` : 'var(--posi-hover)'
 }
 
 type Glance = Messages['glance']
@@ -64,7 +58,7 @@ function WorldMap({ counts, t, placeName }: { counts: Map<string, number>; t: Gl
             const name = LISTED_PLACES.has(d.code) ? placeName(d.code) : d.code
             return (
               <g key={d.code} className={d.n ? 'map-dot' : 'map-dot map-dot-empty'}>
-                <circle cx={d.x} cy={d.y} r={d.n ? 3.6 : 2.4} data-name={name} data-n={d.n} style={{ fill: d.n ? binFill(d.n) : 'var(--hover)' }} />
+                <circle cx={d.x} cy={d.y} r={d.n ? 3.6 : 2.4} data-name={name} data-n={d.n} style={{ fill: d.n ? binFill(d.n) : 'var(--posi-hover)' }} />
                 {/* A larger, invisible target, so the dot is easy to hover. */}
                 <circle cx={d.x} cy={d.y} r={d.n ? 9 : 6} data-name={name} data-n={d.n} fill="transparent" />
               </g>
@@ -197,8 +191,8 @@ export function IndexGlance({ locale, records, cats, publishers }: { locale: Loc
             <p>{fill(t.mapCoverage, { n: fmt(byCode.size), total: fmt(LISTED_PLACES.size) })}</p>
             <WorldMap counts={byCode} t={t} placeName={placeName} />
             <ul className="glance__key" aria-label={t.mapLegend}>
-              {MAP_BINS.map(b => <li key={b.min}><i style={{ background: `color-mix(in srgb, var(--teal) ${b.mix}%, var(--surface))` }} />{b.label}</li>)}
-              <li><i style={{ background: 'var(--hover)', boxShadow: 'inset 0 0 0 1px var(--line)' }} />{t.mapNone}</li>
+              {MAP_BINS.map(b => <li key={b.min}><i style={{ background: `color-mix(in srgb, var(--posi-brand) ${b.mix}%, var(--surface))` }} />{b.label}</li>)}
+              <li><i style={{ background: 'var(--posi-hover)', boxShadow: 'inset 0 0 0 1px var(--line)' }} />{t.mapNone}</li>
               <li><svg aria-hidden width="10" height="10" viewBox="0 0 10 10"><circle cx="5" cy="5" r="3.6" className="map-dot-key" /></svg>{t.mapSmall}</li>
             </ul>
             <ol className="countries">{topCountries.map(([c, n]) => <li key={c}>{c}<b>{fmt(n)}</b></li>)}</ol>
@@ -213,15 +207,15 @@ export function IndexGlance({ locale, records, cats, publishers }: { locale: Loc
             <h3>{t.openAccess}</h3>
             <p>{pctOa(oa)}% {doaj ? fill(t.oaShare, { doaj: pctOa(doaj) }) : t.oaShareOnly} <a href={href('/journals/open-access/')} className="hm-link">{t.browse}</a></p>
             <div className="oa-bar" role="img" aria-label={doaj ? fill(t.oaBar, { doaj: pctOa(doaj), other: Math.max(0, pctOa(oa) - pctOa(doaj)), closed: pctOa(known - oa) }) : fill(t.oaBarOnly, { oa: pctOa(oa), closed: pctOa(known - oa) })}>
-              {doaj > 0 && <span style={{ width: `${pctOa(doaj)}%`, background: 'var(--teal)' }} />}
-              <span style={{ width: `${Math.max(0, pctOa(oa) - pctOa(doaj))}%`, background: doaj ? 'var(--teal-line)' : 'var(--teal)' }} />
-              <span style={{ flex: 1, background: 'var(--surface-3)' }} />
+              {doaj > 0 && <span style={{ width: `${pctOa(doaj)}%`, background: 'var(--posi-brand)' }} />}
+              <span style={{ width: `${Math.max(0, pctOa(oa) - pctOa(doaj))}%`, background: doaj ? 'var(--posi-brand-line)' : 'var(--posi-brand)' }} />
+              <span style={{ flex: 1, background: 'var(--posi-surface-sunken)' }} />
             </div>
             <ul className="glance__key">
               {/* The DOAJ share is left out while the directory carries no DOAJ status. */}
-              <li><i style={{ background: 'var(--teal)' }} />{doaj ? t.oaInDoaj : t.oaOpen}</li>
-              {doaj > 0 && <li><i style={{ background: 'var(--teal-line)' }} />{t.oaNotDoaj}</li>}
-              <li><i style={{ background: 'var(--surface-3)' }} />{t.notOa}</li>
+              <li><i style={{ background: 'var(--posi-brand)' }} />{doaj ? t.oaInDoaj : t.oaOpen}</li>
+              {doaj > 0 && <li><i style={{ background: 'var(--posi-brand-line)' }} />{t.oaNotDoaj}</li>}
+              <li><i style={{ background: 'var(--posi-surface-sunken)' }} />{t.notOa}</li>
             </ul>
             </div>
           </div>
