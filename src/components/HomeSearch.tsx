@@ -1,5 +1,6 @@
 'use client'
 
+import { useRouter } from 'next/navigation'
 import { useEffect, useState, type FormEvent } from 'react'
 import { extractDoi } from '@/lib/utils'
 import { getTotalWorks, getTotalJournals } from '@/lib/openalex'
@@ -16,8 +17,8 @@ export function HomeSearch() {
   const [q, setQ] = useState('')
   const [scope, setScope] = useState<Scope>('sources')
   const active = t.scopes[scope]
-  // A full page load, like every link out of the home page (see LocalizedLink).
-  const go = (href: string) => window.location.assign(localizedHref(locale, href))
+  const router = useRouter()
+  const go = (href: string) => router.push(localizedHref(locale, href))
 
   function submit(e: FormEvent) {
     e.preventDefault()
@@ -45,7 +46,7 @@ export function HomeSearch() {
       <label htmlFor="home-search">{active.placeholder}</label>
       <input id="home-search" type="search" value={q} onChange={e => setQ(e.target.value)} placeholder={active.example} />
       </span>
-      <button type="submit" className="btn btn--primary">{t.submitScope[scope]}</button>
+      <button type="submit" className="btn btn-primary">{t.submitScope[scope]}</button>
     </form>
   )
 }

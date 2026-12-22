@@ -9,17 +9,17 @@ import { useMessages } from '@/i18n/LocaleProvider'
 export function SiteFooter({ year }: { year: number }) {
   const m = useMessages()
   return (
-    <footer className="footer">
+    <footer className="site-foot">
       <div className="wrap">
-        <div className="footer__top">
-          <div className="footer__about">
+        <div className="foot__top">
+          <div className="foot__about">
             <LocalizedLink href="/" aria-label={m.header.homeLabel} className="brand"><Logo full /></LocalizedLink>
             <p>{m.footer.blurb}</p>
           </div>
-          <div className="footer__cols">
+          <div className="foot__cols">
             {footerNav(m.nav).map(col => (
               <nav key={col.title} aria-label={col.title}>
-                <p className="footer__title">{col.title}</p>
+                <p className="foot__title">{col.title}</p>
                 <ul>
                   {col.links.map(l => <li key={l.href}><LocalizedLink href={l.href}><span>{l.label}</span></LocalizedLink></li>)}
                 </ul>
@@ -27,10 +27,10 @@ export function SiteFooter({ year }: { year: number }) {
             ))}
           </div>
         </div>
-        <div className="footer__legal">
+        <div className="foot__legal">
           <p>
             &copy; {year} {m.footer.copyrightLead}{' '}
-            <a href="https://creativecommons.org/licenses/by/4.0/" target="_blank" rel="noopener noreferrer">{m.footer.licenceName}</a>{m.footer.copyrightTail}
+            <a className="foot__licence" href="https://creativecommons.org/licenses/by/4.0/" target="_blank" rel="noopener noreferrer">{m.footer.licenceName}</a>{m.footer.copyrightTail}
           </p>
           <p>{m.footer.independence}</p>
         </div>

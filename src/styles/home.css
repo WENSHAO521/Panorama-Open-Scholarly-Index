@@ -1,8 +1,25 @@
 /*
- * The home page's own rules, on top of the design kit it loads (public/assets: system.css, cards.css, layout.css,
- * motion.css, diagram.css). Heights, the 12 columns, type sizes and motion are the kit's; here are the pictures
- * drawn in HTML and SVG and the lists. Colours come from posi-tokens.css, so both schemes follow.
+ * The home page. On a desktop each section fills one screen (the index two), and its picture, table or list grows into
+ * the space; on a low window it grows past the screen instead of overlapping the next. On a tablet or a phone a section
+ * is as tall as what it holds. Colours come from posi-tokens.css, so both schemes follow.
  */
+.section { position: relative; padding: 40px 0; }
+.section > .wrap { position: relative; display: flex; flex-direction: column; }
+.section h2 { font: 400 clamp(30px, 1.72vw + 23.3px, 48px)/1.1 var(--font-display); letter-spacing: -0.03em; text-wrap: balance; }
+.section h3 { font-family: var(--font-display); font-weight: 400; line-height: 1.2; letter-spacing: -0.03em; }
+.section :is(h2, h3):lang(zh), .statement__text:lang(zh) { letter-spacing: 0; }
+.section h3[lang="en"] { letter-spacing: -0.03em; }
+.section p { text-wrap: pretty; }
+.glance > .wrap { gap: 64px; }
+.glance .group { display: flex; flex-direction: column; }
+@media (min-width: 1024px) {
+  .section { display: flex; flex-direction: column; min-height: 100svh; padding: 120px 0 72px; }
+  .section > .wrap { flex: 1 0 auto; }
+  .section.glance { min-height: 200svh; }
+  .glance > .wrap { gap: 192px; }
+  .glance .group { flex: 1 0 auto; min-height: calc(100svh - 192px); }
+}
+
 /* A section's heading: the h2 on the left, its paragraph on the page's split line. */
 .hm-head { display: grid; gap: 12px 24px; margin-bottom: 40px; }
 .hm-head h2 { max-width: 16em; }
@@ -18,24 +35,27 @@
   .hm-head p { padding-top: 8px; }
 }
 
-/* On a desktop a section fills one screen (the index two) and its picture, table or list grows into the space; on a
-   low window it grows past the screen instead of overlapping the next. On a tablet or a phone it is as tall as what
-   it holds. */
-@media (min-width: 1024px) {
-  main > section.section:not(.hero) { display: flex; flex-direction: column; height: auto; min-height: calc(var(--h, 1) * 100svh); }
-  main > section.section:not(.hero) > .wrap { flex: 1 0 auto; height: auto; }
-}
-@media (max-width: 1023px) {
-  main > section.section:not(.hero) { height: auto; min-height: 0; padding-block: 40px; }
-  main > section.section:not(.hero) > .wrap { height: auto; }
-  main > section.section.glance > .wrap { display: grid; grid-template-rows: auto; row-gap: 64px; }
-}
-
 /* ── First screen ───────────────────────────────────────────── */
-/* The bookshelf ends on its board, not in a fade. */
-.hero.hero--centred .hero__window { -webkit-mask-image: none; mask-image: none; }
-.hero--centred .hero__c { width: 100%; }
-.hero.hero--centred .hero__c h1 { max-width: 18ch; }
+.hero > .wrap { display: flex; min-height: 100svh; flex-direction: column; padding: calc(var(--nav) + 48px) 0 64px; }
+.hero__text { display: grid; width: 100%; max-width: 880px; margin-inline: auto; justify-items: center; gap: 16px; text-align: center; }
+.hero h1 { max-width: 18ch; font-size: clamp(39px, 3vw + 27.5px, 70.5px); line-height: 1.02; letter-spacing: -0.04em; }
+.hero h1:lang(zh) { letter-spacing: 0; line-height: 1.12; }
+.hero__lead { max-width: 60ch; font-size: clamp(17px, 0.285vw + 15.9px, 20px); line-height: 1.5; text-wrap: balance; }
+/* The search window stands on a shelf of bound volumes. */
+.hero__window { position: relative; flex: 1 1 288px; min-height: 288px; margin-top: 32px; overflow: hidden; border-radius: 20px; background: var(--ground); }
+.win { position: absolute; top: 32px; left: 50%; width: min(880px, 100% - 64px); transform: translateX(-50%); }
+/* On arrival the words, the search and the window come up once, then the results one after the other. */
+@media (prefers-reduced-motion: no-preference) {
+  .hero__text > *, .hero__window { animation: hero-in 500ms var(--ease) backwards; }
+  .hero__text > :nth-child(2) { animation-delay: 60ms; } .hero__text > :nth-child(3) { animation-delay: 120ms; } .hero__window { animation-delay: 180ms; }
+  .win__row { animation: hero-in 400ms var(--ease) calc(420ms + var(--i) * 140ms) backwards; }
+}
+@keyframes hero-in { from { opacity: 0; transform: translateY(12px); } }
+@media (max-width: 639px) {
+  .hero > .wrap { padding: calc(var(--nav) + 40px) 0 24px; }
+  .hero__window { min-height: 240px; }
+  .win { top: 16px; width: calc(100% - 32px); }
+}
 .hm-search {
   display: flex; align-items: center; width: min(100%, 640px); height: 72px; margin-top: 12px; padding: 0 10px 0 8px;
   background: var(--posi-surface); border: 1px solid var(--posi-border-strong); border-radius: 999px;
@@ -52,7 +72,6 @@
 .hm-search input::placeholder { color: var(--posi-faint); opacity: 1; }
 
 .hm-search select:focus-visible { border-radius: 999px; outline: 2px solid var(--posi-brand); outline-offset: 2px; }
-.hero--centred .hero__c .hero__lead { color: var(--ink); }
 
 .shelf { position: absolute; inset: 0; width: 100%; height: 100%; max-width: none; }
 .win {
@@ -75,20 +94,32 @@
 /* ── Publication search: the four registries ────────────────── */
 .pubs__act { display: flex; flex-wrap: wrap; align-items: center; gap: 12px 20px; }
 .pubs__act span { font-size: 16px; color: var(--muted); font-variant-numeric: tabular-nums; }
-main > .pubs > .wrap > .sources { flex: 1 1 440px; width: 100%; height: auto; min-height: 380px; margin: 0; border-radius: 20px; background: var(--posi-surface); }
-/* A drawing's pause button shows when the drawing is pointed at, touched or reached by keyboard, and while it is paused. */
-main > section .loop-pause { transition: opacity 150ms var(--ease); }
-main > section :not(:hover, :focus-within) > .loop-pause:not(.is-paused) { opacity: 0; }
-/* The nodes answer a pulse at once, so nothing on the page fades in as it is scrolled into view. */
-.sources .dg-node, .sources .dg-node * { transition: none; }
-@media (min-width: 1024px) {
-  .sources > .dg { zoom: 1.4; }
-  .sources .dg-node[data-id]:is(.dg-node--card, .dg-node--pill):not(:last-child) { min-width: 104px; }
-  .pubs .hm-head h2 { grid-row: 1 / span 2; }
+@media (min-width: 1024px) { .pubs .hm-head h2 { grid-row: 1 / span 2; } }
+.sources { position: relative; display: grid; flex: 1 1 440px; place-items: center; min-height: 380px; padding: 40px 64px; border-radius: 20px; background: var(--ground); }
+.sources__in { display: grid; width: min(100%, 1000px); height: min(100%, 440px); grid-template-columns: auto minmax(60px, 1fr) auto minmax(40px, .7fr) auto; align-items: center; }
+.sources__from { display: grid; height: 100%; grid-auto-rows: 1fr; align-items: center; }
+.node { display: flex; align-items: center; gap: 14px; padding: 12px 24px 12px 12px; border-radius: 16px; background: var(--posi-surface); color: var(--ink); box-shadow: 0 0 0 1px rgba(38, 37, 30, .08), 0 12px 24px -16px rgba(38, 37, 30, .5); }
+.node i { display: grid; width: 44px; height: 44px; flex: none; place-items: center; border-radius: 10px; background: var(--posi-canvas); }
+.node svg { width: 22px; height: 22px; }
+.node b { display: block; font-size: 17px; font-weight: 500; line-height: 1.3; }
+.node small { display: block; font-size: 14px; line-height: 1.3; color: var(--muted); }
+.sources__hub { display: grid; width: 104px; height: 104px; place-content: center; justify-items: center; gap: 8px; border-radius: 24px; background: #26251e; color: #eeedea; font: 500 17px/1 var(--font-display); box-shadow: 0 0 0 8px rgba(38, 37, 30, .1); }
+.sources__hub svg { width: 34px; height: 34px; }
+.flow { width: 100%; height: 100%; min-height: 0; overflow: visible; }
+.flow path { fill: none; stroke: color-mix(in srgb, var(--posi-text) 40%, transparent); stroke-width: 1.5; vector-effect: non-scaling-stroke; }
+.flow--down { display: none; }
+/* Records run along the lines while the drawing is pointed at. */
+.flow .flow__pulse { stroke: var(--posi-brand); stroke-width: 3; stroke-linecap: round; stroke-dasharray: 14 86; stroke-dashoffset: 14; opacity: 0; }
+@media (hover: hover) and (prefers-reduced-motion: no-preference) {
+  .sources:hover .flow__pulse { opacity: 1; animation: flow 1.8s linear infinite; }
+  .sources:hover .flow g:nth-child(2n) .flow__pulse { animation-delay: -.9s; }
 }
+@keyframes flow { to { stroke-dashoffset: -86; } }
+:root[data-theme="dark"] .sources { background: var(--posi-surface); }
+:root[data-theme="dark"] .node { background: var(--posi-surface-soft); }
 
 /* ── The journal record ─────────────────────────────────────── */
-main > section.recs > .wrap > .records { flex: 1 0 auto; min-height: 0; }
+.records { flex: 1 0 auto; min-height: 0; }
 .records { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 24px; }
 .records > div { overflow: hidden; background: var(--posi-surface); border: 1px solid var(--line); border-radius: 20px; }
 .records__list { display: flex; flex-direction: column; }
@@ -130,7 +161,7 @@ main > section.recs > .wrap > .records { flex: 1 0 auto; min-height: 0; }
 .ranks td { padding: 14px 16px 14px 0; border-top: 1px solid var(--line); }
 .ranks :is(th, td):last-child { padding-right: 0; }
 .ranks tbody tr:last-child td { border-bottom: 1px solid var(--line); }
-main > .ranks > .wrap > .ranks__row { flex: 1 0 auto; display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 24px; }
+.ranks__row { flex: 1 0 auto; display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 24px; }
 .ranks table { height: 100%; }
 .ranks th { height: 48px; }
 .ranks__chart { display: flex; flex-direction: column; }
@@ -182,8 +213,9 @@ main > .ranks > .wrap > .ranks__row { flex: 1 0 auto; display: grid; grid-templa
 .oa-bar { display: flex; gap: 2px; height: 10px; overflow: hidden; border-radius: 5px; }
 
 /* ── Statement ──────────────────────────────────────────────── */
-.statement .t-label { font-size: 16px; }
-.statement .mo-wh__text { max-width: 20em; margin-top: 24px; font-size: clamp(30px, 2.9vw + 19px, 64px); line-height: 1.12; }
+.statement__label { font-size: 16px; font-weight: 500; line-height: 1.4; }
+.statement__text { max-width: 20em; margin-top: 24px; font-size: clamp(30px, 2.9vw + 19px, 64px); line-height: 1.12; font-family: var(--font-display); letter-spacing: -0.03em; }
+.statement__text strong { font-weight: inherit; color: var(--posi-accent-text); }
 .layers { display: grid; gap: 20px 24px; margin: auto 0 0; padding-top: 72px; }
 .layers > div { padding-top: 16px; border-top: 1px solid var(--posi-border-strong); }
 .layers dt { font: 400 24px/1.2 var(--font-display); letter-spacing: -0.02em; }
@@ -192,7 +224,7 @@ main > .ranks > .wrap > .ranks__row { flex: 1 0 auto; display: grid; grid-templa
 
 /* ── Services: three drawings ───────────────────────────────── */
 .tools .hm-head { grid-template-columns: 1fr; }
-main > .tools > .wrap > .tools__row { flex: 1 0 auto; display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 24px; }
+.tools__row { flex: 1 0 auto; display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 24px; }
 .tool { display: flex; min-width: 0; flex-direction: column; }
 .tool__pic { position: relative; flex: 1 0 360px; margin-bottom: 24px; overflow: hidden; border-radius: 20px; }
 .tool h3 { font-size: 22px; }
@@ -246,7 +278,7 @@ main > .tools > .wrap > .tools__row { flex: 1 0 auto; display: grid; grid-templa
 .news__policy { margin-top: 28px; font-size: 14px; line-height: 1.55; }
 @media (min-width: 1024px) {
   .news__row { grid-template-columns: repeat(2, minmax(0, 1fr)); }
-  .news__list li a { grid-template-columns: 96px minmax(0, 1fr); align-items: baseline; padding: 11px 0; }
+  .news__list li a { grid-template-columns: 124px minmax(0, 1fr); align-items: baseline; padding: 11px 0; }
   .partners { grid-template-columns: minmax(0, 6fr) minmax(0, 3fr) minmax(0, 3fr); }
 }
 
@@ -258,7 +290,7 @@ main > .tools > .wrap > .tools__row { flex: 1 0 auto; display: grid; grid-templa
   .records__open { padding: 20px 24px; }
   .records__open dl { grid-template-columns: repeat(2, minmax(0, 1fr)); }
   .factors li { grid-template-columns: 130px minmax(0, 1fr) 44px; }
-  main > .tools > .wrap > .tools__row { grid-template-columns: 1fr; }
+  .tools__row { grid-template-columns: 1fr; }
   .tool { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); grid-template-rows: auto auto 1fr; column-gap: 32px; }
   .tool__pic { grid-column: 2; grid-row: 1 / span 3; flex: none; height: 264px; margin: 0; }
   .slip--ris, .sheet-paper i:nth-of-type(n + 2) { display: none; }
@@ -274,7 +306,7 @@ main > .tools > .wrap > .tools__row { flex: 1 0 auto; display: grid; grid-templa
   .ranks__chart li { font-size: 14px; }
   .treemap--mid { display: block; flex: none; height: 640px; }
   .bars { gap: 12px; }
-  .statement .mo-wh__text { font-size: 48px; }
+  .statement__text { font-size: 48px; }
   .news__list li:nth-child(n + 4) { display: none; }
   .news__list li a { padding: 12px 0; }
 }
@@ -302,7 +334,7 @@ main > .tools > .wrap > .tools__row { flex: 1 0 auto; display: grid; grid-templa
   .win__row { grid-template-columns: minmax(0, 1fr) auto; min-height: 56px; padding: 8px 14px; }
   .win__row code, .win__row .grade + .grade { display: none; }
   .win__grades { grid-column: 2; display: block; }
-  main > section.recs > .wrap > .records { display: block; }
+  .records { display: block; }
   .records__list { display: none; }
   .records__open { padding: 20px; }
   .records__grades b { font-size: 28px; }
@@ -313,7 +345,7 @@ main > .tools > .wrap > .tools__row { flex: 1 0 auto; display: grid; grid-templa
   .tool .tool__pic--cite { height: 300px; }
   .records__open dl { grid-template-columns: repeat(2, minmax(0, 1fr)); margin-top: 16px; }
   .factors li { grid-template-columns: 116px minmax(0, 1fr) 40px; gap: 12px; }
-  main > .ranks > .wrap > .ranks__row { display: block; }
+  .ranks__row { display: block; }
   .ranks table { height: auto; }
   .ranks td { padding-block: 0; }
   .ranks td a { display: flex; min-height: 46px; align-items: center; }
@@ -321,15 +353,18 @@ main > .tools > .wrap > .tools__row { flex: 1 0 auto; display: grid; grid-templa
   .ranks__chart li { padding: 10px 0; }
   .treemap--wide { display: none; }
   .treemap--tall { display: block; flex: none; height: 420px; }
-  main > .pubs > .wrap > .sources { flex: none; height: 420px; }
+  .sources { flex: none; padding: 28px 20px; }
+  .sources__in { height: auto; grid-template-columns: 1fr; justify-items: center; }
+  .sources__from { width: 100%; height: auto; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px; }
+  .sources__from .node { padding: 10px; gap: 10px; }
+  .node i { width: 36px; height: 36px; } .node b { font-size: 15px; } .node small { font-size: 13px; }
+  .sources__hub { width: 84px; height: 84px; }
+  .flow--across { display: none; } .flow--down { display: block; height: 48px; } .flow--out { height: 36px; }
   .glance .glance__second { grid-template-columns: 1fr; }
-  main > .tools > .wrap > .tools__row { flex: none; grid-template-columns: 1fr; gap: 40px; }
+  .tools__row { flex: none; grid-template-columns: 1fr; gap: 40px; }
   .tool__pic { flex: none; height: 264px; margin-bottom: 20px; }
 }
 
 /* Chinese lines need more air than the Latin display sizes. */
-:lang(zh) .statement .mo-wh__text { line-height: 1.32; }
-/* The kit's lit panel is made for light grounds; in the dark it is one flat surface. */
-:root[data-theme="dark"] main > .pubs > .wrap > .panel.sources:not([data-fx], .panel--device) { background: var(--posi-surface); border: 1px solid var(--line); }
-:root[data-theme="dark"] .panel.sources::before, :root[data-theme="dark"] .panel.sources::after { display: none; }
+:lang(zh) .statement__text { line-height: 1.32; }
 .glance__key i { box-shadow: inset 0 0 0 1px var(--line); }

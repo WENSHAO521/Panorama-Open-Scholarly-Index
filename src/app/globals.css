@@ -16,9 +16,8 @@
  * Shape rule: controls use --radius (8px), buttons are pills, panels and
  * cards --radius-lg (12px).
  */
-/* html:root, so that the home page's kit, which loads later and sets the same names, does not change a colour there. */
-html:root {
-  /* Short names shared with the design kit (public/assets); everything else reads --posi-* directly. */
+:root {
+  /* Short names for the colours used most; everything else reads --posi-* directly. */
   --paper: var(--posi-canvas);
   --surface: var(--posi-surface);
   --line: var(--posi-border);
@@ -29,18 +28,12 @@ html:root {
   --radius-lg: var(--posi-radius-lg);
 }
 
-/* Faces and headline settings, as html:root for the same reason as the palette in posi-tokens.css. */
-html:root {
+/* Faces and headline settings, for the whole site. */
+:root {
   --font-mono: 'DM Mono', ui-monospace, 'SFMono-Regular', Menlo, monospace;
   --ease: cubic-bezier(.2, .8, .2, 1);
   --font-body: 'Figtree', 'PingFang SC', 'Hiragino Sans GB', 'Microsoft YaHei', 'Noto Sans SC', 'Noto Sans CJK SC', system-ui, sans-serif;
   --font-display: 'Gabarito', 'PingFang SC', 'Hiragino Sans GB', 'Microsoft YaHei', 'Noto Sans SC', 'Noto Sans CJK SC', system-ui, sans-serif;
-  /* the names the home page's kit (public/assets) reads */
-  --font-text: var(--font-body);
-  --display-weight: 400;
-  --display-tracking: -0.03em;
-  --display-tracking-xl: -0.04em;
-  --ly-scale: 0.98;
 }
 
 html { background: var(--posi-canvas); }
@@ -53,7 +46,7 @@ html { background: var(--posi-canvas); }
   html[data-scrollbar-ready]:not([data-scrollbar="on"]) { scrollbar-color: transparent transparent; }
 }
 
-html body {
+body {
   background: var(--paper);
   color: var(--ink);
   font-family: var(--font-body);
@@ -113,7 +106,7 @@ h1:lang(zh), .font-display:lang(zh) { font-weight: 500; letter-spacing: 0; }
   a { color: inherit !important; text-decoration: underline; }
   .ledger th { position: static; }
   .treemap rect:first-child { fill: #ffffff !important; }
-  header.nav, footer, .no-print, nextjs-portal { display: none !important; }
+  header.site-head, footer, .no-print, nextjs-portal { display: none !important; }
   main { padding: 0 !important; }
   .wrap { padding: 0 !important; max-width: none !important; }
   .cert { box-shadow: none !important; padding: 0 !important; max-width: none !important; border-radius: 0 !important; }

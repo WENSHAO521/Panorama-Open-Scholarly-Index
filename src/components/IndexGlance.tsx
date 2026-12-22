@@ -187,7 +187,7 @@ export function IndexGlance({ locale, records, cats, publishers }: { locale: Loc
   const pctOa = (n: number) => (known ? Math.round((n / known) * 100) : 0)
 
   return (
-    <section className="section g2 glance" id="index" aria-labelledby="glance">
+    <section className="section glance" id="index" aria-labelledby="glance">
       <div className="wrap">
         <div className="group">
           <div className="hm-head">

@@ -1,6 +1,6 @@
 'use client'
 
-import { PageLink } from '@/components/PageLink'
+import Link from 'next/link'
 import { useEffect } from 'react'
 import { PageHeader } from '@/components/db'
 
@@ -13,7 +13,7 @@ export default function PageError({ error, retry }: { error: Error & { digest?: 
       <PageHeader tone="red" art="gap" title="This page stopped working" actions={<>
         <button type="button" className="btn btn-primary" onClick={() => retry()}>Try again</button>
         <button type="button" className="btn" onClick={() => window.location.reload()}>Reload the page</button>
-        <PageLink href="/" className="btn">Home</PageLink>
+        <Link href="/" className="btn">Home</Link>
       </>}>
         <p>
           Something went wrong while showing this page. Try again; if you are using your browser&rsquo;s translation,

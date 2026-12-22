@@ -1,7 +1,6 @@
 'use client'
 
 import Link from 'next/link'
-import { PageLink } from '@/components/PageLink'
 import { FullTextSources } from '@/components/FullTextSources'
 import { useEffect, useState } from 'react'
 import { useSearchParams } from 'next/navigation'
@@ -163,7 +162,7 @@ export function WorkViewer() {
       <header className="band paper" data-tone="sand">
         <div className="band__text">
           <nav aria-label={t.breadcrumb} className="crumbs">
-            <PageLink href={href('/')}>POSI</PageLink><Link href={href('/publications/')}>{t.publications}</Link><span>{shortId(w)}</span>
+            <Link href={href('/')}>POSI</Link><Link href={href('/publications/')}>{t.publications}</Link><span>{shortId(w)}</span>
           </nav>
           <h1 lang={locale === 'zh-Hans' ? w.language ?? undefined : undefined}>{w.title || t.untitled}</h1>
           <ul className="paper__authors">

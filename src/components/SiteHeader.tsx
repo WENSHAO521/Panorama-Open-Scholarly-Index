@@ -40,7 +40,6 @@ export function Logo({ full = false }: { full?: boolean }) {
 
 function HeaderSearch({ onDone }: { onDone?: () => void }) {
   const router = useRouter()
-  const onHome = stripLocale(usePathname() || '/') === '/'
   const locale = useLocale()
   const { header } = useMessages()
   const [q, setQ] = useState('')
@@ -52,13 +51,11 @@ function HeaderSearch({ onDone }: { onDone?: () => void }) {
     if (!v) return
     const doi = extractDoi(v)
     const to = localizedHref(locale, doi ? `/work/?id=${encodeURIComponent(doi)}` : `/publications/?q=${encodeURIComponent(v)}`)
-    // Leaving the home page is a full load, like its links (see LocalizedLink).
-    if (onHome) window.location.assign(to)
-    else router.push(to)
+    router.push(to)
     onDone?.()
   }
   return (
-    <form onSubmit={submit} role="search" className="nav__search">
+    <form onSubmit={submit} role="search" className="menu__search">
       <label htmlFor={inputId} className="sr-only">{header.searchLabel}</label>
       <MagnifyingGlass aria-hidden="true" />
       <input id={inputId} value={q} onChange={e => setQ(e.target.value)} placeholder={header.searchPlaceholder} />
@@ -93,7 +90,7 @@ function Menu({ group, active, open, pathname, onOpen, onClose }: { group: NavGr
   return (
     <div
       ref={ref}
-      className="nav__item"
+      className="menu__item"
       onPointerEnter={e => { if (e.pointerType === 'mouse') later(() => { hoverOpened.current = true; onOpen() }, 90) }}
       onPointerLeave={e => { if (e.pointerType === 'mouse') later(() => { hoverOpened.current = false; onClose() }, 160) }}
       onBlur={e => { if (e.relatedTarget && !ref.current?.contains(e.relatedTarget as Node)) onClose() }}
@@ -110,22 +107,22 @@ function Menu({ group, active, open, pathname, onOpen, onClose }: { group: NavGr
           else onOpen()
           hoverOpened.current = false
         }}
-        className="nav__link"
+        className="menu__link"
         data-active={active || undefined}
       >
         {group.label}
         <CaretDown aria-hidden="true" />
       </button>
       {open && (
-        <div id={id} className="nav__panel">
-          <div className="wrap nav__panel-in">
-            <div className="nav__intro">
-              <p className="nav__name">{group.label}</p>
+        <div id={id} className="menu__panel">
+          <div className="wrap menu__panel-in">
+            <div className="menu__intro">
+              <p className="menu__name">{group.label}</p>
               <p>{group.intro}</p>
             </div>
             {group.columns.map(c => (
               <div key={c.id}>
-                <p className="nav__col" id={`${id}-${c.id}`}>{c.title}</p>
+                <p className="menu__col" id={`${id}-${c.id}`}>{c.title}</p>
                 <ul aria-labelledby={`${id}-${c.id}`}>
                   {c.links.map(l => (
                     <li key={l.href}>
@@ -164,7 +161,7 @@ export function SiteHeader() {
   // A press outside the header closes an open menu: a touch screen has no pointer that leaves it.
   useEffect(() => {
     if (!openMenu) return
-    const onDown = (e: PointerEvent) => { if (!(e.target as Element).closest('header.nav')) setOpenMenu(null) }
+    const onDown = (e: PointerEvent) => { if (!(e.target as Element).closest('header.site-head')) setOpenMenu(null) }
     document.addEventListener('pointerdown', onDown)
     return () => document.removeEventListener('pointerdown', onDown)
   }, [openMenu])
@@ -184,11 +181,11 @@ export function SiteHeader() {
   const closeSheet = () => setMobileOpen(false)
 
   return (
-    <header className="nav">
-      <div className="wrap nav__bar">
+    <header className="site-head">
+      <div className="wrap menu__bar">
         <a href="#main-content" className="skip-to">{common.skipToContent}</a>
         <LocalizedLink href="/" aria-label={header.homeLabel} className="brand"><Logo /></LocalizedLink>
-        <nav aria-label={header.navPrimary} className="nav__links">
+        <nav aria-label={header.navPrimary} className="menu__links">
           {groups.map(g => (
             <Menu
               key={g.id}
@@ -201,7 +198,7 @@ export function SiteHeader() {
             />
           ))}
         </nav>
-        <div className="nav__tools">
+        <div className="menu__tools">
           <div className="only-wide"><HeaderSearch /></div>
           <LocalizedLink href="/publications/" aria-label={header.searchLabel} title={header.searchLabel} className="chrome-btn not-wide">
             <MagnifyingGlass aria-hidden="true" />
@@ -212,7 +209,7 @@ export function SiteHeader() {
         <button
           ref={menuButtonRef}
           type="button"
-          className="chrome-btn nav__menu-btn"
+          className="chrome-btn menu__menu-btn"
           aria-expanded={mobileOpen}
           aria-controls="mobile-menu"
           aria-label={mobileOpen ? header.menuClose : header.menuOpen}
@@ -236,7 +233,7 @@ export function SiteHeader() {
                   <div className="sheet__group">
                     {g.columns.map(c => (
                       <div key={c.id}>
-                        <p className="nav__col">{c.title}</p>
+                        <p className="menu__col">{c.title}</p>
                         <ul>
                           {c.links.map(l => (
                             <li key={l.href}>

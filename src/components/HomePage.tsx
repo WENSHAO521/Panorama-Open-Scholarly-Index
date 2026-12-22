@@ -1,6 +1,6 @@
 import type { Metadata } from 'next'
 import { HomeSearch, LiveWorksCount } from '@/components/HomeSearch'
-import { HomeKit } from '@/components/HomeKit'
+import { SourceDiagram } from '@/components/SourceDiagram'
 import { IndexGlance } from '@/components/IndexGlance'
 import { Binding } from '@/components/Binding'
 import { PageArt } from '@/components/PageArt'
@@ -22,18 +22,11 @@ import { localizedHref, pageAlternates } from '@/i18n/alternates'
 import { fill, formatDate, formatMonth, subjectName } from '@/i18n/format'
 
 // The home page, shared by the root of every language (src/app/(en)/page.tsx, src/app/zh/page.tsx).
-//
-// It is the one page built on the design kit in public/assets (style sheets here, scripts in HomeKit): one section
-// per screen, class names from the kit, the page's own rules in src/styles/home.css. The pictures are drawn in
-// HTML and SVG from real records. Links are plain anchors, see LocalizedLink.
+// One section per screen on a desktop. The pictures are drawn in HTML and SVG from real records; the rules are in
+// src/styles/home.css.
 
 type Home = Messages['home']
 type Graded = { j: Journal; ajr: string }
-
-const KIT_STYLES = ['system.css', 'ui/cards.css', 'motion/motion.css', 'layout/layout.css', 'diagrams/diagram.css']
-
-/** Hides the hero's words until motion.js brings them in, for at most 700 ms. */
-const ENTER_SCRIPT = "document.documentElement.classList.add('m-enter');setTimeout(function(){document.documentElement.classList.add('m-enter-done')},700)"
 
 // The ranking snapshot's month; English keeps fmtSnapshot's wording.
 const snapshotDate = (locale: Locale, d: string) => (locale === 'en' ? fmtSnapshot(d) : formatMonth(locale, d))
@@ -100,14 +93,14 @@ function SearchWindow({ m, pool }: { m: Home; pool: Graded[] }) {
   return (
     <div className="hero__window" role="img" aria-label={w.label}>
       <Shelf />
-      <div className="ly-piece win" aria-hidden="true">
+      <div className="win" aria-hidden="true">
         <div className="win__bar">
           <span className="win__field"><svg viewBox="0 0 16 16"><circle cx="7" cy="7" r="4.5" /><path d="m10.5 10.5 3 3" /></svg>{hits.length ? w.query : ''}</span>
           <span className="win__count">{fill(w.results, { n: hits.length || pool.length })}</span>
         </div>
-        <div className="win__rows" data-ly-steps="420" data-ly-hold="2400">
+        <div className="win__rows">
           {rows.map(({ j, ajr }, i) => (
-            <div key={j.posi_id} className="win__row" data-step={i ? '' : undefined}>
+            <div key={j.posi_id} className="win__row" style={{ ['--i' as string]: i }}>
               <b lang="en">{j.title}</b>
               <span className="win__pub" lang="en">{j.publisher}</span>
               <code>{j.issn_online}</code>
@@ -119,27 +112,6 @@ function SearchWindow({ m, pool }: { m: Home; pool: Graded[] }) {
           ))}
         </div>
       </div>
-    </div>
-  )
-}
-
-/** The four registries flowing into one list (public/assets/diagrams, spec in references of the kit's presets). */
-function SourceDiagram({ m }: { m: Home['publications'] }) {
-  const spec = {
-    layout: 'fanin', size: 'section', alt: m.diagram,
-    sources: [
-      { label: 'OpenAlex', icon: 'ui:book-open', sub: m.sources.openalex },
-      { label: 'Crossref', icon: 'ui:link', sub: m.sources.crossref },
-      { label: 'DataCite', icon: 'ui:database', sub: m.sources.datacite },
-      { label: 'Zenodo', icon: 'ui:archive', sub: m.sources.zenodo },
-    ],
-    target: { label: m.merge, icon: 'ui:layers' },
-    then: { label: m.list, icon: 'ui:list-checks', meta: m.listMeta },
-  }
-  return (
-    <div className="panel sources" data-icon-base="/assets/icons">
-      {/* The kit replaces what is inside; React leaves it alone because the markup never changes. */}
-      <div className="dg" suppressHydrationWarning dangerouslySetInnerHTML={{ __html: `<script type="application/json">${JSON.stringify(spec).replace(/</g, '\\u003c')}</script>` }} data-diagram="" />
     </div>
   )
 }
@@ -160,7 +132,7 @@ function RecordWindow({ locale, m, pool, total }: { locale: Locale; m: Home['rec
     [m.facts.country, country],
   ]
   return (
-    <div className="records fill" data-ui="record">
+    <div className="records">
       <div className="records__list">
         <p className="records__head"><b>{m.list}</b><a href={href('/core-collection/')}>{fill(m.all, { n: fmt(total) })}</a></p>
         <ul>
@@ -221,7 +193,7 @@ function SealMark() {
 function Tools({ locale, m }: { locale: Locale; m: Home['tools'] }) {
   const href = (p: string) => localizedHref(locale, p)
   return (
-    <section className="section tools" id="services" style={{ ['--hm' as string]: 2 }} aria-labelledby="services-h">
+    <section className="section tools" id="services" aria-labelledby="services-h">
       <div className="wrap">
         <div className="hm-head"><h2 id="services-h">{m.title}</h2></div>
         <div className="tools__row">
@@ -340,7 +312,7 @@ function NewsAndPartners({ locale, h }: { locale: Locale; h: Home }) {
   const atri = getPublishers().find(p => /^Asia Technology Research Institute$/i.test(p.name))
   const gap = locale === 'en' ? ' ' : ''
   return (
-    <section className="section news" id="news" style={{ ['--hm' as string]: 2 }} aria-labelledby="news-h">
+    <section className="section news" id="news" aria-labelledby="news-h">
       <div className="wrap">
         <div className="hm-head">
           <h2 id="news-h">{h.news.title}</h2>
@@ -387,8 +359,6 @@ export function homeMetadata(locale: Locale): Metadata {
     title: { absolute: m.metaTitle },
     description: m.metaDescription,
     alternates: pageAlternates('/', locale),
-    // Read by the design kit's checks.
-    other: { 'site-kind': 'software', 'page-type': 'software' },
   }
 }
 
@@ -402,18 +372,15 @@ export function HomePage({ locale }: { locale: Locale }) {
 
   return (
     <>
-      {KIT_STYLES.map(f => <link key={f} rel="stylesheet" href={`/assets/${f}`} precedence="kit" />)}
-      <script dangerouslySetInnerHTML={{ __html: ENTER_SCRIPT }} />
-
-      <section className="hero hero--centred" data-enter="" aria-labelledby="hero-h">
-        <div className="wrap"><div className="hero-text">
-          <div className="hero__c">
+      <section className="hero" aria-labelledby="hero-h">
+        <div className="wrap">
+          <div className="hero__text">
             <h1 id="hero-h">{h.title}</h1>
             <p className="hero__lead">{fill(h.lead, { journals: fmt(records.length) })}</p>
             <HomeSearch />
           </div>
           <SearchWindow m={h} pool={pool} />
-        </div></div>
+        </div>
       </section>
 
       <section className="section pubs" id="publications" aria-labelledby="publications-h">
@@ -421,7 +388,7 @@ export function HomePage({ locale }: { locale: Locale }) {
           <div className="hm-head">
             <h2 id="publications-h">{h.publications.title}</h2>
             <p>{h.publications.body}</p>
-            <p className="pubs__act"><a href={href('/publications/')} className="btn btn--secondary">{h.publications.cta}</a><span>{countBefore}<LiveWorksCount />{countAfter}</span></p>
+            <p className="pubs__act"><a href={href('/publications/')} className="btn">{h.publications.cta}</a><span>{countBefore}<LiveWorksCount />{countAfter}</span></p>
           </div>
           <SourceDiagram m={h.publications} />
         </div>
@@ -441,11 +408,10 @@ export function HomePage({ locale }: { locale: Locale }) {
 
       <IndexGlance locale={locale} records={records} cats={getDirectoryCategories()} publishers={getPublishers().slice(0, 6)} />
 
-      {/* The statement lights up word by word as it crosses the screen (public/assets/moments/word-highlight). */}
-      <section className="section statement" id="evaluation" data-moment="word-highlight" aria-label={h.statement.label}>
+      <section className="section statement" id="evaluation" aria-label={h.statement.label}>
         <div className="wrap">
-          <p className="t-label">{h.statement.label}</p>
-          <p className="mo-wh__text">{h.statement.before}<strong>{h.statement.strong}</strong>{h.statement.after}</p>
+          <p className="statement__label">{h.statement.label}</p>
+          <p className="statement__text">{h.statement.before}<strong>{h.statement.strong}</strong>{h.statement.after}</p>
           <dl className="layers">
             {h.statement.layers.map(l => <div key={l.name}><dt>{l.name}</dt><dd>{l.body}</dd></div>)}
           </dl>
@@ -455,8 +421,6 @@ export function HomePage({ locale }: { locale: Locale }) {
       <Tools locale={locale} m={h.tools} />
 
       <NewsAndPartners locale={locale} h={h} />
-
-      <HomeKit />
     </>
   )
 }

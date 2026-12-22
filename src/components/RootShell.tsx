@@ -31,7 +31,7 @@ const ibmPlexSans = localFont({
 export function RootShell({ locale, children }: Readonly<{ locale: Locale; children: React.ReactNode }>) {
   const messages = getMessages(locale);
   return (
-    <html lang={HTML_LANG[locale]} className={`${ibmPlexSans.variable} h-full`} data-type="software" data-radius="soft" data-ground="sand" data-buttons="pill" data-motion="" suppressHydrationWarning>
+    <html lang={HTML_LANG[locale]} className={`${ibmPlexSans.variable} h-full`} suppressHydrationWarning>
       {/* eslint-disable-next-line @next/next/no-head-element -- the document head of a root layout, as before the move into this component */}
       <head>
         {/* Before React loads: survive browser page translation (see lib/translation-guard). */}
