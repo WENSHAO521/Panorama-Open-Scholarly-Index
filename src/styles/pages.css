@@ -273,7 +273,8 @@ a.box { transition: transform 180ms var(--ease), background-color 180ms var(--ea
 .volume > .binding { display: none; }
 @media (min-width: 768px) {
   .volume { grid-template-columns: 216px minmax(0, 1fr); gap: 56px; }
-  .volume > .binding { display: block; margin-bottom: -40px; align-self: end; }
+  /* The hairline keeps a blue cover apart from the blue band. */
+  .volume > .binding { display: block; margin-bottom: -40px; align-self: end; outline: 1px solid rgba(251, 248, 239, .34); outline-offset: -1px; }
   .band.volume { clip-path: inset(0 -100vmax -80px); box-shadow: -50vmax 0 0 0 var(--band), 50vmax 0 0 0 var(--band); }
 }
 .split { display: grid; gap: 56px 64px; }
@@ -332,6 +333,10 @@ a.box { transition: transform 180ms var(--ease), background-color 180ms var(--ea
 .facts dd.font-mono { font-size: 15px; }
 .figures dd[data-none]:first-of-type { font-size: 20px; line-height: 1.3; letter-spacing: 0; color: var(--muted); }
 .figures dd[data-text]:first-of-type { font-size: 22px; line-height: 1.2; letter-spacing: -0.02em; }
+@media (min-width: 640px) and (max-width: 1023px) {
+  .figures:has(> :nth-child(4)):has(dd[data-text]) { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .figures:has(> :nth-child(4)):has(dd[data-text]) > * { padding: 0 24px 0 0; border-left: 0; }
+}
 .figures--side { display: grid; grid-template-columns: 1fr 1fr; }
 .side > .figures--side { padding-top: 0; border-top: 0; }
 .figures--side > * { min-width: 0; padding: 0 0 0 20px; }
