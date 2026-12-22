@@ -16,7 +16,7 @@ const EN_META = {
 
 function En() {
   return (
-    <div className="pb-10 space-y-12">
+    <div className="space-y-12">
       <PageHeader title="Record schema" crumbs={[{ label: 'Docs', href: '/docs/' }, { label: 'Record schema' }]}>
         <p className="max-w-[65ch]">
           The fields of a journal record, as published in <span className="font-mono">/data/journal/&#123;code&#125;.json</span> and
@@ -104,7 +104,7 @@ const L = (p: string) => localizedHref('zh-Hans', p)
 
 function Zh() {
   return (
-    <div className="pb-10 space-y-12">
+    <div className="space-y-12">
       <PageHeader locale="zh-Hans" title="记录结构" crumbs={[{ label: '文档', href: L('/docs/') }, { label: '记录结构' }]}>
         <p className="max-w-[65ch]">
           期刊记录的字段，发布于 <span className="font-mono">/data/journal/&#123;code&#125;.json</span> 及 Discovered 分片文件中。每个字段都注明其依据，以免将自述内容误认为测量结果。机器可读版本：<a href={dataUrl('meta/schema.json')} className="tlink font-mono">{dataUrl('meta/schema.json')}</a>。

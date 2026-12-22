@@ -50,7 +50,7 @@ export function JournalsView({ locale }: { locale: Locale }) {
   const oa = records.filter(r => r.oa).length
 
   return (
-    <div className="wrap pb-10">
+    <div className="wrap">
       <PageHeader tone="sand" art="shelf" float locale={locale} title={w.title} crumbs={[{ label: 'POSI', href: href('/') }, { label: w.title }]}>
         <p>{fill(w.lead, { n: fmt(records.length) })}</p>
       </PageHeader>

@@ -32,7 +32,7 @@ import { fill } from '@/i18n/format'
 const en = {
   title: 'Citation generator', services: 'Services',
   lead: 'Enter a DOI, ISBN or web address, or fill in the details by hand. Citations are produced in PSG, APA, MLA and Chicago styles. Paste several lines to convert many at once: DOIs, titles, or references in APA, AMA, MLA, Chicago, IEEE, Harvard or GB/T style, or open a BibTeX / RIS file.',
-  psgFormat: 'PSG Format', psgSpec: 'PSG Format specification',
+  psgFormat: 'PSG Format',
   inputLabel: 'DOI, ISBN, URL, or article title',
   inputPlaceholder: 'A DOI, ISBN, web address or article title.\nPaste one per line to convert many at once.',
   loading: 'Loading…', generate: 'Generate', generateCitations: 'Generate Citations',
@@ -70,14 +70,14 @@ const en = {
   bookFound: 'Book Found', webpageCitation: 'Webpage Citation', noDoi: 'No DOI found. Fill in details to generate citations in all formats.',
   url: 'URL', authorOrOrg: 'Author or Organization', organization: 'Organization', pageTitlePh2: 'Title of the page',
   websiteName: 'Website Name', websiteNamePh: 'Site name', webpage: 'Webpage', editDetails: 'Edit details',
-  hideManual: 'Hide manual entry', showManual: 'Or enter details manually', untitled: 'Untitled',
+  hideManual: 'Hide manual entry', showManual: 'Enter details manually', untitled: 'Untitled',
 }
 const WORDS: Record<Locale, typeof en> = {
   en,
   'zh-Hans': {
     title: '引文生成器', services: '服务',
     lead: '输入 DOI、ISBN 或网址，也可手动填写文献信息，即可生成 PSG、APA、MLA 与 Chicago 格式的引文。如需批量转换，可粘贴多行内容：DOI、标题，或 APA、AMA、MLA、Chicago、IEEE、Harvard、GB/T 格式的参考文献，也可直接打开 BibTeX / RIS 文件。',
-    psgFormat: 'PSG 引文格式', psgSpec: 'PSG 引文格式规范',
+    psgFormat: 'PSG 引文格式',
     inputLabel: 'DOI、ISBN、网址或论文标题',
     inputPlaceholder: '输入 DOI、ISBN、网址或论文标题。\n每行一条，可一次批量转换多条。',
     loading: '加载中…', generate: '生成', generateCitations: '生成引文',
@@ -115,7 +115,7 @@ const WORDS: Record<Locale, typeof en> = {
     bookFound: '已找到图书', webpageCitation: '网页引文', noDoi: '未找到 DOI。请填写以下信息，以生成各种格式的引文。',
     url: '网址', authorOrOrg: '作者或机构', organization: '机构', pageTitlePh2: '网页标题',
     websiteName: '网站名称', websiteNamePh: '网站名称', webpage: '网页', editDetails: '修改信息',
-    hideManual: '收起手动填写', showManual: '或手动填写文献信息', untitled: '未命名',
+    hideManual: '收起手动填写', showManual: '手动填写文献信息', untitled: '未命名',
   },
 }
 
@@ -895,7 +895,7 @@ export function CiteView() {
   ]
 
   return (
-    <div className="wrap pb-12">
+    <div className="wrap">
       <PageHeader
         tone="green" art="slip" float
         locale={locale}
@@ -920,10 +920,16 @@ export function CiteView() {
           <dl className="pairs">
             {w.hints.map(([k, v]) => <div key={k}><dt>{k}</dt><dd>{v}</dd></div>)}
           </dl>
-          <label className="btn cursor-pointer">
-            <UploadSimple className="h-4 w-4" /> {w.openFile}
-            <input type="file" accept=".bib,.bibtex,.ris,.txt,.json,text/plain" className="hidden" onChange={onFile} />
-          </label>
+          <div className="flex flex-wrap gap-2">
+            <label className="btn cursor-pointer">
+              <UploadSimple className="h-4 w-4" /> {w.openFile}
+              <input type="file" accept=".bib,.bibtex,.ris,.txt,.json,text/plain" className="sr-only" onChange={onFile} />
+            </label>
+            <button type="button" onClick={() => setShowManual(v => !v)} className="btn" aria-expanded={showManual} aria-controls="manual">
+              <PencilSimple className="h-4 w-4" />
+              {showManual ? w.hideManual : w.showManual}
+            </button>
+          </div>
         </div>
       </form>
 
@@ -1106,17 +1112,9 @@ export function CiteView() {
       )}
 
       {/* ── Manual Entry Section ─────────────────────────────────────────────── */}
-      <div ref={manualRef}>
-        <button
-          onClick={() => setShowManual(v => !v)}
-          className="btn" aria-expanded={showManual}
-        >
-          <PencilSimple className="h-4 w-4" />
-          {showManual ? w.hideManual : w.showManual}
-        </button>
-
+      <div ref={manualRef} id="manual">
         {showManual && (
-          <div className="mt-8">
+          <div>
             {/* Source type tabs */}
             <div className="tabs w-fit">
               {TABS.map(tab => (
@@ -1155,9 +1153,6 @@ export function CiteView() {
         )}
       </div>
 
-      <p className="text-[14px]" style={{ color: 'var(--muted)' }}>
-        <Link href={localizedHref(locale, '/psg-format/')} className="tlink">{w.psgSpec}</Link>
-      </p>
       </div>
     </div>
   )

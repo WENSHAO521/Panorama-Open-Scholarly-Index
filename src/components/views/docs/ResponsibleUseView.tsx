@@ -13,7 +13,7 @@ const EN_META = {
 
 function En() {
   return (
-    <div className="pb-12">
+    <div>
       <PageHeader title="Responsible use" crumbs={[{ label: 'POSI', href: '/' }, { label: 'About', href: '/about/' }, { label: 'Responsible use' }]}>
         <p className="max-w-[68ch]">
           POSI follows the principles of the San Francisco Declaration on Research Assessment (DORA) and the Leiden
@@ -89,7 +89,7 @@ const L = (p: string) => localizedHref('zh-Hans', p)
 
 function Zh() {
   return (
-    <div className="pb-12">
+    <div>
       <PageHeader locale="zh-Hans" title="负责任使用" crumbs={[{ label: 'POSI', href: L('/') }, { label: '关于', href: L('/about/') }, { label: '负责任使用' }]}>
         <p className="max-w-[68ch]">
           POSI 遵循《旧金山科研评价宣言》（DORA）与《莱顿宣言》的原则：期刊层面的指标描述的是期刊，不应替代对单篇文章或研究人员的评判。

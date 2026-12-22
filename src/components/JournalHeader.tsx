@@ -1,7 +1,7 @@
 // The opening of a journal's page: its bound volume standing on the edge of a colour band, with the title, publisher,
 // identifiers and POSI grades beside it. Shared by the certified record and the profile.
 
-import { PageLink } from './PageLink'
+import Link from 'next/link'
 import type { Locale } from '@/i18n/config'
 import { Binding } from './Binding'
 
@@ -23,7 +23,7 @@ export function JournalHeader({ title, id, issn, publisher, note, ids, grades, c
       <Binding id={id} title={title} issn={issn} />
       <div className="band__text">
         <nav aria-label={locale === 'zh-Hans' ? '面包屑导航' : 'Breadcrumb'} className="crumbs">
-          {crumbs.map(c => <PageLink key={c.href} href={c.href}>{c.label}</PageLink>)}
+          {crumbs.map(c => <Link key={c.href} href={c.href}>{c.label}</Link>)}
         </nav>
         <h1 lang={locale === 'zh-Hans' ? 'en' : undefined}>{title}</h1>
         <p className="volume__pub">{publisher}</p>

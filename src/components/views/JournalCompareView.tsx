@@ -18,7 +18,7 @@ import { localizedHref } from '@/i18n/alternates'
 
 const en = {
   title: 'Compare journals',
-  intro: 'Add up to four journals by ISSN. A dash means POSI does not record that value for the journal — it is not a zero. Check the metric year and ranking status rows before comparing scores: editions and statuses differ.',
+  intro: 'Add up to four journals by ISSN. A dash means POSI does not record that value for the journal; it is not a zero. Check the metric year and ranking status rows before comparing scores: editions and statuses differ.',
   add: 'Add by ISSN', addBtn: 'Add', remove: 'Remove', loading: 'Loading…',
   notFound: 'Not found in the index', empty: 'No journals selected yet. Open a journal and choose Compare, or add an ISSN above.',
   rows: {

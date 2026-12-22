@@ -12,31 +12,34 @@ import { useLocale, useMessages } from '@/i18n/LocaleProvider'
 import { LocalizedLink } from './LocalizedLink'
 import { LanguageSwitcher } from './LanguageSwitcher'
 
-/**
- * The Panorama block mark, same geometry as public/posi-logo.svg (three
- * ink blocks, one brand-red block, one bar). Ink blocks use currentColor so
- * the mark follows the colour scheme; the red block stays the brand red.
- */
+/** The official logo files, one for each colour scheme. Narrow headers show the mark with the short name instead. */
 export function Logo({ full = false }: { full?: boolean }) {
   const { header } = useMessages()
   return (
     <>
-      <svg viewBox="20 20 54 54" aria-hidden="true">
-        <rect x="20" y="20" width="24" height="24" fill="currentColor" />
-        <rect x="50" y="20" width="24" height="24" fill="var(--posi-brand-red)" />
-        <rect x="20" y="50" width="24" height="24" fill="currentColor" />
-        <rect x="50" y="50" width="24" height="8" fill="currentColor" />
-      </svg>
-      {full
-        ? <span className="brand__name">{header.brand}</span>
-        : <><span className="brand__name brand__short">{header.brandShort}</span><span className="brand__name brand__long">{header.brand}</span></>}
+      <span className={full ? 'brand__logo' : 'brand__logo brand__long'}>
+        {/* eslint-disable-next-line @next/next/no-img-element */}
+        <img className="on-light" src="/logos/posi-logo.svg" alt="" width={388} height={48} />
+        {/* eslint-disable-next-line @next/next/no-img-element */}
+        <img className="on-dark" src="/logos/posi-logo-white.svg" alt="" width={388} height={48} />
+      </span>
+      {!full && (
+        <span className="brand__short">
+          <svg viewBox="20 20 54 54" aria-hidden="true">
+            <rect x="20" y="20" width="24" height="24" fill="currentColor" />
+            <rect x="50" y="20" width="24" height="24" fill="var(--posi-brand-red)" />
+            <rect x="20" y="50" width="24" height="24" fill="currentColor" />
+            <rect x="50" y="50" width="24" height="8" fill="currentColor" />
+          </svg>
+          <span className="brand__name">{header.brandShort}</span>
+        </span>
+      )}
     </>
   )
 }
 
 function HeaderSearch({ onDone }: { onDone?: () => void }) {
   const router = useRouter()
-  const onHome = stripLocale(usePathname() || '/') === '/'
   const locale = useLocale()
   const { header } = useMessages()
   const [q, setQ] = useState('')
@@ -48,13 +51,11 @@ function HeaderSearch({ onDone }: { onDone?: () => void }) {
     if (!v) return
     const doi = extractDoi(v)
     const to = localizedHref(locale, doi ? `/work/?id=${encodeURIComponent(doi)}` : `/publications/?q=${encodeURIComponent(v)}`)
-    // Leaving the home page is a full load, like its links (see LocalizedLink).
-    if (onHome) window.location.assign(to)
-    else router.push(to)
+    router.push(to)
     onDone?.()
   }
   return (
-    <form onSubmit={submit} role="search" className="nav__search">
+    <form onSubmit={submit} role="search" className="menu__search">
       <label htmlFor={inputId} className="sr-only">{header.searchLabel}</label>
       <MagnifyingGlass aria-hidden="true" />
       <input id={inputId} value={q} onChange={e => setQ(e.target.value)} placeholder={header.searchPlaceholder} />
@@ -64,51 +65,77 @@ function HeaderSearch({ onDone }: { onDone?: () => void }) {
 
 function norm(p: string) { return p.split('?')[0].replace(/\/?$/, '/') }
 
-function groupActive(g: NavGroup, pathname: string) {
-  const hrefs = [...(g.href ? [g.href] : (g.links ?? []).map(l => l.href)), ...(g.match ?? [])]
-  return hrefs.some(h => { const n = norm(h); return n !== '/' && pathname.startsWith(n) })
+/** The menu that holds the page: the one with the longest matching address. */
+function activeGroup(groups: NavGroup[], pathname: string) {
+  let best = { id: '', length: 1 }
+  for (const g of groups) {
+    for (const h of [...g.columns.flatMap(c => c.links.map(l => l.href)), ...g.match]) {
+      const n = norm(h)
+      if (pathname.startsWith(n) && n.length > best.length) best = { id: g.id, length: n.length }
+    }
+  }
+  return best.id
 }
 
-/** Desktop dropdown: opens on click or hover, closes on Escape, outside focus or navigation. */
-function Dropdown({ group, active, open, onOpen, onClose }: { group: NavGroup; active: boolean; open: boolean; onOpen: () => void; onClose: () => void }) {
+/** A first-level menu and its second level, a panel across the page. Opens on click or hover; Escape, leaving it or following a link closes it. */
+function Menu({ group, active, open, pathname, onOpen, onClose }: { group: NavGroup; active: boolean; open: boolean; pathname: string; onOpen: () => void; onClose: () => void }) {
   const ref = useRef<HTMLDivElement>(null)
-  // Hover opens the menu before a click lands; the first click pins it
-  // open instead of dismissing it, the second click closes it.
+  // Hover opens the menu before a click lands; the first click pins it open instead of dismissing it, the second click
+  // closes it. The short wait lets the pointer cross a neighbour on its way into the panel.
   const hoverOpened = useRef(false)
+  const timer = useRef<ReturnType<typeof setTimeout>>(undefined)
+  useEffect(() => () => clearTimeout(timer.current), [])
+  const later = (run: () => void, ms: number) => { clearTimeout(timer.current); timer.current = setTimeout(run, ms) }
   const id = `menu-${group.id}`
   return (
     <div
       ref={ref}
-      className="nav__item"
-      onMouseEnter={() => { hoverOpened.current = true; onOpen() }}
-      onMouseLeave={() => { hoverOpened.current = false; onClose() }}
-      onBlur={e => { if (!ref.current?.contains(e.relatedTarget as Node)) onClose() }}
+      className="menu__item"
+      onPointerEnter={e => { if (e.pointerType === 'mouse') later(() => { hoverOpened.current = true; onOpen() }, 90) }}
+      onPointerLeave={e => { if (e.pointerType === 'mouse') later(() => { hoverOpened.current = false; onClose() }, 160) }}
+      onBlur={e => { if (e.relatedTarget && !ref.current?.contains(e.relatedTarget as Node)) onClose() }}
     >
       <button
         type="button"
-        aria-expanded={open}
         aria-haspopup="true"
+        aria-expanded={open}
         aria-controls={id}
         aria-current={active ? 'true' : undefined}
-        onClick={() => { if (open && hoverOpened.current) { hoverOpened.current = false } else if (open) { onClose() } else { onOpen() } }}
-        className="nav__link"
+        onClick={() => {
+          clearTimeout(timer.current)
+          if (open && !hoverOpened.current) onClose()
+          else onOpen()
+          hoverOpened.current = false
+        }}
+        className="menu__link"
         data-active={active || undefined}
       >
         {group.label}
         <CaretDown aria-hidden="true" />
       </button>
       {open && (
-        <div id={id} className="nav__drop">
-          <ul>
-            {group.links!.map(l => (
-              <li key={l.href}>
-                <LocalizedLink href={l.href} onClick={onClose}>
-                  <b>{l.label}</b>
-                  {l.description && <span>{l.description}</span>}
-                </LocalizedLink>
-              </li>
+        <div id={id} className="menu__panel">
+          <div className="wrap menu__panel-in">
+            <div className="menu__intro">
+              <p className="menu__name">{group.label}</p>
+              <p>{group.intro}</p>
+            </div>
+            {group.columns.map(c => (
+              <div key={c.id}>
+                <p className="menu__col" id={`${id}-${c.id}`}>{c.title}</p>
+                <ul aria-labelledby={`${id}-${c.id}`}>
+                  {c.links.map(l => (
+                    <li key={l.href}>
+                      <LocalizedLink href={l.href} onClick={onClose} aria-current={norm(l.href) === pathname ? 'page' : undefined}>
+                        <b>{l.label}</b>
+                        <span>{l.description}</span>
+                      </LocalizedLink>
+                    </li>
+                  ))}
+                </ul>
+              </div>
             ))}
-          </ul>
+          </div>
         </div>
       )}
     </div>
@@ -116,10 +143,10 @@ function Dropdown({ group, active, open, onOpen, onClose }: { group: NavGroup; a
 }
 
 export function SiteHeader() {
-  const { header, nav } = useMessages()
+  const { common, header, nav } = useMessages()
   const groups = primaryNav(nav)
   const pathname = norm(stripLocale(usePathname() || '/'))
-  const onHome = pathname === '/'
+  const active = activeGroup(groups, pathname)
   const [mobileOpen, setMobileOpen] = useState(false)
   const [openMenu, setOpenMenu] = useState<string | null>(null)
   const [expanded, setExpanded] = useState<string | null>(null)
@@ -130,6 +157,14 @@ export function SiteHeader() {
     window.addEventListener('keydown', onKey)
     return () => window.removeEventListener('keydown', onKey)
   }, [])
+
+  // A press outside the header closes an open menu: a touch screen has no pointer that leaves it.
+  useEffect(() => {
+    if (!openMenu) return
+    const onDown = (e: PointerEvent) => { if (!(e.target as Element).closest('header.site-head')) setOpenMenu(null) }
+    document.addEventListener('pointerdown', onDown)
+    return () => document.removeEventListener('pointerdown', onDown)
+  }, [openMenu])
 
   // The page behind the open sheet does not scroll.
   useEffect(() => {
@@ -146,51 +181,35 @@ export function SiteHeader() {
   const closeSheet = () => setMobileOpen(false)
 
   return (
-    <header className="nav">
-      <div className="wrap nav__bar">
+    <header className="site-head">
+      <div className="wrap menu__bar">
+        <a href="#main-content" className="skip-to">{common.skipToContent}</a>
         <LocalizedLink href="/" aria-label={header.homeLabel} className="brand"><Logo /></LocalizedLink>
-        <nav aria-label={header.navPrimary} className="nav__links">
-          {groups.map(g => g.links ? (
-            <Dropdown
+        <nav aria-label={header.navPrimary} className="menu__links">
+          {groups.map(g => (
+            <Menu
               key={g.id}
               group={g}
-              active={groupActive(g, pathname)}
+              active={active === g.id}
               open={openMenu === g.id}
+              pathname={pathname}
               onOpen={() => setOpenMenu(g.id)}
               onClose={() => setOpenMenu(m => (m === g.id ? null : m))}
             />
-          ) : (
-            <div key={g.id} className="nav__item">
-              <LocalizedLink
-                href={g.href!}
-                aria-current={groupActive(g, pathname) ? 'page' : undefined}
-                className="nav__link"
-                data-active={groupActive(g, pathname) || undefined}
-              >
-                {g.label}
-              </LocalizedLink>
-            </div>
           ))}
         </nav>
-        <div className="nav__tools">
-          {/* The home page has its own search field, so its header carries the journal directory instead. */}
-          {onHome
-            ? <LocalizedLink href="/journals/" className="chrome-btn chrome-btn--main from-tablet">{header.searchJournals}</LocalizedLink>
-            : (
-              <>
-                <div className="only-wide"><HeaderSearch /></div>
-                <LocalizedLink href="/publications/" aria-label={header.searchLabel} title={header.searchLabel} className="chrome-btn not-wide">
-                  <MagnifyingGlass aria-hidden="true" />
-                </LocalizedLink>
-              </>
-            )}
+        <div className="menu__tools">
+          <div className="only-wide"><HeaderSearch /></div>
+          <LocalizedLink href="/publications/" aria-label={header.searchLabel} title={header.searchLabel} className="chrome-btn not-wide">
+            <MagnifyingGlass aria-hidden="true" />
+          </LocalizedLink>
           <LanguageSwitcher />
           <span className="only-desk"><ThemeToggle /></span>
         </div>
         <button
           ref={menuButtonRef}
           type="button"
-          className="chrome-btn nav__menu-btn"
+          className="chrome-btn menu__menu-btn"
           aria-expanded={mobileOpen}
           aria-controls="mobile-menu"
           aria-label={mobileOpen ? header.menuClose : header.menuOpen}
@@ -206,20 +225,25 @@ export function SiteHeader() {
           <ul aria-label={header.navMobile}>
             {groups.map(g => (
               <li key={g.id}>
-                {g.links ? (
-                  <>
-                    <button type="button" aria-expanded={expanded === g.id} onClick={() => setExpanded(x => (x === g.id ? null : g.id))} className="sheet__row">
-                      {g.label}
-                      <CaretDown aria-hidden="true" />
-                    </button>
-                    {expanded === g.id && (
-                      <ul>
-                        {g.links.map(l => <li key={l.href}><LocalizedLink href={l.href} onClick={closeSheet}>{l.label}</LocalizedLink></li>)}
-                      </ul>
-                    )}
-                  </>
-                ) : (
-                  <LocalizedLink href={g.href!} onClick={closeSheet} className="sheet__row">{g.label}</LocalizedLink>
+                <button type="button" aria-expanded={expanded === g.id} onClick={() => setExpanded(x => (x === g.id ? null : g.id))} className="sheet__row">
+                  {g.label}
+                  <CaretDown aria-hidden="true" />
+                </button>
+                {expanded === g.id && (
+                  <div className="sheet__group">
+                    {g.columns.map(c => (
+                      <div key={c.id}>
+                        <p className="menu__col">{c.title}</p>
+                        <ul>
+                          {c.links.map(l => (
+                            <li key={l.href}>
+                              <LocalizedLink href={l.href} onClick={closeSheet} aria-current={norm(l.href) === pathname ? 'page' : undefined}>{l.label}</LocalizedLink>
+                            </li>
+                          ))}
+                        </ul>
+                      </div>
+                    ))}
+                  </div>
                 )}
               </li>
             ))}

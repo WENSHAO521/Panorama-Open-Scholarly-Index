@@ -85,7 +85,17 @@ function layout(cats: DirCategory[], w: number, h: number): Cell[] {
 
 function Treemap({ cells, w, h, className, t, href }: { cells: Cell[]; w: number; h: number; className: string; t: Glance; href: (p: string) => string }) {
   return (
-    <div className={`treemap ${className}`}>
+    <div className={`treemap ${className}`} data-ui="treemap">
+      {/* The chart is drawn; the links with their labels lie over it. */}
+      <svg viewBox={`0 0 ${w} ${h}`} preserveAspectRatio="none" aria-hidden="true">
+        {cells.map(({ code, domain, r }) => (
+          <g key={code} style={{ ['--c' as string]: DOMAIN_COLOR[domain] ?? DOMAIN_COLOR.P0 }}>
+            <rect x={r.x} y={r.y} width={r.w} height={r.h} />
+            <rect x={r.x} y={r.y} width={r.w} height={r.h} className="treemap__gap" />
+            <path d={`M${r.x + 1} ${r.y + 2}h${Math.max(0, r.w - 2)}`} />
+          </g>
+        ))}
+      </svg>
       {cells.map(c => {
         const color = DOMAIN_COLOR[c.domain] ?? DOMAIN_COLOR.P0
         // Label only when the text fits the cell at this layout's nominal size.
@@ -95,7 +105,10 @@ function Treemap({ cells, w, h, className, t, href }: { cells: Cell[]; w: number
         const longestWord = cjk ? 2 : Math.max(...c.name.split(' ').map(t => t.length))
         const lines = Math.ceil((c.name.length * charW) / Math.max(1, c.r.w - 16))
         const fitsName = c.r.w >= longestWord * charW + 16 && lines <= 3 && c.r.h >= lines * 17 + 28
-        const fitsCount = !fitsName && c.r.w >= 44 && c.r.h >= 24
+        // A smaller block takes the name alone, in smaller type; the smallest stay blank (the name is in the tooltip).
+        const smallW = cjk ? 12.5 : 6.6
+        const smallLines = Math.ceil((c.name.length * smallW) / Math.max(1, c.r.w - 14))
+        const fitsSmall = !fitsName && c.r.w >= longestWord * smallW + 14 && c.r.h >= smallLines * 15 + 12
         return (
           <a
             key={c.code}
@@ -115,7 +128,7 @@ function Treemap({ cells, w, h, className, t, href }: { cells: Cell[]; w: number
                 <span>{fmt(c.count)}</span>
               </span>
             )}
-            {fitsCount && <span className="glance-cell__text"><span>{fmt(c.count)}</span></span>}
+            {fitsSmall && <span className="glance-cell__text glance-cell__text--sm"><b>{c.name}</b></span>}
           </a>
         )
       })}
@@ -174,7 +187,7 @@ export function IndexGlance({ locale, records, cats, publishers }: { locale: Loc
   const pctOa = (n: number) => (known ? Math.round((n / known) * 100) : 0)
 
   return (
-    <section className="section g2 glance" id="index" aria-labelledby="glance">
+    <section className="section glance" id="index" aria-labelledby="glance">
       <div className="wrap">
         <div className="group">
           <div className="hm-head">
@@ -194,7 +207,7 @@ export function IndexGlance({ locale, records, cats, publishers }: { locale: Loc
             <h3>{t.mapTitle}</h3>
             <p>{fill(t.mapCoverage, { n: fmt(byCode.size), total: fmt(LISTED_PLACES.size) })}</p>
             <WorldMap counts={byCode} t={t} placeName={placeName} />
-            <ul className="glance__key" aria-label={t.mapLegend}>
+            <ul className="glance__key glance__key--map" aria-label={t.mapLegend}>
               {MAP_BINS.map(b => <li key={b.min}><i style={{ background: `color-mix(in srgb, var(--posi-brand) ${b.mix}%, var(--surface))` }} />{b.label}</li>)}
               <li><i style={{ background: 'var(--posi-hover)', boxShadow: 'inset 0 0 0 1px var(--line)' }} />{t.mapNone}</li>
               <li><svg aria-hidden width="10" height="10" viewBox="0 0 10 10"><circle cx="5" cy="5" r="3.6" className="map-dot-key" /></svg>{t.mapSmall}</li>

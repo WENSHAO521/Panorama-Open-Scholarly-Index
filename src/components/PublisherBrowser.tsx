@@ -84,8 +84,8 @@ export function PublisherBrowser({ top }: { top: PublisherRow[] }) {
         {!full && <span style={{ color: 'var(--posi-faint)' }}>{w.loading}</span>}
       </p>
 
-      <div ref={tableTop} className="ledger-scroll" style={{ scrollMarginTop: 72 }}>
-        <table className="ledger min-w-[720px]">
+      <div ref={tableTop} className="ledger-scroll" style={{ scrollMarginTop: 88 }}>
+        <table className="ledger ledger--stack ledger--three min-w-[720px]">
           <thead>
             <tr>
               <th>{w.cols.publisher}</th>
@@ -102,11 +102,11 @@ export function PublisherBrowser({ top }: { top: PublisherRow[] }) {
                 <td className="max-w-[360px]">
                   <Link href={localizedHref(locale, publisherHref(r))} prefetch={false} className="name">{r.name}</Link>
                 </td>
-                <td className="num">{fmt(r.n)}</td>
-                <td className="num" style={{ color: r.core ? 'var(--ink)' : 'var(--posi-faint)' }}>{fmt(r.core)}</td>
-                <td className="num">{Math.round((r.oa / r.n) * 100)}%</td>
-                <td className="num" style={{ color: r.doaj ? 'var(--ink)' : 'var(--posi-faint)' }}>{fmt(r.doaj)}</td>
-                <td className="num" style={{ color: 'var(--muted)' }}>{fmt(r.works)}</td>
+                <td data-l={w.cols.journals} className="num">{fmt(r.n)}</td>
+                <td data-l={w.cols.core} className="num" style={{ color: r.core ? 'var(--ink)' : 'var(--posi-faint)' }}>{fmt(r.core)}</td>
+                <td data-l={w.cols.oa} className="num">{Math.round((r.oa / r.n) * 100)}%</td>
+                <td data-l={w.cols.doaj} className="num" style={{ color: r.doaj ? 'var(--ink)' : 'var(--posi-faint)' }}>{fmt(r.doaj)}</td>
+                <td data-l={w.cols.works} className="num" style={{ color: 'var(--muted)' }}>{fmt(r.works)}</td>
               </tr>
             ))}
             {!shown.length && (

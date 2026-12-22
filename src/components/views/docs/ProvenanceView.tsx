@@ -28,7 +28,7 @@ function En() {
   const byF = all.reduce<Record<string, number>>((a, j) => { const f = freshnessOf(j); a[f] = (a[f] ?? 0) + 1; return a }, {})
 
   return (
-    <div className="pb-10 space-y-16">
+    <div className="space-y-16">
       <PageHeader title="Provenance and verification" crumbs={[{ label: 'Docs', href: '/docs/' }, { label: 'Provenance' }]}>
         <p>
           Every record states how much of it has been confirmed and how recently it changed. Identifiers are checked
@@ -151,7 +151,7 @@ function Zh() {
   const byF = all.reduce<Record<string, number>>((a, j) => { const f = freshnessOf(j); a[f] = (a[f] ?? 0) + 1; return a }, {})
 
   return (
-    <div className="pb-10 space-y-16">
+    <div className="space-y-16">
       <PageHeader locale="zh-Hans" title="数据溯源与核验" crumbs={[{ label: '文档', href: L('/docs/') }, { label: '数据溯源' }]}>
         <p>
           每条记录都会说明其中有多少内容已经确认，以及最近一次变更的时间。标识符最先核查，开放来源优先采用，任何值都不会仅因看似正确而被升级。

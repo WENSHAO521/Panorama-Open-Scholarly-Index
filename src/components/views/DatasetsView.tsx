@@ -141,19 +141,19 @@ const fileName = (url: string) => url.replace(`${RANKING_DOWNLOADS}/`, 'rankings
 function FileTable({ files, w }: { files: DataFile[]; w: typeof en }) {
   return (
     <div className="ledger-scroll">
-      <table className="ledger min-w-[720px]">
+      <table className="ledger ledger--stack ledger--three min-w-[720px]">
         <thead><tr><th>{w.th.path}</th><th>{w.th.contents}</th><th className="num">{w.th.records}</th><th className="num">{w.th.size}</th><th>{w.th.formats}</th></tr></thead>
         <tbody>
           {files.map(f => (
             <tr key={f.path}>
-              <td className="font-mono text-[14px] whitespace-nowrap">
+              <td className="font-mono text-[14px] sm:whitespace-nowrap">
                 {f.path.includes('{') ? fileName(f.path) : <a className="tlink" href={f.path}>{fileName(f.path)}</a>}
               </td>
-              <td className="text-[15px]" style={{ color: 'var(--ink-2)' }}>{f.what}</td>
-              <td className="num">{f.rows === null ? '' : fmt(f.rows)}</td>
-              <td className="num" style={{ color: 'var(--muted)' }}>{f.bytes ? kb(f.bytes) : ''}</td>
-              <td className="text-[14px] whitespace-nowrap">
-                JSON{f.alt && <>, <a className="tlink" href={f.alt}>CSV</a></>}
+              <td data-full className="text-[15px]" style={{ color: 'var(--ink-2)' }}>{f.what}</td>
+              <td data-l={w.th.records} className="num">{f.rows === null ? '' : fmt(f.rows)}</td>
+              <td data-l={w.th.size} className="num" style={{ color: 'var(--muted)' }}>{f.bytes ? kb(f.bytes) : ''}</td>
+              <td data-l={w.th.formats} className="text-[14px] whitespace-nowrap">
+                {f.path.endsWith('.csv') ? 'CSV' : 'JSON'}{f.alt && <>, <a className="tlink" href={f.alt}>CSV</a></>}
               </td>
             </tr>
           ))}
@@ -223,7 +223,7 @@ export function DatasetsView({ locale }: { locale: Locale }) {
       <div className="space-y-20">
         <section aria-labelledby="global-files">
           <SectionTitle id="global-files">{w.global}</SectionTitle>
-          <p className="text-[15px] mb-4 max-w-[70ch]" style={{ color: 'var(--muted)' }}>
+          <p className="text-[15px] mb-6 max-w-[70ch]" style={{ color: 'var(--muted)' }}>
             {source === 'global'
               ? fill(w.globalLead, { journals: fmt(directory.length), publishers: fmt(publishers.length) })
               : w.globalMissing}
@@ -233,7 +233,7 @@ export function DatasetsView({ locale }: { locale: Locale }) {
 
         <section aria-labelledby="site-files">
           <SectionTitle id="site-files">{w.curated}</SectionTitle>
-          <p className="text-[15px] mb-4 max-w-[70ch]" style={{ color: 'var(--muted)' }}>
+          <p className="text-[15px] mb-6 max-w-[70ch]" style={{ color: 'var(--muted)' }}>
             {w.curatedLeadA}<Link href={localizedHref(locale, '/docs/schema/')} className="tlink">{w.schemaLink}</Link>{w.curatedLeadB}
           </p>
           <FileTable files={curated} w={w} />
@@ -241,7 +241,7 @@ export function DatasetsView({ locale }: { locale: Locale }) {
 
         <section aria-labelledby="canonical">
           <SectionTitle id="canonical">{w.canonical}</SectionTitle>
-          <p className="text-[15px] mb-4 max-w-[70ch]" style={{ color: 'var(--muted)' }}>
+          <p className="text-[15px] mb-6 max-w-[70ch]" style={{ color: 'var(--muted)' }}>
             {w.canonicalLead}
           </p>
           <SnapshotPanel />
@@ -249,20 +249,20 @@ export function DatasetsView({ locale }: { locale: Locale }) {
 
         <section aria-labelledby="audits">
           <SectionTitle id="audits" aside={<a href={AUDIT_BASE} className="tlink" target="_blank" rel="noopener">{w.allAudits}</a>}>{w.audits}</SectionTitle>
-          <p className="text-[15px] mb-4 max-w-[70ch]" style={{ color: 'var(--muted)' }}>
+          <p className="text-[15px] mb-6 max-w-[70ch]" style={{ color: 'var(--muted)' }}>
             {w.auditsLead}
           </p>
           <div className="ledger-scroll">
-            <table className="ledger min-w-[720px]">
+            <table className="ledger ledger--stack min-w-[720px]">
               <thead><tr><th>{w.auditTh.audit}</th><th>{w.auditTh.date}</th><th>{w.auditTh.summary}</th></tr></thead>
               <tbody>
                 {AUDITS.map((a, i) => (
                   <tr key={a.path}>
-                    <td className="whitespace-nowrap align-top">
+                    <td className="align-top sm:min-w-[260px]">
                       <a href={AUDIT_BASE + a.path} className="tlink font-medium" target="_blank" rel="noopener">{w.audit[i][0]}</a>
                     </td>
-                    <td className="font-mono text-[14px] whitespace-nowrap align-top" style={{ color: 'var(--muted)' }}>{a.date}</td>
-                    <td className="text-[15px] leading-relaxed" style={{ color: 'var(--ink-2)' }}>{w.audit[i][1]}</td>
+                    <td className="font-mono text-[14px] whitespace-nowrap align-top" data-full style={{ color: 'var(--muted)' }}>{a.date}</td>
+                    <td data-full className="text-[15px] leading-relaxed" style={{ color: 'var(--ink-2)' }}>{w.audit[i][1]}</td>
                   </tr>
                 ))}
               </tbody>

@@ -16,7 +16,7 @@ import { fill } from '@/i18n/format'
 
 const en = {
   title: 'Status',
-  intro: 'Each row below is checked live from the browser when this page opens — nothing here is a fixed label. A service that does not answer from the current network is shown as unreachable, which can also mean a local network or content blocker is in the way. The probes are the lightest read each service offers and carry no query about the visitor.',
+  intro: 'Each row below is checked live from the browser when this page opens; none is a fixed label. A service that does not answer from the current network is shown as unreachable, which can also mean a local network or content blocker is in the way. The probes are the lightest read each service offers and carry no query about the visitor.',
   recheck: 'Check again',
   checking: 'Checking…',
   unknown: 'Not checked yet',
@@ -26,13 +26,13 @@ const en = {
   ms: '{ms} ms',
   checkedAt: 'checked {time}',
   services: {
-    'data-layer': 'POSI data layer (data.posi.panorama-sg.com)',
-    openalex: 'OpenAlex — publication search',
-    crossref: 'Crossref — publication search and integrity notices',
-    europepmc: 'Europe PMC — search and full-text discovery',
-    'semantic-scholar': 'Semantic Scholar — publication search',
-    ror: 'ROR — institution search',
-  } as Record<string, string>,
+    'data-layer': ['POSI data layer', 'data.posi.panorama-sg.com'],
+    openalex: ['OpenAlex', 'Publication search'],
+    crossref: ['Crossref', 'Publication search and integrity notices'],
+    europepmc: ['Europe PMC', 'Search and full-text discovery'],
+    'semantic-scholar': ['Semantic Scholar', 'Publication search'],
+    ror: ['ROR', 'Institution search'],
+  } as Record<string, [name: string, purpose: string]>,
   dataTitle: 'Data in this build',
   siteSnapshot: 'Site data snapshot',
   upstreamSnapshot: 'Data layer snapshot (live)',
@@ -42,9 +42,9 @@ const en = {
   lag: 'Snapshot lag',
   lagDays: '{n} day(s) behind the data layer',
   lagNone: 'In step with the data layer',
-  lagUnknown: 'Unknown — the data layer did not answer, or its pointer was unreadable',
+  lagUnknown: 'Unknown: the data layer did not answer, or its pointer was unreadable',
   issuesTitle: 'Known issues detected by these checks',
-  issuesNone: 'None detected by the checks above. That is not a guarantee that everything works — it only means these probes answered.',
+  issuesNone: 'None detected by the checks above. That is not a guarantee that everything works; it means only that these probes answered.',
   issueUnreachable: '{service} did not answer from this browser.',
   issueHttp: '{service} answered HTTP {status}.',
   issueLag: 'The site snapshot is {n} day(s) behind the data layer; a data sync is pending or stuck.',
@@ -55,7 +55,7 @@ const WORDS: Record<'en' | 'zh-Hans', typeof en> = {
   en,
   'zh-Hans': {
     title: '服务状态',
-    intro: '下面每一行都是打开本页时由你的浏览器实时检查的——这里没有固定的状态标签。某个服务从你的网络无法到达时会显示为不可达，这也可能意味着本地网络或内容拦截在起作用。探活请求是各服务最轻量的只读请求，不携带关于你的查询。',
+    intro: '以下各行均在打开本页时由浏览器实时检查，并非固定的状态标签。某个服务从当前网络无法到达时会显示为不可达，这也可能意味着本地网络或内容拦截在起作用。探活请求是各服务最轻量的只读请求，不携带与访问者有关的查询。',
     recheck: '重新检查',
     checking: '检查中…',
     unknown: '尚未检查',
@@ -65,12 +65,12 @@ const WORDS: Record<'en' | 'zh-Hans', typeof en> = {
     ms: '{ms} 毫秒',
     checkedAt: '检查于 {time}',
     services: {
-      'data-layer': 'POSI 数据层（data.posi.panorama-sg.com）',
-      openalex: 'OpenAlex——文献检索',
-      crossref: 'Crossref——文献检索与诚信通知',
-      europepmc: 'Europe PMC——检索与全文发现',
-      'semantic-scholar': 'Semantic Scholar——文献检索',
-      ror: 'ROR——机构检索',
+      'data-layer': ['POSI 数据层', 'data.posi.panorama-sg.com'],
+      openalex: ['OpenAlex', '文献检索'],
+      crossref: ['Crossref', '文献检索与诚信通知'],
+      europepmc: ['Europe PMC', '检索与全文发现'],
+      'semantic-scholar': ['Semantic Scholar', '文献检索'],
+      ror: ['ROR', '机构检索'],
     },
     dataTitle: '本构建的数据',
     siteSnapshot: '站点数据快照',
@@ -81,9 +81,9 @@ const WORDS: Record<'en' | 'zh-Hans', typeof en> = {
     lag: '快照滞后',
     lagDays: '落后数据层 {n} 天',
     lagNone: '与数据层同步',
-    lagUnknown: '未知——数据层未响应，或其指针不可读',
+    lagUnknown: '未知：数据层未响应，或其指针不可读',
     issuesTitle: '上述检查发现的已知问题',
-    issuesNone: '上述检查未发现问题。这不保证一切正常——只说明这些探活请求得到了响应。',
+    issuesNone: '上述检查未发现问题。这不保证一切正常，只说明这些探活请求得到了响应。',
     issueUnreachable: '{service} 从本浏览器未响应。',
     issueHttp: '{service} 返回 HTTP {status}。',
     issueLag: '站点快照落后数据层 {n} 天；数据同步待执行或已卡住。',
@@ -120,8 +120,8 @@ export function StatusView() {
   const issues: string[] = []
   for (const def of STATUS_CHECKS) {
     const o = outcomes[def.id]
-    if (o?.kind === 'unreachable') issues.push(fill(w.issueUnreachable, { service: w.services[def.id] }))
-    if (o?.kind === 'http') issues.push(fill(w.issueHttp, { service: w.services[def.id], status: o.status }))
+    if (o?.kind === 'unreachable') issues.push(fill(w.issueUnreachable, { service: w.services[def.id][0] }))
+    if (o?.kind === 'http') issues.push(fill(w.issueHttp, { service: w.services[def.id][0], status: o.status }))
   }
   if (lag !== null && lag > 0) issues.push(fill(w.issueLag, { n: lag }))
 
@@ -135,7 +135,7 @@ export function StatusView() {
 
   return (
     <div>
-      <PageHeader tone="red" art="signal" locale={locale} title={w.title} crumbs={[{ label: 'POSI', href: localizedHref(locale, '/') }, { label: w.title }]}>
+      <PageHeader tone="olive" art="signal" locale={locale} title={w.title} crumbs={[{ label: 'POSI', href: localizedHref(locale, '/') }, { label: w.title }]}>
         <p>{w.intro}</p>
       </PageHeader>
       <button type="button" onClick={() => { setRunning(true); setOutcomes(checkingAll()); void run() }} disabled={running}
@@ -143,18 +143,18 @@ export function StatusView() {
         {running ? w.checking : w.recheck}
       </button>
       <div className="ledger-scroll mb-20">
-        <table className="ledger">
+        <table className="ledger ledger--stack ledger--mid">
           <tbody>
             {STATUS_CHECKS.map(def => {
               const o = outcomes[def.id]
               return (
                 <tr key={def.id}>
-                  <td><span className="h3">{w.services[def.id]}</span></td>
+                  <td><span className="h3">{w.services[def.id][0]}</span><span className="block text-[15px]" style={{ color: 'var(--muted)' }}>{w.services[def.id][1]}</span></td>
                   <td className="min-w-[120px]" aria-live="polite">
                     <span className="inline-flex items-start gap-2.5"><i aria-hidden className="tag-dot mt-2" style={{ background: !o || o.kind === 'unknown' || o.kind === 'checking' ? 'var(--posi-faint)' : o.kind === 'ok' ? 'var(--posi-success)' : 'var(--posi-danger)' }} />{label(o)}</span>
                   </td>
-                  <td className="num whitespace-nowrap" style={{ color: 'var(--muted)' }}>
-                    {o && 'ms' in o ? `${fill(w.ms, { ms: o.ms })} · ${fill(w.checkedAt, { time: new Date(o.at).toLocaleTimeString(locale) })}` : ''}
+                  <td className="num" style={{ color: 'var(--muted)' }}>
+                    {o && 'ms' in o && o.kind !== 'unreachable' ? `${fill(w.ms, { ms: o.ms })} · ${fill(w.checkedAt, { time: new Date(o.at).toLocaleTimeString(locale) })}` : ''}
                   </td>
                 </tr>
               )

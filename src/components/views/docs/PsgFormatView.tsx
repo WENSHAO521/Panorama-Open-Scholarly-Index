@@ -46,7 +46,7 @@ function Table({ head, rows }: { head: [string, string]; rows: [string, string][
 
 function En() {
   return (
-    <div className="pb-12">
+    <div>
       <PageHeader
         title="PSG Author-Date Citation Format"
         crumbs={[{ label: 'POSI', href: '/' }, { label: 'Docs', href: '/docs/' }, { label: 'PSG Format' }]}
@@ -256,7 +256,7 @@ function ExampleZh({ children, intext }: { children: React.ReactNode; intext?: s
 
 function Zh() {
   return (
-    <div className="pb-12">
+    <div>
       <PageHeader
         locale="zh-Hans"
         title="PSG 著者–出版年引文格式"

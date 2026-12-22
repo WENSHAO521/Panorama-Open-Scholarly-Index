@@ -119,7 +119,7 @@ export function SnapshotPanel() {
             <dd className="font-mono truncate">{String(manifest.engine_commit).slice(0, 12)}</dd>
           </dl>
         </div>
-        <div className="grid grid-cols-2 gap-x-6 gap-y-2 text-[14px] content-start">
+        <div className="grid gap-x-6 gap-y-2 text-[14px] content-start sm:grid-cols-2">
           {VERSION_KEYS.filter(k => manifest[k]).map(k => (
             <div key={k} className="flex justify-between gap-2 py-1" style={{ borderBottom: '1px solid var(--posi-border-soft)' }}>
               <span style={{ color: 'var(--muted)' }}>{w.label(k)}</span>

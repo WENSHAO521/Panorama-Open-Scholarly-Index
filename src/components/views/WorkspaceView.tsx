@@ -21,7 +21,7 @@ import { fill } from '@/i18n/format'
 
 const en = {
   title: 'Research workspace',
-  intro: 'Saved publications, tags, reading status, notes, saved searches and search history. Everything is stored only in this browser (IndexedDB) — no account, and nothing is uploaded to POSI. Clearing this browser’s site data deletes it, so keep a backup file.',
+  intro: 'Saved publications, tags, reading status, notes, saved searches and search history. Everything is stored only in this browser (IndexedDB): no account, and nothing is uploaded to POSI. Clearing this browser’s site data deletes it, so keep a backup file.',
   loading: 'Loading the workspace…',
   unavailable: 'This browser would not open local storage (IndexedDB), so the workspace cannot be read or saved here. Nothing was changed.',
   library: 'Library', items: '{n} saved items', empty: 'The library is empty.',
@@ -52,7 +52,7 @@ const WORDS: Record<'en' | 'zh-Hans', typeof en> = {
   en,
   'zh-Hans': {
     title: '研究工作区',
-    intro: '你保存的文献、标签、阅读状态、笔记、保存的检索与检索历史。所有数据只存放在本浏览器（IndexedDB）中——无需账号，也不会上传到 POSI。清除本浏览器的站点数据会删除这些内容，请保留备份文件。',
+    intro: '已保存的文献、标签、阅读状态、笔记、保存的检索与检索历史。所有数据只存放在本浏览器（IndexedDB）中，无需账号，也不会上传到 POSI。清除本浏览器的站点数据会删除这些内容，请保留备份文件。',
     loading: '正在加载工作区…',
     unavailable: '本浏览器无法打开本地存储（IndexedDB），因此无法在此读取或保存工作区。未做任何更改。',
     library: '文献库', items: '已保存 {n} 条', empty: '文献库为空。',

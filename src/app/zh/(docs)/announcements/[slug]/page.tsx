@@ -25,7 +25,7 @@ export default async function AnnouncementDetailPage(props: { params: Promise<{ 
   const date = formatDate('zh-Hans', a.date)
 
   return (
-    <div className="pb-12">
+    <div>
       <PageHeader locale="zh-Hans" title={a.zh.title} crumbs={[{ label: 'POSI', href: localizedHref('zh-Hans', '/') }, { label: '新闻动态', href: localizedHref('zh-Hans', '/announcements/') }, { label: date }]}>
         <time dateTime={a.date} className="text-[14px] tnum" style={{ color: 'var(--muted)' }}>{date}</time>
       </PageHeader>

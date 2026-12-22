@@ -102,7 +102,7 @@ const named = (marks: typeof INDEXED, w: typeof en): MarkFile[] => marks.map(m =
 
 function Gallery({ marks }: { marks: MarkFile[] }) {
   return (
-    <ul className="grid gap-4 sm:grid-cols-2">
+    <ul className="grid gap-x-6 gap-y-10 sm:grid-cols-2">
       {marks.map(m => (
         <li key={m.file}>
           <div className="flex items-center justify-center rounded-[20px] p-6" style={{ background: /dark|white/.test(m.file) ? '#26251e' : 'var(--surface)', minHeight: 190 }}>
@@ -127,7 +127,7 @@ export function LogosView({ locale }: { locale: Locale }) {
   const href = (p: string) => localizedHref(locale, p)
   const core = getCoreCollection().map(j => ({ code: j.journal_code, title: j.title })).sort((a, b) => a.title.localeCompare(b.title))
   return (
-    <div className="wrap pb-12">
+    <div className="wrap">
       <PageHeader tone="green" art="marks" locale={locale} title={w.title} crumbs={[{ label: 'POSI', href: href('/') }, { label: w.title }]}>
         <p className="max-w-[68ch]">{w.lead}</p>
       </PageHeader>

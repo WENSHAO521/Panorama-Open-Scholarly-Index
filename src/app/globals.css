@@ -17,7 +17,7 @@
  * cards --radius-lg (12px).
  */
 :root {
-  /* Short names shared with the design kit (public/assets); everything else reads --posi-* directly. */
+  /* Short names for the colours used most; everything else reads --posi-* directly. */
   --paper: var(--posi-canvas);
   --surface: var(--posi-surface);
   --line: var(--posi-border);
@@ -28,21 +28,23 @@
   --radius-lg: var(--posi-radius-lg);
 }
 
-/* Faces and headline settings, as html:root for the same reason as the palette in posi-tokens.css. */
-html:root {
+/* Faces and headline settings, for the whole site. */
+:root {
   --font-mono: 'DM Mono', ui-monospace, 'SFMono-Regular', Menlo, monospace;
   --ease: cubic-bezier(.2, .8, .2, 1);
   --font-body: 'Figtree', 'PingFang SC', 'Hiragino Sans GB', 'Microsoft YaHei', 'Noto Sans SC', 'Noto Sans CJK SC', system-ui, sans-serif;
   --font-display: 'Gabarito', 'PingFang SC', 'Hiragino Sans GB', 'Microsoft YaHei', 'Noto Sans SC', 'Noto Sans CJK SC', system-ui, sans-serif;
-  /* the names the home page's kit (public/assets) reads */
-  --font-text: var(--font-body);
-  --display-weight: 400;
-  --display-tracking: -0.03em;
-  --display-tracking-xl: -0.04em;
-  --ly-scale: 0.98;
 }
 
 html { background: var(--posi-canvas); }
+/* The page's scrollbar is drawn on the page's own ground and shows only when it is used (ScrollbarReveal); without
+   scripts, or where the visitor asks for more contrast, it always shows. */
+@media (hover: hover) and (pointer: fine) {
+  html { scrollbar-width: thin; scrollbar-color: var(--posi-border-strong) transparent; }
+}
+@media (hover: hover) and (pointer: fine) and (not (prefers-contrast: more)) and (forced-colors: none) {
+  html[data-scrollbar-ready]:not([data-scrollbar="on"]) { scrollbar-color: transparent transparent; }
+}
 
 body {
   background: var(--paper);
@@ -67,12 +69,11 @@ body {
 h1 { font-family: var(--font-display); font-weight: 400; letter-spacing: -0.03em; text-wrap: balance; }
 h1:lang(zh), .font-display:lang(zh) { font-weight: 500; letter-spacing: 0; }
 
-:focus-visible { outline: var(--posi-focus-ring); outline-offset: 2px; border-radius: 2px; }
-/* Controls on a dark or brand fill need an outline that still reads. */
-.btn-primary:focus-visible { outline-color: var(--ink); }
-
 /* In the base layer so component classes (.link, .btn) can colour links. */
 @layer base {
+  /* The keyboard focus ring follows the control's own shape. It is in this layer so that a control which draws a ring of
+     its own (a field, a search bar) can switch it off: one control, one ring. */
+  :focus-visible { outline: var(--posi-focus-ring); outline-offset: 2px; }
   a { text-decoration: none; color: inherit; }
   /* Tailwind v4 borders default to currentColor, so a bare border-t or
      divide-y rendered as a near-black rule. Default to the hairline token. */
@@ -104,8 +105,8 @@ h1:lang(zh), .font-display:lang(zh) { font-weight: 500; letter-spacing: 0; }
   html, body { background: #ffffff !important; color: #1b211e !important; }
   a { color: inherit !important; text-decoration: underline; }
   .ledger th { position: static; }
-  .glance-cell { background: #ffffff !important; }
-  header.nav, footer, .no-print, nextjs-portal { display: none !important; }
+  .treemap rect:first-child { fill: #ffffff !important; }
+  header.site-head, footer, .no-print, nextjs-portal { display: none !important; }
   main { padding: 0 !important; }
   .wrap { padding: 0 !important; max-width: none !important; }
   .cert { box-shadow: none !important; padding: 0 !important; max-width: none !important; border-radius: 0 !important; }
@@ -119,17 +120,9 @@ h1:lang(zh), .font-display:lang(zh) { font-weight: 500; letter-spacing: 0; }
 /* Reduced motion also stops the spinner. */
 @media (prefers-reduced-motion: reduce) { .btn[aria-busy="true"]::before, .animate-pulse { animation: none; } }
 
-/* Home page subject treemap: tinted fill, a solid domain strip on top, and a
-   2px surface gap between cells. */
-.glance-cell {
-  border: 1px solid var(--surface);
-  background: color-mix(in srgb, var(--c) 16%, var(--surface));
-  box-shadow: inset 0 3px 0 var(--c);
-  transition: background-color 120ms;
-}
-.glance-cell:hover,
-.glance-cell:focus-visible {
-  background: color-mix(in srgb, var(--c) 34%, var(--surface));
+/* Home page subject treemap: a drawn block tinted in its domain's colour with a solid strip on top; its link lies over it. */
+.glance-cell:hover, .glance-cell:focus-visible {
+  background: color-mix(in srgb, var(--c) 22%, transparent);
   outline: 2px solid var(--posi-focus);
   outline-offset: -2px;
   z-index: 1;
@@ -144,6 +137,9 @@ h1:lang(zh), .font-display:lang(zh) { font-weight: 500; letter-spacing: 0; }
 .map-dot:hover circle:first-child { stroke: var(--ink); stroke-width: 1.4; }
 .map-dot-empty circle:first-child { stroke: var(--posi-faint); stroke-width: 0.7; }
 .map-country, .map-country-off, .map-dot circle { vector-effect: non-scaling-stroke; }
+.map-zooms { position: absolute; right: 8px; top: 8px; display: flex; flex-direction: column; gap: 4px; }
+/* On a phone the buttons stand under the map, not over East Asia. */
+@media (max-width: 639px) { .map-zooms { position: static; flex-direction: row; justify-content: flex-end; margin-top: 8px; } }
 .map-zoom {
   display: grid; place-items: center; width: 28px; height: 28px;
   background: var(--surface); color: var(--ink-2); border: 1px solid var(--line); border-radius: 6px;

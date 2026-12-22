@@ -13,7 +13,7 @@ const EN_META = {
 
 function En() {
   return (
-    <div className="pb-12">
+    <div>
       <PageHeader title="Terms of use" crumbs={[{ label: 'POSI', href: '/' }, { label: 'Legal' }, { label: 'Terms of use' }]}>
         <p className="max-w-[68ch]">
           These terms govern use of posi.panorama-sg.com (&ldquo;POSI&rdquo;), published by Panorama Scholarly Group
@@ -106,7 +106,7 @@ const L = (p: string) => localizedHref('zh-Hans', p)
 
 function Zh() {
   return (
-    <div className="pb-12">
+    <div>
       <PageHeader locale="zh-Hans" title="使用条款" crumbs={[{ label: 'POSI', href: L('/') }, { label: '法律信息' }, { label: '使用条款' }]}>
         <p className="max-w-[68ch]">
           本条款适用于对 posi.panorama-sg.com（“POSI”）的使用，该网站由香港特别行政区的 Panorama Scholarly Group Ltd.（“我们”）出版。使用 POSI 即表示您同意本条款。

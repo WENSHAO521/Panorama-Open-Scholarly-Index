@@ -12,15 +12,21 @@ every page; none of the earlier components or class names remain.
 | `src/app/globals.css` | base elements, buttons, inputs, print |
 | `src/styles/chrome.css` | header, menus, footer, skip link |
 | `src/styles/pages.css` | every inner page |
-| `src/styles/home.css` | the home page, on top of the kit in `public/assets` |
+| `src/styles/home.css` | the home page |
 
-The kit in `public/assets` is copied unchanged from the skill and loads on the home page only, so links to and
-from the home page are plain `<a>` elements (a full load), not `next/link`. The kit defines global names such as
-`.slip` and `.sources`; inner pages must not reuse them.
+## Header, menus and footer
+- One header and one footer for every page, the home page included, on one ground (`--posi-surface`), a step lighter
+  than the page between them. No page adds, hides or restyles a part of them.
+- Both use the official logo files (`public/logos/posi-logo.svg`, `posi-logo-white.svg` in the dark scheme). Below
+  1440px the header shows the mark with "POSI".
+- First level: five menus, all pills. Second level: one panel across the page, with the menu's name and a line about it,
+  then two titled columns of links. Under 1024px the same groups open in a sheet.
+- The footer lists the main destinations in four groups of five. The structure of all three is in `src/lib/site-nav.ts`.
 
 ## Page opening
 `PageHeader` opens every inner page with a full-width band. `tone` picks its colour, `art` its drawing
-(`PageArt.tsx`), and a search field may straddle its lower edge (`float`, `.float-search`).
+(`PageArt.tsx`), and a search field may straddle its lower edge (`float`, `.float-search`). The drawing ends on the
+content's right edge and stands on the band's foot, or on the search field; phones show it smaller.
 
 | Tone | Pages |
 |---|---|
@@ -34,10 +40,18 @@ from the home page are plain `<a>` elements (a full load), not `next/link`. The 
 
 ## Patterns
 - `entries`: ruled lists of journals, publishers and news. `ledger`: unframed tables, scrolling in `.ledger-scroll`
-  on phones.
+  on phones. A table of records takes `ledger--stack` as well: on a phone each row becomes an entry, its cells
+  labelled by `data-l` (`data-full` for a full line; `ledger--three` or `ledger--rank` for three columns). From
+  640px to 1279px it gives up its set width and wraps, so utilities that stop wrapping need an `xl:` prefix.
 - `Binding`: a journal drawn as a bound volume; the colour follows its subject domain.
 - `figures`: large numbers. `domains`: subject bars. `stages` / `steps`: a process. `verdict`: a verification result.
   `tiers`: grade scales. `citation`: a formatted reference. `docs-shell`: documentation with its sidebar.
+- Home sections take the height of their content, 96px apart (80px below 1024px); pictures have set heights and are never
+  stretched to the screen. The source diagram's lines move only while it is pointed at.
+- One control, one focus ring: a field that sits in a bar (`.float-search`, `.hm-search`, `.toggles`) leaves the ring to
+  the bar; a select inside it rings itself.
+- The page's scrollbar shows only while scrolling or when the pointer is near it (`ScrollbarReveal`).
+- Selects draw their own chevron (`--chevron`). Sidebar links are ruled rows, not a stack of pills.
 - Buttons are pills: one filled action a screen, the rest tonal or outlined.
 - On a phone the home page treemap shows the subject domains; a category's block would be too small to touch.
 

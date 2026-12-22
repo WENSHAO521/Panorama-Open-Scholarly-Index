@@ -78,7 +78,7 @@ export function CoreCollectionView({ locale }: { locale: Locale }) {
   const ranked = rows.filter(x => x.r?.rank != null).length
 
   return (
-    <div className="wrap pb-12">
+    <div className="wrap">
       <PageHeader
         tone="blue"
         art="spread"
@@ -101,12 +101,12 @@ export function CoreCollectionView({ locale }: { locale: Locale }) {
       ]} />
 
       <div className="ledger-scroll mt-16">
-        <table className="ledger">
+        <table className="ledger ledger--stack ledger--mid">
           <thead>
             <tr>
               <th>{w.cols.journal}</th>
-              <th>{w.cols.issn}</th>
-              <th>{w.cols.subject}</th>
+              <th className="max-xl:hidden">{w.cols.issn}</th>
+              <th className="max-xl:hidden">{w.cols.subject}</th>
               <th>{w.cols.pqf}</th>
               <th>{w.cols.ajr}</th>
               {RANKING_AVAILABLE && <>
@@ -122,7 +122,7 @@ export function CoreCollectionView({ locale }: { locale: Locale }) {
               const a = ajrOf(j)
               return (
                 <tr key={j.id}>
-                  <td className="min-w-[320px]">
+                  <td className="xl:min-w-[320px]">
                     <span className="flex items-center gap-4">
                       <Binding id={j.posi_id ?? j.journal_code} title={j.title} size="sm" />
                       <span className="min-w-0">
@@ -131,14 +131,14 @@ export function CoreCollectionView({ locale }: { locale: Locale }) {
                       </span>
                     </span>
                   </td>
-                  <td className="align-middle font-mono text-[14px] whitespace-nowrap">{j.issn_online ?? j.issn_print ?? '-'}</td>
-                  <td className="align-middle text-[15px]">{j.psc_category ? subjectName(locale, j.psc_category, categoryName(j.psc_category) ?? j.psc_category) : <span style={{ color: 'var(--muted)' }}>{w.unclassified}</span>}</td>
-                  <td className="align-middle text-[15px] whitespace-nowrap">{pqfLabel(getPQFStatus((j.pqf ?? j.ojqf)?.total))}</td>
-                  <td className="align-middle text-[15px] whitespace-nowrap">{a.rating ? fill(w.rating, { model: a.model ?? '', r: a.rating }) : <span style={{ color: 'var(--muted)' }}>{a.lifecycle === 'observation' ? w.observation : a.model === 'AJR-M' ? w.ajrMUnrated : w.notRated}</span>}</td>
+                  <td data-l={w.cols.issn} className="font-mono text-[14px] whitespace-nowrap sm:max-xl:hidden">{j.issn_online ?? j.issn_print ?? '-'}</td>
+                  <td data-full data-l={w.cols.subject} className="text-[15px] sm:max-xl:hidden">{j.psc_category ? subjectName(locale, j.psc_category, categoryName(j.psc_category) ?? j.psc_category) : <span style={{ color: 'var(--muted)' }}>{w.unclassified}</span>}</td>
+                  <td data-l={w.cols.pqf} className="text-[15px] xl:whitespace-nowrap">{pqfLabel(getPQFStatus((j.pqf ?? j.ojqf)?.total))}</td>
+                  <td data-l={w.cols.ajr} className="text-[15px] xl:whitespace-nowrap">{a.rating ? fill(w.rating, { model: a.model ?? '', r: a.rating }) : <span style={{ color: 'var(--muted)' }}>{a.lifecycle === 'observation' ? w.observation : a.model === 'AJR-M' ? w.ajrMUnrated : w.notRated}</span>}</td>
                   {RANKING_AVAILABLE && <>
-                    <td className="num">{fmtScore(r?.pnci, '-')}</td>
-                    <td><QuartileBadge q={r?.q} provisional={r?.status === 'provisional'} locale={locale} /></td>
-                    <td><ZoneBadge z={r?.zone} status={r?.zoneStatus} locale={locale} /></td>
+                    <td data-l={w.cols.pnci} className="num">{fmtScore(r?.pnci, '-')}</td>
+                    <td data-l={w.cols.quartile}><QuartileBadge q={r?.q} provisional={r?.status === 'provisional'} locale={locale} /></td>
+                    <td data-l={w.cols.zone}><ZoneBadge z={r?.zone} status={r?.zoneStatus} locale={locale} /></td>
                   </>}
                 </tr>
               )

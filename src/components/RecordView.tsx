@@ -89,7 +89,7 @@ function sampleLabel(n: number | null | undefined, w: typeof en = en): { label: 
   return { label: w.adequate, tone: 'var(--posi-success)' }
 }
 
-type FieldSpec = { k: string; value: React.ReactNode; mono?: boolean }
+type FieldSpec = { k: string; value: React.ReactNode; mono?: boolean; /** Takes the whole row: a value with a note. */ wide?: boolean }
 
 const isEmpty = (v: React.ReactNode) => v === null || v === undefined || v === ''
 
@@ -113,17 +113,15 @@ function FieldGroup({ id, title, intro, fields, locale }: { id: string; title: s
       <div className="min-w-0">
       {have.length > 0 && (
         <dl className="facts">
-          {have.map(({ k, value, mono }) => {
+          {have.map(({ k, value, mono, wide }) => {
             const f = FIELD_BY_KEY[k]
             return (
-              <div key={k} className="min-w-0">
-                <dt>
-                  {label(k)}
-                  {f && (zh
-                    ? <small title={BASIS_ZH[f.basis].description}>{fieldSourceZh(f.source)} · {BASIS_ZH[f.basis].label}</small>
-                    : <small title={BASIS[f.basis].description}>{f.source} · {BASIS[f.basis].label.toLowerCase()}</small>)}
-                </dt>
+              <div key={k} className="min-w-0" data-wide={wide || undefined}>
+                <dt>{label(k)}</dt>
                 <dd className={mono ? 'font-mono' : undefined}>{value}</dd>
+                {f && (zh
+                  ? <dd className="source" title={BASIS_ZH[f.basis].description}>{fieldSourceZh(f.source)} · {BASIS_ZH[f.basis].label}</dd>
+                  : <dd className="source" title={BASIS[f.basis].description}>{f.source} · {BASIS[f.basis].label.toLowerCase()}</dd>)}
               </div>
             )
           })}
@@ -303,7 +301,7 @@ export function RecordView({ journal: j, metrics = {}, jsonHref, links, locale =
                   { k: 'frequency', value: j.frequency },
                   { k: 'license', value: j.license },
                   { k: 'peer_review_type', value: j.peer_review_type },
-                  { k: 'apc', value: j.apc && (
+                  { k: 'apc', wide: true, value: j.apc && (
                     <span className="block">
                       <span className="font-medium">{j.apc.amount === 0 ? w.noApc : `${j.apc.currency} ${j.apc.amount.toLocaleString('en-US')}`}</span>
                       {j.apc.note && <span className="block text-[14px] mt-0.5" style={{ color: 'var(--ink-2)' }}>{j.apc.note}</span>}
@@ -315,7 +313,7 @@ export function RecordView({ journal: j, metrics = {}, jsonHref, links, locale =
                 ]} />
               <FieldGroup id="observed" title={w.observed} locale={locale} fields={[
                 { k: 'open_access', value: j.open_access == null ? w.unknown : j.open_access ? w.yes : w.no },
-                { k: 'doaj_status', value: j.doaj_status ? j.doaj_status.replace(/_/g, ' ') : null },
+                { k: 'doaj_status', value: j.doaj_status ? j.doaj_status.charAt(0).toUpperCase() + j.doaj_status.slice(1).replace(/_/g, ' ') : null },
               ]} />
             </div>
           </section>
@@ -347,7 +345,7 @@ export function RecordView({ journal: j, metrics = {}, jsonHref, links, locale =
           </div>
           <div>
             <h2 className="h3">{w.cite}</h2>
-            <p className="mt-3 font-mono text-[14px] leading-relaxed break-words" style={{ color: 'var(--ink-2)' }}>
+            <p className="mt-3 max-w-[72ch] text-[17px] leading-relaxed break-words" style={{ color: 'var(--ink-2)' }}>
               Panorama Open Scholarly Index. ({new Date().getFullYear()}). {j.title} [journal record{j.posi_id ? `, ${j.posi_id}` : ''}]. https://posi.panorama-sg.com/journal/{j.journal_code}/
             </p>
           </div>

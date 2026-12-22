@@ -2,15 +2,13 @@
  * POSI design tokens: the stone-and-blueprint system (December 2026).
  *
  * One file owns every colour. Components read the semantic tokens below
- * (--posi-*); they never hold raw hex. Four short names shared with the design
- * kit (--paper, --surface, --line, --ink) are aliases in
- * globals.css, so every page follows the palette and the colour scheme.
+ * (--posi-*); they never hold raw hex. Four short names (--paper, --surface,
+ * --line, --ink) are aliases in globals.css, so every page follows the palette and the colour scheme.
  *
  * Palette dealt by the taste-skill for a software / research-database site
  * (stone-blueprint): a warm stone ground, near-black warm ink, one blueprint
  * blue for the primary action, links, focus and selection. The Panorama red
- * stays in the logo only. The --p-* block is the palette as dealt; the kit's
- * system.css (home page) and every --posi-* token read it.
+ * stays in the logo only.
  *
  * Schemes: light by default; dark when the visitor chose it with the sun/moon
  * switch (html[data-theme="dark"]). See ThemeToggle + THEME_SCRIPT.
@@ -18,15 +16,6 @@
  * Contrast: every text/background pair below is >= 4.5:1; control borders
  * (--posi-border-strong) are >= 3:1 on their surface.
  */
-
-/* Written as html:root so it wins over the defaults in the kit's system.css, which loads later (home page). */
-html:root {
-  /* ── The dealt palette (start.mjs css --palette stone-blueprint) ── */
-  --p-bg: #dfdedb; --p-surface: #d3d2ce; --p-ink: #26251e; --p-muted: #5a5850;
-  --p-accent: #2456d6; --p-accent-ink: #ffffff; --p-action: #2456d6; --p-action-ink: #ffffff;
-  --p-inv-bg: #26251e; --p-inv-surface: #313029; --p-inv-ink: #dfdedb; --p-inv-muted: #9e9d99;
-  --p-inv-accent: #dfdedb; --p-inv-accent-ink: #26251e; --p-inv-action: #dfdedb; --p-inv-action-ink: #26251e;
-}
 
 :root {
   color-scheme: light;
@@ -110,10 +99,6 @@ html:root {
 html:root[data-theme="dark"] {
   color-scheme: dark;
   /* the dealt palette's inverse grade */
-  --p-bg: #26251e; --p-surface: #313029; --p-ink: #dfdedb; --p-muted: #a3a29d;
-  --p-accent: #8aa8f4; --p-accent-ink: #1a1914; --p-action: #8aa8f4; --p-action-ink: #1a1914;
-  --p-inv-bg: #dfdedb; --p-inv-surface: #d3d2ce; --p-inv-ink: #26251e; --p-inv-muted: #5a5850;
-  --p-inv-accent: #26251e; --p-inv-accent-ink: #dfdedb; --p-inv-action: #26251e; --p-inv-action-ink: #dfdedb;
 
   --posi-canvas: #26251e;
   --posi-surface: #2e2d26;

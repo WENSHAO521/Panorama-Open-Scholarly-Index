@@ -40,7 +40,7 @@ function En() {
   const { year } = getRankings()
   const t = RANKING_THRESHOLDS
   return (
-    <div className="pb-12">
+    <div>
       <PageHeader title="Methodology" crumbs={[{ label: 'POSI', href: '/' }, { label: 'About', href: '/about/' }, { label: 'Methodology' }]}>
         <p className="max-w-[70ch]">
           How POSI evaluates journals: Core Collection eligibility, lifecycle ratings, citation indicators, and the
@@ -375,7 +375,7 @@ function Zh() {
   const { year } = getRankings()
   const t = RANKING_THRESHOLDS
   return (
-    <div className="pb-12">
+    <div>
       <PageHeader locale="zh-Hans" title="评价方法" crumbs={[{ label: 'POSI', href: L('/') }, { label: '关于', href: L('/about/') }, { label: '评价方法' }]}>
         <p className="max-w-[70ch]">
           POSI 如何评价期刊：核心合集准入资格、生命周期评级、引文指标，以及学科层面的引文排名及其分区与 Zone。公式、阈值与版本均在本页公布；期刊页面只显示结果。

@@ -15,7 +15,7 @@ const td = 'text-[14px] align-top'
 
 function En() {
   return (
-    <div className="pb-12">
+    <div>
       <PageHeader title="Privacy policy" crumbs={[{ label: 'POSI', href: '/' }, { label: 'Legal' }, { label: 'Privacy policy' }]}>
         <p className="max-w-[68ch]">
           This policy explains what personal data is processed when you use posi.panorama-sg.com (&ldquo;POSI&rdquo;),
@@ -230,7 +230,7 @@ const L = (p: string) => localizedHref('zh-Hans', p)
 
 function Zh() {
   return (
-    <div className="pb-12">
+    <div>
       <PageHeader locale="zh-Hans" title="隐私政策" crumbs={[{ label: 'POSI', href: L('/') }, { label: '法律信息' }, { label: '隐私政策' }]}>
         <p className="max-w-[68ch]">
           本政策说明您使用 posi.panorama-sg.com（“POSI”）时会处理哪些个人数据、处理的原因与期限、还有谁会接收这些数据，以及您享有的权利。最后更新于 2026 年 10 月 23 日。

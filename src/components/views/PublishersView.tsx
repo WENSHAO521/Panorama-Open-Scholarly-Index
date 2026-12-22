@@ -41,7 +41,7 @@ export function PublishersView({ locale }: { locale: Locale }) {
   const journals = all.reduce((s, r) => s + r.n, 0)
   const { source } = getDirectory()
   return (
-    <div className="wrap pb-12">
+    <div className="wrap">
       <PageHeader tone="olive" art="press" float locale={locale} title={w.title} crumbs={[{ label: 'POSI', href: localizedHref(locale, '/') }, { label: w.title }]}>
         <p>
           {fill(w.lead, { n: fmt(all.length), journals: fmt(journals) })}

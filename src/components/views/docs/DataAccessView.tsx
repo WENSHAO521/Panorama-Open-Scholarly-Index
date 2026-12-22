@@ -30,7 +30,7 @@ const FORMATS = [
 
 function En() {
   return (
-    <div className="pb-12">
+    <div>
       <PageHeader title="Data sources and access" crumbs={[{ label: 'Docs', href: '/docs/' }, { label: 'Data sources and access' }]}>
         <p className="max-w-[68ch]">Where POSI data comes from, how often it changes, and how to download and reuse it.</p>
       </PageHeader>
@@ -145,7 +145,7 @@ const FORMATS_ZH = [
 
 function Zh() {
   return (
-    <div className="pb-12">
+    <div>
       <PageHeader locale="zh-Hans" title="数据来源与获取" crumbs={[{ label: '文档', href: L('/docs/') }, { label: '数据来源与获取' }]}>
         <p className="max-w-[68ch]">POSI 数据的来源、更新频率，以及下载与再利用方式。</p>
       </PageHeader>

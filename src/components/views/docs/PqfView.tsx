@@ -23,7 +23,7 @@ const FACTORS = [
 
 function En() {
   return (
-    <div className="pb-12">
+    <div>
       <PageHeader title="PQF: Core Collection eligibility" crumbs={[{ label: 'POSI', href: '/' }, { label: 'Methodology', href: '/methodology/' }, { label: 'PQF' }]}>
         <p className="max-w-[68ch]">
           The POSI Quality Framework answers one question: can the journal enter, or remain in, the Core Collection?
@@ -88,7 +88,7 @@ const STATUS_ZH: Record<string, string> = { eligible: '符合条件', review_req
 
 function Zh() {
   return (
-    <div className="pb-12">
+    <div>
       <PageHeader locale="zh-Hans" title="PQF：核心合集准入资格" crumbs={[{ label: 'POSI', href: L('/') }, { label: '评价方法', href: L('/methodology/') }, { label: 'PQF' }]}>
         <p className="max-w-[68ch]">
           POSI 质量框架（POSI Quality Framework）只回答一个问题：期刊能否进入或继续保留在核心合集中？

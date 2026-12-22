@@ -248,7 +248,7 @@ export function PublicationSearch() {
   const filterPanel = (
     <div className="space-y-6 text-[15px]">
       <div className="flex items-center justify-between">
-        <p className="font-medium">{t.filters}</p>
+        <h2 className="h3">{t.filters}</h2>
         {activeFilters > 0 && (
           <button type="button" className="tlink text-[14px]" onClick={() => update({ range: null, from: null, to: null, type: null, oa: null, issn: null })}>
             {t.clearAll}
@@ -275,14 +275,14 @@ export function PublicationSearch() {
           onSubmit={e => { e.preventDefault(); update({ range: null, from: yearDraft.from, to: yearDraft.to }) }}
         >
           <div className="flex flex-col gap-1">
-            <label htmlFor="yf" className="text-[13px]" style={{ color: 'var(--muted)' }}>{t.fromYear}</label>
+            <label htmlFor="yf" className="text-[14px]" style={{ color: 'var(--muted)' }}>{t.fromYear}</label>
             <input id="yf" inputMode="numeric" pattern="[0-9]{4}" className="input input-sm" value={yearDraft.from} onChange={e => setYearDraft(d => ({ ...d, from: e.target.value }))} />
           </div>
           <div className="flex flex-col gap-1">
-            <label htmlFor="yt" className="text-[13px]" style={{ color: 'var(--muted)' }}>{t.toYear}</label>
+            <label htmlFor="yt" className="text-[14px]" style={{ color: 'var(--muted)' }}>{t.toYear}</label>
             <input id="yt" inputMode="numeric" pattern="[0-9]{4}" className="input input-sm" value={yearDraft.to} onChange={e => setYearDraft(d => ({ ...d, to: e.target.value }))} />
           </div>
-          <button type="submit" className="btn btn-sm">{t.apply}</button>
+          <button type="submit" className="btn h-10 min-h-10 px-4">{t.apply}</button>
         </form>
       </fieldset>
 
@@ -294,7 +294,7 @@ export function PublicationSearch() {
         </label>
       </fieldset>
 
-      <fieldset>
+      {typeOptions?.length !== 0 && <fieldset>
         <legend>{t.type}</legend>
         {typeOptions === null ? (
           <div className="space-y-2" aria-hidden="true">
@@ -313,7 +313,7 @@ export function PublicationSearch() {
             ))}
           </ul>
         )}
-      </fieldset>
+      </fieldset>}
 
       {issn && (
         <div className="callout">
@@ -342,13 +342,13 @@ export function PublicationSearch() {
 
         <section aria-label={t.results} className="min-w-0">
           <div className="flex flex-wrap items-center gap-3 pb-5">
-            <button type="button" className="btn btn-sm lg:hidden" onClick={() => setFiltersOpen(o => !o)} aria-expanded={filtersOpen}>
+            <button type="button" className="btn lg:hidden" onClick={() => setFiltersOpen(o => !o)} aria-expanded={filtersOpen}>
               {filtersOpen ? <X className="h-4 w-4" /> : <Funnel className="h-4 w-4" />} {t.filters}{activeFilters ? fill(t.filtersCount, { n: activeFilters }) : ''}
             </button>
             <p className="result-count" aria-live="polite">
               {count === null
                 ? status.kind === 'error' ? t.failed : t.searching
-                : <><b>{count.toLocaleString('en-US')}</b>{t.publications}</>}
+                : <><b>{count.toLocaleString('en-US')}</b>{' '}{t.publications.trim()}</>}
             </p>
             <div className="ml-auto flex flex-wrap items-center gap-2">
               <label className="flex items-center gap-2 text-[14px] cursor-pointer" style={{ color: 'var(--ink-2)' }}>
@@ -431,7 +431,7 @@ export function PublicationSearch() {
             </div>
           )}
 
-          {status.kind === 'ok' && !!status.sources?.length && (
+          {status.kind === 'ok' && !!status.sources && (status.sources.filter(s => !s.failed).length > 1 || status.sources.some(s => s.failed)) && (
             <p className="mt-2 mb-3 text-[14px]" style={{ color: 'var(--muted)' }}>
               {fill(t.merged, { names: list(status.sources.filter(s => !s.failed && !s.pending).map(s => s.source)) })}
               {status.sources.some(s => s.pending) && fill(t.waiting, { names: list(status.sources.filter(s => s.pending).map(s => s.source)) })}
@@ -470,7 +470,7 @@ export function PublicationSearch() {
               <button type="button" className="btn btn-sm" disabled={page <= 1} onClick={() => update({ page: String(page - 1) }, false)}>
                 <CaretLeft className="h-4 w-4" /> {t.previous}
               </button>
-              <span className="font-mono text-[14px]" style={{ color: 'var(--muted)' }}>
+              <span className="whitespace-nowrap">
                 {fill(t.page, { page, pages: lastPage.toLocaleString('en-US') })}
               </span>
               <button type="button" className="btn btn-sm" disabled={page >= lastPage} onClick={() => update({ page: String(page + 1) }, false)}>

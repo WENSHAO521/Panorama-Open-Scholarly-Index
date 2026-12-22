@@ -19,7 +19,7 @@ function Volume({ x, w, h, c }: { x: number; w: number; h: number; c: string }) 
       <rect width={w} height={h} rx="2" fill={c} />
       <rect y="16" width={w} height="2" fill="var(--shelf-foil)" /><rect y="22" width={w} height="1" fill="var(--shelf-foil)" />
       <rect x={w * 0.3} y="40" width={w * 0.4} height={h * 0.34} rx="1" fill="var(--shelf-foil)" opacity=".6" />
-      <rect x={w * 0.18} y={h - 52} width={w * 0.64} height="20" rx="1" fill="var(--shelf-label)" />
+      <rect x={w * 0.18} y={h - 88} width={w * 0.64} height="20" rx="1" fill="var(--shelf-label)" />
     </g>
   )
 }
@@ -109,6 +109,12 @@ const ART: Record<ArtKind, React.ReactNode> = {
   pair: [0, 1].map(i => <g key={i} transform={`translate(${40 + i * 216} 40)`}><rect width="180" height="240" rx="4" fill={CLOTH[i]} /><Lines x={22} y={34} w={[130, 96]} h={9} gap={20} fill="var(--shelf-label)" /><path d={i ? 'M0 240L180 90v150z' : 'M0 240V150L180 60v180z'} fill="var(--shelf-foil)" opacity=".45" /></g>),
 }
 
+// Where each drawing ends on the right: the view box stops there, so every drawing is flush with the page's column.
+const RIGHT_EDGE: Record<ArtKind, number> = {
+  shelf: 464, gap: 430, open: 460, spread: 460, tiles: 476, press: 480, results: 440, ranks: 472, slip: 440, certificate: 370,
+  verify: 450, path: 464, marks: 454, files: 440, folders: 446, hall: 456, signal: 474, pair: 436,
+}
+
 export function PageArt({ kind }: { kind: ArtKind }) {
-  return <svg className="band__art" viewBox="0 0 480 280" aria-hidden="true">{ART[kind]}</svg>
+  return <svg className="band__art" viewBox={`${RIGHT_EDGE[kind] - 480} 0 480 280`} aria-hidden="true">{ART[kind]}</svg>
 }

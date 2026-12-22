@@ -38,7 +38,7 @@ export function AnnouncementsView({ locale }: { locale: Locale }) {
   const href = (p: string) => localizedHref(locale, p)
   const items = getSortedAnnouncements()
   return (
-    <div className="pb-12">
+    <div>
       <PageHeader locale={locale} title={w.title} crumbs={[{ label: 'POSI', href: href('/') }, { label: w.about, href: href('/about/') }, { label: w.title }]}>
         <p className="max-w-[68ch]">{w.description}</p>
       </PageHeader>
@@ -51,7 +51,7 @@ export function AnnouncementsView({ locale }: { locale: Locale }) {
               <Link href={href(`/announcements/${a.slug}/`)}>
                 <time dateTime={a.date}>{when(locale, a.date)}</time>
                 <div>
-                  <h2 lang={lang} className="h2">{text?.title ?? a.title}</h2>
+                  <h2 lang={lang} className="h3">{text?.title ?? a.title}</h2>
                   <p lang={lang}>{text?.summary ?? a.summary}</p>
                   {lang && w.english && <span className="tag mt-3">{w.english}</span>}
                 </div>

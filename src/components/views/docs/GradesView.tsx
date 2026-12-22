@@ -22,9 +22,13 @@ const PARTS: [string, string, string, React.ReactNode][] = [
   ['Zone', `${Object.entries(ZONE_SHARE).map(([z]) => z).join(' · ')}`, `POSI Zone: a tiered reading of the same percentile. ${Object.entries(ZONE_SHARE).map(([z, s]) => `Zone ${z} is ${s.toLowerCase()}`).join('; ')}.`, <Link key="z" href="/methodology/#zones">POSI Zones</Link>],
 ]
 
+// A grade such as C-Q2 never breaks across two lines.
+const keepWhole = (values: string) =>
+  values.split(' · ').map((v, i, all) => <span key={v} className="whitespace-nowrap">{v}{i < all.length - 1 && ' ·'} </span>)
+
 function En() {
   return (
-    <div className="pb-12">
+    <div>
       <PageHeader title="How to read POSI grades" crumbs={[{ label: 'POSI', href: '/' }, { label: 'Methodology', href: '/methodology/' }, { label: 'POSI grades' }]}>
         <p className="max-w-[68ch]">
           Every journal in POSI carries one grades badge, the same on every page: its collection tier, then its AJR
@@ -51,15 +55,15 @@ function En() {
 
         <h2 id="parts">What each part means</h2>
         <div className="ledger-scroll">
-          <table className="ledger">
+          <table className="ledger ledger--stack">
             <thead><tr><th>Part</th><th>Values</th><th>Meaning</th><th>Method</th></tr></thead>
             <tbody>
               {PARTS.map(([part, values, meaning, link]) => (
                 <tr key={part}>
                   <td className="font-medium whitespace-nowrap">{part}</td>
-                  <td className="font-mono text-[14px] min-w-[150px]">{values}</td>
-                  <td className="text-[15px] min-w-[240px]">{meaning}</td>
-                  <td className="whitespace-nowrap text-[14px]">{link}</td>
+                  <td data-full data-l="Values" className="text-[15px] font-medium xl:whitespace-nowrap">{keepWhole(values)}</td>
+                  <td data-full data-l="Meaning" className="text-[15px] sm:min-w-[200px]">{meaning}</td>
+                  <td data-full data-l="Method" className="xl:whitespace-nowrap text-[15px]">{link}</td>
                 </tr>
               ))}
             </tbody>
@@ -114,7 +118,7 @@ const PARTS_ZH: [string, string, string, React.ReactNode][] = [
 
 function Zh() {
   return (
-    <div className="pb-12">
+    <div>
       <PageHeader locale="zh-Hans" title="如何解读 POSI 等级" crumbs={[{ label: 'POSI', href: L('/') }, { label: '评价方法', href: L('/methodology/') }, { label: 'POSI 等级' }]}>
         <p className="max-w-[68ch]">
           POSI 中的每本期刊都带有一枚等级徽章，在所有页面上保持一致：依次为收录层级、AJR 评级（仅核心合集期刊），以及已评定的引文分区与 POSI Zone。
@@ -140,15 +144,15 @@ function Zh() {
 
         <h2 id="parts">各部分含义</h2>
         <div className="ledger-scroll">
-          <table className="ledger">
+          <table className="ledger ledger--stack">
             <thead><tr><th>部分</th><th>取值</th><th>含义</th><th>方法</th></tr></thead>
             <tbody>
               {PARTS_ZH.map(([part, values, meaning, link]) => (
                 <tr key={part}>
                   <td className="font-medium whitespace-nowrap">{part}</td>
-                  <td className="font-mono text-[14px] min-w-[150px]">{values}</td>
-                  <td className="text-[15px] min-w-[240px]">{meaning}</td>
-                  <td className="whitespace-nowrap text-[14px]">{link}</td>
+                  <td data-full data-l="取值" className="text-[15px] font-medium xl:whitespace-nowrap">{keepWhole(values)}</td>
+                  <td data-full data-l="含义" className="text-[15px] sm:min-w-[200px]">{meaning}</td>
+                  <td data-full data-l="方法" className="xl:whitespace-nowrap text-[15px]">{link}</td>
                 </tr>
               ))}
             </tbody>

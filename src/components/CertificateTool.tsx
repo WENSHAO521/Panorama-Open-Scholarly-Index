@@ -125,7 +125,7 @@ export function CertificateTool() {
 
   return (
     <div className="space-y-16">
-      <form onSubmit={submit} className="no-print form" noValidate>
+      <form onSubmit={submit} className="no-print form max-w-[960px]" noValidate>
         <div className="field">
           <label htmlFor="req">{t.requester}</label>
           <input id="req" className="input" value={requester} onChange={e => setRequester(e.target.value)} autoComplete="name" />

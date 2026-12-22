@@ -219,7 +219,7 @@ export function EvaluationCards({ ev, core, autoPqf, showScores = false, locale 
         </Card>
 
         <Card title="PQF" version={ev.pqf.version} state={ev.pqf.status === 'eligible' ? 'done' : ev.pqf.score != null ? 'pending' : 'none'}
-          value={ev.pqf.score != null ? <>{mono(`${fmtPqf(ev.pqf.score)} / 100`)} · {t.pqfStatus(ev.pqf.status)}</> : t.notAssessed}
+          value={ev.pqf.score != null ? <><span className="tnum">{fmtPqf(ev.pqf.score)}<small>/100</small></span><span className="tag">{t.pqfStatus(ev.pqf.status)}</span></> : t.notAssessed}
           action={<Link href={href('/pqf/')} className="tlink">{t.whatPqf}</Link>}>
           {autoPqf && ev.pqf.score == null && <p>{t.autoPqf(mono(String(autoPqf.total)), autoPqf.version)}</p>}
           <p>{t.pqfFramework}</p>
@@ -228,7 +228,7 @@ export function EvaluationCards({ ev, core, autoPqf, showScores = false, locale 
         {core === 'core' && <Card title={t.ajrLifecycle} version={a.version}
           state={a.score != null ? (a.status === 'provisional' ? 'pending' : 'done') : a.model === 'AJR-M' || a.lifecycle === 'observation' ? 'pending' : 'none'}
           value={a.score != null
-            ? <span className="inline-flex flex-wrap items-center gap-2">{mono(`${fmtScore(a.score)} / 100`)}<AjrRatingBadge rating={a.rating} locale={locale} /></span>
+            ? <span className="inline-flex flex-wrap items-center gap-2"><span className="tnum">{fmtScore(a.score)}<small>/100</small></span><AjrRatingBadge rating={a.rating} locale={locale} /></span>
             : a.lifecycle === 'observation' ? t.observation : a.model === 'AJR-M' && a.status === 'not_rated' ? t.notYetRated : t.notRated}
           action={<Link href={href('/ratings/')} className="tlink">{t.aboutAjr}</Link>}>
           <p>
@@ -242,7 +242,7 @@ export function EvaluationCards({ ev, core, autoPqf, showScores = false, locale 
 
         <Card wide={core !== 'core'} title={t.citationRanking} version={r.methodology} state={ranked ? (provisional ? 'pending' : 'done') : 'none'}
           value={ranked
-            ? <span className="inline-flex flex-wrap items-center gap-2">{mono(`${r.rank} / ${r.total}`)}<QuartileBadge q={r.quartile} provisional={provisional} locale={locale} /><ZoneBadge z={r.zone} status={r.zoneStatus} locale={locale} /></span>
+            ? <span className="inline-flex flex-wrap items-center gap-2"><span className="tnum">{r.rank}<small>/{r.total}</small></span><QuartileBadge q={r.quartile} provisional={provisional} locale={locale} /><ZoneBadge z={r.zone} status={r.zoneStatus} locale={locale} /></span>
             : t.statusLabel[r.status]}
           action={<Link href={href('/methodology/#ranking')} className="tlink">{t.rankingMethod}</Link>}>
           {ranked && r.categoryId && <p>{t.inCategory(<Link href={href(`/rankings/${r.categoryId}/`)} className="tlink">{t.categoryName(r.categoryId, r.category ?? r.categoryId)}</Link>, fmtPercentile(r.percentile))}</p>}
@@ -251,7 +251,7 @@ export function EvaluationCards({ ev, core, autoPqf, showScores = false, locale 
             {' · '}{c.eligibleItems != null ? t.itemsCount(c.eligibleItems) : t.itemsNA}
             {c.coverage != null && t.coverageShort(fmtCoverage(c.coverage))}
           </p>
-          {!ranked && reason && <p>{reason}{t.stop}</p>}
+          {!ranked && reason && !/^fewer_than_[12]0_items$/.test(r.reason ?? '') && <p>{reason}{t.stop}</p>}
           {ranked && !r.zone && <p>{provisional ? t.noZoneProvisional : t.noZoneSmall}{t.stop}</p>}
           {showScores && (c.pcs != null || (core === 'core' && c.pci != null)) && (
             <p>{core === 'core' && c.pci != null && <>PCI {mono(fmtScore(c.pci))}{c.pcs != null && ' · '}</>}{c.pcs != null && <>PCS {mono(fmtScore(c.pcs))}</>}</p>

@@ -53,7 +53,7 @@ function IssnForm({ t }: { t: typeof en }) {
     if (v.trim()) router.push(localizedHref(locale, `/certificate/zone/?issn=${encodeURIComponent(v.trim())}`))
   }
   return (
-    <form onSubmit={go} className="field max-w-[560px]">
+    <form onSubmit={go} className="field max-w-[960px]">
       <label htmlFor="zissn">{t.issn}</label>
       <input id="zissn" className="input font-mono" value={v} onChange={e => setV(e.target.value)} placeholder="1234-5678" />
       <p className="help">

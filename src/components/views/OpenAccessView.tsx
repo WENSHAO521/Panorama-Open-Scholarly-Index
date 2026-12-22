@@ -42,7 +42,7 @@ export function OpenAccessView({ locale }: { locale: Locale }) {
   const oa = records.filter(r => r.oa)
   const doaj = oa.filter(r => r.dj).length
   return (
-    <div className="wrap pb-10">
+    <div className="wrap">
       <PageHeader tone="sand" art="open" locale={locale} title={w.title} crumbs={[{ label: 'POSI', href: href('/') }, { label: w.journals, href: href('/journals/') }, { label: w.crumb }]}>
         <p>{fill(w.lead, { n: fmt(oa.length), doaj: fmt(doaj) })}</p>
       </PageHeader>

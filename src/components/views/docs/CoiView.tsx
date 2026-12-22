@@ -17,7 +17,7 @@ function En() {
   const core = getCoreCollection().length
 
   return (
-    <div className="pb-12">
+    <div>
       <PageHeader title="Conflict of interest" crumbs={[{ label: 'POSI', href: '/' }, { label: 'About', href: '/about/' }, { label: 'Conflict of interest' }]}>
         <p className="max-w-[68ch]">
           Panorama Scholarly Group Ltd. publishes POSI and also publishes academic journals. {psg.length} of
@@ -91,7 +91,7 @@ function Zh() {
   const core = getCoreCollection().length
 
   return (
-    <div className="pb-12">
+    <div>
       <PageHeader locale="zh-Hans" title="利益冲突声明" crumbs={[{ label: 'POSI', href: L('/') }, { label: '关于', href: L('/about/') }, { label: '利益冲突声明' }]}>
         <p className="max-w-[68ch]">
           Panorama Scholarly Group Ltd. 既出版 POSI，也出版学术期刊。在 {core} 本核心合集期刊中，有 {psg.length} 本由 Panorama Scholarly Group 出版。
