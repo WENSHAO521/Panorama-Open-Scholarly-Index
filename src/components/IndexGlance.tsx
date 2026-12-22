@@ -85,7 +85,17 @@ function layout(cats: DirCategory[], w: number, h: number): Cell[] {
 
 function Treemap({ cells, w, h, className, t, href }: { cells: Cell[]; w: number; h: number; className: string; t: Glance; href: (p: string) => string }) {
   return (
-    <div className={`treemap ${className}`}>
+    <div className={`treemap ${className}`} data-ui="treemap">
+      {/* The chart is drawn; the links with their labels lie over it. */}
+      <svg viewBox={`0 0 ${w} ${h}`} preserveAspectRatio="none" aria-hidden="true">
+        {cells.map(({ code, domain, r }) => (
+          <g key={code} style={{ ['--c' as string]: DOMAIN_COLOR[domain] ?? DOMAIN_COLOR.P0 }}>
+            <rect x={r.x} y={r.y} width={r.w} height={r.h} />
+            <rect x={r.x} y={r.y} width={r.w} height={r.h} className="treemap__gap" />
+            <path d={`M${r.x + 1} ${r.y + 2}h${Math.max(0, r.w - 2)}`} />
+          </g>
+        ))}
+      </svg>
       {cells.map(c => {
         const color = DOMAIN_COLOR[c.domain] ?? DOMAIN_COLOR.P0
         // Label only when the text fits the cell at this layout's nominal size.
@@ -197,7 +207,7 @@ export function IndexGlance({ locale, records, cats, publishers }: { locale: Loc
             <h3>{t.mapTitle}</h3>
             <p>{fill(t.mapCoverage, { n: fmt(byCode.size), total: fmt(LISTED_PLACES.size) })}</p>
             <WorldMap counts={byCode} t={t} placeName={placeName} />
-            <ul className="glance__key" aria-label={t.mapLegend}>
+            <ul className="glance__key glance__key--map" aria-label={t.mapLegend}>
               {MAP_BINS.map(b => <li key={b.min}><i style={{ background: `color-mix(in srgb, var(--posi-brand) ${b.mix}%, var(--surface))` }} />{b.label}</li>)}
               <li><i style={{ background: 'var(--posi-hover)', boxShadow: 'inset 0 0 0 1px var(--line)' }} />{t.mapNone}</li>
               <li><svg aria-hidden width="10" height="10" viewBox="0 0 10 10"><circle cx="5" cy="5" r="3.6" className="map-dot-key" /></svg>{t.mapSmall}</li>

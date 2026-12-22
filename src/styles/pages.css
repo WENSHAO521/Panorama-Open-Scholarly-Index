@@ -90,12 +90,14 @@ main:has(.not-found) { background: var(--ground); }
   position: relative; z-index: 2; display: flex; gap: 8px; align-items: center; margin-top: -100px; padding: 8px; border-radius: 999px;
   background: var(--surface); box-shadow: 0 0 0 1px var(--line), 0 20px 40px -24px rgba(38, 37, 30, .5);
 }
-.float-search:focus-within { box-shadow: 0 0 0 2px var(--posi-brand), 0 20px 40px -24px rgba(38, 37, 30, .5); }
+/* Typing rings the whole bar. Its select rings itself, so it is clear which of the two has the focus. The transparent
+   outline is what forced-colour modes draw. */
+.float-search:has(:is(input, textarea):focus) { outline: 2px solid transparent; box-shadow: 0 0 0 2px var(--posi-brand), 0 20px 40px -24px rgba(38, 37, 30, .5); }
 .float-search > svg, .float-search > div > svg { flex: none; width: 22px; height: 22px; margin-left: 20px; color: var(--muted); }
 .float-search input, .float-search select { min-width: 0; height: 56px; border: 0; outline: 0; background: none; color: var(--ink); font: 400 18px/1 var(--font-body); }
 .float-search input { flex: 1; width: 100%; padding: 0 12px; }
 .float-search > input:first-of-type:not(svg ~ input) { padding-left: 24px; }
-.float-search select:focus-visible { border-radius: 999px; box-shadow: inset 0 0 0 2px var(--posi-brand); }
+.float-search select:focus-visible { border-left-color: transparent; border-radius: 999px; outline: 2px solid var(--posi-brand); outline-offset: -4px; }
 .float-search input { text-overflow: ellipsis; }
 .float-search input::placeholder { color: var(--posi-faint); opacity: 1; }
 .float-search select { padding: 0 12px; font-size: 16px; border-left: 1px solid var(--line); }
@@ -170,7 +172,7 @@ select.input, .float-search select { appearance: none; padding-right: 38px; back
 textarea.input { padding: 14px 16px; line-height: 1.5; }
 .input::placeholder { color: var(--posi-faint); opacity: 1; }
 .input:hover { border-color: var(--ink); }
-.input:focus { outline: none; border-color: var(--posi-brand); box-shadow: 0 0 0 3px color-mix(in srgb, var(--posi-brand) 22%, transparent); }
+.input:focus { outline: 2px solid transparent; border-color: var(--posi-brand); box-shadow: 0 0 0 3px color-mix(in srgb, var(--posi-brand) 22%, transparent); }
 .input:disabled { opacity: .6; cursor: not-allowed; }
 .input[aria-invalid="true"] { border-color: var(--posi-danger); box-shadow: 0 0 0 3px color-mix(in srgb, var(--posi-danger) 20%, transparent); }
 input[type="checkbox"], input[type="radio"] { width: 17px; height: 17px; flex: none; accent-color: var(--posi-brand); }
@@ -354,6 +356,7 @@ a.box { transition: transform 180ms var(--ease), background-color 180ms var(--ea
 .toggles label { display: inline-flex; align-items: center; gap: 10px; min-height: 44px; padding: 0 18px 0 14px; border-radius: 999px; background: color-mix(in oklab, var(--ink) 7%, transparent); font-size: 15px; cursor: pointer; }
 .toggles label:has(:checked) { background: var(--posi-brand-soft); color: var(--posi-accent-text); }
 .toggles label:has(:focus-visible) { outline: 2px solid var(--posi-brand); outline-offset: 2px; }
+.toggles input:focus-visible { outline-color: transparent; }
 .letters { display: flex; flex-wrap: wrap; gap: 2px; margin-top: 32px; }
 .letters button { min-width: 44px; height: 44px; border-radius: 12px; font: 400 20px/1 var(--font-display); text-transform: uppercase; color: var(--muted); cursor: pointer; transition: background-color 150ms var(--ease); }
 .letters button:hover { background: color-mix(in oklab, var(--ink) 8%, transparent); color: var(--ink); }

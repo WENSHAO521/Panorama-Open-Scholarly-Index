@@ -9,7 +9,6 @@ export const en = {
     brandShort: 'POSI',
     homeLabel: 'POSI home',
     searchLabel: 'Search publications',
-    searchJournals: 'Search journals',
     searchPlaceholder: 'Search or paste a DOI',
     menuOpen: 'Open menu',
     menuClose: 'Close menu',
@@ -21,9 +20,7 @@ export const en = {
     navMobile: 'Mobile',
   },
   footer: {
-    closeTitle: 'Free access, without registration',
     blurb: 'The Panorama Open Scholarly Index (POSI) is a citation index, journal ranking system and open access journal directory published by Panorama Scholarly Group Ltd.',
-    openSource: 'The data, methodology and software of POSI are publicly available under open licences.',
     copyrightLead: 'Panorama Scholarly Group Ltd. POSI data are licensed under',
     licenceName: 'CC BY 4.0',
     copyrightTail: '. Third-party metadata remain under their original licences.',
@@ -35,18 +32,17 @@ export const en = {
     searchPublications: 'Search publications',
     browseSources: 'Browse sources',
   },
-  // The search box on the home page (client component). `{scope}` is the lower-cased scope label.
+  // The search box on the home page (client component).
   search: {
-    scopeLabel: 'Search scope',
-    searchIn: 'Search {scope}',
+    scopeLabel: 'Search in',
     submit: 'Search',
     submitScope: { sources: 'Search journals', publications: 'Search publications', publishers: 'Browse publishers' },
     loading: 'Loading',
     worksFallback: '300 million+',
     scopes: {
-      sources: { label: 'Journals', placeholder: 'Journal title or ISSN' },
-      publications: { label: 'Publications', placeholder: 'Title, author, keyword or DOI' },
-      publishers: { label: 'Publishers', placeholder: 'Publisher name' },
+      sources: { label: 'Journals', placeholder: 'Journal title or ISSN', example: '0028-0836' },
+      publications: { label: 'Publications', placeholder: 'Title, author, keyword or DOI', example: 'open peer review' },
+      publishers: { label: 'Publishers', placeholder: 'Publisher name', example: 'Elsevier' },
     },
   },
   // The home page. Placeholders in braces are filled in by the page.
@@ -65,7 +61,7 @@ export const en = {
     // The drawn search window in the first screen.
     window: { label: 'Journal search results in POSI with PQF scores and AJR ratings', query: 'social', results: '{n} Core Collection journals' },
     publications: {
-      title: 'Publication search across four registries',
+      title: 'One publication index from four registries',
       body: 'Each query is sent to OpenAlex, Crossref, DataCite and Zenodo. Duplicate records are merged, and a DOI opens its publication directly.',
       cta: 'Search publications',
       count: '{n} publications',
@@ -94,9 +90,9 @@ export const en = {
     },
     tools: {
       title: 'Services for authors and journals',
-      cite: { title: 'Formats references', body: 'A DOI or ISBN becomes a reference in PSG, APA, MLA or Chicago style, with RIS and BibTeX export.', cta: 'Open the generator' },
-      certificate: { title: 'Issues certificates of indexing', body: 'Authors of indexed publications receive a certificate that can be verified by its number.', cta: 'Request a certificate', verify: 'Verify a certificate', heading: 'Certificate of Indexing', line: 'Core Collection journal' },
-      certification: { title: 'Certifies journals', body: 'Journals apply for admission to the Core Collection and receive POSI marks for their websites.', cta: 'Apply for certification', steps: ['Application', 'Evaluation', 'Core Collection'] },
+      cite: { title: 'Citation generator', body: 'A DOI or ISBN becomes a reference in PSG, APA, MLA or Chicago style, with RIS and BibTeX export.', cta: 'Open the generator' },
+      certificate: { title: 'Certificates of indexing', body: 'Authors of indexed publications receive a certificate that can be verified by its number.', cta: 'Request a certificate', verify: 'Verify a certificate', heading: 'Certificate of Indexing', line: 'Core Collection journal' },
+      certification: { title: 'Journal certification', body: 'Journals apply for admission to the Core Collection and receive POSI marks for their websites.', cta: 'Apply for certification', steps: ['Application', 'Evaluation', 'Core Collection'] },
     },
     rankings: {
       title: 'Journal Citation Rankings {year}',
@@ -150,7 +146,7 @@ export const en = {
     zoomReset: 'Reset zoom',
     tipJournals: '{n} journals',
     tipNone: 'no journals indexed',
-    largestPublishers: 'Largest publishers',
+    largestPublishers: 'Publishers with the most journals',
     allPublishers: 'All publishers',
     openAccess: 'Open access',
     browse: 'Browse',
@@ -167,61 +163,108 @@ export const en = {
     primary: {
       journals: {
         label: 'Journals',
-        links: {
-          browseJournals: { label: 'Browse journals', description: 'All indexed journals, by subject category' },
-          coreCollection: { label: 'Core Collection', description: 'Journals certified after editorial evaluation' },
-          openAccessDirectory: { label: 'Open access directory', description: 'Open access journals by subject' },
-          publishers: { label: 'Publishers', description: 'Publishers and their journals' },
-          institutions: { label: 'Institutions', description: 'Research organizations in ROR, with persistent IDs' },
-          subjectCategories: { label: 'Subject categories', description: 'The PSC subject classification' },
+        intro: 'Journal records, publishers and the subject classification.',
+        columns: {
+          browse: {
+            title: 'Browse',
+            links: {
+              browseJournals: { label: 'Browse journals', description: 'All indexed journals, by subject category' },
+              subjectCategories: { label: 'Subject categories', description: 'The PSC subject classification' },
+              coreCollection: { label: 'Core Collection', description: 'Journals certified after editorial evaluation' },
+              openAccessDirectory: { label: 'Open access directory', description: 'Open access journals by subject' },
+            },
+          },
+          organizations: {
+            title: 'Organizations',
+            links: {
+              publishers: { label: 'Publishers', description: 'Publishers and their journals' },
+              institutions: { label: 'Institutions', description: 'Research organizations in ROR' },
+            },
+          },
+        },
+      },
+      publications: {
+        label: 'Publications',
+        intro: 'Publication search across four open registries, and citation tools.',
+        columns: {
+          search: {
+            title: 'Search',
+            links: {
+              searchPublications: { label: 'Search publications', description: 'By title, author, keyword or DOI' },
+              researchWorkspace: { label: 'Research workspace', description: 'Saved publications and notes, kept in the browser' },
+            },
+          },
+          citations: {
+            title: 'Citations',
+            links: {
+              citationGenerator: { label: 'Citation generator', description: 'PSG, APA, MLA and Chicago references' },
+              pSGCitationFormat: { label: 'PSG citation format', description: 'The PSG author-date citation standard' },
+            },
+          },
         },
       },
       rankings: {
         label: 'Rankings',
-        links: {
-          citationRankings: {
-            label: 'Citation Rankings',
-            description: 'PNCI ranks, Citation Quartiles and POSI Zones by subject category',
+        intro: 'Journals ranked within their subject categories, and the method.',
+        columns: {
+          results: {
+            title: 'Results',
+            links: {
+              citationRankings: { label: 'Citation Rankings', description: 'PNCI ranks, quartiles and POSI Zones' },
+              allCategories: { label: 'All categories', description: 'All ranked journals, with their category ranks' },
+            },
           },
-          allCategories: { label: 'All categories', description: 'All ranked journals, with their category ranks' },
-          methodology: {
-            label: 'Methodology',
-            description: 'PQF, AJR, citation indicators and the ranking method',
-          },
-        },
-      },
-      publications: { label: 'Publications' },
-      services: {
-        label: 'Services',
-        links: {
-          certificateOfIndexing: { label: 'Certificate of indexing', description: 'For authors of indexed publications' },
-          verifyACertificate: { label: 'Verify a certificate', description: 'Check a certificate number' },
-          zoneCertificate: {
-            label: 'Zone certificate',
-            description: 'A journal’s official POSI Zone in its subject category',
-          },
-          journalCertification: { label: 'Journal certification', description: 'Apply for the Core Collection' },
-          citationGenerator: {
-            label: 'Citation generator',
-            description: 'Convert one or many DOIs, titles or references to PSG, APA, MLA and Chicago',
-          },
-          researchWorkspace: { label: 'Research workspace', description: 'Saved publications, tags and notes, kept only in the browser' },
-          pSGCitationFormat: { label: 'PSG citation format', description: 'The PSG author-date citation standard' },
-          logosAndJournalMarks: {
-            label: 'Logos and journal marks',
-            description: 'POSI marks for indexed and Core Collection journals',
+          method: {
+            title: 'Method',
+            links: {
+              methodology: { label: 'Methodology', description: 'PQF, AJR, citation indicators and the ranking method' },
+              grades: { label: 'Grades and indicators', description: 'The scale and meaning of each grade' },
+            },
           },
         },
       },
-      data: { label: 'Data' },
+      certification: {
+        label: 'Certification',
+        intro: 'Certificates for authors, evaluation and marks for journals.',
+        columns: {
+          authors: {
+            title: 'For authors',
+            links: {
+              certificateOfIndexing: { label: 'Certificate of indexing', description: 'For authors of indexed publications' },
+              verifyACertificate: { label: 'Verify a certificate', description: 'Check a certificate number' },
+            },
+          },
+          journals: {
+            title: 'For journals',
+            links: {
+              journalCertification: { label: 'Journal certification', description: 'Apply for the Core Collection' },
+              zoneCertificate: { label: 'Zone certificate', description: 'A journal’s official POSI Zone' },
+              logosAndJournalMarks: { label: 'Logos and journal marks', description: 'POSI marks for journal websites' },
+            },
+          },
+        },
+      },
       about: {
         label: 'About',
-        links: {
-          aboutPOSI: { label: 'About POSI', description: 'Publisher, coverage and independence' },
-          editorialPolicy: { label: 'Editorial policy', description: 'Indexing, certification and coverage changes' },
-          documentation: { label: 'Documentation', description: 'Data sources, schema and provenance' },
-          news: { label: 'News', description: 'Updates and coverage changes' },
-          contact: { label: 'Contact', description: 'Corrections, certification and data enquiries' },
+        intro: 'The publisher, documentation, open data and policies.',
+        columns: {
+          posi: {
+            title: 'POSI',
+            links: {
+              aboutPOSI: { label: 'About POSI', description: 'Publisher, coverage and independence' },
+              news: { label: 'News', description: 'Updates and coverage changes' },
+              contact: { label: 'Contact', description: 'Corrections, certification and data enquiries' },
+            },
+          },
+          resources: {
+            title: 'Resources',
+            links: {
+              documentation: { label: 'Documentation', description: 'Data sources, schema and provenance' },
+              dataDownloads: { label: 'Data downloads', description: 'Open files under CC BY 4.0' },
+              editorialPolicy: { label: 'Editorial policy', description: 'Indexing, certification and coverage changes' },
+              status: { label: 'Status', description: 'Availability of the site and its sources' },
+            },
+          },
         },
       },
     },
@@ -238,7 +281,6 @@ export const en = {
           publications: 'Publications',
           journals: 'Journals',
           publishers: 'Publishers',
-          institutions: 'Institutions',
           subjectCategories: 'Subject categories',
           citationRankings: 'Citation Rankings',
         },
@@ -248,12 +290,8 @@ export const en = {
         links: {
           certificateOfIndexing: 'Certificate of indexing',
           verifyACertificate: 'Verify a certificate',
-          zoneCertificate: 'Zone certificate',
           journalCertification: 'Journal certification',
           citationGenerator: 'Citation generator',
-          researchWorkspace: 'Research workspace',
-          pSGCitationFormat: 'PSG citation format',
-          logosAndJournalMarks: 'Logos and journal marks',
           dataDownloads: 'Data downloads',
         },
       },
@@ -261,21 +299,20 @@ export const en = {
         title: 'About',
         links: {
           aboutPOSI: 'About POSI',
-          editorialPolicy: 'Editorial policy',
           methodology: 'Methodology',
-          documentation: 'Documentation',
           news: 'News',
           status: 'Status',
           contact: 'Contact',
         },
       },
-      legal: {
-        title: 'Legal',
+      policies: {
+        title: 'Policies',
         links: {
-          termsOfUse: 'Terms of use',
-          privacyPolicy: 'Privacy policy',
+          editorialPolicy: 'Editorial policy',
           responsibleUse: 'Responsible use',
           conflictOfInterest: 'Conflict of interest',
+          termsOfUse: 'Terms of use',
+          privacyPolicy: 'Privacy policy',
         },
       },
     },

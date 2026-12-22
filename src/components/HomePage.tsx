@@ -2,7 +2,9 @@ import type { Metadata } from 'next'
 import { HomeSearch, LiveWorksCount } from '@/components/HomeSearch'
 import { HomeKit } from '@/components/HomeKit'
 import { IndexGlance } from '@/components/IndexGlance'
-import { Seal } from '@/components/Seal'
+import { Binding } from '@/components/Binding'
+import { PageArt } from '@/components/PageArt'
+import { serratedPath } from '@/lib/seal'
 import { getDirectory, getDirectoryCategories, getPublishers } from '@/lib/global-journals'
 import { getCoreCollection } from '@/lib/data'
 import { publisherHref } from '@/lib/publishers'
@@ -109,8 +111,10 @@ function SearchWindow({ m, pool }: { m: Home; pool: Graded[] }) {
               <b lang="en">{j.title}</b>
               <span className="win__pub" lang="en">{j.publisher}</span>
               <code>{j.issn_online}</code>
-              <span className="grade"><small>PQF</small>{j.pqf!.total}</span>
-              <span className="grade"><small>AJR</small>{ajr}</span>
+              <span className="win__grades">
+                <span className="grade"><small>PQF</small>{j.pqf!.total}</span>
+                <span className="grade"><small>AJR</small>{ajr}</span>
+              </span>
             </div>
           ))}
         </div>
@@ -156,7 +160,7 @@ function RecordWindow({ locale, m, pool, total }: { locale: Locale; m: Home['rec
     [m.facts.country, country],
   ]
   return (
-    <div className="records fill">
+    <div className="records fill" data-ui="record">
       <div className="records__list">
         <p className="records__head"><b>{m.list}</b><a href={href('/core-collection/')}>{fill(m.all, { n: fmt(total) })}</a></p>
         <ul>
@@ -170,9 +174,14 @@ function RecordWindow({ locale, m, pool, total }: { locale: Locale; m: Home['rec
         </ul>
       </div>
       <div className="records__open">
-        <p className="records__ids"><code>{j.posi_id}</code><code>ISSN {j.issn_online}</code></p>
-        <h3 lang="en">{j.title}</h3>
-        <p className="records__pub" lang="en">{j.publisher}</p>
+        <div className="records__title">
+          <Binding id={j.posi_id!} title={j.title} size="sm" />
+          <div>
+            <p className="records__ids"><code>{j.posi_id}</code><code>ISSN {j.issn_online}</code></p>
+            <h3 lang="en">{j.title}</h3>
+            <p className="records__pub" lang="en">{j.publisher}</p>
+          </div>
+        </div>
         <div className="records__grades">
           <p><small>{m.pqf}</small><b>{j.pqf!.total}</b><span>{m.of}</span></p>
           <p><small>{m.ajr}</small><b>{ajr}</b></p>
@@ -198,6 +207,17 @@ const EXAMPLE = {
   doi: '10.48550/arXiv.2205.01833',
 }
 
+/** The seal of the drawn certificate, without the lettering that would be unreadable at this size. */
+function SealMark() {
+  return (
+    <svg width="104" height="104" viewBox="0 0 104 104" fill="none" stroke="#1c4f8f">
+      <path d={serratedPath(52, 52, 50)} />
+      <circle cx="52" cy="52" r="43" strokeWidth="2" /><circle cx="52" cy="52" r="32" />
+      <path d="M36 36h15v15H36zM55 36h15v15H55zM36 55h15v15H36zM55 55h15v5H55z" fill="#1c4f8f" stroke="none" />
+    </svg>
+  )
+}
+
 function Tools({ locale, m }: { locale: Locale; m: Home['tools'] }) {
   const href = (p: string) => localizedHref(locale, p)
   return (
@@ -209,7 +229,7 @@ function Tools({ locale, m }: { locale: Locale; m: Home['tools'] }) {
             <div className="tool__pic tool__pic--cite" role="img" aria-label="PSG, RIS">
               <div className="slip" aria-hidden="true" lang="en"><code>{EXAMPLE.doi}</code></div>
               <div className="slip slip--ref" aria-hidden="true" lang="en"><small>PSG</small>{psgArticle(EXAMPLE)}</div>
-              <pre className="slip slip--ris" aria-hidden="true">{`TY  - PREP\nAU  - Priem, Jason\nAU  - Piwowar, Heather\nPY  - 2022`}</pre>
+              <pre className="slip slip--ris" aria-hidden="true">{`TY  - PREP\nAU  - Priem, Jason\nAU  - Piwowar, Heather\nPY  - 2022\nPB  - arXiv\nDO  - 10.48550/arXiv.2205.01833\nER  -`}</pre>
             </div>
             <h3>{m.cite.title}</h3>
             <p>{m.cite.body}</p>
@@ -221,7 +241,7 @@ function Tools({ locale, m }: { locale: Locale; m: Home['tools'] }) {
                 <small>Panorama Open Scholarly Index</small>
                 <b>{m.certificate.heading}</b>
                 <i /><i /><i />
-                <Seal size={104} />
+                <SealMark />
               </div>
             </div>
             <h3>{m.certificate.title}</h3>
@@ -258,6 +278,7 @@ function Rankings({ locale, m }: { locale: Locale; m: Home['rankings'] }) {
   const href = (p: string) => localizedHref(locale, p)
   const top = getCategories().filter(c => c.ranked > 0).sort((a, b) => b.ranked - a.ranked).slice(0, 8)
     .map(c => ({ ...c, name: subjectName(locale, c.code, c.name), lead: getCategoryRanking(c.code)[0] }))
+  const most = Math.max(...top.map(c => c.lead?.pnci ?? 0), 1)
   return (
     <section className="section ranks" id="rankings" aria-labelledby="rankings-h">
       <div className="wrap">
@@ -265,19 +286,31 @@ function Rankings({ locale, m }: { locale: Locale; m: Home['rankings'] }) {
           <h2 id="rankings-h">{fill(m.title, { year: getRankings().year })}</h2>
           <p>{RANKING_SNAPSHOT ? fill(m.introSnapshot, { date: snapshotDate(locale, RANKING_SNAPSHOT) }) : m.intro} <a href={href('/rankings/')} className="hm-link">{m.allCategories}</a></p>
         </div>
+        <div className="ranks__row">
         <table>
-          <thead><tr><th>{m.colCategory}</th><th className="num">{m.colRanked}</th><th className="ranks__lead">{m.colHighest}</th><th className="num">{m.colPnci}</th></tr></thead>
+          <thead><tr><th>{m.colCategory}</th><th className="num">{m.colRanked}</th></tr></thead>
           <tbody>
             {top.map(c => (
               <tr key={c.code}>
                 <td><a href={href(`/rankings/${c.code}/`)}>{c.name}</a></td>
                 <td className="num">{fmt(c.ranked)}</td>
-                <td className="ranks__lead" lang="en">{c.lead?.title ?? '-'}</td>
-                <td className="num">{fmtScore(c.lead?.pnci, '-')}</td>
               </tr>
             ))}
           </tbody>
         </table>
+        {/* Each category's leading journal, row by row beside the table. */}
+        <div className="ranks__chart" role="img" aria-label={`${m.colHighest}: ${top.map(c => `${c.name}, ${c.lead?.title ?? '-'}, ${fmtScore(c.lead?.pnci, '-')}`).join('; ')}`}>
+          <p><span>{m.colHighest}</span><span>{m.colPnci}</span></p>
+          <ol>
+            {top.map(c => (
+              <li key={c.code}>
+                <span lang="en">{c.lead?.title ?? '-'}</span><b>{fmtScore(c.lead?.pnci, '-')}</b>
+                <i style={{ ['--v' as string]: `${((c.lead?.pnci ?? 0) / most) * 100}%` }} />
+              </li>
+            ))}
+          </ol>
+        </div>
+        </div>
       </div>
     </section>
   )
@@ -313,6 +346,7 @@ function NewsAndPartners({ locale, h }: { locale: Locale; h: Home }) {
           <h2 id="news-h">{h.news.title}</h2>
           <p><a href={href('/announcements/')} className="hm-link">{h.news.all}</a></p>
         </div>
+        <div className="news__row">
         <ul className="news__list">
           {getSortedAnnouncements().slice(0, 5).map(a => {
             const zh = locale === 'zh-Hans' ? a.zh : undefined
@@ -326,6 +360,8 @@ function NewsAndPartners({ locale, h }: { locale: Locale; h: Home }) {
             )
           })}
         </ul>
+        <div className="news__pic" aria-hidden="true"><PageArt kind="open" /></div>
+        </div>
         <div className="partners">
           <div>
             <h3>{h.partners.title}</h3>

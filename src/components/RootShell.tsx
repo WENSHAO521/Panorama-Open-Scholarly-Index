@@ -1,5 +1,6 @@
 import localFont from "next/font/local";
 import "@/app/globals.css";
+import { ScrollbarReveal } from '@/components/ScrollbarReveal'
 import { SiteHeader } from "@/components/SiteHeader";
 import { SiteFooter } from "@/components/SiteFooter";
 import { TRANSLATION_GUARD_SCRIPT } from "@/lib/translation-guard";
@@ -42,14 +43,9 @@ export function RootShell({ locale, children }: Readonly<{ locale: Locale; child
         <link rel="alternate" type="application/rss+xml" title="POSI news" href="/announcements/feed.xml" />
       </head>
       <body className="min-h-full flex flex-col antialiased">
-        <a
-          href="#main-content"
-          className="skip-to"
-        >
-          {messages.common.skipToContent}
-        </a>
         <LocaleProvider locale={locale} messages={clientMessages(messages)}>
           <SiteHeader />
+          <ScrollbarReveal />
           <main id="main-content" className="flex-1">{children}</main>
           <SiteFooter year={new Date().getFullYear()} />
         </LocaleProvider>

@@ -6,7 +6,6 @@ import { getTotalWorks, getTotalJournals } from '@/lib/openalex'
 import { OPENALEX_TOTALS } from '@/lib/openalex-totals'
 import { useLocale, useMessages } from '@/i18n/LocaleProvider'
 import { localizedHref } from '@/i18n/alternates'
-import { fill } from '@/i18n/format'
 
 const SCOPES = ['sources', 'publications', 'publishers'] as const
 type Scope = typeof SCOPES[number]
@@ -36,12 +35,16 @@ export function HomeSearch() {
 
   return (
     <form onSubmit={submit} role="search" className="hm-search">
-      <label htmlFor="home-scope" className="sr-only">{t.scopeLabel}</label>
+      <span className="hm-search__field">
+      <label htmlFor="home-scope">{t.scopeLabel}</label>
       <select id="home-scope" value={scope} onChange={e => setScope(e.target.value as Scope)}>
         {SCOPES.map(s => <option key={s} value={s}>{t.scopes[s].label}</option>)}
       </select>
-      <label htmlFor="home-search" className="sr-only">{fill(t.searchIn, { scope: locale === 'en' ? active.label.toLowerCase() : active.label })}</label>
-      <input id="home-search" type="search" value={q} onChange={e => setQ(e.target.value)} placeholder={active.placeholder} />
+      </span>
+      <span className="hm-search__field">
+      <label htmlFor="home-search">{active.placeholder}</label>
+      <input id="home-search" type="search" value={q} onChange={e => setQ(e.target.value)} placeholder={active.example} />
+      </span>
       <button type="submit" className="btn btn--primary">{t.submitScope[scope]}</button>
     </form>
   )

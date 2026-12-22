@@ -27,12 +27,17 @@ test('stripLocale returns paths without a language prefix unchanged', () => {
 test('every language has a message file for the whole structure, and nothing is left over', () => {
   for (const l of LOCALES) {
     const m = getMessages(l)
-    const primary = m.nav.primary as Record<string, { label: string; links?: Record<string, { label: string }> }>
+    const primary = m.nav.primary as Record<string, { label: string; intro: string; columns: Record<string, { title: string; links: Record<string, { label: string; description: string }> }> }>
     assert.deepEqual(Object.keys(primary), PRIMARY_STRUCTURE.map(g => g.id))
     for (const g of PRIMARY_STRUCTURE) {
-      assert.ok(primary[g.id].label, `${l}: primary ${g.id}`)
-      assert.deepEqual(Object.keys(primary[g.id].links ?? {}), (g.links ?? []).map(x => x.id), `${l}: primary ${g.id} links`)
-      for (const x of g.links ?? []) assert.ok(primary[g.id].links![x.id].label, `${l}: primary ${g.id}.${x.id}`)
+      const { label, intro, columns } = primary[g.id]
+      assert.ok(label && intro, `${l}: primary ${g.id}`)
+      assert.deepEqual(Object.keys(columns), g.columns.map(c => c.id), `${l}: primary ${g.id} columns`)
+      for (const c of g.columns) {
+        assert.ok(columns[c.id].title, `${l}: primary ${g.id}.${c.id}`)
+        assert.deepEqual(Object.keys(columns[c.id].links), c.links.map(x => x.id), `${l}: primary ${g.id}.${c.id} links`)
+        for (const x of c.links) assert.ok(columns[c.id].links[x.id].label && columns[c.id].links[x.id].description, `${l}: primary ${g.id}.${x.id}`)
+      }
     }
     const utility = m.nav.utility as Record<string, string>
     assert.deepEqual(Object.keys(utility), UTILITY_STRUCTURE.map(x => x.id))
@@ -55,7 +60,7 @@ test('the resolved navigation keeps the addresses of the structure, all internal
   for (const l of LOCALES) {
     const m = getMessages(l)
     const hrefs = [
-      ...primaryNav(m.nav).flatMap(g => [...(g.href ? [g.href] : []), ...(g.links ?? []).map(x => x.href), ...(g.match ?? [])]),
+      ...primaryNav(m.nav).flatMap(g => [...g.columns.flatMap(c => c.links.map(x => x.href)), ...g.match]),
       ...utilityNav(m.nav).map(x => x.href),
       ...footerNav(m.nav).flatMap(c => c.links.map(x => x.href)),
       ...docsNav(m.docs).flatMap(s => s.links.map(x => x.href)),

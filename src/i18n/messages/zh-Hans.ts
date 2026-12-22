@@ -14,7 +14,6 @@ export const zhHans: Messages = {
     brandShort: 'POSI',
     homeLabel: 'POSI 首页',
     searchLabel: '检索文献',
-    searchJournals: '检索期刊',
     searchPlaceholder: '检索文献或粘贴 DOI',
     menuOpen: '打开菜单',
     menuClose: '关闭菜单',
@@ -26,9 +25,7 @@ export const zhHans: Messages = {
     navMobile: '移动端导航',
   },
   footer: {
-    closeTitle: '免费开放，无需注册',
     blurb: 'Panorama Open Scholarly Index（POSI）是由 Panorama Scholarly Group Ltd. 出版的引文索引、期刊排名体系与开放获取期刊目录。',
-    openSource: 'POSI 的数据、评价方法与软件均以开放许可协议公开发布。',
     copyrightLead: 'Panorama Scholarly Group Ltd. POSI 数据采用',
     licenceName: 'CC BY 4.0',
     copyrightTail: ' 许可协议发布。第三方元数据仍适用其原有许可。',
@@ -42,15 +39,14 @@ export const zhHans: Messages = {
   },
   search: {
     scopeLabel: '检索范围',
-    searchIn: '检索{scope}',
     submit: '检索',
     submitScope: { sources: '检索期刊', publications: '检索文献', publishers: '浏览出版商' },
     loading: '加载中',
     worksFallback: '3 亿余',
     scopes: {
-      sources: { label: '期刊', placeholder: '期刊名称或 ISSN' },
-      publications: { label: '文献', placeholder: '题名、作者、关键词或 DOI' },
-      publishers: { label: '出版商', placeholder: '出版商名称' },
+      sources: { label: '期刊', placeholder: '期刊名称或 ISSN', example: '0028-0836' },
+      publications: { label: '文献', placeholder: '题名、作者、关键词或 DOI', example: '开放同行评审' },
+      publishers: { label: '出版商', placeholder: '出版商名称', example: 'Elsevier' },
     },
   },
   home: {
@@ -97,9 +93,9 @@ export const zhHans: Messages = {
     },
     tools: {
       title: '面向作者与期刊的服务',
-      cite: { title: '生成参考文献', body: '将 DOI 或 ISBN 转换为 PSG、APA、MLA 或 Chicago 格式，并可导出 RIS 与 BibTeX。', cta: '打开引文生成器' },
-      certificate: { title: '出具收录证书', body: '已收录文献的作者可申请证书，任何人均可凭证书编号核验。', cta: '申请收录证书', verify: '验证证书', heading: 'Certificate of Indexing', line: 'Core Collection journal' },
-      certification: { title: '认证期刊', body: '期刊可申请进入核心合集，并获得供其网站使用的 POSI 官方徽标。', cta: '申请期刊认证', steps: ['申请', '评估', '核心合集'] },
+      cite: { title: '引文生成器', body: '将 DOI 或 ISBN 转换为 PSG、APA、MLA 或 Chicago 格式，并可导出 RIS 与 BibTeX。', cta: '打开引文生成器' },
+      certificate: { title: '收录证书', body: '已收录文献的作者可申请证书，任何人均可凭证书编号核验。', cta: '申请收录证书', verify: '验证证书', heading: 'Certificate of Indexing', line: 'Core Collection journal' },
+      certification: { title: '期刊认证', body: '期刊可申请进入核心合集，并获得供其网站使用的 POSI 官方徽标。', cta: '申请期刊认证', steps: ['申请', '评估', '核心合集'] },
     },
     rankings: {
       title: '{year} 年期刊引文排名',
@@ -152,7 +148,7 @@ export const zhHans: Messages = {
     zoomReset: '还原',
     tipJournals: '{n} 种期刊',
     tipNone: '暂无收录期刊',
-    largestPublishers: '主要出版商',
+    largestPublishers: '期刊数量最多的出版商',
     allPublishers: '全部出版商',
     openAccess: '开放获取',
     browse: '浏览',
@@ -169,61 +165,108 @@ export const zhHans: Messages = {
     primary: {
       journals: {
         label: '期刊',
-        links: {
-          browseJournals: { label: '浏览期刊', description: '全部收录期刊，按学科类别浏览' },
-          coreCollection: { label: '核心合集', description: '经编辑评审认证的期刊' },
-          openAccessDirectory: { label: '开放获取期刊目录', description: '按学科浏览开放获取期刊' },
-          publishers: { label: '出版商', description: '出版商及其期刊' },
-          institutions: { label: '机构', description: 'ROR 中的研究组织，附持久 ID' },
-          subjectCategories: { label: '学科类别', description: 'PSC 学科分类体系' },
+        intro: '期刊记录、出版商与学科分类。',
+        columns: {
+          browse: {
+            title: '浏览',
+            links: {
+              browseJournals: { label: '浏览期刊', description: '全部收录期刊，按学科类别浏览' },
+              subjectCategories: { label: '学科类别', description: 'PSC 学科分类体系' },
+              coreCollection: { label: '核心合集', description: '经编辑评审认证的期刊' },
+              openAccessDirectory: { label: '开放获取期刊目录', description: '按学科浏览开放获取期刊' },
+            },
+          },
+          organizations: {
+            title: '机构与出版商',
+            links: {
+              publishers: { label: '出版商', description: '出版商及其期刊' },
+              institutions: { label: '机构', description: 'ROR 中的研究组织' },
+            },
+          },
+        },
+      },
+      publications: {
+        label: '文献',
+        intro: '跨四个开放登记机构检索文献，并提供引文工具。',
+        columns: {
+          search: {
+            title: '检索',
+            links: {
+              searchPublications: { label: '检索文献', description: '按题名、作者、关键词或 DOI 检索' },
+              researchWorkspace: { label: '研究工作区', description: '保存的文献与笔记，仅存于浏览器' },
+            },
+          },
+          citations: {
+            title: '引文',
+            links: {
+              citationGenerator: { label: '引文生成器', description: 'PSG、APA、MLA 与 Chicago 格式' },
+              pSGCitationFormat: { label: 'PSG 引文格式', description: 'PSG 著者-出版年引文标准' },
+            },
+          },
         },
       },
       rankings: {
         label: '排名',
-        links: {
-          citationRankings: {
-            label: '引文排名',
-            description: '各学科类别的 PNCI 排名、引文分区与 POSI Zone',
+        intro: '期刊在各学科类别内的排名及其方法。',
+        columns: {
+          results: {
+            title: '排名结果',
+            links: {
+              citationRankings: { label: '引文排名', description: 'PNCI 排名、引文分区与 POSI Zone' },
+              allCategories: { label: '全部类别', description: '所有参与排名的期刊及其类别内名次' },
+            },
           },
-          allCategories: { label: '全部类别', description: '所有参与排名的期刊及其类别内名次' },
-          methodology: {
-            label: '评价方法',
-            description: 'PQF、AJR、引文指标与排名方法',
-          },
-        },
-      },
-      publications: { label: '文献' },
-      services: {
-        label: '服务',
-        links: {
-          certificateOfIndexing: { label: '收录证书', description: '面向已收录文献的作者' },
-          verifyACertificate: { label: '证书验证', description: '核验证书编号' },
-          zoneCertificate: {
-            label: 'POSI Zone 证书',
-            description: '期刊在其学科类别中的官方 POSI Zone',
-          },
-          journalCertification: { label: '期刊认证', description: '申请进入核心合集' },
-          citationGenerator: {
-            label: '引文生成器',
-            description: '将单个或批量 DOI、题名或参考文献转换为 PSG、APA、MLA 与 Chicago 格式',
-          },
-          researchWorkspace: { label: '研究工作区', description: '保存的文献、标签与笔记，只存放在你的浏览器中' },
-          pSGCitationFormat: { label: 'PSG 引文格式', description: 'PSG 著者-出版年引文标准' },
-          logosAndJournalMarks: {
-            label: '标识与期刊徽标',
-            description: '供收录期刊与核心合集期刊使用的 POSI 徽标',
+          method: {
+            title: '评价方法',
+            links: {
+              methodology: { label: '评价方法', description: 'PQF、AJR、引文指标与排名方法' },
+              grades: { label: '等级与指标', description: '各项等级的划分与含义' },
+            },
           },
         },
       },
-      data: { label: '数据' },
+      certification: {
+        label: '认证',
+        intro: '面向作者的证书，以及面向期刊的评估与徽标。',
+        columns: {
+          authors: {
+            title: '面向作者',
+            links: {
+              certificateOfIndexing: { label: '收录证书', description: '面向已收录文献的作者' },
+              verifyACertificate: { label: '证书验证', description: '核验证书编号' },
+            },
+          },
+          journals: {
+            title: '面向期刊',
+            links: {
+              journalCertification: { label: '期刊认证', description: '申请进入核心合集' },
+              zoneCertificate: { label: 'POSI Zone 证书', description: '期刊的官方 POSI Zone' },
+              logosAndJournalMarks: { label: '标识与期刊徽标', description: '供期刊网站使用的 POSI 徽标' },
+            },
+          },
+        },
+      },
       about: {
         label: '关于',
-        links: {
-          aboutPOSI: { label: '关于 POSI', description: '出版方、收录范围与独立性' },
-          editorialPolicy: { label: '编辑政策', description: '收录、认证与收录范围调整' },
-          documentation: { label: '文档', description: '数据来源、数据结构与数据溯源' },
-          news: { label: '新闻动态', description: '更新与收录范围调整' },
-          contact: { label: '联系我们', description: '更正、认证与数据咨询' },
+        intro: '出版方、文档、开放数据与政策。',
+        columns: {
+          posi: {
+            title: 'POSI',
+            links: {
+              aboutPOSI: { label: '关于 POSI', description: '出版方、收录范围与独立性' },
+              news: { label: '新闻动态', description: '更新与收录范围调整' },
+              contact: { label: '联系我们', description: '更正、认证与数据咨询' },
+            },
+          },
+          resources: {
+            title: '资源',
+            links: {
+              documentation: { label: '文档', description: '数据来源、数据结构与数据溯源' },
+              dataDownloads: { label: '数据下载', description: '以 CC BY 4.0 开放的数据文件' },
+              editorialPolicy: { label: '编辑政策', description: '收录、认证与收录范围调整' },
+              status: { label: '服务状态', description: '网站及其数据来源的可用情况' },
+            },
+          },
         },
       },
     },
@@ -240,7 +283,6 @@ export const zhHans: Messages = {
           publications: '文献',
           journals: '期刊',
           publishers: '出版商',
-          institutions: '机构',
           subjectCategories: '学科类别',
           citationRankings: '引文排名',
         },
@@ -250,12 +292,8 @@ export const zhHans: Messages = {
         links: {
           certificateOfIndexing: '收录证书',
           verifyACertificate: '证书验证',
-          zoneCertificate: 'POSI Zone 证书',
           journalCertification: '期刊认证',
           citationGenerator: '引文生成器',
-          researchWorkspace: '研究工作区',
-          pSGCitationFormat: 'PSG 引文格式',
-          logosAndJournalMarks: '标识与期刊徽标',
           dataDownloads: '数据下载',
         },
       },
@@ -263,21 +301,20 @@ export const zhHans: Messages = {
         title: '关于',
         links: {
           aboutPOSI: '关于 POSI',
-          editorialPolicy: '编辑政策',
           methodology: '评价方法',
-          documentation: '文档',
           news: '新闻动态',
           status: '服务状态',
           contact: '联系我们',
         },
       },
-      legal: {
-        title: '法律信息',
+      policies: {
+        title: '政策',
         links: {
-          termsOfUse: '使用条款',
-          privacyPolicy: '隐私政策',
+          editorialPolicy: '编辑政策',
           responsibleUse: '负责任使用',
           conflictOfInterest: '利益冲突',
+          termsOfUse: '使用条款',
+          privacyPolicy: '隐私政策',
         },
       },
     },
