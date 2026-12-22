@@ -95,7 +95,10 @@ function Treemap({ cells, w, h, className, t, href }: { cells: Cell[]; w: number
         const longestWord = cjk ? 2 : Math.max(...c.name.split(' ').map(t => t.length))
         const lines = Math.ceil((c.name.length * charW) / Math.max(1, c.r.w - 16))
         const fitsName = c.r.w >= longestWord * charW + 16 && lines <= 3 && c.r.h >= lines * 17 + 28
-        const fitsCount = !fitsName && c.r.w >= 44 && c.r.h >= 24
+        // A smaller block takes the name alone, in smaller type; the smallest stay blank (the name is in the tooltip).
+        const smallW = cjk ? 12.5 : 6.6
+        const smallLines = Math.ceil((c.name.length * smallW) / Math.max(1, c.r.w - 14))
+        const fitsSmall = !fitsName && c.r.w >= longestWord * smallW + 14 && c.r.h >= smallLines * 15 + 12
         return (
           <a
             key={c.code}
@@ -115,7 +118,7 @@ function Treemap({ cells, w, h, className, t, href }: { cells: Cell[]; w: number
                 <span>{fmt(c.count)}</span>
               </span>
             )}
-            {fitsCount && <span className="glance-cell__text"><span>{fmt(c.count)}</span></span>}
+            {fitsSmall && <span className="glance-cell__text glance-cell__text--sm"><b>{c.name}</b></span>}
           </a>
         )
       })}

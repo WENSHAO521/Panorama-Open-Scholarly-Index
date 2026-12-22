@@ -36,9 +36,9 @@ const en = {
   cols: { journal: 'Journal', issn: 'ISSN', subject: 'Subject', oa: 'Open access', works: 'Works' },
   core: 'Core', unclassified: 'Not yet classified', yesDoaj: 'Yes, in DOAJ', yes: 'Yes', no: 'No', none: 'No journal matches that filter.',
   pagination: 'Pagination', previous: 'Previous', next: 'Next', page: 'page {page} of {pages}',
-  variantBasis: 'Variants are grouped by normalised registered name (legal form and punctuation removed) — a name match, not a verified identity.',
+  variantBasis: 'Variants are grouped by normalised registered name (legal form and punctuation removed): a name match, not a verified identity.',
   identifiers: 'Standard identifiers', identifiersNote: 'POSI records no verified identifier for this publisher. Candidates below are matched by name in the OpenAlex publishers registry (grounded in ROR and Wikidata) and are not merged into POSI records — check the match basis before using one.',
-  idLoading: 'Looking up identifier candidates…', idError: 'OpenAlex did not answer, so identifier candidates are unknown — not absent.',
+  idLoading: 'Looking up identifier candidates…', idError: 'OpenAlex did not answer, so identifier candidates are unknown, not absent.',
   idNone: 'No candidate publisher with a similar name in the OpenAlex registry.',
   match: { 'exact-name': 'exact normalised-name match', 'alternate-name': 'matches a recorded alternate name', 'similar-name': 'similar name only' },
   idWorks: '{n} works', idSources: '{n} sources',
@@ -59,9 +59,9 @@ const WORDS: Record<'en' | 'zh-Hans', typeof en> = {
     cols: { journal: '期刊', issn: 'ISSN', subject: '学科', oa: '开放获取', works: '发文量' },
     core: '核心合集', unclassified: '尚未分类', yesDoaj: '是，已收录于 DOAJ', yes: '是', no: '否', none: '没有符合筛选条件的期刊。',
     pagination: '分页', previous: '上一页', next: '下一页', page: '第 {page} 页，共 {pages} 页',
-    variantBasis: '变体按规范化注册名称分组（去除法律形式与标点）——只是名称匹配，不是已核实的身份。',
+    variantBasis: '变体按规范化注册名称分组（去除法律形式与标点），只是名称匹配，不是已核实的身份。',
     identifiers: '标准标识符', identifiersNote: 'POSI 未记录该出版商的已核实标识符。以下候选按名称在 OpenAlex 出版商注册库（以 ROR 与 Wikidata 为据）中匹配，未合并进 POSI 记录——使用前请核对匹配依据。',
-    idLoading: '正在查找标识符候选…', idError: 'OpenAlex 未响应，标识符候选为未知——不等于不存在。',
+    idLoading: '正在查找标识符候选…', idError: 'OpenAlex 未响应，标识符候选为未知，不等于不存在。',
     idNone: 'OpenAlex 注册库中没有名称相近的候选出版商。',
     match: { 'exact-name': '规范化名称完全匹配', 'alternate-name': '匹配其记录的别名', 'similar-name': '仅名称相近' },
     idWorks: '{n} 篇作品', idSources: '{n} 个来源',
@@ -258,8 +258,8 @@ export function PublisherView({ p }: { p: PublisherDetail }) {
           </p>
         )}
 
-        <div ref={tableTop} className="ledger-scroll" style={{ scrollMarginTop: 72 }}>
-          <table className="ledger min-w-[720px]">
+        <div ref={tableTop} className="ledger-scroll" style={{ scrollMarginTop: 88 }}>
+          <table className="ledger ledger--stack min-w-[720px]">
             <thead>
               <tr>
                 <th>{t.cols.journal}</th>
@@ -277,12 +277,12 @@ export function PublisherView({ p }: { p: PublisherDetail }) {
                     {j.core && <span className="tag tag--brand ml-2">{t.core}</span>}
                     {j.co && <span className="block text-[14px]" style={{ color: 'var(--muted)' }}>{country(j.co)}</span>}
                   </td>
-                  <td className="font-mono text-[14px] whitespace-nowrap">{j.i ?? '-'}</td>
-                  <td className="text-[14px]" style={{ color: j.s ? 'var(--ink-2)' : 'var(--posi-faint)' }}>{j.s ? subject(j.s) : t.unclassified}</td>
-                  <td className="text-[14px]" style={{ color: j.oa ? 'var(--ink)' : 'var(--posi-faint)' }}>
+                  <td data-l={t.cols.issn} className="font-mono text-[14px] whitespace-nowrap">{j.i ?? '-'}</td>
+                  <td data-l={t.cols.subject} className="text-[14px]" style={{ color: j.s ? 'var(--ink-2)' : 'var(--posi-faint)' }}>{j.s ? subject(j.s) : t.unclassified}</td>
+                  <td data-l={t.cols.oa} className="text-[14px]" style={{ color: j.oa ? 'var(--ink)' : 'var(--posi-faint)' }}>
                     {j.oa ? (j.dj ? t.yesDoaj : t.yes) : j.oa === false ? t.no : '-'}
                   </td>
-                  <td className="num" style={{ color: 'var(--muted)' }}>{fmt(j.w)}</td>
+                  <td data-l={t.cols.works} className="num" style={{ color: 'var(--muted)' }}>{fmt(j.w)}</td>
                 </tr>
               ))}
               {!shown.length && (

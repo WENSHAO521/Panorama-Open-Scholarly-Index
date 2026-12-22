@@ -94,7 +94,7 @@ function ManualEntry({ locale }: { locale: Locale }) {
     } catch { setErr(t.badAddress) }
   }
   return (
-    <form onSubmit={go} className="field max-w-[760px]">
+    <form onSubmit={go} className="field max-w-[960px]">
       <label htmlFor="vurl">{t.address}</label>
       <input id="vurl" className="input font-mono" value={url} onChange={e => setUrl(e.target.value)} placeholder="https://posi.panorama-sg.com/certificate/verify/?c=PC-..." aria-describedby="vurl-help" />
       <p id="vurl-help" className="help">

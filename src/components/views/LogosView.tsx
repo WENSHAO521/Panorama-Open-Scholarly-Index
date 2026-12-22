@@ -102,7 +102,7 @@ const named = (marks: typeof INDEXED, w: typeof en): MarkFile[] => marks.map(m =
 
 function Gallery({ marks }: { marks: MarkFile[] }) {
   return (
-    <ul className="grid gap-4 sm:grid-cols-2">
+    <ul className="grid gap-x-6 gap-y-10 sm:grid-cols-2">
       {marks.map(m => (
         <li key={m.file}>
           <div className="flex items-center justify-center rounded-[20px] p-6" style={{ background: /dark|white/.test(m.file) ? '#26251e' : 'var(--surface)', minHeight: 190 }}>

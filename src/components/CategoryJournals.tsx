@@ -138,8 +138,8 @@ export function CategoryJournals({ code, files, total }: { code: string; files: 
           : current ? t.loadFailed : t.loading}
       </p>
 
-      <div ref={tableTop} className="ledger-scroll" style={{ scrollMarginTop: 72 }}>
-        <table className="ledger min-w-[760px]">
+      <div ref={tableTop} className="ledger-scroll" style={{ scrollMarginTop: 88 }}>
+        <table className="ledger ledger--stack min-w-[760px]">
           <thead>
             <tr><th>{t.cols.journal}</th><th>{t.cols.issn}</th><th>{t.cols.country}</th><th className="num">{t.cols.works}</th><th>{t.cols.access}</th><th>{t.cols.status}</th></tr>
           </thead>
@@ -151,13 +151,13 @@ export function CategoryJournals({ code, files, total }: { code: string; files: 
               <tr key={r.id}>
                 <td className="max-w-[420px]">
                   <Link href={localizedHref(locale, r.h)} prefetch={false} className="name">{r.t}</Link>
-                  {r.p && <div className="text-[14px] truncate" title={r.p} style={{ color: 'var(--muted)' }}>{r.p}</div>}
+                  {r.p && <div className="text-[14px] xl:truncate" title={r.p} style={{ color: 'var(--muted)' }}>{r.p}</div>}
                 </td>
-                <td className="font-mono text-[14px] whitespace-nowrap">{r.i[0] ?? ''}</td>
-                <td className="text-[14px]">{countryNameIn(locale, r.co) ?? ''}</td>
-                <td className="num">{r.w != null ? fmt(r.w) : ''}</td>
-                <td className="text-[14px]">{[r.oa ? t.oa : null, r.dj ? 'DOAJ' : null].filter(Boolean).join(locale === 'zh-Hans' ? '、' : ', ')}</td>
-                <td>
+                <td data-l={t.cols.issn} className="font-mono text-[14px] whitespace-nowrap">{r.i[0] ?? ''}</td>
+                <td data-l={t.cols.country} className="text-[14px]">{countryNameIn(locale, r.co) ?? ''}</td>
+                <td data-l={t.cols.works} className="num">{r.w != null ? fmt(r.w) : ''}</td>
+                <td data-l={t.cols.access} className="text-[14px]">{[r.oa ? t.oa : null, r.dj ? 'DOAJ' : null].filter(Boolean).join(locale === 'zh-Hans' ? '、' : ', ')}</td>
+                <td data-l={t.cols.status}>
                   <span className={r.core ? 'tag tag--brand' : 'tag'}>
                     {r.core ? t.core : t.indexed}
                   </span>

@@ -156,11 +156,11 @@ export function RankingsOverview({ e, byYear = false, locale = 'en' }: { e: Edit
                 <ul>
                   {list.map(c => (
                     <li key={c.code}>
-                      <Link href={href(`${base}/${c.code}/`)}>
+                      <Link href={href(`${base}/${c.code}/`)} data-none={(available && !c.ranked) || undefined}>
                         <span>{c.name}</span>
-                        {available && <b>{c.ranked ? fmt(c.ranked) : '–'}</b>}
+                        {available && !!c.ranked && <b>{fmt(c.ranked)}</b>}
                         <small>{[c.code, available && !c.ranked ? w.notRanked : null, c.core > 0 ? fill(w.core, { n: c.core }) : null].filter(Boolean).join(' · ')}</small>
-                        {available && <u aria-hidden style={{ ['--v' as string]: `${(size(c) / max) * 100}%` }} />}
+                        {available && !!c.ranked && <u aria-hidden style={{ ['--v' as string]: `${(size(c) / max) * 100}%` }} />}
                       </Link>
                     </li>
                   ))}

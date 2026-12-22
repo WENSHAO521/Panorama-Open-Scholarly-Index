@@ -20,7 +20,8 @@ from the home page are plain `<a>` elements (a full load), not `next/link`. The 
 
 ## Page opening
 `PageHeader` opens every inner page with a full-width band. `tone` picks its colour, `art` its drawing
-(`PageArt.tsx`), and a search field may straddle its lower edge (`float`, `.float-search`).
+(`PageArt.tsx`), and a search field may straddle its lower edge (`float`, `.float-search`). The drawing ends on the
+content's right edge and stands on the band's foot, or on the search field; phones show it smaller.
 
 | Tone | Pages |
 |---|---|
@@ -34,10 +35,14 @@ from the home page are plain `<a>` elements (a full load), not `next/link`. The 
 
 ## Patterns
 - `entries`: ruled lists of journals, publishers and news. `ledger`: unframed tables, scrolling in `.ledger-scroll`
-  on phones.
+  on phones. A table of records takes `ledger--stack` as well: on a phone each row becomes an entry, its cells
+  labelled by `data-l` (`data-full` for a full line; `ledger--three` or `ledger--rank` for three columns). From
+  640px to 1279px it gives up its set width and wraps, so utilities that stop wrapping need an `xl:` prefix.
 - `Binding`: a journal drawn as a bound volume; the colour follows its subject domain.
 - `figures`: large numbers. `domains`: subject bars. `stages` / `steps`: a process. `verdict`: a verification result.
   `tiers`: grade scales. `citation`: a formatted reference. `docs-shell`: documentation with its sidebar.
+- Home sections take the height of their content, 64px apart (40px below 1024px).
+- Selects draw their own chevron (`--chevron`). Sidebar links are ruled rows, not a stack of pills.
 - Buttons are pills: one filled action a screen, the rest tonal or outlined.
 - On a phone the home page treemap shows the subject domains; a category's block would be too small to touch.
 

@@ -51,7 +51,7 @@ export function AnnouncementsView({ locale }: { locale: Locale }) {
               <Link href={href(`/announcements/${a.slug}/`)}>
                 <time dateTime={a.date}>{when(locale, a.date)}</time>
                 <div>
-                  <h2 lang={lang} className="h2">{text?.title ?? a.title}</h2>
+                  <h2 lang={lang} className="h3">{text?.title ?? a.title}</h2>
                   <p lang={lang}>{text?.summary ?? a.summary}</p>
                   {lang && w.english && <span className="tag mt-3">{w.english}</span>}
                 </div>

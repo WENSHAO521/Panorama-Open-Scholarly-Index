@@ -144,6 +144,9 @@ h1:lang(zh), .font-display:lang(zh) { font-weight: 500; letter-spacing: 0; }
 .map-dot:hover circle:first-child { stroke: var(--ink); stroke-width: 1.4; }
 .map-dot-empty circle:first-child { stroke: var(--posi-faint); stroke-width: 0.7; }
 .map-country, .map-country-off, .map-dot circle { vector-effect: non-scaling-stroke; }
+.map-zooms { position: absolute; right: 8px; top: 8px; display: flex; flex-direction: column; gap: 4px; }
+/* On a phone the buttons stand under the map, not over East Asia. */
+@media (max-width: 639px) { .map-zooms { position: static; flex-direction: row; justify-content: flex-end; margin-top: 8px; } }
 .map-zoom {
   display: grid; place-items: center; width: 28px; height: 28px;
   background: var(--surface); color: var(--ink-2); border: 1px solid var(--line); border-radius: 6px;

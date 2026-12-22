@@ -124,6 +124,7 @@ footer.footer { margin: 0; background: var(--ground); color: var(--ground-text);
 :root { --ground: #d9ccb7; --ground-text: #2a2622; --ground-quiet: #564f46; --ground-rule: rgba(42, 38, 34, 0.18); }
 :root[data-theme="dark"] { --ground: #1b1a15; --ground-text: #e4e3df; --ground-quiet: #a8a7a1; --ground-rule: rgba(228, 227, 223, 0.16); }
 footer.footer:not(.closing) { margin-top: var(--s-8); padding: var(--s-8) 0 var(--s-6); }
+main:has(.not-found) ~ footer.footer { margin-top: 0; border-top: 1px solid var(--ground-rule); }
 footer.footer .footer__cols { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: var(--s-6) var(--s-5); }
 footer.footer .footer__title { margin: 0 0 var(--s-3); font: 500 14px/1.4 var(--font-body); letter-spacing: 0; color: var(--ground-quiet); }
 footer.footer ul { display: grid; gap: 0; margin: 0; padding: 0; list-style: none; font-size: 15px; }
@@ -132,7 +133,7 @@ footer.footer ul a > span, footer.footer .footer__legal a {
   background: linear-gradient(currentColor, currentColor) 0 100% / 0 1px no-repeat; transition: background-size 150ms var(--ease);
 }
 footer.footer ul a:is(:hover, :focus-visible) > span, footer.footer .footer__legal a:is(:hover, :focus-visible) { background-size: 100% 1px; }
-footer.footer .brand { color: var(--ground-text); }
+footer.footer .brand { min-height: 0; align-items: flex-start; color: var(--ground-text); }
 .footer__about { grid-column: 1 / -1; }
 .footer__about p { max-width: 38ch; margin: var(--s-3) 0 0; font-size: 15px; line-height: 1.5; color: var(--ground-quiet); }
 footer.footer .footer__legal {

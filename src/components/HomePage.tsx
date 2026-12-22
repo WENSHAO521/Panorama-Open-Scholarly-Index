@@ -143,7 +143,7 @@ function SourceDiagram({ m }: { m: Home['publications'] }) {
 /** A Core Collection record as the site shows it: the list on the left, the open journal on the right. */
 function RecordWindow({ locale, m, pool, total }: { locale: Locale; m: Home['records']; pool: Graded[]; total: number }) {
   const href = (p: string) => localizedHref(locale, p)
-  const list = windowJournals(pool, 7)
+  const list = windowJournals(pool, 6)
   if (!list.length) return null
   const { j, ajr } = list[0]
   const s = j.pqf!.subfactors

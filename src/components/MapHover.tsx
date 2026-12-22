@@ -96,7 +96,7 @@ export function MapHover({ labels, children }: { labels: MapLabels; children: Re
       onPointerUp={() => { drag.current = null }}
     >
       {children}
-      <div className="absolute right-2 top-2 flex flex-col gap-1" role="group" aria-label={labels.zoom}>
+      <div className="map-zooms" role="group" aria-label={labels.zoom}>
         <button type="button" className="map-zoom" onClick={() => zoom(2)} disabled={(view?.z ?? 1) >= MAX_ZOOM} aria-label={labels.zoomIn} title={labels.zoomIn}>
           <Plus className="h-3.5 w-3.5" />
         </button>

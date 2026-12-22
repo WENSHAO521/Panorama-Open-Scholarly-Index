@@ -21,7 +21,7 @@ export function NotFoundBody({ text }: { text: Record<Locale, Text> }) {
   const t = text[locale]
   const href = (p: string) => localizedHref(locale, p)
   return (
-    <div className="wrap" lang={locale === 'zh-Hans' ? 'zh-Hans' : undefined}>
+    <div className="wrap not-found" lang={locale === 'zh-Hans' ? 'zh-Hans' : undefined}>
       <PageHeader tone="sand" art="gap" title={t.title} actions={<>
         <Link href={href('/publications/')} className="btn btn-primary">{t.searchPublications}</Link>
         <Link href={href('/journals/')} className="btn">{t.browseSources}</Link>

@@ -87,13 +87,13 @@ export function SubjectsView({ locale }: { locale: Locale }) {
                         {n?.count
                           ? <Link href={href(`/journals/subject/${c.code}/`)} className="hover:underline underline-offset-4">{name}</Link>
                           : <span style={{ color: 'var(--muted)' }}>{name}</span>}
-                        <b>{fmt(n?.count ?? 0)}</b>
+                        {!!n?.count && <b>{fmt(n.count)}</b>}
                         <small>
                           <span className="font-mono">{c.code}</span>
                           {!!n?.core && <> · {w.cols.core} {fmt(n.core)}</>}
                           {r > 0 && <> · <Link href={href(`/rankings/${c.code}/`)} className="tlink">{w.cols.ranked} {fmt(r)}</Link></>}
                         </small>
-                        <u style={{ ['--v' as string]: `${((n?.count ?? 0) / max) * 100}%` }} />
+                        {!!n?.count && <u style={{ ['--v' as string]: `${(n.count / max) * 100}%` }} />}
                       </div>
                     </li>
                   )

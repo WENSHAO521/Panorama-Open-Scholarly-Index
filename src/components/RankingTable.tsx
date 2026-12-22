@@ -130,7 +130,7 @@ export function RankingTable({ rows, fileName, categories }: { rows: RankedJourn
         </div>
         <label htmlFor="rsearch" className="sr-only">{w.find}</label>
         <input id="rsearch" type="search" value={q} onChange={e => setQ(e.target.value)} placeholder={w.findPlaceholder} className="input" />
-        <div className="flex flex-wrap gap-2">
+        <div className="flex flex-wrap gap-2 max-sm:[&>select]:flex-[1_1_45%]">
           {categories && (
             <>
               <label htmlFor="rcat" className="sr-only">{w.category}</label>
@@ -177,8 +177,8 @@ export function RankingTable({ rows, fileName, categories }: { rows: RankedJourn
         </div>
       </div>
 
-      <div ref={tableTop} className="ledger-scroll mt-8" style={{ scrollMarginTop: 72 }}>
-        <table className="ledger min-w-[1000px]">
+      <div ref={tableTop} className="ledger-scroll mt-8" style={{ scrollMarginTop: 88 }}>
+        <table className="ledger ledger--stack ledger--rank xl:min-w-[1000px]">
           <thead>
             <tr>
               <th className="num" title={w.cols.rankTitle}>{w.cols.rank}</th>
@@ -188,8 +188,8 @@ export function RankingTable({ rows, fileName, categories }: { rows: RankedJourn
               <th className="num">{w.cols.percentile}</th>
               <th>{w.cols.quartile}</th>
               <th>{w.cols.zone}</th>
-              <th>{w.cols.ajr}</th>
-              <th>{w.cols.status}</th>
+              <th className="max-xl:hidden">{w.cols.ajr}</th>
+              <th className="max-xl:hidden">{w.cols.status}</th>
             </tr>
           </thead>
           <tbody>
@@ -203,17 +203,17 @@ export function RankingTable({ rows, fileName, categories }: { rows: RankedJourn
                   </td>
                   <td className="max-w-[360px]">
                     {href ? <Link href={href} className="name">{r.title}</Link> : <span className="font-medium">{r.title}</span>}
-                    <div className="text-[14px] truncate" style={{ color: 'var(--muted)' }}>
+                    <div className="text-[14px] xl:truncate" style={{ color: 'var(--muted)' }}>
                       {[r.core ? w.coreCollection : null, r.publisher, r.issn[0] && `ISSN ${r.issn[0]}`].filter(Boolean).join(w.sep)}
                     </div>
                   </td>
-                  {categories && <td className="font-mono text-[14px]"><Link href={localizedHref(locale, `/rankings/${r.cat}/`)} className="hover:underline">{r.cat}</Link></td>}
-                  <td className="num">{fmtScore(r.pnci, '–')}</td>
-                  <td className="num">{fmtPercentile(r.pct, '–')}</td>
-                  <td><QuartileBadge q={r.q} provisional={r.status === 'provisional'} locale={locale} /></td>
-                  <td><ZoneBadge z={r.zone} status={r.zoneStatus} locale={locale} /></td>
-                  <td className="text-[14px] whitespace-nowrap">{r.ajr ? fill(w.rating, { r: r.ajr }) : <span style={{ color: 'var(--posi-faint)' }}>–</span>}</td>
-                  <td><RankingStatusBadge status={r.status} locale={locale} /></td>
+                  {categories && <td data-l="PSC" className="font-mono text-[14px]"><Link href={localizedHref(locale, `/rankings/${r.cat}/`)} className="hover:underline">{r.cat}</Link></td>}
+                  <td data-l="PNCI" className="num">{fmtScore(r.pnci, '–')}</td>
+                  <td data-l={w.cols.percentile} className="num">{fmtPercentile(r.pct, '–')}</td>
+                  <td data-l={w.cols.quartile}><QuartileBadge q={r.q} provisional={r.status === 'provisional'} locale={locale} /></td>
+                  <td data-l={w.cols.zone}><ZoneBadge z={r.zone} status={r.zoneStatus} locale={locale} /></td>
+                  <td data-l={w.cols.ajr} className="text-[14px] whitespace-nowrap sm:max-xl:hidden">{r.ajr ? fill(w.rating, { r: r.ajr }) : <span style={{ color: 'var(--posi-faint)' }}>–</span>}</td>
+                  <td data-l={w.cols.status} className="max-xl:hidden"><RankingStatusBadge status={r.status} locale={locale} /></td>
                 </tr>
               )
             })}
