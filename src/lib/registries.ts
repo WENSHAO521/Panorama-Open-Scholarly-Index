@@ -284,6 +284,8 @@ export async function dataciteSearch(qy: RecordQuery, getJson: GetJson, signal?:
     'page[number]': qy.page,
     // Records without a title (placeholders, versions without metadata) are of no use in a result list.
     'has-title': 'true',
+    // The facet counts are not used, and computing them slows the answer.
+    'disable-facets': 'true',
   }), 'DataCite', signal) as { meta: { total: number }; data: { attributes: DcAttrs }[] }
   return { count: j.meta.total, records: j.data.map(d => fromDataCite(d.attributes)) }
 }

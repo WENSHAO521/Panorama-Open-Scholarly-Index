@@ -45,7 +45,8 @@ const en = {
   totalsAsOf: ' Totals are OpenAlex’s, as of {date}.',
   retry: 'Retry with OpenAlex',
   merged: 'Merged from {names}; a record held by more than one counts once.',
-  noAnswer: ' {names} did not answer.',
+  waiting: ' Waiting for {names}…',
+  noAnswer: ' {names} did not answer in time.',
   and: ' and ', listSep: ', ',
   none: 'No publications match', noneHint: 'Try fewer words, or clear a filter.',
   beyond: 'There are no results on page {page}.', firstPage: 'Go to page 1',
@@ -80,7 +81,8 @@ const WORDS: Record<Locale, typeof en> = {
     totalsAsOf: '总数为 OpenAlex 截至 {date} 的数据。',
     retry: '改用 OpenAlex 重试',
     merged: '已合并 {names} 的记录，同一记录只计一次。',
-    noAnswer: '{names} 未响应。',
+    waiting: '正在等待 {names} 的结果…',
+    noAnswer: '{names} 未能及时响应，本页未包含其记录。',
     and: '、', listSep: '、',
     none: '没有匹配的文献', noneHint: '请减少检索词，或清除某项筛选条件。',
     beyond: '第 {page} 页没有结果。', firstPage: '回到第 1 页',
@@ -175,6 +177,7 @@ export function PublicationSearch() {
     searchWorks(query, ctrl.signal)
       .then(r => {
         setRes({ key: queryKey, status: { kind: 'ok', ...r } })
+        r.late?.then(page => { if (!ctrl.signal.aborted) setRes({ key: queryKey, status: { kind: 'ok', ...page } }) }).catch(() => {})
         // The type counts come from OpenAlex too: when it just failed, asking again only spends its request budget.
         if (r.via) { setFac({ key: queryKey, facets: [] }); return }
         typeFacets(query, ctrl.signal).then(f => setFac({ key: queryKey, facets: f })).catch(e => { if (e.name !== 'AbortError') setFac({ key: queryKey, facets: [] }) })
@@ -430,7 +433,8 @@ export function PublicationSearch() {
 
           {status.kind === 'ok' && !!status.sources?.length && (
             <p className="mt-2 mb-3 text-[14px]" style={{ color: 'var(--muted)' }}>
-              {fill(t.merged, { names: list(status.sources.filter(s => !s.failed).map(s => s.source)) })}
+              {fill(t.merged, { names: list(status.sources.filter(s => !s.failed && !s.pending).map(s => s.source)) })}
+              {status.sources.some(s => s.pending) && fill(t.waiting, { names: list(status.sources.filter(s => s.pending).map(s => s.source)) })}
               {status.sources.some(s => s.failed) && fill(t.noAnswer, { names: list(status.sources.filter(s => s.failed).map(s => s.source)) })}
             </p>
           )}

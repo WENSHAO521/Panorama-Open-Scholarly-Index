@@ -11,7 +11,7 @@ import {
   type GetJson, type RegistryRecord, type RecordQuery,
 } from './registries'
 import type { ProviderErrorKind } from './scholarly-api/errors'
-import { mergeRepositories } from './repository-merge'
+import { MAX_ADDED, mergeRepositories } from './repository-merge'
 import { extractDoi } from './utils'
 import { cslIssued, plausibleYear } from './cite-text'
 import { getJournalProfile } from './journal-profile'
@@ -89,7 +89,9 @@ export interface WorkPage {
   /** how many of the results came from Crossref, DataCite or Zenodo, mixed into the page (see repository-merge.ts) */
   repositories?: number
   /** per registry searched, how many of the page's records it supplied; `failed` when it did not answer */
-  sources?: { source: RegistrySource; n: number; total?: number; failed?: boolean }[]
+  sources?: { source: RegistrySource; n: number; total?: number; failed?: boolean; pending?: boolean }[]
+  /** the same page once the registries still `pending` have answered or given up; it does not reject except on abort */
+  late?: Promise<WorkPage>
   /** a journal's listing: the journal's article count as the journal directory shows it, and where it comes from */
   journalCount?: number
   journalBasis?: 'openalex' | 'crossref'
@@ -392,6 +394,8 @@ const EXTRA_PER_PAGE = 5
 const EXTRA_WAIT_MS = 2500
 /** A journal's listing waits longer: for a journal OpenAlex does not list, Crossref or DataCite is the main source. */
 const JOURNAL_EXTRA_WAIT_MS = 8000
+/** How long a registry that missed the wait above may still answer; its records are then added to the page shown. */
+const LATE_WAIT_MS = 15000
 
 export type RegistrySource = 'OpenAlex' | 'Crossref' | 'DataCite' | 'Zenodo' | 'Europe PMC' | 'Semantic Scholar'
 
@@ -401,8 +405,11 @@ interface Extras {
   /** each registry's total for the query, in the order of `asked` (0 when it did not answer) */
   totals: number[]
   journal: boolean
-  /** registries that were asked and did not answer in time */
+  /** registries that were asked and did not answer */
   failed: RegistrySource[]
+  /** registries that have not answered yet; `late` has their answers */
+  pending: RegistrySource[]
+  late?: Promise<Extras>
   asked: RegistrySource[]
 }
 
@@ -413,7 +420,8 @@ interface Extras {
  * has a publisher's deposits the day they are made, OpenAlex days to weeks later, and journals that register DOIs
  * with DataCite (Zenodo included) are missing from Crossref and often from OpenAlex. Zenodo's own search has no ISSN
  * field, but its DOIs are registered with DataCite, so DataCite's answer covers them. A listing without search words
- * or ISSN would only show the newest deposits, so none is asked then. A registry that fails or is slow adds nothing.
+ * or ISSN would only show the newest deposits, so none is asked then. A registry that fails adds nothing; a slow one
+ * (Crossref often takes 3 to 7 seconds) is left out at first and follows in `late`.
  * `skip` leaves out the registry that already answers the page itself (OpenAlex fell back to it).
  */
 function registryWorks(qy: WorkQuery, signal?: AbortSignal, skip?: RegistrySource): Promise<Extras> {
@@ -438,25 +446,43 @@ function registryWorks(qy: WorkQuery, signal?: AbortSignal, skip?: RegistrySourc
       { name: 'DataCite', run: () => dataciteWorks(rq, signal), map: same },
       ...EXTRA_PROVIDERS.map(pr => ({ name: pr.name, run: () => pr.search(rq, getJson, signal), map: same })),
     ]
-  } else return Promise.resolve({ lists: [], totals: [], journal: false, failed: [], asked: [] })
+  } else return Promise.resolve({ lists: [], totals: [], journal: false, failed: [], pending: [], asked: [] })
   // Crossref has no open access flag, so an open-access-only page cannot use it.
   asks = asks.filter(a => a.name !== skip && !(qy.oa && a.name === 'Crossref'))
+  const none = { count: 0, results: [] as Work[] }
   const failed: RegistrySource[] = []
-  const one = ({ name, run, map }: Ask) => Promise.race([
-    run().then(p => ({ count: p.count, results: p.results.map(map).filter(keep) })),
-    wait(timeout, signal).then(() => { throw new RegistryError(name, 0, true) }),
-  ]).catch(e => {
-    if ((e as Error).name === 'AbortError') throw e
-    failed.push(name)
-    return { count: 0, results: [] as Work[] }
+  /** The answer, or null when it has not come within `ms`; a registry that fails is noted and answers with nothing. */
+  const within = <T,>(p: Promise<T>, ms: number) => Promise.race([p, wait(ms, signal).then(() => null)])
+  const running = asks.map(({ name, run, map }) => run()
+    .then(p => ({ count: p.count, results: p.results.map(map).filter(keep) }))
+    .catch(e => {
+      if ((e as Error).name === 'AbortError') throw e
+      failed.push(name)
+      return none
+    }))
+  const asked = asks.map(a => a.name)
+  return Promise.all(running.map(p => within(p, timeout))).then(pages => {
+    const pending = asked.filter((_, i) => !pages[i])
+    const late = pending.length ? Promise.all(running.map((p, i) => pages[i] ? null : within(p, LATE_WAIT_MS))).then(more => ({
+      lists: more.map(p => p?.results ?? []),
+      totals: pages.map((p, i) => (p ?? more[i] ?? none).count),
+      journal: !!qy.issn,
+      failed: [...failed, ...asked.filter((_, i) => !pages[i] && !more[i])],
+      pending: [],
+      asked,
+    })) : undefined
+    // The page may be left before `late` is read: an abort is not an unhandled rejection then.
+    late?.catch(() => {})
+    return {
+      lists: pages.map(p => p?.results ?? []),
+      totals: pages.map(p => p?.count ?? 0),
+      journal: !!qy.issn,
+      failed: [...failed],
+      pending,
+      late,
+      asked,
+    }
   })
-  return Promise.all(asks.map(one)).then(pages => ({
-    lists: pages.map(p => p.results),
-    totals: pages.map(p => p.count),
-    journal: !!qy.issn,
-    failed,
-    asked: asks.map(a => a.name),
-  }))
 }
 
 const doiKey = (doi: string | null | undefined) => doi?.replace(/^https?:\/\/(dx\.)?doi\.org\//i, '').toLowerCase() || null
@@ -491,25 +517,38 @@ async function openalexHas(dois: string[], source: string | undefined, issn: str
  */
 function sourcesOf(results: Work[], base: RegistrySource, baseCount: number, extras: Extras): WorkPage['sources'] {
   const n = (s: RegistrySource) => results.filter(w => (w.registry ?? base) === s).length
-  const total = (s: RegistrySource) => !extras.journal ? undefined : s === base ? baseCount : extras.failed.includes(s) ? undefined : extras.totals[extras.asked.indexOf(s)]
+  const total = (s: RegistrySource) => !extras.journal ? undefined : s === base ? baseCount : extras.failed.includes(s) || extras.pending.includes(s) ? undefined : extras.totals[extras.asked.indexOf(s)]
   const names = [base, ...extras.asked.filter(s => s !== base)]
   // A journal's Zenodo deposits come through DataCite's answer.
   if (extras.journal && names.includes('DataCite') && !names.includes('Zenodo')) names.push('Zenodo')
-  return names.map(s => ({ source: s, n: n(s), total: s === 'Zenodo' && extras.journal ? undefined : total(s), failed: extras.failed.includes(s) || undefined }))
+  return names.map(s => ({ source: s, n: n(s), total: s === 'Zenodo' && extras.journal ? undefined : total(s), failed: extras.failed.includes(s) || undefined, pending: extras.pending.includes(s) || undefined }))
 }
 
-async function withRegistries(page: WorkPage, extras: Extras, base: RegistrySource, qy: WorkQuery, source: string | undefined, signal?: AbortSignal): Promise<WorkPage> {
+/**
+ * The page with the other registries' records merged in. `shown` is the page as already merged with the registries
+ * that answered in time, when `extras` holds the late answers: in relevance order those go after what is shown, so
+ * that nothing moves while it is being read.
+ */
+async function withRegistries(page: WorkPage, extras: Extras, base: RegistrySource, qy: WorkQuery, source: string | undefined, signal?: AbortSignal, shown?: WorkPage): Promise<WorkPage> {
+  const on = shown ?? page
   let lists = extras.lists
-  const onPage = new Set(page.results.map(w => doiKey(w.doi)).filter(Boolean))
+  const onPage = new Set(on.results.map(w => doiKey(w.doi)).filter(Boolean))
   const candidates = lists.flat().map(w => doiKey(w.doi)).filter((d): d is string => !!d && !onPage.has(d))
   if (base === 'OpenAlex' && candidates.length) {
     const held = await openalexHas(candidates, source, qy.issn, signal)
     if (held) lists = lists.map(l => l.filter(w => !held.has(doiKey(w.doi) ?? '')))
   }
-  const { results, added } = mergeRepositories(page.results, lists, qy.sort, extras.journal ? Infinity : undefined)
+  const before = shown?.repositories ?? 0
+  const merged = mergeRepositories(on.results, lists, qy.sort, extras.journal ? Infinity : MAX_ADDED - before)
+  const results = shown && qy.sort === 'relevance'
+    ? [...on.results, ...merged.results.filter(w => !on.results.includes(w))]
+    : merged.results
   // A journal's listing pages through whichever registry holds the most of its records.
   const count = extras.journal ? Math.max(page.count, ...extras.totals) : page.count
-  return { ...page, count, results, repositories: added || undefined, sources: sourcesOf(results, base, page.count, extras) }
+  const out: WorkPage = { ...page, count, results, repositories: before + merged.added || undefined, sources: sourcesOf(results, base, page.count, extras) }
+  if (extras.late) out.late = extras.late.then(more => withRegistries(page, more, base, qy, source, signal, out))
+  out.late?.catch(() => {})
+  return out
 }
 
 /** The OpenAlex source a journal's listing is filtered to, and the journal's article count in the journal directory. */
@@ -587,15 +626,18 @@ export async function searchWorks(qy: WorkQuery, signal?: AbortSignal): Promise<
   }
   const journal = await journalOf(qy.issn, signal)
   const extras = registryWorks(qy, signal)
+  // Aborted before it is read, when OpenAlex's own request is aborted first.
+  extras.catch(() => {})
   try {
     const page = await openalexSearch(qy, journal.source, signal)
-    return { ...(await withRegistries(page, await extras, 'OpenAlex', qy, journal.source, signal)), journalCount: journal.count, journalBasis: journal.basis }
+    const base = { ...page, journalCount: journal.count, journalBasis: journal.basis }
+    return await withRegistries(base, await extras, 'OpenAlex', qy, journal.source, signal)
   } catch (e) {
     if (e instanceof RegistryError && e.busy) {
       try {
-        const base = await crossrefSearch(qy, signal)
+        const base = { ...(await crossrefSearch(qy, signal)), viaWhy: e.kind, journalCount: journal.count, journalBasis: journal.basis }
         const rest = await registryWorks(qy, signal, 'Crossref')
-        return { ...(await withRegistries(base, rest, 'Crossref', qy, journal.source, signal)), viaWhy: e.kind, journalCount: journal.count, journalBasis: journal.basis }
+        return await withRegistries(base, rest, 'Crossref', qy, journal.source, signal)
       } catch (ce) {
         if ((ce as Error).name === 'AbortError') throw ce
         // Zenodo's search has no ISSN field; DataCite's answers a journal's listing.
