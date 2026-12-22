@@ -11,6 +11,34 @@ export interface Announcement {
 
 export const ANNOUNCEMENTS: Announcement[] = [
   {
+    slug: 'website-interface-upgrade-2026-12',
+    title: 'POSI website interface upgrade, December 2026',
+    date: '2026-12-22',
+    summary:
+      'On 22 December 2026 POSI released a new interface for every page of its website, in English and in Simplified Chinese. This notice describes what has changed in the presentation of the site and confirms that addresses, data, grades and evaluation methods are unaffected.',
+    body: [
+      'What has changed. On 22 December 2026 POSI released a new interface for its website at posi.panorama-sg.com. Every page has been redesigned, in English and in Simplified Chinese, and the styles of the previous interface have been removed. The upgrade concerns presentation only.',
+      'Visual design. The site now uses a stone-coloured ground, near-black text and a single blueprint blue as its accent colour, with new typefaces for headings, text and identifiers. Inner pages open with a full-width coloured band whose colour indicates the section (for example, journals, publications, rankings or certificates) and carries an illustration drawn for that section. In listings, each journal is shown as a bound volume coloured by its subject domain.',
+      'Navigation. The header, menus and footer are now identical on every page, the home page included, and use the official POSI logo files. The main navigation is arranged in five menus; each opens a single panel listing its destinations in two titled columns, and on smaller screens the same groups open in a sheet. The footer lists the principal destinations of the site in four groups.',
+      'Reading and accessibility. On phones, tables of records are shown as ruled entries that can be read without scrolling sideways, and each form field shows a single focus ring for keyboard users. Status information is always given in words or with an icon, never by colour alone. The light and dark colour schemes have both been redesigned.',
+      'What does not change. The address of every page is unchanged, and existing links, bookmarks and certificate QR codes continue to work. No journal record, PQF, AJR, citation indicator, ranking, POSI Zone or certificate is affected, and the evaluation methodology is not altered. Data continue to be updated on the published schedule.',
+      'Further refinements. Adjustments of detail may follow in the coming weeks as the new interface is reviewed. Pages that display incorrectly, text that is difficult to read and other problems with the interface can be reported through the contact page.',
+    ],
+    zh: {
+      title: 'POSI 网站界面全面升级',
+      summary:
+        '2026 年 12 月 22 日，POSI 为网站全部页面（英文与简体中文）推出新界面。本公告说明网站呈现方式的变化，并确认页面地址、数据、等级与评价方法均不受影响。',
+      body: [
+        '变化概述。2026 年 12 月 22 日，POSI 为其网站 posi.panorama-sg.com 推出新界面。全部页面（英文与简体中文）均已重新设计，旧界面的样式已全部移除。本次升级仅涉及呈现方式。',
+        '视觉设计。网站现采用石色底色、近黑色正文，并以单一的蓝图蓝作为强调色，标题、正文与标识符均采用新字体。各内页以通栏色带开篇，色带颜色对应所属栏目（如期刊、文献、排名或证书），并配有为该栏目绘制的插图。在列表中，每种期刊以一册装订书卷的形式呈现，颜色对应其学科领域。',
+        '导航。页眉、菜单与页脚在包括首页在内的所有页面上保持一致，并使用 POSI 官方标志文件。主导航分为五个菜单，每个菜单展开为一个面板，以两个带标题的栏目列出各项链接；在较小屏幕上，同样的分组以底部面板展开。页脚分四组列出网站的主要页面。',
+        '阅读与无障碍。在手机上，记录表格改为分行条目显示，无需横向滚动即可阅读；键盘操作时每个输入框只显示一个焦点框。状态信息一律配有文字或图标，不单以颜色表示。浅色与深色两种配色方案均已重新设计。',
+        '不变的内容。所有页面的地址保持不变，现有链接、书签与收录证书上的二维码均可继续使用。任何期刊记录、PQF、AJR、引文指标、排名、POSI Zone 或收录证书均不受影响，评价方法亦不改变。数据继续按公布的时间表更新。',
+        '后续调整。新界面在复核过程中，未来数周内可能会有细节调整。页面显示错误、文字难以阅读或其他界面问题，可通过联系页面反馈。',
+      ],
+    },
+  },
+  {
     slug: 'simplified-chinese-interface',
     title: 'POSI is now available in Simplified Chinese',
     date: '2026-10-24',
