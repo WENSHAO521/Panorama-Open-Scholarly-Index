@@ -11,8 +11,8 @@ export function getMessages(locale: Locale): Messages {
 }
 
 /** The part of the messages that client components read, passed through LocaleProvider. */
-export type ClientMessages = Pick<Messages, 'common' | 'header' | 'nav' | 'docs' | 'search'>
+export type ClientMessages = Pick<Messages, 'common' | 'header' | 'footer' | 'nav' | 'docs' | 'search'>
 
 export function clientMessages(m: Messages): ClientMessages {
-  return { common: m.common, header: m.header, nav: m.nav, docs: m.docs, search: m.search }
+  return { common: m.common, header: m.header, footer: m.footer, nav: m.nav, docs: m.docs, search: m.search }
 }

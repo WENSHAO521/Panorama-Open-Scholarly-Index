@@ -6,7 +6,6 @@
 
 import Link from 'next/link'
 import { useDeferredValue, useEffect, useMemo, useRef, useState } from 'react'
-import { MagnifyingGlass } from '@phosphor-icons/react/dist/ssr'
 import psc from '@/lib/psc-v1.0.snapshot.json'
 import { publisherHref, publisherJsonHref, type PublisherDetail, type PublisherJournal } from '@/lib/publishers'
 import { fetchPublisherCandidates, type PublisherIdentifierCandidate } from '@/lib/publisher-identifiers'
@@ -130,6 +129,7 @@ export function PublisherView({ p }: { p: PublisherDetail }) {
   return (
     <div className="pb-10">
       <PageHeader
+        tone="olive" art="press"
         title={p.name}
         locale={locale}
         crumbs={[{ label: 'POSI', href: href('/') }, { label: t.publishers, href: href('/publishers/') }, { label: p.name }]}
@@ -141,7 +141,7 @@ export function PublisherView({ p }: { p: PublisherDetail }) {
         </p>
       </PageHeader>
 
-      <div className="stat-strip grid-cols-2 md:grid-cols-3 lg:grid-cols-6">
+      <dl className="figures">
         {([
           [t.stats.indexed, fmt(p.n), null],
           [t.stats.core, fmt(p.core), p.core ? t.stats.certified : t.stats.noneCertified],
@@ -150,13 +150,9 @@ export function PublisherView({ p }: { p: PublisherDetail }) {
           [t.stats.works, fmt(p.works), t.stats.worksNote],
           [t.stats.countries, fmt(p.countries.length), null],
         ] as const).map(([label, value, note]) => (
-          <div key={label}>
-            <p className="label">{label}</p>
-            <p className="mt-1 figure text-[22px]">{value}</p>
-            {note && <p className="note">{note}</p>}
-          </div>
+          <div key={label}><dt>{label}</dt><dd>{value}</dd>{note && <dd className="note">{note}</dd>}</div>
         ))}
-      </div>
+      </dl>
 
       {p.variants.length > 0 && (
         <div className="mt-6">
@@ -165,7 +161,7 @@ export function PublisherView({ p }: { p: PublisherDetail }) {
             {p.variants.map((v, i) => (
               <span key={v.slug}>
                 {i > 0 && (i === p.variants.length - 1 ? t.and : t.listSep)}
-                <Link href={href(publisherHref(v))} prefetch={false} className="link">{v.name}</Link> ({fmt(v.n)})
+                <Link href={href(publisherHref(v))} prefetch={false} className="tlink">{v.name}</Link> ({fmt(v.n)})
               </span>
             ))}
             {t.noMerge} {t.variantBasis}
@@ -173,27 +169,27 @@ export function PublisherView({ p }: { p: PublisherDetail }) {
         </div>
       )}
 
-      <section aria-labelledby="pub-identifiers" className="mt-10">
+      <section aria-labelledby="pub-identifiers" className="mt-20">
         <SectionTitle id="pub-identifiers">{t.identifiers}</SectionTitle>
-        <p className="max-w-[76ch] text-[14px]" style={{ color: 'var(--muted)' }}>{t.identifiersNote}</p>
+        <p className="max-w-[76ch] text-[15px]" style={{ color: 'var(--muted)' }}>{t.identifiersNote}</p>
         {ids?.name !== p.name ? (
-          <p className="mt-3 text-[14px]" style={{ color: 'var(--muted)' }} aria-live="polite">{t.idLoading}</p>
+          <p className="mt-3 text-[15px]" style={{ color: 'var(--muted)' }} aria-live="polite">{t.idLoading}</p>
         ) : ids.items === null ? (
-          <p className="mt-3 text-[14px]" style={{ color: 'var(--muted)' }}>{t.idError}</p>
+          <p className="mt-3 text-[15px]" style={{ color: 'var(--muted)' }}>{t.idError}</p>
         ) : ids.items.length === 0 ? (
-          <p className="mt-3 text-[14px]" style={{ color: 'var(--muted)' }}>{t.idNone}</p>
+          <p className="mt-3 text-[15px]" style={{ color: 'var(--muted)' }}>{t.idNone}</p>
         ) : (
-          <ul className="panel mt-3 overflow-hidden text-[14px]">
-            {ids.items.map((c, i) => (
-              <li key={c.openalexId} className="px-4 py-3" style={i ? { borderTop: '1px solid var(--line-soft)' } : undefined}>
-                <span className="font-medium" style={{ color: 'var(--ink)' }}>{c.displayName}</span>
-                <span className="chip ml-2">{t.match[c.match]}</span>
-                <span className="block mt-1 font-mono text-[13px]" style={{ color: 'var(--muted)' }}>
-                  <a href={`https://openalex.org/${c.openalexId}`} target="_blank" rel="noreferrer" className="link">OpenAlex {c.openalexId}</a>
-                  {c.ror && <> · <a href={c.ror} target="_blank" rel="noreferrer" className="link">ROR {c.ror.replace('https://ror.org/', '')}</a></>}
-                  {c.wikidata && <> · <a href={c.wikidata} target="_blank" rel="noreferrer" className="link">Wikidata {c.wikidata.split('/').pop()}</a></>}
+          <ul className="editions mt-6 text-[15px]">
+            {ids.items.map(c => (
+              <li key={c.openalexId}>
+                <span className="h3">{c.displayName}</span>
+                <span className="tag ml-2">{t.match[c.match]}</span>
+                <span className="block mt-1 font-mono text-[14px]" style={{ color: 'var(--muted)' }}>
+                  <a href={`https://openalex.org/${c.openalexId}`} target="_blank" rel="noreferrer" className="tlink">OpenAlex {c.openalexId}</a>
+                  {c.ror && <> · <a href={c.ror} target="_blank" rel="noreferrer" className="tlink">ROR {c.ror.replace('https://ror.org/', '')}</a></>}
+                  {c.wikidata && <> · <a href={c.wikidata} target="_blank" rel="noreferrer" className="tlink">Wikidata {c.wikidata.split('/').pop()}</a></>}
                 </span>
-                <span className="block text-[13px]" style={{ color: 'var(--muted)' }}>
+                <span className="block text-[14px]" style={{ color: 'var(--muted)' }}>
                   {[c.countryCodes.join(', '), c.worksCount !== null && fill(t.idWorks, { n: fmt(c.worksCount) }),
                     c.sourcesCount !== null && fill(t.idSources, { n: fmt(c.sourcesCount) })].filter(Boolean).join(' · ')}
                 </span>
@@ -203,61 +199,52 @@ export function PublisherView({ p }: { p: PublisherDetail }) {
         )}
       </section>
 
-      <div className="mt-10 grid gap-10 lg:grid-cols-2">
+      <div className="mt-20 grid gap-16 lg:grid-cols-2">
         <section aria-labelledby="pub-subjects">
           <SectionTitle id="pub-subjects" aside={classified < p.n ? fill(t.notClassified, { n: fmt(p.n - classified) }) : undefined}>{t.subjects}</SectionTitle>
           {p.subjects.length ? (
-            <ul className="panel overflow-hidden text-[14px]">
-              {p.subjects.slice(0, 10).map(([code, n], i) => (
-                <li key={code} className="flex items-baseline justify-between gap-4 px-4 py-2.5" style={i ? { borderTop: '1px solid var(--line-soft)' } : undefined}>
-                  <Link href={href(`/journals/subject/${code}/`)} className="hover:underline" style={{ color: 'var(--teal)' }}>{subject(code)}</Link>
-                  <span className="font-mono tnum" style={{ color: 'var(--muted)' }}>{fmt(n)}</span>
-                </li>
+            <ul className="topics">
+              {p.subjects.slice(0, 10).map(([code, n]) => (
+                <li key={code}><span><Link href={href(`/journals/subject/${code}/`)} className="name">{subject(code)}</Link></span><b>{fmt(n)}</b><i aria-hidden style={{ ['--v' as string]: `${(n / p.subjects[0][1]) * 100}%` }} /></li>
               ))}
             </ul>
           ) : (
-            <p className="text-[14px]" style={{ color: 'var(--muted)' }}>{t.noSubjects}</p>
+            <p className="text-[15px]" style={{ color: 'var(--muted)' }}>{t.noSubjects}</p>
           )}
         </section>
 
         <section aria-labelledby="pub-countries">
           <SectionTitle id="pub-countries">{t.countries}</SectionTitle>
           {topCountries.length ? (
-            <ul className="panel overflow-hidden text-[14px]">
-              {topCountries.map(([c, n], i) => (
-                <li key={c} className="flex items-baseline justify-between gap-4 px-4 py-2.5" style={i ? { borderTop: '1px solid var(--line-soft)' } : undefined}>
-                  <span style={{ color: 'var(--ink)' }}>{country(c)}</span>
-                  <span className="font-mono tnum" style={{ color: 'var(--muted)' }}>{fmt(n)}</span>
-                </li>
+            <ul className="topics">
+              {topCountries.map(([c, n]) => (
+                <li key={c}><span>{country(c)}</span><b>{fmt(n)}</b><i aria-hidden style={{ ['--v' as string]: `${(n / topCountries[0][1]) * 100}%` }} /></li>
               ))}
             </ul>
           ) : (
-            <p className="text-[14px]" style={{ color: 'var(--muted)' }}>{t.noCountries}</p>
+            <p className="text-[15px]" style={{ color: 'var(--muted)' }}>{t.noCountries}</p>
           )}
           {p.countries.length > topCountries.length && (
-            <p className="mt-2 text-[13px]" style={{ color: 'var(--muted)' }}>{fill(t.more, { n: fmt(p.countries.length - topCountries.length) })}</p>
+            <p className="mt-2 text-[14px]" style={{ color: 'var(--muted)' }}>{fill(t.more, { n: fmt(p.countries.length - topCountries.length) })}</p>
           )}
         </section>
       </div>
 
-      <section aria-labelledby="pub-journals" className="mt-12">
+      <section aria-labelledby="pub-journals" className="mt-20">
         <SectionTitle id="pub-journals">{t.journals}</SectionTitle>
         {p.n > 5 && (
-          <div className="panel p-3 flex flex-col sm:flex-row gap-2">
-            <div className="relative flex-1">
-              <label htmlFor="pub-j-search" className="sr-only">{t.filter}</label>
-              <MagnifyingGlass className="absolute left-3 top-1/2 -translate-y-1/2 h-4 w-4 pointer-events-none" style={{ color: 'var(--soft)' }} />
-              <input id="pub-j-search" type="search" value={q} onChange={e => setQ(e.target.value)} placeholder={t.placeholder} className="input h-10 pl-9" />
-            </div>
+          <div className="toolbar toolbar--fields">
+            <label htmlFor="pub-j-search" className="sr-only">{t.filter}</label>
+            <input id="pub-j-search" type="search" value={q} onChange={e => setQ(e.target.value)} placeholder={t.placeholder} className="input" />
             <label htmlFor="pub-j-scope" className="sr-only">{t.show}</label>
-            <select id="pub-j-scope" value={scope} onChange={e => setScope(e.target.value as Scope)} className="input h-10 w-auto pr-8">
+            <select id="pub-j-scope" value={scope} onChange={e => setScope(e.target.value as Scope)} className="input">
               <option value="all">{t.scope.all}</option>
               <option value="core">{t.scope.core}</option>
               <option value="oa">{t.scope.oa}</option>
               <option value="doaj">{t.scope.doaj}</option>
             </select>
             <label htmlFor="pub-j-sort" className="sr-only">{t.sort}</label>
-            <select id="pub-j-sort" value={sort} onChange={e => setSort(e.target.value as Sort)} className="input h-10 w-auto pr-8">
+            <select id="pub-j-sort" value={sort} onChange={e => setSort(e.target.value as Sort)} className="input">
               <option value="works">{t.mostWorks}</option>
               <option value="title">{t.titleAz}</option>
             </select>
@@ -265,50 +252,50 @@ export function PublisherView({ p }: { p: PublisherDetail }) {
         )}
 
         {p.n > 5 && (
-          <p className="mt-4 mb-2 text-[13px]" style={{ color: 'var(--muted)' }} aria-live="polite">
+          <p className="mt-4 mb-2 text-[14px]" style={{ color: 'var(--muted)' }} aria-live="polite">
             <span className="font-medium tnum" style={{ color: 'var(--ink)' }}>{fmt(filtered.length)}</span>{fill(t.of, { n: fmt(p.n) })}
-            {journals.length < p.n && <span style={{ color: 'var(--soft)' }}>{t.loadingFull}</span>}
+            {journals.length < p.n && <span style={{ color: 'var(--posi-faint)' }}>{t.loadingFull}</span>}
           </p>
         )}
 
-        <div ref={tableTop} className="panel overflow-x-auto" style={{ scrollMarginTop: 72 }}>
-          <table className="dtable min-w-[720px]">
+        <div ref={tableTop} className="ledger-scroll" style={{ scrollMarginTop: 72 }}>
+          <table className="ledger min-w-[720px]">
             <thead>
               <tr>
                 <th>{t.cols.journal}</th>
                 <th>{t.cols.issn}</th>
                 <th>{t.cols.subject}</th>
                 <th>{t.cols.oa}</th>
-                <th className="text-right">{t.cols.works}</th>
+                <th className="num">{t.cols.works}</th>
               </tr>
             </thead>
             <tbody>
               {shown.map((j, idx) => (
                 <tr key={`${j.i ?? j.t}-${idx}`}>
                   <td className="max-w-[380px]">
-                    <Link href={href(j.h)} prefetch={false} className="font-medium hover:underline" style={{ color: 'var(--teal)' }}>{j.t}</Link>
-                    {j.core && <span className="chip ml-2" style={{ color: 'var(--teal)', background: 'var(--teal-soft)', borderColor: 'transparent' }}>{t.core}</span>}
-                    {j.co && <span className="block text-[13px]" style={{ color: 'var(--muted)' }}>{country(j.co)}</span>}
+                    <Link href={href(j.h)} prefetch={false} className="name">{j.t}</Link>
+                    {j.core && <span className="tag tag--brand ml-2">{t.core}</span>}
+                    {j.co && <span className="block text-[14px]" style={{ color: 'var(--muted)' }}>{country(j.co)}</span>}
                   </td>
-                  <td className="font-mono text-[13px] whitespace-nowrap">{j.i ?? '-'}</td>
-                  <td className="text-[13px]" style={{ color: j.s ? 'var(--ink-2)' : 'var(--soft)' }}>{j.s ? subject(j.s) : t.unclassified}</td>
-                  <td className="text-[13px]" style={{ color: j.oa ? 'var(--ink)' : 'var(--soft)' }}>
+                  <td className="font-mono text-[14px] whitespace-nowrap">{j.i ?? '-'}</td>
+                  <td className="text-[14px]" style={{ color: j.s ? 'var(--ink-2)' : 'var(--posi-faint)' }}>{j.s ? subject(j.s) : t.unclassified}</td>
+                  <td className="text-[14px]" style={{ color: j.oa ? 'var(--ink)' : 'var(--posi-faint)' }}>
                     {j.oa ? (j.dj ? t.yesDoaj : t.yes) : j.oa === false ? t.no : '-'}
                   </td>
-                  <td className="text-right font-mono tnum" style={{ color: 'var(--muted)' }}>{fmt(j.w)}</td>
+                  <td className="num" style={{ color: 'var(--muted)' }}>{fmt(j.w)}</td>
                 </tr>
               ))}
               {!shown.length && (
-                <tr><td colSpan={5} className="py-12 text-center" style={{ color: 'var(--muted)' }}>{t.none}</td></tr>
+                <tr><td colSpan={5} className="empty">{t.none}</td></tr>
               )}
             </tbody>
           </table>
         </div>
 
         {pages > 1 && (
-          <nav aria-label={t.pagination} className="flex items-center justify-between mt-4 text-[13px]">
+          <nav aria-label={t.pagination} className="pager">
             <button type="button" className="btn btn-sm" disabled={page === 1} onClick={() => setPage(p => p - 1)}>{t.previous}</button>
-            <span className="font-mono" style={{ color: 'var(--muted)' }}>{fill(t.page, { page, pages: fmt(pages) })}</span>
+            <span>{fill(t.page, { page, pages: fmt(pages) })}</span>
             <button type="button" className="btn btn-sm" disabled={page === pages} onClick={() => setPage(p => p + 1)}>{t.next}</button>
           </nav>
         )}

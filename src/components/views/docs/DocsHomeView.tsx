@@ -22,14 +22,16 @@ function En() {
           Policies, methodology and data documentation for the Panorama Open Scholarly Index.
         </p>
       </PageHeader>
-      <div className="grid gap-4 md:grid-cols-2">
+      <div className="docs-index">
         {sections.map(section => (
-          <section key={section.title} className="panel p-5">
-            <h2 className="text-[16px] font-medium" style={{ color: 'var(--ink)' }}>{section.title}</h2>
-            <p className="mt-1 text-[14px]" style={{ color: 'var(--muted)' }}>{section.blurb}</p>
-            <ul className="mt-3 grid gap-1 text-[14px]">
+          <section key={section.title}>
+            <div>
+              <h2 className="h2">{section.title}</h2>
+              <p>{section.blurb}</p>
+            </div>
+            <ul>
               {section.links.filter(l => l.href !== '/docs/').map(l => (
-                <li key={l.href}><Link href={l.href} className="link">{l.label}</Link></li>
+                <li key={l.href}><Link href={l.href}>{l.label}</Link></li>
               ))}
             </ul>
           </section>
@@ -62,14 +64,16 @@ function Zh() {
           Panorama Open Scholarly Index 的政策、评价方法与数据文档。
         </p>
       </PageHeader>
-      <div className="grid gap-4 md:grid-cols-2">
+      <div className="docs-index">
         {sections.map(section => (
-          <section key={section.title} className="panel p-5">
-            <h2 className="text-[16px] font-medium" style={{ color: 'var(--ink)' }}>{section.title}</h2>
-            <p className="mt-1 text-[14px]" style={{ color: 'var(--muted)' }}>{section.blurb}</p>
-            <ul className="mt-3 grid gap-1 text-[14px]">
+          <section key={section.title}>
+            <div>
+              <h2 className="h2">{section.title}</h2>
+              <p>{section.blurb}</p>
+            </div>
+            <ul>
               {section.links.filter(l => l.href !== '/docs/').map(l => (
-                <li key={l.href}><Link href={localizedHref('zh-Hans', l.href)} className="link">{l.label}</Link></li>
+                <li key={l.href}><Link href={localizedHref('zh-Hans', l.href)}>{l.label}</Link></li>
               ))}
             </ul>
           </section>

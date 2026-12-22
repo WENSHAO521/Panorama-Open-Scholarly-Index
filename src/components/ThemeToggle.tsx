@@ -15,7 +15,7 @@ function apply(choice: ThemeChoice) {
 }
 
 /** Colour-scheme switch, a sun and a moon: a radio group, so it works by keyboard and is announced as one control. Light unless the visitor picked dark. */
-export function ThemeToggle({ onBand = false }: { onBand?: boolean }) {
+export function ThemeToggle() {
   const { header } = useMessages()
   const [choice, setChoice] = useState<ThemeChoice>('light')
 
@@ -39,7 +39,7 @@ export function ThemeToggle({ onBand = false }: { onBand?: boolean }) {
   }
 
   return (
-    <div role="radiogroup" aria-label={header.colourScheme} className="inline-flex items-center overflow-hidden" style={{ border: `1px solid ${onBand ? 'var(--band-line)' : 'var(--line)'}`, borderRadius: 'var(--radius)' }}>
+    <div role="radiogroup" aria-label={header.colourScheme} className="scheme">
       {CHOICES.map(({ id, Icon }, i) => {
         const on = choice === id
         return (
@@ -54,14 +54,8 @@ export function ThemeToggle({ onBand = false }: { onBand?: boolean }) {
             aria-label={header.theme[id]}
             title={header.theme[id]}
             onClick={() => pick(id)}
-            className="inline-flex items-center justify-center w-8 h-8 transition-colors"
-            style={{
-              borderLeft: i ? `1px solid ${onBand ? 'var(--band-line)' : 'var(--line)'}` : undefined,
-              background: on ? (onBand ? 'var(--band-ink)' : 'var(--surface-2)') : 'transparent',
-              color: on ? (onBand ? 'var(--band)' : 'var(--ink)') : (onBand ? 'var(--band-muted)' : 'var(--muted)'),
-            }}
           >
-            <Icon className="h-3.5 w-3.5" weight={on ? 'fill' : 'regular'} aria-hidden="true" />
+            <Icon weight={on ? 'fill' : 'regular'} aria-hidden="true" />
           </button>
         )
       })}

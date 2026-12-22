@@ -19,12 +19,12 @@ function En() {
       <PageHeader title="How certificates work" crumbs={[{ label: 'Docs', href: '/docs/' }, { label: 'Certificates' }]}>
         <p>
           A certificate of indexing states that specific publications are indexed in the Panorama Open Scholarly Index,
-          and whether each one appeared in a Core Collection journal. <Link href="/certificate/" className="link">Issue one here</Link>.
+          and whether each one appeared in a Core Collection journal. <Link href="/certificate/" className="tlink">Issue one here</Link>.
           It is free and immediate.
         </p>
       </PageHeader>
 
-      <div className="prose-doc">
+      <div className="doc">
         <h2 style={{ marginTop: 0 }}>What POSI indexes</h2>
         <p>
           POSI indexes every journal with DOIs registered at Crossref or DataCite, or a source record in OpenAlex. Each
@@ -130,11 +130,11 @@ function Zh() {
     <div className="pb-10 max-w-[820px]">
       <PageHeader locale="zh-Hans" title="证书说明" crumbs={[{ label: '文档', href: L('/docs/') }, { label: '证书' }]}>
         <p>
-          收录证书证明特定文献已被 Panorama Open Scholarly Index 收录，并注明每篇文献是否发表于核心合集期刊。<Link href={L('/certificate/')} className="link">在此出具证书</Link>，免费且即时生成。
+          收录证书证明特定文献已被 Panorama Open Scholarly Index 收录，并注明每篇文献是否发表于核心合集期刊。<Link href={L('/certificate/')} className="tlink">在此出具证书</Link>，免费且即时生成。
         </p>
       </PageHeader>
 
-      <div className="prose-doc">
+      <div className="doc">
         <h2 style={{ marginTop: 0 }}>POSI 收录哪些内容</h2>
         <p>
           POSI 收录所有在 Crossref 或 DataCite 注册了 DOI、或在 OpenAlex 中有来源记录的期刊。每个 DOI 都会在 doi.org 所指明的注册机构处核查。满足以下条件之一的文献即视为已收录：Crossref 将其 DOI 登记为某期刊 ISSN 下的期刊文章；DataCite（或对 Zenodo DOI 而言的 Zenodo）将其登记为属于某个有 ISSN 期刊的期刊文章；或在前述均不满足时，OpenAlex 记录其来源为某期刊。图书、章节、数据集与预印本不属于期刊文献，不予认证；记录中未注明期刊 ISSN 的期刊文章也不予认证。

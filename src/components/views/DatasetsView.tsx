@@ -140,20 +140,20 @@ const fileName = (url: string) => url.replace(`${RANKING_DOWNLOADS}/`, 'rankings
 
 function FileTable({ files, w }: { files: DataFile[]; w: typeof en }) {
   return (
-    <div className="panel overflow-x-auto">
-      <table className="dtable min-w-[720px]">
-        <thead><tr><th>{w.th.path}</th><th>{w.th.contents}</th><th className="text-right">{w.th.records}</th><th className="text-right">{w.th.size}</th><th>{w.th.formats}</th></tr></thead>
+    <div className="ledger-scroll">
+      <table className="ledger min-w-[720px]">
+        <thead><tr><th>{w.th.path}</th><th>{w.th.contents}</th><th className="num">{w.th.records}</th><th className="num">{w.th.size}</th><th>{w.th.formats}</th></tr></thead>
         <tbody>
           {files.map(f => (
             <tr key={f.path}>
-              <td className="font-mono text-[13px] whitespace-nowrap">
-                {f.path.includes('{') ? fileName(f.path) : <a className="link" href={f.path}>{fileName(f.path)}</a>}
+              <td className="font-mono text-[14px] whitespace-nowrap">
+                {f.path.includes('{') ? fileName(f.path) : <a className="tlink" href={f.path}>{fileName(f.path)}</a>}
               </td>
-              <td className="text-[14px]" style={{ color: 'var(--ink-2)' }}>{f.what}</td>
-              <td className="text-right font-mono tnum text-[13px]">{f.rows === null ? '' : fmt(f.rows)}</td>
-              <td className="text-right font-mono tnum text-[13px]" style={{ color: 'var(--muted)' }}>{f.bytes ? kb(f.bytes) : ''}</td>
-              <td className="text-[13px] whitespace-nowrap">
-                JSON{f.alt && <>, <a className="link" href={f.alt}>CSV</a></>}
+              <td className="text-[15px]" style={{ color: 'var(--ink-2)' }}>{f.what}</td>
+              <td className="num">{f.rows === null ? '' : fmt(f.rows)}</td>
+              <td className="num" style={{ color: 'var(--muted)' }}>{f.bytes ? kb(f.bytes) : ''}</td>
+              <td className="text-[14px] whitespace-nowrap">
+                JSON{f.alt && <>, <a className="tlink" href={f.alt}>CSV</a></>}
               </td>
             </tr>
           ))}
@@ -216,14 +216,14 @@ export function DatasetsView({ locale }: { locale: Locale }) {
 
   return (
     <div className="wrap">
-      <PageHeader locale={locale} title={w.title} crumbs={[{ label: 'POSI', href: localizedHref(locale, '/') }, { label: w.title }]}>
+      <PageHeader tone="sand" art="files" locale={locale} title={w.title} crumbs={[{ label: 'POSI', href: localizedHref(locale, '/') }, { label: w.title }]}>
         <p className="max-w-[65ch]">{w.lead}</p>
       </PageHeader>
 
-      <div className="space-y-14">
+      <div className="space-y-20">
         <section aria-labelledby="global-files">
           <SectionTitle id="global-files">{w.global}</SectionTitle>
-          <p className="text-[14px] mb-4 max-w-[70ch]" style={{ color: 'var(--muted)' }}>
+          <p className="text-[15px] mb-4 max-w-[70ch]" style={{ color: 'var(--muted)' }}>
             {source === 'global'
               ? fill(w.globalLead, { journals: fmt(directory.length), publishers: fmt(publishers.length) })
               : w.globalMissing}
@@ -233,36 +233,36 @@ export function DatasetsView({ locale }: { locale: Locale }) {
 
         <section aria-labelledby="site-files">
           <SectionTitle id="site-files">{w.curated}</SectionTitle>
-          <p className="text-[14px] mb-4 max-w-[70ch]" style={{ color: 'var(--muted)' }}>
-            {w.curatedLeadA}<Link href={localizedHref(locale, '/docs/schema/')} className="link">{w.schemaLink}</Link>{w.curatedLeadB}
+          <p className="text-[15px] mb-4 max-w-[70ch]" style={{ color: 'var(--muted)' }}>
+            {w.curatedLeadA}<Link href={localizedHref(locale, '/docs/schema/')} className="tlink">{w.schemaLink}</Link>{w.curatedLeadB}
           </p>
           <FileTable files={curated} w={w} />
         </section>
 
         <section aria-labelledby="canonical">
           <SectionTitle id="canonical">{w.canonical}</SectionTitle>
-          <p className="text-[14px] mb-4 max-w-[70ch]" style={{ color: 'var(--muted)' }}>
+          <p className="text-[15px] mb-4 max-w-[70ch]" style={{ color: 'var(--muted)' }}>
             {w.canonicalLead}
           </p>
           <SnapshotPanel />
         </section>
 
         <section aria-labelledby="audits">
-          <SectionTitle id="audits" aside={<a href={AUDIT_BASE} className="link" target="_blank" rel="noopener">{w.allAudits}</a>}>{w.audits}</SectionTitle>
-          <p className="text-[14px] mb-4 max-w-[70ch]" style={{ color: 'var(--muted)' }}>
+          <SectionTitle id="audits" aside={<a href={AUDIT_BASE} className="tlink" target="_blank" rel="noopener">{w.allAudits}</a>}>{w.audits}</SectionTitle>
+          <p className="text-[15px] mb-4 max-w-[70ch]" style={{ color: 'var(--muted)' }}>
             {w.auditsLead}
           </p>
-          <div className="panel overflow-x-auto">
-            <table className="dtable min-w-[720px]">
+          <div className="ledger-scroll">
+            <table className="ledger min-w-[720px]">
               <thead><tr><th>{w.auditTh.audit}</th><th>{w.auditTh.date}</th><th>{w.auditTh.summary}</th></tr></thead>
               <tbody>
                 {AUDITS.map((a, i) => (
                   <tr key={a.path}>
                     <td className="whitespace-nowrap align-top">
-                      <a href={AUDIT_BASE + a.path} className="link font-medium" target="_blank" rel="noopener">{w.audit[i][0]}</a>
+                      <a href={AUDIT_BASE + a.path} className="tlink font-medium" target="_blank" rel="noopener">{w.audit[i][0]}</a>
                     </td>
-                    <td className="font-mono text-[13px] whitespace-nowrap align-top" style={{ color: 'var(--muted)' }}>{a.date}</td>
-                    <td className="text-[14px] leading-relaxed" style={{ color: 'var(--ink-2)' }}>{w.audit[i][1]}</td>
+                    <td className="font-mono text-[14px] whitespace-nowrap align-top" style={{ color: 'var(--muted)' }}>{a.date}</td>
+                    <td className="text-[15px] leading-relaxed" style={{ color: 'var(--ink-2)' }}>{w.audit[i][1]}</td>
                   </tr>
                 ))}
               </tbody>
@@ -272,8 +272,8 @@ export function DatasetsView({ locale }: { locale: Locale }) {
 
         <section aria-labelledby="licences" className="max-w-[760px]">
           <SectionTitle id="licences">{w.licences}</SectionTitle>
-          <div className="panel overflow-hidden">
-            <table className="dtable">
+          <div>
+            <table className="ledger">
               <tbody>
                 {w.licenceRows.map(([what, licence], i) => (
                   <tr key={what}><td>{what}</td><td className={i < 2 ? 'font-mono whitespace-nowrap' : 'whitespace-nowrap'}>{licence}</td></tr>
@@ -281,7 +281,7 @@ export function DatasetsView({ locale }: { locale: Locale }) {
               </tbody>
             </table>
           </div>
-          <p className="mt-3 text-[13px]" style={{ color: 'var(--muted)' }}>{w.licenceNote}</p>
+          <p className="mt-3 text-[14px]" style={{ color: 'var(--muted)' }}>{w.licenceNote}</p>
         </section>
 
         <section aria-labelledby="cite" className="max-w-[820px] pb-10">

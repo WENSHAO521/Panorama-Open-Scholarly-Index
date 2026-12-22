@@ -24,35 +24,35 @@ function En() {
     <div className="pb-12">
       <PageHeader title="Contact" crumbs={[{ label: 'POSI', href: '/' }, { label: 'About', href: '/about/' }, { label: 'Contact' }]}>
         <p className="max-w-[68ch]">
-          Write to <a href="mailto:posi@panorama-sg.com" className="link">posi@panorama-sg.com</a> with the subject line
+          Write to <a href="mailto:posi@panorama-sg.com" className="tlink">posi@panorama-sg.com</a> with the subject line
           for your request. Enquiries are acknowledged within two to three business days.
         </p>
       </PageHeader>
 
-      <div className="grid gap-8 lg:grid-cols-[minmax(0,1fr)_300px] max-w-[1000px]">
-        <ul className="panel divide-y divide-[var(--line-soft)]">
+      <div className="grid gap-16 lg:grid-cols-[minmax(0,1fr)_280px]">
+        <ul className="lines">
           {TOPICS.map(t => (
-            <li key={t.topic} className="p-5" style={{ borderColor: 'var(--line-soft)' }}>
-              <h2 className="text-[16px] font-medium">{t.topic}</h2>
-              <p className="mt-1 text-[14px] leading-relaxed" style={{ color: 'var(--ink-2)' }}>{t.body}</p>
-              <p className="mt-2 text-[13px]" style={{ color: 'var(--muted)' }}>
+            <li key={t.topic}>
+              <h2 className="h3">{t.topic}</h2>
+              <p className="mt-2" style={{ color: 'var(--ink-2)' }}>{t.body}</p>
+              <p className="mt-2 text-[14px]" style={{ color: 'var(--muted)' }}>
                 Subject: <span className="font-mono" style={{ color: 'var(--ink-2)' }}>{t.subject}</span>
               </p>
-              <Link href={t.href} className="link mt-2 inline-block text-[14px]">{t.cta}</Link>
+              <Link href={t.href} className="tlink mt-2 inline-block text-[15px]">{t.cta}</Link>
             </li>
           ))}
         </ul>
 
         <aside>
-          <address className="not-italic panel p-5 text-[14px] leading-relaxed">
+          <address className="not-italic text-[17px] leading-relaxed">
             <p className="font-medium" style={{ color: 'var(--ink)' }}>Panorama Scholarly Group Ltd.</p>
             <p className="mt-1" style={{ color: 'var(--ink-2)' }}>
               Room 1508, 15/F., Office Tower Two, Grand Plaza<br />
               625 Nathan Road, Kowloon<br />
               Hong Kong SAR
             </p>
-            <p className="mt-3"><a href="mailto:posi@panorama-sg.com" className="link">posi@panorama-sg.com</a></p>
-            <p className="mt-3 text-[13px]" style={{ color: 'var(--muted)' }}>Certification reviews take ten to twenty business days.</p>
+            <p className="mt-3"><a href="mailto:posi@panorama-sg.com" className="tlink">posi@panorama-sg.com</a></p>
+            <p className="mt-3 text-[14px]" style={{ color: 'var(--muted)' }}>Certification reviews take ten to twenty business days.</p>
           </address>
         </aside>
       </div>
@@ -90,34 +90,34 @@ function Zh() {
     <div className="pb-12">
       <PageHeader locale="zh-Hans" title="联系我们" crumbs={[{ label: 'POSI', href: L('/') }, { label: '关于', href: L('/about/') }, { label: '联系我们' }]}>
         <p className="max-w-[68ch]">
-          请发送邮件至 <a href="mailto:posi@panorama-sg.com" className="link">posi@panorama-sg.com</a>，并使用与您的请求对应的邮件主题。我们会在两至三个工作日内确认收到。
+          请发送邮件至 <a href="mailto:posi@panorama-sg.com" className="tlink">posi@panorama-sg.com</a>，并使用与您的请求对应的邮件主题。我们会在两至三个工作日内确认收到。
         </p>
       </PageHeader>
 
-      <div className="grid gap-8 lg:grid-cols-[minmax(0,1fr)_300px] max-w-[1000px]">
-        <ul className="panel divide-y divide-[var(--line-soft)]">
+      <div className="grid gap-16 lg:grid-cols-[minmax(0,1fr)_280px]">
+        <ul className="lines">
           {TOPICS_ZH.map(t => (
-            <li key={t.topic} className="p-5" style={{ borderColor: 'var(--line-soft)' }}>
-              <h2 className="text-[16px] font-medium">{t.topic}</h2>
-              <p className="mt-1 text-[14px] leading-relaxed" style={{ color: 'var(--ink-2)' }}>{t.body}</p>
-              <p className="mt-2 text-[13px]" style={{ color: 'var(--muted)' }}>
+            <li key={t.topic}>
+              <h2 className="h3">{t.topic}</h2>
+              <p className="mt-2" style={{ color: 'var(--ink-2)' }}>{t.body}</p>
+              <p className="mt-2 text-[14px]" style={{ color: 'var(--muted)' }}>
                 邮件主题：<span className="font-mono" style={{ color: 'var(--ink-2)' }}>{t.subject}</span>
               </p>
-              <Link href={L(t.href)} className="link mt-2 inline-block text-[14px]">{t.cta}</Link>
+              <Link href={L(t.href)} className="tlink mt-2 inline-block text-[15px]">{t.cta}</Link>
             </li>
           ))}
         </ul>
 
         <aside>
-          <address className="not-italic panel p-5 text-[14px] leading-relaxed">
+          <address className="not-italic text-[17px] leading-relaxed">
             <p className="font-medium" style={{ color: 'var(--ink)' }}>Panorama Scholarly Group Ltd.</p>
             <p className="mt-1" style={{ color: 'var(--ink-2)' }}>
               Room 1508, 15/F., Office Tower Two, Grand Plaza<br />
               625 Nathan Road, Kowloon<br />
               Hong Kong SAR
             </p>
-            <p className="mt-3"><a href="mailto:posi@panorama-sg.com" className="link">posi@panorama-sg.com</a></p>
-            <p className="mt-3 text-[13px]" style={{ color: 'var(--muted)' }}>认证评审需十至二十个工作日。</p>
+            <p className="mt-3"><a href="mailto:posi@panorama-sg.com" className="tlink">posi@panorama-sg.com</a></p>
+            <p className="mt-3 text-[14px]" style={{ color: 'var(--muted)' }}>认证评审需十至二十个工作日。</p>
           </address>
         </aside>
       </div>

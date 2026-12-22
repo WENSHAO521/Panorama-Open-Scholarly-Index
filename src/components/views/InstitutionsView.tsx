@@ -5,6 +5,7 @@
 // records them — POSI adds no ranking and merges nothing; the ROR ID is
 // the stable identifier. A ROR ID pasted into the box opens that record.
 
+import { PageHeader } from '@/components/db'
 import { useEffect, useState } from 'react'
 import { useRouter, useSearchParams } from 'next/navigation'
 import {
@@ -17,7 +18,7 @@ import { fmt } from '../db'
 
 const en = {
   title: 'Institutions',
-  intro: 'Search the Research Organization Registry (ROR) — universities, research institutes, funders and other research organizations, each with a persistent ROR ID. Records are shown as ROR records them; POSI does not rank institutions or merge records. You can also paste a ROR ID.',
+  intro: 'Search the Research Organization Registry (ROR) — universities, research institutes, funders and other research organizations, each with a persistent ROR ID. Records are shown as ROR records them; POSI does not rank institutions or merge records. A ROR ID may also be pasted.',
   placeholder: 'Institution name or ROR ID', search: 'Search',
   loading: 'Searching ROR…', error: 'ROR did not answer. This is unknown, not an empty result — try again.',
   none: 'No ROR record matches that name.', notFound: 'No ROR record has that ID.',
@@ -26,7 +27,7 @@ const en = {
   types: 'Type', place: 'Location', established: 'Established', status: 'Status',
   alsoKnown: 'Also recorded as', website: 'Website', domains: 'Domains',
   externalIds: 'Other identifiers', relationships: 'Relationships',
-  source: 'Source: ROR (api.ror.org), CC0. The query is sent from your browser to ROR only.',
+  source: 'Source: ROR (api.ror.org), CC0. The query is sent from the browser to ROR only.',
 }
 const WORDS: Record<'en' | 'zh-Hans', typeof en> = {
   en,
@@ -84,36 +85,37 @@ export function InstitutionsView() {
   }
 
   return (
-    <article className="py-8 pb-12">
-      <h1 className="text-[24px] md:text-[32px] font-medium tracking-tight">{w.title}</h1>
-      <p className="mt-2 max-w-3xl text-[15px] leading-relaxed" style={{ color: 'var(--ink-2)' }}>{w.intro}</p>
+    <article>
+      <PageHeader tone="olive" art="hall" float locale={locale} title={w.title} crumbs={[{ label: 'POSI', href: localizedHref(locale, '/') }, { label: w.title }]}>
+        <p>{w.intro}</p>
+      </PageHeader>
 
-      <form className="mt-5 flex flex-wrap gap-2" onSubmit={e => { e.preventDefault(); go(String(new FormData(e.currentTarget).get('q') ?? '').trim()) }}>
+      <form className="float-search" onSubmit={e => { e.preventDefault(); go(String(new FormData(e.currentTarget).get('q') ?? '').trim()) }}>
         <label htmlFor="inst-q" className="sr-only">{w.placeholder}</label>
         <input key={q} id="inst-q" name="q" type="search" defaultValue={q}
-          placeholder={w.placeholder} className="input h-10 flex-1 min-w-[240px]" />
-        <button type="submit" className="btn">{w.search}</button>
+          placeholder={w.placeholder} />
+        <button type="submit" className="btn btn-primary">{w.search}</button>
       </form>
 
-      <div className="mt-6" aria-live="polite">
-        {state.kind === 'idle' && <p className="text-[14px]" style={{ color: 'var(--muted)' }}>{w.empty}</p>}
-        {state.kind === 'loading' && <p className="text-[14px]" style={{ color: 'var(--muted)' }}>{w.loading}</p>}
-        {state.kind === 'error' && <p className="text-[14px]" style={{ color: 'var(--muted)' }}>{w.error}</p>}
+      <div className="mt-14" aria-live="polite">
+        {state.kind === 'idle' && <p className="text-[15px]" style={{ color: 'var(--muted)' }}>{w.empty}</p>}
+        {state.kind === 'loading' && <p className="text-[15px]" style={{ color: 'var(--muted)' }}>{w.loading}</p>}
+        {state.kind === 'error' && <p className="text-[15px]" style={{ color: 'var(--muted)' }}>{w.error}</p>}
         {state.kind === 'one' && (state.item
           ? <InstitutionCard it={state.item} w={w} />
-          : <p className="text-[14px]" style={{ color: 'var(--muted)' }}>{w.notFound}</p>)}
+          : <p className="text-[15px]" style={{ color: 'var(--muted)' }}>{w.notFound}</p>)}
         {state.kind === 'list' && (
           state.items.length === 0
-            ? <p className="text-[14px]" style={{ color: 'var(--muted)' }}>{w.none}</p>
+            ? <p className="text-[15px]" style={{ color: 'var(--muted)' }}>{w.none}</p>
             : (
               <>
-                <p className="mb-3 text-[13px]" style={{ color: 'var(--muted)' }}>
+                <p className="result-count mb-4">
                   {fill(w.results, { n: fmt(state.total) })} · {fill(w.page, { page })}
                 </p>
-                <div className="grid gap-4">
+                <div className="entries">
                   {state.items.map(it => <InstitutionCard key={it.ror} it={it} w={w} />)}
                 </div>
-                <nav className="mt-4 flex items-center justify-between text-[13px]" aria-label={w.page}>
+                <nav className="pager" aria-label={w.page}>
                   <button type="button" className="btn btn-sm" disabled={page === 1} onClick={() => go(q, page - 1)}>{w.previous}</button>
                   <button type="button" className="btn btn-sm" disabled={page * 20 >= state.total} onClick={() => go(q, page + 1)}>{w.next}</button>
                 </nav>
@@ -121,7 +123,7 @@ export function InstitutionsView() {
             )
         )}
       </div>
-      <p className="mt-8 text-[13px]" style={{ color: 'var(--soft)' }}>{w.source}</p>
+      <p className="mt-8 text-[14px]" style={{ color: 'var(--posi-faint)' }}>{w.source}</p>
     </article>
   )
 }
@@ -134,22 +136,24 @@ function InstitutionCard({ it, w }: { it: InstitutionRecord; w: typeof en }) {
   if (it.established) rows.push([w.established, String(it.established)])
   if (it.status && it.status !== 'active') rows.push([w.status, it.status])
   if (it.otherNames.length) rows.push([w.alsoKnown, it.otherNames.map(n => n.lang ? `${n.value} (${n.lang})` : n.value).join(' · ')])
-  if (it.website) rows.push([w.website, <a key="site" href={it.website} target="_blank" rel="noreferrer" className="link">{it.website}</a>])
+  if (it.website) rows.push([w.website, <a key="site" href={it.website} target="_blank" rel="noreferrer" className="tlink">{it.website}</a>])
   if (it.domains.length) rows.push([w.domains, it.domains.join(', ')])
   if (it.externalIds.length) rows.push([w.externalIds, it.externalIds.map(e => `${e.type}: ${e.value}`).join(' · ')])
   if (it.relationships.length) rows.push([w.relationships, it.relationships.map(r => `${r.type}: ${r.label}`).join(' · ')])
   return (
-    <section className="panel p-4">
-      <h2 className="text-[16px] font-medium">
-        <a href={it.ror} target="_blank" rel="noreferrer" className="hover:underline" style={{ color: 'var(--teal)' }}>{it.name}</a>
+    <section className="record-group">
+      <div>
+      <h2 className="h3">
+        <a href={it.ror} target="_blank" rel="noreferrer" className="name">{it.name}</a>
       </h2>
-      <p className="mt-0.5 font-mono text-[13px]" style={{ color: 'var(--muted)' }}>{it.ror}</p>
+      <p className="break-all">{it.ror.replace('https://', '')}</p>
+      </div>
       {rows.length > 0 && (
-        <dl className="mt-3 grid gap-1.5 text-[14px]">
+        <dl className="pairs">
           {rows.map(([label, value]) => (
-            <div key={label} className="flex flex-wrap gap-x-3">
-              <dt className="min-w-[130px]" style={{ color: 'var(--muted)' }}>{label}</dt>
-              <dd style={{ color: 'var(--ink-2)' }}>{value}</dd>
+            <div key={label}>
+              <dt>{label}</dt>
+              <dd>{value}</dd>
             </div>
           ))}
         </dl>

@@ -81,10 +81,10 @@ function status(e: ScopusEntry | null, locale: Locale = 'en'): { text: string; t
   const zh = locale === 'zh-Hans'
   if (!e) return { text: zh ? 'Scopus 来源列表中未找到（该列表并未涵盖 Scopus 的全部刊物）' : 'Not found in the Scopus source list, which does not include every Scopus title', tone: 'var(--muted)' }
   const [, code, detail] = e
-  if (code === 'a') return { text: zh ? `Scopus 在收${detail ? `，收录始于 ${detail}` : ''}` : `Active in Scopus${detail ? `, covered since ${detail}` : ''}`, tone: 'var(--verified)' }
+  if (code === 'a') return { text: zh ? `Scopus 在收${detail ? `，收录始于 ${detail}` : ''}` : `Active in Scopus${detail ? `, covered since ${detail}` : ''}`, tone: 'var(--posi-success)' }
   if (code === 'i') return { text: zh ? `Scopus 已停止更新${detail ? `，收录截至 ${detail}` : ''}` : `Inactive in Scopus${detail ? `, coverage ended ${detail}` : ''}`, tone: 'var(--ink-2)' }
-  if (code === 'x') return { text: zh ? `已被 Scopus 剔除${detail ? `（${detail}）` : ''}` : `Discontinued by Scopus${detail ? ` in ${detail}` : ''}`, tone: 'var(--check)' }
-  return { text: zh ? `已被 Scopus 接收，正在收录${detail ? `（接收于 ${detail}）` : ''}` : `Accepted by Scopus, being added${detail ? ` (accepted ${detail})` : ''}`, tone: 'var(--teal)' }
+  if (code === 'x') return { text: zh ? `已被 Scopus 剔除${detail ? `（${detail}）` : ''}` : `Discontinued by Scopus${detail ? ` in ${detail}` : ''}`, tone: 'var(--posi-caution)' }
+  return { text: zh ? `已被 Scopus 接收，正在收录${detail ? `（接收于 ${detail}）` : ''}` : `Accepted by Scopus, being added${detail ? ` (accepted ${detail})` : ''}`, tone: 'var(--posi-brand)' }
 }
 
 const WORDS = {
@@ -121,51 +121,51 @@ export function IndexChecks({ issns }: { issns: string[] }) {
   }
   const st = scopus ? status(scopus.entry, locale) : null
   return (
-    <div className="space-y-2 pt-3 mt-1" style={{ borderTop: '1px solid var(--line-soft)' }}>
-      <p className="text-[12px] font-medium" style={{ color: 'var(--muted)' }}>{w.title}</p>
-      <a href={mjlHref(issn)} target="_blank" rel="noopener noreferrer" className="btn w-full justify-start">
-        <span aria-hidden className="index-mark" style={{ background: 'var(--wos-brand)' }} /> Web of Science
+    <div className="index-checks">
+      <h3 className="h3">{w.title}</h3>
+      <a href={mjlHref(issn)} target="_blank" rel="noopener noreferrer" className="btn">
+        <span aria-hidden className="index-mark" style={{ background: 'var(--posi-wos)' }} /> Web of Science
         <ArrowSquareOut aria-hidden className="ml-auto h-3.5 w-3.5" style={{ color: 'var(--muted)' }} />
       </a>
-      <a href={id ? scopusSourceHref(id) : SCOPUS_SOURCES} target="_blank" rel="noopener noreferrer" className="btn w-full justify-start">
-        <span aria-hidden className="index-mark" style={{ background: 'var(--scopus-brand)' }} /> Scopus
+      <a href={id ? scopusSourceHref(id) : SCOPUS_SOURCES} target="_blank" rel="noopener noreferrer" className="btn">
+        <span aria-hidden className="index-mark" style={{ background: 'var(--posi-scopus)' }} /> Scopus
         <ArrowSquareOut aria-hidden className="ml-auto h-3.5 w-3.5" style={{ color: 'var(--muted)' }} />
       </a>
       {st && (
-        <p className="flex items-start gap-1.5 text-[12px] leading-snug" style={{ color: 'var(--ink-2)' }}>
+        <p className="flex items-start gap-1.5 text-[14px] leading-snug" style={{ color: 'var(--ink-2)' }}>
           <span aria-hidden className="mt-[5px] h-1.5 w-1.5 shrink-0 rounded-full" style={{ background: st.tone }} />
           <span>
-            <span style={{ color: st.tone === 'var(--check)' ? 'var(--check)' : undefined, fontWeight: scopus?.entry?.[1] === 'x' ? 600 : undefined }}>{st.text}</span>
-            <span style={{ color: 'var(--soft)' }}> · {w.listName}{w.sep}{listDate(scopus?.asOf ?? null, locale)}</span>
+            <span style={{ color: st.tone === 'var(--posi-caution)' ? 'var(--posi-caution)' : undefined, fontWeight: scopus?.entry?.[1] === 'x' ? 600 : undefined }}>{st.text}</span>
+            <span style={{ color: 'var(--muted)' }}> · {w.listName}{w.sep}{listDate(scopus?.asOf ?? null, locale)}</span>
           </span>
         </p>
       )}
       {!id && (
-        <p className="flex flex-wrap items-center gap-x-2 gap-y-1 text-[12px]" style={{ color: 'var(--muted)' }}>
+        <p className="flex flex-wrap items-center gap-x-2 gap-y-1 text-[14px]" style={{ color: 'var(--muted)' }}>
           {w.searchIssn}
           <span className="font-mono whitespace-nowrap select-all" style={{ color: 'var(--ink)' }}>{issn}</span>
-          <button type="button" onClick={copy} className="inline-flex min-h-6 items-center gap-1 whitespace-nowrap rounded-[3px] px-2 py-1 hover:bg-[var(--hover)]"
-            style={{ border: '1px solid var(--line)', color: copied ? 'var(--verified)' : 'var(--ink-2)' }} aria-label={`${w.copyIssn} ${issn}`}>
+          <button type="button" onClick={copy} className="tag"
+            style={{ color: copied ? 'var(--posi-success)' : 'var(--ink-2)' }} aria-label={`${w.copyIssn} ${issn}`}>
             {copied ? <><Check className="h-3 w-3" /> {w.copied}</> : <><Copy className="h-3 w-3" /> {w.copy}</>}
           </button>
         </p>
       )}
-      <a href={pubmed?.nlmId ? nlmRecordHref(pubmed.nlmId) : nlmCatalogHref(issn)} target="_blank" rel="noopener noreferrer" className="btn w-full justify-start">
-        <span aria-hidden className="index-mark" style={{ background: 'var(--pubmed-brand)' }} /> PubMed
+      <a href={pubmed?.nlmId ? nlmRecordHref(pubmed.nlmId) : nlmCatalogHref(issn)} target="_blank" rel="noopener noreferrer" className="btn">
+        <span aria-hidden className="index-mark" style={{ background: 'var(--posi-pubmed)' }} /> PubMed
         <ArrowSquareOut aria-hidden className="ml-auto h-3.5 w-3.5" style={{ color: 'var(--muted)' }} />
       </a>
       {pubmed && (
-        <p className="flex items-start gap-1.5 text-[12px] leading-snug" style={{ color: 'var(--ink-2)' }}>
-          <span aria-hidden className="mt-[5px] h-1.5 w-1.5 shrink-0 rounded-full" style={{ background: pubmed.nlmId ? 'var(--verified)' : 'var(--muted)' }} />
+        <p className="flex items-start gap-1.5 text-[14px] leading-snug" style={{ color: 'var(--ink-2)' }}>
+          <span aria-hidden className="mt-[5px] h-1.5 w-1.5 shrink-0 rounded-full" style={{ background: pubmed.nlmId ? 'var(--posi-success)' : 'var(--muted)' }} />
           <span>
             {pubmed.nlmId
               ? w.inPubmed(<span className="font-mono">{pubmed.nlmId}</span>)
               : w.notPubmed}
-            <span style={{ color: 'var(--soft)' }}> · NLM{w.sep}{listDate(pubmed.asOf, locale)}</span>
+            <span style={{ color: 'var(--muted)' }}> · NLM{w.sep}{listDate(pubmed.asOf, locale)}</span>
           </span>
         </p>
       )}
-      <p className="text-[12px] leading-snug" style={{ color: 'var(--soft)' }}>
+      <p className="text-[14px] leading-snug" style={{ color: 'var(--muted)' }}>
         {w.note}
       </p>
     </div>

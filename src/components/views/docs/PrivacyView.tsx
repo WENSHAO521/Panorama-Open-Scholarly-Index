@@ -81,8 +81,8 @@ function En() {
             from your browser to public services, not through POSI. Each of them receives the query and your IP
             address and handles them under its own privacy policy:
           </p>
-          <div className="panel overflow-x-auto">
-            <table className="dtable">
+          <div className="ledger-scroll">
+            <table className="ledger">
               <thead><tr><th>Service</th><th>Used for</th></tr></thead>
               <tbody>
                 <tr><td className={td}>OpenAlex (api.openalex.org)</td><td className={td}>Publication search and details, certificate checks</td></tr>
@@ -238,7 +238,7 @@ function Zh() {
       </PageHeader>
 
       <div className="doc">
-        <p className="panel p-4 text-[14px]" style={{ color: 'var(--ink-2)' }}>
+        <p className="callout">
           本译文仅供参考。中文译文与<Link href="/privacy/">英文版本</Link>如有任何不一致，以英文版本为准。
         </p>
 
@@ -282,8 +282,8 @@ function Zh() {
           <p>
             文献检索、文献页面、引文导出与证书核查会由您的浏览器直接将查询发送至公开服务，不经过 POSI。这些服务都会收到查询内容及您的 IP 地址，并按其各自的隐私政策处理：
           </p>
-          <div className="panel overflow-x-auto">
-            <table className="dtable">
+          <div className="ledger-scroll">
+            <table className="ledger">
               <thead><tr><th>服务</th><th>用途</th></tr></thead>
               <tbody>
                 <tr><td className={td}>OpenAlex（api.openalex.org）</td><td className={td}>文献检索与详情、证书核查</td></tr>

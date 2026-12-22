@@ -5,7 +5,6 @@
 // open-access share.
 // Server component; every figure is computed at build time.
 
-import Link from 'next/link'
 import type { DirCategory, DirRecord } from '@/lib/global-journals'
 import type { PublisherRow } from '@/lib/publishers'
 import { publisherHref } from '@/lib/publishers'
@@ -13,20 +12,14 @@ import { LISTED_PLACES } from '@/lib/country-list'
 import { squarify, type Rect } from '@/lib/treemap'
 import { MAP_H, MAP_W, countryCode, getSmallPlaceDots, getWorldShapes } from '@/lib/world-map'
 import { MapHover } from './MapHover'
+import { DOMAIN_COLOR } from './SubjectGrid'
 import { fmt } from './db'
 import { getMessages, type Messages } from '@/i18n'
 import type { Locale } from '@/i18n/config'
 import { localizedHref } from '@/i18n/alternates'
 import { fill, subjectName } from '@/i18n/format'
 
-// One fixed hue per domain (low-chroma, scheme-aware tokens in posi-tokens.css; identity is also
-// carried by the legend and direct labels). Multidisciplinary is neutral.
-const DOMAIN_COLOR: Record<string, string> = {
-  P1: 'var(--posi-cat-1)', P2: 'var(--posi-cat-2)', P3: 'var(--posi-cat-3)', P4: 'var(--posi-cat-4)',
-  P5: 'var(--posi-cat-5)', P6: 'var(--posi-cat-6)', P0: 'var(--posi-cat-neutral)',
-}
-
-// World map: one hue (the brand green), stronger = more journals, on a log scale.
+// World map: one hue (the brand blue), stronger = more journals, on a log scale.
 // A sequential scale for a continuous measure; the legend lists every bin.
 const MAP_BINS = [
   { min: 1, label: '1-9', mix: 24 },
@@ -37,7 +30,7 @@ const MAP_BINS = [
 ]
 const binFill = (n: number) => {
   const b = [...MAP_BINS].reverse().find(x => n >= x.min)
-  return b ? `color-mix(in srgb, var(--teal) ${b.mix}%, var(--surface))` : 'var(--hover)'
+  return b ? `color-mix(in srgb, var(--posi-brand) ${b.mix}%, var(--surface))` : 'var(--posi-hover)'
 }
 
 type Glance = Messages['glance']
@@ -65,7 +58,7 @@ function WorldMap({ counts, t, placeName }: { counts: Map<string, number>; t: Gl
             const name = LISTED_PLACES.has(d.code) ? placeName(d.code) : d.code
             return (
               <g key={d.code} className={d.n ? 'map-dot' : 'map-dot map-dot-empty'}>
-                <circle cx={d.x} cy={d.y} r={d.n ? 3.6 : 2.4} data-name={name} data-n={d.n} style={{ fill: d.n ? binFill(d.n) : 'var(--hover)' }} />
+                <circle cx={d.x} cy={d.y} r={d.n ? 3.6 : 2.4} data-name={name} data-n={d.n} style={{ fill: d.n ? binFill(d.n) : 'var(--posi-hover)' }} />
                 {/* A larger, invisible target, so the dot is easy to hover. */}
                 <circle cx={d.x} cy={d.y} r={d.n ? 9 : 6} data-name={name} data-n={d.n} fill="transparent" />
               </g>
@@ -92,24 +85,24 @@ function layout(cats: DirCategory[], w: number, h: number): Cell[] {
 
 function Treemap({ cells, w, h, className, t, href }: { cells: Cell[]; w: number; h: number; className: string; t: Glance; href: (p: string) => string }) {
   return (
-    <div className={`relative ${className}`} style={{ aspectRatio: `${w} / ${h}` }}>
+    <div className={`treemap ${className}`}>
       {cells.map(c => {
         const color = DOMAIN_COLOR[c.domain] ?? DOMAIN_COLOR.P0
         // Label only when the text fits the cell at this layout's nominal size.
         // Chinese characters are about twice as wide as Latin letters and break anywhere.
         const cjk = /[\u3000-\u9fff]/.test(c.name)
-        const charW = cjk ? 12.5 : 6.6
+        const charW = cjk ? 14 : 7.3
         const longestWord = cjk ? 2 : Math.max(...c.name.split(' ').map(t => t.length))
         const lines = Math.ceil((c.name.length * charW) / Math.max(1, c.r.w - 16))
-        const fitsName = c.r.w >= longestWord * charW + 16 && lines <= 3 && c.r.h >= lines * 15 + 26
+        const fitsName = c.r.w >= longestWord * charW + 16 && lines <= 3 && c.r.h >= lines * 17 + 28
         const fitsCount = !fitsName && c.r.w >= 44 && c.r.h >= 24
         return (
-          <Link
+          <a
             key={c.code}
-            href={href(`/journals/subject/${c.code}/`)}
-            title={fill(t.cellTitle, { name: c.name, domain: c.domainName, n: fmt(c.count) })}
+            href={href(c.code === c.domain ? `/subjects/#${c.code === 'P0' ? 'other' : `d-${c.code}`}` : `/journals/subject/${c.code}/`)}
+            title={fill(c.code === c.domain ? t.cellLabel : t.cellTitle, { name: c.name, domain: c.domainName, n: fmt(c.count) })}
             aria-label={fill(t.cellLabel, { name: c.name, n: fmt(c.count) })}
-            className="glance-cell absolute overflow-hidden"
+            className="glance-cell"
             style={{
               left: `${(c.r.x / w) * 100}%`, top: `${(c.r.y / h) * 100}%`,
               width: `${(c.r.w / w) * 100}%`, height: `${(c.r.h / h) * 100}%`,
@@ -117,13 +110,13 @@ function Treemap({ cells, w, h, className, t, href }: { cells: Cell[]; w: number
             }}
           >
             {fitsName && (
-              <span className="block px-2 pt-1.5 leading-tight">
-                <span className="block text-[12px] font-medium" style={{ color: 'var(--ink)' }}>{c.name}</span>
-                <span className="block font-mono text-[12px] tnum" style={{ color: 'var(--ink-2)' }}>{fmt(c.count)}</span>
+              <span className="glance-cell__text">
+                <b>{c.name}</b>
+                <span>{fmt(c.count)}</span>
               </span>
             )}
-            {fitsCount && <span className="block px-1.5 pt-1 font-mono text-[12px] tnum" style={{ color: 'var(--ink-2)' }}>{fmt(c.count)}</span>}
-          </Link>
+            {fitsCount && <span className="glance-cell__text"><span>{fmt(c.count)}</span></span>}
+          </a>
         )
       })}
     </div>
@@ -133,19 +126,14 @@ function Treemap({ cells, w, h, className, t, href }: { cells: Cell[]; w: number
 function Bars({ rows, t }: { rows: { label: string; value: number; href?: string }[]; t: Glance }) {
   const max = Math.max(...rows.map(r => r.value), 1)
   return (
-    <ol className="space-y-2.5">
-      {rows.map(r => {
-        const label = <span className="block truncate text-[13px]" style={{ color: 'var(--ink)' }}>{r.label}</span>
-        return (
-          <li key={r.label} className="grid grid-cols-[minmax(0,1fr)_auto] items-baseline gap-x-3 gap-y-1" title={fill(t.barTitle, { label: r.label, n: fmt(r.value) })}>
-            {r.href ? <Link href={r.href} prefetch={false} className="min-w-0 hover:underline">{label}</Link> : <span className="min-w-0">{label}</span>}
-            <span className="font-mono text-[12px] tnum" style={{ color: 'var(--ink-2)' }}>{fmt(r.value)}</span>
-            <span className="col-span-2 block h-1 rounded-[2px]" style={{ background: 'var(--surface-2)' }}>
-              <span className="block h-full rounded-r-[2px]" style={{ width: `${Math.max(1.5, (r.value / max) * 100)}%`, background: 'var(--teal)' }} />
-            </span>
-          </li>
-        )
-      })}
+    <ol className="bars">
+      {rows.map(r => (
+        <li key={r.label} title={fill(t.barTitle, { label: r.label, n: fmt(r.value) })}>
+          {r.href ? <a href={r.href}>{r.label}</a> : <span>{r.label}</span>}
+          <b>{fmt(r.value)}</b>
+          <i style={{ ['--v' as string]: `${Math.max(1.5, (r.value / max) * 100)}%` }} />
+        </li>
+      ))}
     </ol>
   )
 }
@@ -159,8 +147,13 @@ export function IndexGlance({ locale, records, cats, publishers }: { locale: Loc
   const classified = shown.reduce((s, c) => s + c.count, 0)
   const domains = [...new Map(shown.map(c => [c.domain, c.domainName])).entries()]
     .sort((a, b) => (a[0] === 'P0' ? 1 : b[0] === 'P0' ? -1 : a[0].localeCompare(b[0])))
-  const wide = layout(shown, 640, 440)
-  const tall = layout(shown, 360, 540)
+  const wide = layout(shown, 1280, 500)
+  const mid = layout(shown, 672, 640)
+  // On a phone the blocks are the domains: a category's block would be too small to touch.
+  const byDomain = domains.map(([code, name]) => ({
+    code, name, domain: code, domainName: name, core: 0, oa: 0, count: shown.reduce((s, c) => s + (c.domain === code ? c.count : 0), 0),
+  }))
+  const tall = layout(byDomain, 280, 420)
 
   // Journals per listed country or territory, each territory in its own right.
   const byCode = new Map<string, number>()
@@ -172,94 +165,64 @@ export function IndexGlance({ locale, records, cats, publishers }: { locale: Loc
     else if (r.oa == null) oaUnknown++
     if (r.dj) doaj++
   }
-  const topCountries = [...byCode].sort((a, b) => b[1] - a[1]).slice(0, 10)
+  const topCountries = [...byCode].sort((a, b) => b[1] - a[1]).slice(0, 9)
     .map(([code, n]) => [placeName(code), n] as const)
-  const topPublishers = publishers.slice(0, 8).map(p => ({ label: p.name, value: p.n, href: href(publisherHref(p)) }))
+  const topPublishers = publishers.slice(0, 6).map(p => ({ label: p.name, value: p.n, href: href(publisherHref(p)) }))
   const total = records.length
   // The open access panel counts journals whose access status is known; journals with no status (oaUnknown) are left out.
   const known = total - oaUnknown
   const pctOa = (n: number) => (known ? Math.round((n / known) * 100) : 0)
 
   return (
-    <section aria-labelledby="glance">
-      <div className="flex items-end justify-between gap-4 mb-1.5">
-        <h2 id="glance" className="font-display text-[24px] md:text-[28px] leading-tight" style={{ color: 'var(--ink)' }}>{t.title}</h2>
-        <Link href={href('/subjects/')} className="link text-[14px]">{t.allSubjects}</Link>
-      </div>
-      <p className="text-[14px] mb-4" style={{ color: 'var(--muted)' }}>
-        {fill(t.intro, { n: fmt(classified) })}
-      </p>
-
-      <ul className="flex flex-wrap gap-x-4 gap-y-1.5 mb-3 text-[13px]" aria-label={t.domains}>
-        {domains.map(([d, name]) => (
-          <li key={d} className="flex items-center gap-1.5" style={{ color: 'var(--ink-2)' }}>
-            <span aria-hidden className="inline-block h-2.5 w-2.5 rounded-[var(--radius)]" style={{ background: DOMAIN_COLOR[d] ?? DOMAIN_COLOR.P0 }} />
-            {name}
-          </li>
-        ))}
-      </ul>
-
-      <div className="grid gap-6 lg:grid-cols-2 lg:items-start">
-      <div className="panel">
-        <Treemap cells={wide} w={640} h={440} className="hidden sm:block" t={t} href={href} />
-        <Treemap cells={tall} w={360} h={540} className="sm:hidden" t={t} href={href} />
-      </div>
-
-      <div className="panel p-5">
-        <div className="flex flex-wrap items-baseline justify-between gap-x-6 gap-y-1 mb-2">
-          <h3 className="text-[15px] font-medium" style={{ color: 'var(--ink)' }}>{t.mapTitle}</h3>
-          <span className="text-[13px]" style={{ color: 'var(--muted)' }}>{fill(t.mapCoverage, { n: fmt(byCode.size), total: fmt(LISTED_PLACES.size) })}</span>
-        </div>
-        <WorldMap counts={byCode} t={t} placeName={placeName} />
-        <ul className="mt-2 flex flex-wrap items-center gap-x-3 gap-y-1 text-[12px]" style={{ color: 'var(--muted)' }} aria-label={t.mapLegend}>
-          {MAP_BINS.map(b => (
-            <li key={b.min} className="flex items-center gap-1.5">
-              <span aria-hidden className="h-2.5 w-4 rounded-[1px]" style={{ background: `color-mix(in srgb, var(--teal) ${b.mix}%, var(--surface))` }} />{b.label}
-            </li>
-          ))}
-          <li className="flex items-center gap-1.5">
-            <span aria-hidden className="h-2.5 w-4 rounded-[1px]" style={{ background: 'var(--hover)', border: '1px solid var(--line)' }} />{t.mapNone}
-          </li>
-          <li className="flex items-center gap-1.5">
-            <svg aria-hidden width="10" height="10" viewBox="0 0 10 10"><circle cx="5" cy="5" r="3.6" className="map-dot-key" /></svg>{t.mapSmall}
-          </li>
-        </ul>
-        <ol className="mt-4 pt-3 grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-3 gap-x-5 gap-y-1.5 text-[13px]" style={{ borderTop: '1px solid var(--line-soft)' }}>
-          {topCountries.map(([c, n], i) => (
-            <li key={c} className="flex items-baseline justify-between gap-2 min-w-0">
-              <span className="truncate" style={{ color: 'var(--ink-2)' }}><span className="font-mono mr-1.5" style={{ color: 'var(--soft)' }}>{i + 1}</span>{c}</span>
-              <span className="font-mono tnum shrink-0" style={{ color: 'var(--ink)' }}>{fmt(n)}</span>
-            </li>
-          ))}
-        </ol>
-      </div>
-      </div>
-
-      <div className="mt-6 grid gap-6 md:grid-cols-2 md:items-start">
-        <div className="panel p-5">
-          <div className="flex items-baseline justify-between gap-3 mb-3">
-            <h3 className="text-[15px] font-medium" style={{ color: 'var(--ink)' }}>{t.largestPublishers}</h3>
-            <Link href={href('/publishers/')} className="link text-[13px]">{t.allPublishers}</Link>
+    <section className="section g2 glance" id="index" aria-labelledby="glance">
+      <div className="wrap">
+        <div className="group">
+          <div className="hm-head">
+            <h2 id="glance">{t.title}</h2>
+            <p>{fill(t.intro, { n: fmt(classified) })} <a href={href('/subjects/')} className="hm-link">{t.allSubjects}</a></p>
           </div>
-          <Bars rows={topPublishers} t={t} />
-        </div>
-        <div className="panel p-5 flex flex-col">
-          <div className="flex items-baseline justify-between gap-3 mb-3">
-            <h3 className="text-[15px] font-medium" style={{ color: 'var(--ink)' }}>{t.openAccess}</h3>
-            <Link href={href('/journals/open-access/')} className="link text-[13px]">{t.browse}</Link>
-          </div>
-          <p className="font-mono text-[40px] leading-none tnum tracking-tight" style={{ color: 'var(--ink)' }}>{pctOa(oa)}%</p>
-          <p className="mt-1.5 text-[13px]" style={{ color: 'var(--muted)' }}>{fill(t.oaShare, { doaj: pctOa(doaj) })}</p>
-          <div className="mt-5 flex h-[10px] gap-[2px] rounded-[var(--radius)] overflow-hidden" role="img" aria-label={fill(t.oaBar, { doaj: pctOa(doaj), other: Math.max(0, pctOa(oa) - pctOa(doaj)), closed: pctOa(known - oa) })}>
-            <span style={{ width: `${pctOa(doaj)}%`, background: 'var(--teal)' }} />
-            <span style={{ width: `${Math.max(0, pctOa(oa) - pctOa(doaj))}%`, background: 'var(--teal-line)' }} />
-            <span className="flex-1" style={{ background: 'var(--surface-3)' }} />
-          </div>
-          <ul className="mt-2.5 space-y-1 text-[12px]" style={{ color: 'var(--muted)' }}>
-            <li className="flex items-center gap-1.5"><span aria-hidden className="h-2.5 w-2.5 rounded-[var(--radius)]" style={{ background: 'var(--teal)' }} />{t.oaInDoaj} <span className="ml-auto font-mono tnum" style={{ color: 'var(--ink-2)' }}>{fmt(doaj)}</span></li>
-            <li className="flex items-center gap-1.5"><span aria-hidden className="h-2.5 w-2.5 rounded-[var(--radius)]" style={{ background: 'var(--teal-line)' }} />{t.oaNotDoaj} <span className="ml-auto font-mono tnum" style={{ color: 'var(--ink-2)' }}>{fmt(Math.max(0, oa - doaj))}</span></li>
-            <li className="flex items-center gap-1.5"><span aria-hidden className="h-2.5 w-2.5 rounded-[var(--radius)]" style={{ background: 'var(--surface-3)' }} />{t.notOa} <span className="ml-auto font-mono tnum" style={{ color: 'var(--ink-2)' }}>{fmt(known - oa)}</span></li>
+          <Treemap cells={wide} w={1280} h={500} className="treemap--wide" t={t} href={href} />
+          <Treemap cells={mid} w={672} h={640} className="treemap--mid" t={t} href={href} />
+          <Treemap cells={tall} w={280} h={420} className="treemap--tall" t={t} href={href} />
+          <ul className="glance__key" aria-label={t.domains}>
+            {domains.map(([d, name]) => <li key={d}><i style={{ background: DOMAIN_COLOR[d] ?? DOMAIN_COLOR.P0 }} />{name}</li>)}
           </ul>
+        </div>
+
+        <div className="group glance__second">
+          <div className="glance__map">
+            <h3>{t.mapTitle}</h3>
+            <p>{fill(t.mapCoverage, { n: fmt(byCode.size), total: fmt(LISTED_PLACES.size) })}</p>
+            <WorldMap counts={byCode} t={t} placeName={placeName} />
+            <ul className="glance__key" aria-label={t.mapLegend}>
+              {MAP_BINS.map(b => <li key={b.min}><i style={{ background: `color-mix(in srgb, var(--posi-brand) ${b.mix}%, var(--surface))` }} />{b.label}</li>)}
+              <li><i style={{ background: 'var(--posi-hover)', boxShadow: 'inset 0 0 0 1px var(--line)' }} />{t.mapNone}</li>
+              <li><svg aria-hidden width="10" height="10" viewBox="0 0 10 10"><circle cx="5" cy="5" r="3.6" className="map-dot-key" /></svg>{t.mapSmall}</li>
+            </ul>
+            <ol className="countries">{topCountries.map(([c, n]) => <li key={c}>{c}<b>{fmt(n)}</b></li>)}</ol>
+          </div>
+          <div className="glance__side">
+            <div>
+            <h3>{t.largestPublishers}</h3>
+            <p><a href={href('/publishers/')} className="hm-link">{t.allPublishers}</a></p>
+            <Bars rows={topPublishers} t={t} />
+            </div>
+            <div>
+            <h3>{t.openAccess}</h3>
+            <p>{pctOa(oa)}% {doaj ? fill(t.oaShare, { doaj: pctOa(doaj) }) : t.oaShareOnly} <a href={href('/journals/open-access/')} className="hm-link">{t.browse}</a></p>
+            <div className="oa-bar" role="img" aria-label={doaj ? fill(t.oaBar, { doaj: pctOa(doaj), other: Math.max(0, pctOa(oa) - pctOa(doaj)), closed: pctOa(known - oa) }) : fill(t.oaBarOnly, { oa: pctOa(oa), closed: pctOa(known - oa) })}>
+              {doaj > 0 && <span style={{ width: `${pctOa(doaj)}%`, background: 'var(--posi-brand)' }} />}
+              <span style={{ width: `${Math.max(0, pctOa(oa) - pctOa(doaj))}%`, background: doaj ? 'var(--posi-brand-line)' : 'var(--posi-brand)' }} />
+              <span style={{ flex: 1, background: 'var(--posi-surface-sunken)' }} />
+            </div>
+            <ul className="glance__key">
+              {/* The DOAJ share is left out while the directory carries no DOAJ status. */}
+              <li><i style={{ background: 'var(--posi-brand)' }} />{doaj ? t.oaInDoaj : t.oaOpen}</li>
+              {doaj > 0 && <li><i style={{ background: 'var(--posi-brand-line)' }} />{t.oaNotDoaj}</li>}
+              <li><i style={{ background: 'var(--posi-surface-sunken)' }} />{t.notOa}</li>
+            </ul>
+            </div>
+          </div>
         </div>
       </div>
     </section>

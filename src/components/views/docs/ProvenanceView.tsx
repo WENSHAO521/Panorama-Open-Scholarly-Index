@@ -28,7 +28,7 @@ function En() {
   const byF = all.reduce<Record<string, number>>((a, j) => { const f = freshnessOf(j); a[f] = (a[f] ?? 0) + 1; return a }, {})
 
   return (
-    <div className="pb-10 space-y-12 max-w-[900px]">
+    <div className="pb-10 space-y-16">
       <PageHeader title="Provenance and verification" crumbs={[{ label: 'Docs', href: '/docs/' }, { label: 'Provenance' }]}>
         <p>
           Every record states how much of it has been confirmed and how recently it changed. Identifiers are checked
@@ -38,21 +38,21 @@ function En() {
 
       <section aria-labelledby="verification">
         <SectionTitle id="verification" aside={`${fmt(idx.length)} records`}>Verification states</SectionTitle>
-        <div className="panel overflow-x-auto">
-          <table className="dtable">
-            <thead><tr><th>State</th><th>Rule</th><th className="text-right">Records</th></tr></thead>
+        <div className="ledger-scroll">
+          <table className="ledger">
+            <thead><tr><th>State</th><th>Rule</th><th className="num">Records</th></tr></thead>
             <tbody>
               {(Object.keys(VERIFICATION) as Verification[]).map(v => (
                 <tr key={v}>
                   <td className="whitespace-nowrap"><VerificationPill v={v} /></td>
-                  <td className="text-[14px]">{VERIFICATION[v].rule}</td>
-                  <td className="text-right font-mono tnum">{fmt(byV[v] ?? 0)}</td>
+                  <td className="text-[15px]">{VERIFICATION[v].rule}</td>
+                  <td className="num">{fmt(byV[v] ?? 0)}</td>
                 </tr>
               ))}
             </tbody>
           </table>
         </div>
-        <p className="mt-3 text-[14px] leading-relaxed" style={{ color: 'var(--muted)' }}>
+        <p className="mt-3 text-[15px] leading-relaxed" style={{ color: 'var(--muted)' }}>
           The state describes the record&apos;s identity, not the journal&apos;s quality. A Discovered record marked
           needs check may describe an excellent journal; it only means POSI has not confirmed the record yet.
         </p>
@@ -60,18 +60,18 @@ function En() {
 
       <section aria-labelledby="freshness">
         <SectionTitle id="freshness">Freshness</SectionTitle>
-        <ul className="grid gap-3 sm:grid-cols-2">
+        <ul className="states">
           {(Object.keys(FRESHNESS) as Freshness[]).map(f => (
-            <li key={f} className="panel p-4 flex items-start justify-between gap-4">
+            <li key={f}>
               <div>
                 <FreshnessTag f={f} />
-                <p className="mt-2 text-[14px]" style={{ color: 'var(--muted)' }}>{FRESHNESS[f].rule}</p>
+                <p className="mt-2 text-[15px]" style={{ color: 'var(--muted)' }}>{FRESHNESS[f].rule}</p>
               </div>
-              <span className="font-mono tnum text-[18px]">{fmt(byF[f] ?? 0)}</span>
+              <b>{fmt(byF[f] ?? 0)}</b>
             </li>
           ))}
         </ul>
-        <p className="mt-3 text-[14px]" style={{ color: 'var(--muted)' }}>
+        <p className="mt-3 text-[15px]" style={{ color: 'var(--muted)' }}>
           Journal records use a 6 to 12 month window. Freshness is computed from each record&apos;s own update
           timestamp against the data cutoff; it is never assumed.
         </p>
@@ -79,21 +79,18 @@ function En() {
 
       <section aria-labelledby="order">
         <SectionTitle id="order">Source order</SectionTitle>
-        <ol className="space-y-3">
-          {TIERS.map((t, i) => (
-            <li key={t.name} className="grid grid-cols-[28px_minmax(0,1fr)] gap-3">
-              <span className="font-mono text-[13px] pt-0.5" style={{ color: 'var(--teal)' }}>{i + 1}</span>
-              <div>
-                <p className="font-medium" style={{ color: 'var(--ink)' }}>{t.name}</p>
-                <p className="text-[14px] leading-relaxed" style={{ color: 'var(--muted)' }}>{t.body}</p>
-              </div>
+        <ol className="lines">
+          {TIERS.map(t => (
+            <li key={t.name}>
+              <h3 className="h3">{t.name}</h3>
+              <p className="mt-1" style={{ color: 'var(--muted)' }}>{t.body}</p>
             </li>
           ))}
         </ol>
-        <p className="mt-4 text-[14px]">Each field&apos;s basis is listed in the <Link href="/docs/schema/" className="link">record schema</Link>.</p>
+        <p className="mt-4 text-[15px]">Each field&apos;s basis is listed in the <Link href="/docs/schema/" className="tlink">record schema</Link>.</p>
       </section>
 
-      <section aria-labelledby="dedup" className="prose-doc">
+      <section aria-labelledby="dedup" className="doc">
         <h2 id="dedup" style={{ marginTop: 0 }}>Duplicates and identity</h2>
         <p>
           Records are merged on identifiers in this order: ISSN-L, canonical ISSN pair, OpenAlex source id. Title
@@ -154,7 +151,7 @@ function Zh() {
   const byF = all.reduce<Record<string, number>>((a, j) => { const f = freshnessOf(j); a[f] = (a[f] ?? 0) + 1; return a }, {})
 
   return (
-    <div className="pb-10 space-y-12 max-w-[900px]">
+    <div className="pb-10 space-y-16">
       <PageHeader locale="zh-Hans" title="数据溯源与核验" crumbs={[{ label: '文档', href: L('/docs/') }, { label: '数据溯源' }]}>
         <p>
           每条记录都会说明其中有多少内容已经确认，以及最近一次变更的时间。标识符最先核查，开放来源优先采用，任何值都不会仅因看似正确而被升级。
@@ -163,60 +160,57 @@ function Zh() {
 
       <section aria-labelledby="verification">
         <SectionTitle id="verification" aside={`${fmt(idx.length)} 条记录`}>核验状态</SectionTitle>
-        <div className="panel overflow-x-auto">
-          <table className="dtable">
-            <thead><tr><th>状态</th><th>规则</th><th className="text-right">记录数</th></tr></thead>
+        <div className="ledger-scroll">
+          <table className="ledger">
+            <thead><tr><th>状态</th><th>规则</th><th className="num">记录数</th></tr></thead>
             <tbody>
               {(Object.keys(VERIFICATION) as Verification[]).map(v => (
                 <tr key={v}>
                   <td className="whitespace-nowrap"><VerificationPill v={v} locale="zh-Hans" /></td>
-                  <td className="text-[14px]">{VERIFICATION_ZH[v].rule}</td>
-                  <td className="text-right font-mono tnum">{fmt(byV[v] ?? 0)}</td>
+                  <td className="text-[15px]">{VERIFICATION_ZH[v].rule}</td>
+                  <td className="num">{fmt(byV[v] ?? 0)}</td>
                 </tr>
               ))}
             </tbody>
           </table>
         </div>
-        <p className="mt-3 text-[14px] leading-relaxed" style={{ color: 'var(--muted)' }}>
+        <p className="mt-3 text-[15px] leading-relaxed" style={{ color: 'var(--muted)' }}>
           该状态描述的是记录的身份信息，而非期刊的质量。标记为“待核查”的 Discovered 记录可能描述的是一本优秀的期刊，这只表示 POSI 尚未确认该记录。
         </p>
       </section>
 
       <section aria-labelledby="freshness">
         <SectionTitle id="freshness">时效状态</SectionTitle>
-        <ul className="grid gap-3 sm:grid-cols-2">
+        <ul className="states">
           {(Object.keys(FRESHNESS) as Freshness[]).map(f => (
-            <li key={f} className="panel p-4 flex items-start justify-between gap-4">
+            <li key={f}>
               <div>
                 <FreshnessTag f={f} locale="zh-Hans" />
-                <p className="mt-2 text-[14px]" style={{ color: 'var(--muted)' }}>{FRESHNESS_ZH[f].rule}</p>
+                <p className="mt-2 text-[15px]" style={{ color: 'var(--muted)' }}>{FRESHNESS_ZH[f].rule}</p>
               </div>
-              <span className="font-mono tnum text-[18px]">{fmt(byF[f] ?? 0)}</span>
+              <b>{fmt(byF[f] ?? 0)}</b>
             </li>
           ))}
         </ul>
-        <p className="mt-3 text-[14px]" style={{ color: 'var(--muted)' }}>
+        <p className="mt-3 text-[15px]" style={{ color: 'var(--muted)' }}>
           期刊记录采用 6 至 12 个月的时间窗口。时效状态依据每条记录自身的更新时间戳与数据截止日期计算，从不凭推定。
         </p>
       </section>
 
       <section aria-labelledby="order">
         <SectionTitle id="order">来源顺序</SectionTitle>
-        <ol className="space-y-3">
-          {TIERS_ZH.map((t, i) => (
-            <li key={t.name} className="grid grid-cols-[28px_minmax(0,1fr)] gap-3">
-              <span className="font-mono text-[13px] pt-0.5" style={{ color: 'var(--teal)' }}>{i + 1}</span>
-              <div>
-                <p className="font-medium" style={{ color: 'var(--ink)' }}>{t.name}</p>
-                <p className="text-[14px] leading-relaxed" style={{ color: 'var(--muted)' }}>{t.body}</p>
-              </div>
+        <ol className="lines">
+          {TIERS_ZH.map(t => (
+            <li key={t.name}>
+              <h3 className="h3">{t.name}</h3>
+              <p className="mt-1" style={{ color: 'var(--muted)' }}>{t.body}</p>
             </li>
           ))}
         </ol>
-        <p className="mt-4 text-[14px]">各字段的依据列于<Link href={L('/docs/schema/')} className="link">记录结构</Link>。</p>
+        <p className="mt-4 text-[15px]">各字段的依据列于<Link href={L('/docs/schema/')} className="tlink">记录结构</Link>。</p>
       </section>
 
-      <section aria-labelledby="dedup" className="prose-doc">
+      <section aria-labelledby="dedup" className="doc">
         <h2 id="dedup" style={{ marginTop: 0 }}>重复记录与身份识别</h2>
         <p>
           记录按以下顺序依据标识符合并：ISSN-L、规范 ISSN 对、OpenAlex 来源 ID。仅凭刊名相似从不合并两条记录。身份迁移中发现的每组疑似重复记录都经过实时查询处理：合并 166 组，确认 5 组为不同期刊，没有遗留不明确的情况。审计报告的链接见<Link href={L('/datasets/#audits')}>数据集</Link>。

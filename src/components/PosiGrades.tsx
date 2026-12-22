@@ -1,6 +1,6 @@
 // One badge for a journal's POSI grades, the same everywhere a journal is
 // listed: collection tier, AJR rating, Citation Quartile and POSI Zone, as
-// segments of a single strip led by "POSI" so it reads as POSI's own
+// a row of pills led by "POSI" so it reads as POSI's own
 // grading, not another database's labels. Hook-free: renders on static
 // pages and inside client components alike.
 
@@ -27,7 +27,7 @@ export interface PosiGradesProps {
   locale?: Locale
 }
 
-type Seg = { key: string; text: string; title: string; style?: React.CSSProperties; dashed?: boolean }
+type Seg = { key: string; text: string; title: string; look?: 'strong' | 'brand' | 'open' }
 
 // The badge's words in each language. The grade codes themselves (AJR, C-Q1, Zone) are the same everywhere.
 const en = {
@@ -57,54 +57,29 @@ const WORDS: Record<Locale, typeof en> = {
   },
 }
 
-const TIER_STYLE: Record<GradeTier, React.CSSProperties> = {
-  core: { background: 'var(--teal-soft)', color: 'var(--teal)' },
-  indexed: { color: 'var(--ink-2)' },
-}
-
-const QUARTILE_STYLE: Record<CitationQuartile, React.CSSProperties> = {
-  Q1: { background: 'var(--teal)', color: 'var(--on-teal)' },
-  Q2: { background: 'var(--teal-soft)', color: 'var(--teal)' },
-  Q3: { color: 'var(--ink-2)' },
-  Q4: { color: 'var(--muted)' },
-}
-
-// Four steps, one per zone, so Zone 1 and Zone 2 read apart; lighter than the quartile steps (no solid fill).
-const ZONE_STYLE: Record<PosiZone, React.CSSProperties> = {
-  1: { background: 'var(--teal-soft)', color: 'var(--teal)' },
-  2: { color: 'var(--teal)' },
-  3: { color: 'var(--ink-2)' },
-  4: { color: 'var(--muted)' },
-}
-
 export function PosiGrades({ tier, ajr, quartile, quartileProvisional, zone, zoneStatus = 'official', showEmpty = false, size = 'sm', locale = 'en' }: PosiGradesProps) {
   const w = WORDS[locale]
-  const segs: Seg[] = [{ key: 'tier', text: w[tier], title: tier === 'core' ? w.coreTitle : w.indexedTitle, style: TIER_STYLE[tier] }]
-  if (ajr) segs.push({ key: 'ajr', text: `AJR ${ajr}`, title: w.ajrTitle, style: { color: 'var(--ink)' } })
+  const segs: Seg[] = [{ key: 'tier', text: w[tier], title: tier === 'core' ? w.coreTitle : w.indexedTitle, look: tier === 'core' ? 'brand' : undefined }]
+  if (ajr) segs.push({ key: 'ajr', text: `AJR ${ajr}`, title: w.ajrTitle })
   const q = quartileLabel(quartile)
   if (q && quartile) {
-    segs.push({ key: 'q', text: quartileProvisional ? `${q} ${w.provisional}` : q, title: quartileProvisional ? `${w.provisionalTitle}${w.quartileTitle}` : w.quartileTitle, style: quartileProvisional ? { color: 'var(--ink-2)' } : QUARTILE_STYLE[quartile], dashed: quartileProvisional })
+    segs.push({ key: 'q', text: quartileProvisional ? `${q} ${w.provisional}` : q, title: quartileProvisional ? `${w.provisionalTitle}${w.quartileTitle}` : w.quartileTitle, look: quartileProvisional ? 'open' : quartile === 'Q1' ? 'strong' : quartile === 'Q2' ? 'brand' : undefined })
   } else if (showEmpty) {
-    segs.push({ key: 'q', text: w.cqUnranked, title: w.cqUnrankedTitle, style: { color: 'var(--soft)' } })
+    segs.push({ key: 'q', text: w.cqUnranked, title: w.cqUnrankedTitle, look: 'open' })
   }
   if (zone && zoneStatus !== 'not_assigned') {
     const provisional = zoneStatus === 'provisional'
-    segs.push({ key: 'z', text: provisional ? `${w.zone} ${zone} ${w.provisional}` : `${w.zone} ${zone}`, title: `${w.zoneTitle.replace('{zone}', String(zone)).replace('{share}', w.share[zone])}${provisional ? w.zoneProvisional : ''}`, style: provisional ? { color: 'var(--ink-2)' } : ZONE_STYLE[zone], dashed: provisional })
+    segs.push({ key: 'z', text: provisional ? `${w.zone} ${zone} ${w.provisional}` : `${w.zone} ${zone}`, title: `${w.zoneTitle.replace('{zone}', String(zone)).replace('{share}', w.share[zone])}${provisional ? w.zoneProvisional : ''}`, look: provisional ? 'open' : zone === 1 ? 'brand' : undefined })
   } else if (showEmpty) {
-    segs.push({ key: 'z', text: w.zoneUnassigned, title: w.zoneUnassignedTitle, style: { color: 'var(--soft)' } })
+    segs.push({ key: 'z', text: w.zoneUnassigned, title: w.zoneUnassignedTitle, look: 'open' })
   }
 
-  const text = size === 'md' ? 'text-[13px] [&>span]:h-7' : 'text-[12px] [&>span]:h-6'
-  const label = segs.map(s => s.text).join(w.sep)
+  const label = segs.map(x => x.text).join(w.sep)
   return (
     <Link href={localizedHref(locale, '/grades/')} prefetch={false} aria-label={w.label.replace('{list}', label)}
-      className={`posi-grades inline-flex flex-wrap max-w-full items-stretch whitespace-nowrap rounded-[6px] overflow-hidden font-medium align-middle ${text} transition-[border-color] hover:border-[var(--ink)]`}
-      style={{ border: '1px solid var(--line)', background: 'var(--surface)' }}>
-      <span className="grid place-items-center px-2 font-mono" style={{ background: 'var(--ink)', color: 'var(--paper)' }} title={w.own}>POSI</span>
-      {segs.map(s => (
-        <span key={s.key} title={s.title} className="grid place-items-center px-2 tnum"
-          style={{ ...s.style, borderLeft: `1px ${s.dashed ? 'dashed' : 'solid'} var(--line)` }}>{s.text}</span>
-      ))}
+      className={`grades${size === 'md' ? ' grades--md' : ''}`}>
+      <span data-lead="" title={w.own}>POSI</span>
+      {segs.map(x => <span key={x.key} title={x.title} {...(x.look && { [`data-${x.look}`]: '' })}>{x.text}</span>)}
     </Link>
   )
 }

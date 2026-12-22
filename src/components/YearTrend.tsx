@@ -19,8 +19,8 @@ const PAD = { top: 12, right: 12, bottom: 24, left: 44 }
 const LABEL_W = 84                              // room for end labels when they fit
 
 const SERIES = [
-  { key: 1 as const, color: 'var(--series-1)' },
-  { key: 2 as const, color: 'var(--series-2)' },
+  { key: 1 as const, color: 'var(--posi-cat-1)' },
+  { key: 2 as const, color: 'var(--posi-cat-2)' },
 ]
 
 const WORDS = {
@@ -127,8 +127,8 @@ export function YearTrend({ rows, title: titleProp }: { rows: Row[]; title?: str
   return (
     <section aria-labelledby="per-year">
       <div className="flex flex-wrap items-baseline justify-between gap-x-4 gap-y-1 mb-3">
-        <h2 id="per-year" className="text-[17px] font-medium tracking-tight">{title}</h2>
-        <div className="flex gap-4 text-[13px]" style={{ color: 'var(--muted)' }}>
+        <h2 id="per-year" className="h2">{title}</h2>
+        <div className="flex gap-4 text-[14px]" style={{ color: 'var(--muted)' }}>
           {SERIES.map(s => (
             <span key={s.key} className="flex items-center gap-1.5">
               <i aria-hidden className="inline-block h-[2px] w-4 rounded-full" style={{ background: s.color }} />{w.series[s.key]}
@@ -136,8 +136,8 @@ export function YearTrend({ rows, title: titleProp }: { rows: Row[]; title?: str
           ))}
         </div>
       </div>
-      <div className="panel p-4">
-        <p className="text-[13px] min-h-[1.25rem] mb-2" style={{ color: 'var(--muted)' }} aria-live="polite">
+      <div className="mt-6">
+        <p className="text-[14px] min-h-[1.25rem] mb-2" style={{ color: 'var(--muted)' }} aria-live="polite">
           {h
             ? w.values(
                 <span className="font-medium" style={{ color: 'var(--ink)' }}>{h[0]}{partialFrom != null && hover! >= partialFrom ? w.partial : ''}</span>,
@@ -147,22 +147,22 @@ export function YearTrend({ rows, title: titleProp }: { rows: Row[]; title?: str
               ? <>{w.latest(years[lastFull],
                     <span className="font-mono tnum" style={{ color: 'var(--ink)' }}>{fmt(recent[lastFull][1])}</span>,
                     <span className="font-mono tnum" style={{ color: 'var(--ink)' }}>{fmt(recent[lastFull][2])}</span>)}
-                  <span style={{ color: 'var(--soft)' }}>{w.hoverShort}</span></>
-              : <span style={{ color: 'var(--soft)' }}>{w.hover}</span>}
+                  <span style={{ color: 'var(--posi-faint)' }}>{w.hoverShort}</span></>
+              : <span style={{ color: 'var(--posi-faint)' }}>{w.hover}</span>}
         </p>
         <div ref={ref}>
           {width > 0 ? (
             <svg width={width} height={H + PAD.top + PAD.bottom} role="img" aria-label={`${title}, ${w.to(years[0], years[n - 1])}`} className="block overflow-visible">
               {ticks.map(t => (
                 <g key={t}>
-                  <line x1={PAD.left} x2={PAD.left + innerW} y1={y(t)} y2={y(t)} stroke="var(--line-soft)" strokeWidth={1} />
-                  <text x={PAD.left - 8} y={y(t)} dy="0.32em" textAnchor="end" className="font-mono" fontSize={10.5} fill="var(--soft)">{compact(t)}</text>
+                  <line x1={PAD.left} x2={PAD.left + innerW} y1={y(t)} y2={y(t)} stroke="var(--posi-border-soft)" strokeWidth={1} />
+                  <text x={PAD.left - 8} y={y(t)} dy="0.32em" textAnchor="end" className="font-mono" fontSize={12} fill="var(--posi-faint)">{compact(t)}</text>
                 </g>
               ))}
               {years.map((yr, i) => (i % every === 0 || i === n - 1) && (
-                <text key={yr} x={x(i)} y={PAD.top + H + 16} textAnchor="middle" className="font-mono" fontSize={10.5} fill="var(--muted)">{String(yr).slice(2)}</text>
+                <text key={yr} x={x(i)} y={PAD.top + H + 16} textAnchor="middle" className="font-mono" fontSize={12} fill="var(--muted)">{String(yr).slice(2)}</text>
               ))}
-              {hover != null && <line x1={x(hover)} x2={x(hover)} y1={PAD.top} y2={PAD.top + H} stroke="var(--soft)" strokeWidth={1} />}
+              {hover != null && <line x1={x(hover)} x2={x(hover)} y1={PAD.top} y2={PAD.top + H} stroke="var(--posi-faint)" strokeWidth={1} />}
               {SERIES.map(s => {
                 const pts = recent.map((r, i) => [x(i), y(r[s.key])] as const)
                 const solidEnd = partialFrom == null ? n - 1 : Math.max(0, partialFrom - 1)
@@ -195,7 +195,7 @@ export function YearTrend({ rows, title: titleProp }: { rows: Row[]; title?: str
           <thead><tr><th>{w.year}</th><th>{w.series[1]}</th><th>{w.series[2]}</th></tr></thead>
           <tbody>{recent.map(([yr, w, c]) => <tr key={yr}><td>{yr}</td><td>{w}</td><td>{c}</td></tr>)}</tbody>
         </table>
-        <p className="mt-3 text-[12px]" style={{ color: 'var(--soft)' }}>
+        <p className="mt-3 text-[13px]" style={{ color: 'var(--posi-faint)' }}>
           {w.note}
           {partialFrom != null && w.inProgress(years[partialFrom])}
         </p>

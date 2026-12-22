@@ -58,15 +58,15 @@ function En() {
             POSI evaluates a journal in five separate layers (<code>{EVALUATION_EDITION_VERSION}</code>). Each answers one
             question and has its own vocabulary; no layer feeds or relabels another.
           </p>
-          <div className="panel overflow-x-auto">
-            <table className="dtable">
+          <div className="ledger-scroll">
+            <table className="ledger">
               <thead><tr><th>Layer</th><th>Question</th><th>Published as</th></tr></thead>
               <tbody>
-                <tr><td className="font-medium whitespace-nowrap">PQF</td><td className="text-[14px]">Can the journal enter, or remain in, the Core Collection?</td><td className="text-[14px]">Score 0–100 and an eligibility status</td></tr>
-                <tr><td className="font-medium whitespace-nowrap">AJR</td><td className="text-[14px]">How strong is the journal&rsquo;s lifecycle and publishing-development profile?</td><td className="text-[14px]">AJR Score 0–100 and AJR Rating A+ to D</td></tr>
-                <tr><td className="font-medium whitespace-nowrap">PCI, PNCI, PCS</td><td className="text-[14px]">What does citation evidence show?</td><td className="text-[14px]">Citation indicators</td></tr>
-                <tr><td className="font-medium whitespace-nowrap">Citation Ranking</td><td className="text-[14px]">Where does the journal rank within its PSC category?</td><td className="text-[14px]">Citation Rank, Citation Percentile, Citation Quartile C-Q1 to C-Q4, from PNCI</td></tr>
-                <tr><td className="font-medium whitespace-nowrap">POSI Zones</td><td className="text-[14px]">POSI&rsquo;s selective grouping of the same ranking</td><td className="text-[14px]">Zone 1 to Zone 4, from the same percentile</td></tr>
+                <tr><td className="font-medium whitespace-nowrap">PQF</td><td className="text-[15px]">Can the journal enter, or remain in, the Core Collection?</td><td className="text-[15px]">Score 0–100 and an eligibility status</td></tr>
+                <tr><td className="font-medium whitespace-nowrap">AJR</td><td className="text-[15px]">How strong is the journal&rsquo;s lifecycle and publishing-development profile?</td><td className="text-[15px]">AJR Score 0–100 and AJR Rating A+ to D</td></tr>
+                <tr><td className="font-medium whitespace-nowrap">PCI, PNCI, PCS</td><td className="text-[15px]">What does citation evidence show?</td><td className="text-[15px]">Citation indicators</td></tr>
+                <tr><td className="font-medium whitespace-nowrap">Citation Ranking</td><td className="text-[15px]">Where does the journal rank within its PSC category?</td><td className="text-[15px]">Citation Rank, Citation Percentile, Citation Quartile C-Q1 to C-Q4, from PNCI</td></tr>
+                <tr><td className="font-medium whitespace-nowrap">POSI Zones</td><td className="text-[15px]">POSI&rsquo;s selective grouping of the same ranking</td><td className="text-[15px]">Zone 1 to Zone 4, from the same percentile</td></tr>
               </tbody>
             </table>
           </div>
@@ -86,12 +86,12 @@ function En() {
             <Link href="/pqf/">PQF page</Link> and the <Link href="/editorial-policy/#certification">editorial policy</Link>).
             Its result is an eligibility status:
           </p>
-          <div className="panel overflow-x-auto">
-            <table className="dtable">
+          <div className="ledger-scroll">
+            <table className="ledger">
               <thead><tr><th>PQF score</th><th>Status</th></tr></thead>
               <tbody>
                 {PQF_STATUS_BANDS.map(([s, min], i) => (
-                  <tr key={s}><td className="font-mono text-[13px] whitespace-nowrap">{i === 0 ? `≥ ${min}` : min === 0 ? `< ${PQF_STATUS_BANDS[i - 1][1]}` : `${min}–${(PQF_STATUS_BANDS[i - 1][1] - 0.01).toFixed(2)}`}</td><td>{PQF_STATUS_LABEL[s]}</td></tr>
+                  <tr key={s}><td className="font-mono text-[14px] whitespace-nowrap">{i === 0 ? `≥ ${min}` : min === 0 ? `< ${PQF_STATUS_BANDS[i - 1][1]}` : `${min}–${(PQF_STATUS_BANDS[i - 1][1] - 0.01).toFixed(2)}`}</td><td>{PQF_STATUS_LABEL[s]}</td></tr>
                 ))}
               </tbody>
             </table>
@@ -111,10 +111,10 @@ function En() {
             <li><strong>AJR-M</strong> (Mature Journal Rating), 60 months or more.</li>
           </ul>
           <p>Each model gives an AJR Score from 0 to 100 and an AJR Rating:</p>
-          <div className="panel overflow-x-auto max-w-[420px]">
-            <table className="dtable">
+          <div className="ledger-scroll max-w-[420px]">
+            <table className="ledger">
               <thead><tr><th>AJR Score</th><th>AJR Rating</th></tr></thead>
-              <tbody>{AJR_RATING_SCALE.map(([r]) => <tr key={r}><td className="font-mono text-[13px]">{ajrRatingRange(r)}</td><td className="font-medium">{r}</td></tr>)}</tbody>
+              <tbody>{AJR_RATING_SCALE.map(([r]) => <tr key={r}><td className="font-mono text-[14px]">{ajrRatingRange(r)}</td><td className="font-medium">{r}</td></tr>)}</tbody>
             </table>
           </div>
           <p>
@@ -174,14 +174,14 @@ function En() {
 
         <section aria-labelledby="quartiles">
           <h2 id="quartiles">7. Citation Quartiles</h2>
-          <div className="panel overflow-x-auto max-w-[420px]">
-            <table className="dtable">
+          <div className="ledger-scroll max-w-[420px]">
+            <table className="ledger">
               <thead><tr><th>Percentile</th><th>Citation Quartile</th></tr></thead>
               <tbody>
-                <tr><td className="font-mono text-[13px]">≥ 75</td><td>C-Q1</td></tr>
-                <tr><td className="font-mono text-[13px]">50 to &lt; 75</td><td>C-Q2</td></tr>
-                <tr><td className="font-mono text-[13px]">25 to &lt; 50</td><td>C-Q3</td></tr>
-                <tr><td className="font-mono text-[13px]">&lt; 25</td><td>C-Q4</td></tr>
+                <tr><td className="font-mono text-[14px]">≥ 75</td><td>C-Q1</td></tr>
+                <tr><td className="font-mono text-[14px]">50 to &lt; 75</td><td>C-Q2</td></tr>
+                <tr><td className="font-mono text-[14px]">25 to &lt; 50</td><td>C-Q3</td></tr>
+                <tr><td className="font-mono text-[14px]">&lt; 25</td><td>C-Q4</td></tr>
               </tbody>
             </table>
           </div>
@@ -194,12 +194,12 @@ function En() {
         <section aria-labelledby="zones">
           <h2 id="zones">8. POSI Zones</h2>
           <p>POSI Zones (POSI 分区) read the same percentile, counted from the top of the ranking:</p>
-          <div className="panel overflow-x-auto max-w-[560px]">
-            <table className="dtable">
+          <div className="ledger-scroll max-w-[560px]">
+            <table className="ledger">
               <thead><tr><th>Percentile</th><th>Zone</th><th>Share of the ranking</th></tr></thead>
               <tbody>
                 {([[1, '≥ 95'], [2, '80 to < 95'], [3, '50 to < 80'], [4, '< 50']] as const).map(([z, p]) => (
-                  <tr key={z}><td className="font-mono text-[13px]">{p}</td><td className="font-medium">Zone {z} · {ZONE_SHARE[z]}</td><td className="text-[14px]">{ZONE_METHOD[z]}</td></tr>
+                  <tr key={z}><td className="font-mono text-[14px]">{p}</td><td className="font-medium">Zone {z} · {ZONE_SHARE[z]}</td><td className="text-[15px]">{ZONE_METHOD[z]}</td></tr>
                 ))}
               </tbody>
             </table>
@@ -213,25 +213,25 @@ function En() {
 
         <section aria-labelledby="minimum">
           <h2 id="minimum">9. Minimum Data Requirements</h2>
-          <div className="panel overflow-x-auto">
-            <table className="dtable">
+          <div className="ledger-scroll">
+            <table className="ledger">
               <thead><tr><th>Requirement</th><th>Official</th><th>Otherwise</th></tr></thead>
               <tbody>
-                <tr><td>Eligible citable items</td><td className="text-[14px]">{t.officialItems} or more, from at least {t.officialPublicationYears} publication years</td><td className="text-[14px]">{t.provisionalItems}–{t.officialItems - 1} items or a single year: provisional. Fewer than {t.provisionalItems}: insufficient data (observation period for journals under 12 months)</td></tr>
-                <tr><td>Citation coverage</td><td className="text-[14px]">Citation data retrieved for at least {t.minCoverage * 100}% of eligible items</td><td className="text-[14px]">Incomplete citation coverage: not ranked</td></tr>
-                <tr><td>PSC category</td><td className="text-[14px]">High-confidence or editor-confirmed, not multidisciplinary</td><td className="text-[14px]">PNCI shown, not ranked</td></tr>
+                <tr><td>Eligible citable items</td><td className="text-[15px]">{t.officialItems} or more, from at least {t.officialPublicationYears} publication years</td><td className="text-[15px]">{t.provisionalItems}–{t.officialItems - 1} items or a single year: provisional. Fewer than {t.provisionalItems}: insufficient data (observation period for journals under 12 months)</td></tr>
+                <tr><td>Citation coverage</td><td className="text-[15px]">Citation data retrieved for at least {t.minCoverage * 100}% of eligible items</td><td className="text-[15px]">Incomplete citation coverage: not ranked</td></tr>
+                <tr><td>PSC category</td><td className="text-[15px]">High-confidence or editor-confirmed, not multidisciplinary</td><td className="text-[15px]">PNCI shown, not ranked</td></tr>
               </tbody>
             </table>
           </div>
           <p>What a category publishes depends on its number of ranked journals, <em>N</em>:</p>
-          <div className="panel overflow-x-auto max-w-[620px]">
-            <table className="dtable">
+          <div className="ledger-scroll max-w-[620px]">
+            <table className="ledger">
               <thead><tr><th>N</th><th>Rank, percentile, Citation Quartile</th><th>POSI Zone</th></tr></thead>
               <tbody>
-                <tr><td className="font-mono text-[13px]">≥ {t.categoryOfficialZone}</td><td>Yes</td><td>Official</td></tr>
-                <tr><td className="font-mono text-[13px]">{t.categoryProvisionalZone}–{t.categoryOfficialZone - 1}</td><td>Yes</td><td>Provisional</td></tr>
-                <tr><td className="font-mono text-[13px]">{t.categoryQuartile}–{t.categoryProvisionalZone - 1}</td><td>Yes</td><td>None</td></tr>
-                <tr><td className="font-mono text-[13px]">&lt; {t.categoryQuartile}</td><td>No (PNCI only): Insufficient Category Size</td><td>None</td></tr>
+                <tr><td className="font-mono text-[14px]">≥ {t.categoryOfficialZone}</td><td>Yes</td><td>Official</td></tr>
+                <tr><td className="font-mono text-[14px]">{t.categoryProvisionalZone}–{t.categoryOfficialZone - 1}</td><td>Yes</td><td>Provisional</td></tr>
+                <tr><td className="font-mono text-[14px]">{t.categoryQuartile}–{t.categoryProvisionalZone - 1}</td><td>Yes</td><td>None</td></tr>
+                <tr><td className="font-mono text-[14px]">&lt; {t.categoryQuartile}</td><td>No (PNCI only): Insufficient Category Size</td><td>None</td></tr>
               </tbody>
             </table>
           </div>
@@ -265,14 +265,14 @@ function En() {
             Each journal is assigned one primary category of the <Link href="/subjects/">POSI Subject Classification</Link>{' '}
             (PSC): 42 categories in six domains, computed from the journal&rsquo;s OpenAlex topics through a fixed crosswalk.
           </p>
-          <div className="panel overflow-x-auto">
-            <table className="dtable">
+          <div className="ledger-scroll">
+            <table className="ledger">
               <thead><tr><th>Assignment</th><th>Rule</th><th>Ranked</th></tr></thead>
               <tbody>
-                <tr><td className="font-medium whitespace-nowrap">High confidence</td><td className="text-[14px]">The leading category holds at least 35% of the journal&rsquo;s topic mass, at least 1.5 times the next category, and the journal has at least 50 works.</td><td>Yes</td></tr>
-                <tr><td className="font-medium whitespace-nowrap">Provisional</td><td className="text-[14px]">A category leads, but on fewer than 50 works, or without a clear margin.</td><td>No</td></tr>
-                <tr><td className="font-medium whitespace-nowrap">Multidisciplinary</td><td className="text-[14px]">No category and no domain dominates.</td><td>No</td></tr>
-                <tr><td className="font-medium whitespace-nowrap">Not classified</td><td className="text-[14px]">No topic data.</td><td>No</td></tr>
+                <tr><td className="font-medium whitespace-nowrap">High confidence</td><td className="text-[15px]">The leading category holds at least 35% of the journal&rsquo;s topic mass, at least 1.5 times the next category, and the journal has at least 50 works.</td><td>Yes</td></tr>
+                <tr><td className="font-medium whitespace-nowrap">Provisional</td><td className="text-[15px]">A category leads, but on fewer than 50 works, or without a clear margin.</td><td>No</td></tr>
+                <tr><td className="font-medium whitespace-nowrap">Multidisciplinary</td><td className="text-[15px]">No category and no domain dominates.</td><td>No</td></tr>
+                <tr><td className="font-medium whitespace-nowrap">Not classified</td><td className="text-[15px]">No topic data.</td><td>No</td></tr>
               </tbody>
             </table>
           </div>
@@ -295,8 +295,8 @@ function En() {
 
         <section aria-labelledby="versions">
           <h2 id="versions">14. Versioning</h2>
-          <div className="panel overflow-x-auto max-w-[560px]">
-            <table className="dtable">
+          <div className="ledger-scroll max-w-[560px]">
+            <table className="ledger">
               <tbody>
                 {[
                   ['Evaluation architecture', EVALUATION_EDITION_VERSION],
@@ -307,7 +307,7 @@ function En() {
                   ['PQF', 'PQF v1.0'],
                   ['PCI, PCS', 'PCI-1.0, PCS-1.0'],
                   ['Subject crosswalk', 'PSC-CROSSWALK-0.3'],
-                ].map(([k, v]) => <tr key={k}><td>{k}</td><td className="font-mono text-[13px]">{v}</td></tr>)}
+                ].map(([k, v]) => <tr key={k}><td>{k}</td><td className="font-mono text-[14px]">{v}</td></tr>)}
               </tbody>
             </table>
           </div>
@@ -390,15 +390,15 @@ function Zh() {
           <p>
             POSI 从五个相互独立的层面评价期刊（<code>{EVALUATION_EDITION_VERSION}</code>）。每一层只回答一个问题，并使用各自的术语；任何一层都不为另一层提供输入，也不改变另一层的标签。
           </p>
-          <div className="panel overflow-x-auto">
-            <table className="dtable">
+          <div className="ledger-scroll">
+            <table className="ledger">
               <thead><tr><th>层面</th><th>问题</th><th>发布形式</th></tr></thead>
               <tbody>
-                <tr><td className="font-medium whitespace-nowrap">PQF</td><td className="text-[14px]">期刊能否进入或继续保留在核心合集中？</td><td className="text-[14px]">0–100 分的得分及准入资格状态</td></tr>
-                <tr><td className="font-medium whitespace-nowrap">AJR</td><td className="text-[14px]">期刊的生命周期与出版发展状况如何？</td><td className="text-[14px]">0–100 分的 AJR 得分及 A+ 至 D 的 AJR 评级</td></tr>
-                <tr><td className="font-medium whitespace-nowrap">PCI、PNCI、PCS</td><td className="text-[14px]">引文证据显示了什么？</td><td className="text-[14px]">引文指标</td></tr>
-                <tr><td className="font-medium whitespace-nowrap">引文排名</td><td className="text-[14px]">期刊在其 PSC 类别中排名如何？</td><td className="text-[14px]">依据 PNCI 得出的引文排名、引文百分位、引文分区 C-Q1 至 C-Q4</td></tr>
-                <tr><td className="font-medium whitespace-nowrap">POSI Zone</td><td className="text-[14px]">POSI 对同一排名的精选分组</td><td className="text-[14px]">依据同一百分位划分的 Zone 1 至 Zone 4</td></tr>
+                <tr><td className="font-medium whitespace-nowrap">PQF</td><td className="text-[15px]">期刊能否进入或继续保留在核心合集中？</td><td className="text-[15px]">0–100 分的得分及准入资格状态</td></tr>
+                <tr><td className="font-medium whitespace-nowrap">AJR</td><td className="text-[15px]">期刊的生命周期与出版发展状况如何？</td><td className="text-[15px]">0–100 分的 AJR 得分及 A+ 至 D 的 AJR 评级</td></tr>
+                <tr><td className="font-medium whitespace-nowrap">PCI、PNCI、PCS</td><td className="text-[15px]">引文证据显示了什么？</td><td className="text-[15px]">引文指标</td></tr>
+                <tr><td className="font-medium whitespace-nowrap">引文排名</td><td className="text-[15px]">期刊在其 PSC 类别中排名如何？</td><td className="text-[15px]">依据 PNCI 得出的引文排名、引文百分位、引文分区 C-Q1 至 C-Q4</td></tr>
+                <tr><td className="font-medium whitespace-nowrap">POSI Zone</td><td className="text-[15px]">POSI 对同一排名的精选分组</td><td className="text-[15px]">依据同一百分位划分的 Zone 1 至 Zone 4</td></tr>
               </tbody>
             </table>
           </div>
@@ -412,12 +412,12 @@ function Zh() {
           <p>
             POSI 质量框架按六个因子评分，满分 100 分（透明度、元数据质量、编辑治理、技术可发现性、引文可见度、科研诚信；详见 <Link href={L('/pqf/')}>PQF 页面</Link>与<Link href={L('/editorial-policy/#certification')}>编辑政策</Link>）。其结果为一项准入资格状态：
           </p>
-          <div className="panel overflow-x-auto">
-            <table className="dtable">
+          <div className="ledger-scroll">
+            <table className="ledger">
               <thead><tr><th>PQF 得分</th><th>状态</th></tr></thead>
               <tbody>
                 {PQF_STATUS_BANDS.map(([s, min], i) => (
-                  <tr key={s}><td className="font-mono text-[13px] whitespace-nowrap">{i === 0 ? `≥ ${min}` : min === 0 ? `< ${PQF_STATUS_BANDS[i - 1][1]}` : `${min}–${(PQF_STATUS_BANDS[i - 1][1] - 0.01).toFixed(2)}`}</td><td>{STATUS_ZH[s]}</td></tr>
+                  <tr key={s}><td className="font-mono text-[14px] whitespace-nowrap">{i === 0 ? `≥ ${min}` : min === 0 ? `< ${PQF_STATUS_BANDS[i - 1][1]}` : `${min}–${(PQF_STATUS_BANDS[i - 1][1] - 0.01).toFixed(2)}`}</td><td>{STATUS_ZH[s]}</td></tr>
                 ))}
               </tbody>
             </table>
@@ -436,10 +436,10 @@ function Zh() {
             <li><strong>AJR-M</strong>（成熟期刊评级），60 个月及以上。</li>
           </ul>
           <p>每个模型给出 0 至 100 分的 AJR 得分及一项 AJR 评级：</p>
-          <div className="panel overflow-x-auto max-w-[420px]">
-            <table className="dtable">
+          <div className="ledger-scroll max-w-[420px]">
+            <table className="ledger">
               <thead><tr><th>AJR 得分</th><th>AJR 评级</th></tr></thead>
-              <tbody>{AJR_RATING_SCALE.map(([r]) => <tr key={r}><td className="font-mono text-[13px]">{ajrRatingRange(r)}</td><td className="font-medium">{r}</td></tr>)}</tbody>
+              <tbody>{AJR_RATING_SCALE.map(([r]) => <tr key={r}><td className="font-mono text-[14px]">{ajrRatingRange(r)}</td><td className="font-medium">{r}</td></tr>)}</tbody>
             </table>
           </div>
           <p>
@@ -490,14 +490,14 @@ function Zh() {
 
         <section aria-labelledby="quartiles">
           <h2 id="quartiles">7. 引文分区</h2>
-          <div className="panel overflow-x-auto max-w-[420px]">
-            <table className="dtable">
+          <div className="ledger-scroll max-w-[420px]">
+            <table className="ledger">
               <thead><tr><th>百分位</th><th>引文分区</th></tr></thead>
               <tbody>
-                <tr><td className="font-mono text-[13px]">≥ 75</td><td>C-Q1</td></tr>
-                <tr><td className="font-mono text-[13px]">50 至 &lt; 75</td><td>C-Q2</td></tr>
-                <tr><td className="font-mono text-[13px]">25 至 &lt; 50</td><td>C-Q3</td></tr>
-                <tr><td className="font-mono text-[13px]">&lt; 25</td><td>C-Q4</td></tr>
+                <tr><td className="font-mono text-[14px]">≥ 75</td><td>C-Q1</td></tr>
+                <tr><td className="font-mono text-[14px]">50 至 &lt; 75</td><td>C-Q2</td></tr>
+                <tr><td className="font-mono text-[14px]">25 至 &lt; 50</td><td>C-Q3</td></tr>
+                <tr><td className="font-mono text-[14px]">&lt; 25</td><td>C-Q4</td></tr>
               </tbody>
             </table>
           </div>
@@ -509,12 +509,12 @@ function Zh() {
         <section aria-labelledby="zones">
           <h2 id="zones">8. POSI Zone</h2>
           <p>POSI Zone（POSI 分区）解读的是同一百分位，从排名顶部起算：</p>
-          <div className="panel overflow-x-auto max-w-[560px]">
-            <table className="dtable">
+          <div className="ledger-scroll max-w-[560px]">
+            <table className="ledger">
               <thead><tr><th>百分位</th><th>Zone</th><th>在排名中的位置</th></tr></thead>
               <tbody>
                 {([[1, '≥ 95'], [2, '80 至 < 95'], [3, '50 至 < 80'], [4, '< 50']] as const).map(([z, p]) => (
-                  <tr key={z}><td className="font-mono text-[13px]">{p}</td><td className="font-medium">Zone {z} · {ZONE_SHARE_ZH[z]}</td><td className="text-[14px]">{ZONE_METHOD_ZH[z]}</td></tr>
+                  <tr key={z}><td className="font-mono text-[14px]">{p}</td><td className="font-medium">Zone {z} · {ZONE_SHARE_ZH[z]}</td><td className="text-[15px]">{ZONE_METHOD_ZH[z]}</td></tr>
                 ))}
               </tbody>
             </table>
@@ -526,25 +526,25 @@ function Zh() {
 
         <section aria-labelledby="minimum">
           <h2 id="minimum">9. 最低数据要求</h2>
-          <div className="panel overflow-x-auto">
-            <table className="dtable">
+          <div className="ledger-scroll">
+            <table className="ledger">
               <thead><tr><th>要求</th><th>正式</th><th>否则</th></tr></thead>
               <tbody>
-                <tr><td>合格可引文献</td><td className="text-[14px]">{t.officialItems} 篇及以上，来自至少 {t.officialPublicationYears} 个出版年份</td><td className="text-[14px]">{t.provisionalItems}–{t.officialItems - 1} 篇或仅有一个年份：暂定。少于 {t.provisionalItems} 篇：数据不足（创刊不满 12 个月的期刊处于观察期）</td></tr>
-                <tr><td>引文覆盖率</td><td className="text-[14px]">至少 {t.minCoverage * 100}% 的合格文献已获取引文数据</td><td className="text-[14px]">引文覆盖不完整：不参与排名</td></tr>
-                <tr><td>PSC 类别</td><td className="text-[14px]">高置信度或经编辑确认，且非多学科</td><td className="text-[14px]">显示 PNCI，不参与排名</td></tr>
+                <tr><td>合格可引文献</td><td className="text-[15px]">{t.officialItems} 篇及以上，来自至少 {t.officialPublicationYears} 个出版年份</td><td className="text-[15px]">{t.provisionalItems}–{t.officialItems - 1} 篇或仅有一个年份：暂定。少于 {t.provisionalItems} 篇：数据不足（创刊不满 12 个月的期刊处于观察期）</td></tr>
+                <tr><td>引文覆盖率</td><td className="text-[15px]">至少 {t.minCoverage * 100}% 的合格文献已获取引文数据</td><td className="text-[15px]">引文覆盖不完整：不参与排名</td></tr>
+                <tr><td>PSC 类别</td><td className="text-[15px]">高置信度或经编辑确认，且非多学科</td><td className="text-[15px]">显示 PNCI，不参与排名</td></tr>
               </tbody>
             </table>
           </div>
           <p>类别发布的内容取决于其已排名期刊数 <em>N</em>：</p>
-          <div className="panel overflow-x-auto max-w-[620px]">
-            <table className="dtable">
+          <div className="ledger-scroll max-w-[620px]">
+            <table className="ledger">
               <thead><tr><th>N</th><th>排名、百分位、引文分区</th><th>POSI Zone</th></tr></thead>
               <tbody>
-                <tr><td className="font-mono text-[13px]">≥ {t.categoryOfficialZone}</td><td>有</td><td>正式</td></tr>
-                <tr><td className="font-mono text-[13px]">{t.categoryProvisionalZone}–{t.categoryOfficialZone - 1}</td><td>有</td><td>暂定</td></tr>
-                <tr><td className="font-mono text-[13px]">{t.categoryQuartile}–{t.categoryProvisionalZone - 1}</td><td>有</td><td>无</td></tr>
-                <tr><td className="font-mono text-[13px]">&lt; {t.categoryQuartile}</td><td>无（仅 PNCI）：类别规模不足</td><td>无</td></tr>
+                <tr><td className="font-mono text-[14px]">≥ {t.categoryOfficialZone}</td><td>有</td><td>正式</td></tr>
+                <tr><td className="font-mono text-[14px]">{t.categoryProvisionalZone}–{t.categoryOfficialZone - 1}</td><td>有</td><td>暂定</td></tr>
+                <tr><td className="font-mono text-[14px]">{t.categoryQuartile}–{t.categoryProvisionalZone - 1}</td><td>有</td><td>无</td></tr>
+                <tr><td className="font-mono text-[14px]">&lt; {t.categoryQuartile}</td><td>无（仅 PNCI）：类别规模不足</td><td>无</td></tr>
               </tbody>
             </table>
           </div>
@@ -572,14 +572,14 @@ function Zh() {
           <p>
             每本期刊被归入 <Link href={L('/subjects/')}>POSI 学科分类</Link>（PSC）中的一个主类别：PSC 共有六大领域、42 个类别，依据期刊的 OpenAlex 主题，通过固定的对照表计算得出。
           </p>
-          <div className="panel overflow-x-auto">
-            <table className="dtable">
+          <div className="ledger-scroll">
+            <table className="ledger">
               <thead><tr><th>归属</th><th>规则</th><th>参与排名</th></tr></thead>
               <tbody>
-                <tr><td className="font-medium whitespace-nowrap">高置信度</td><td className="text-[14px]">首位类别至少占期刊主题权重的 35%，且至少为次位类别的 1.5 倍，期刊至少有 50 篇作品。</td><td>是</td></tr>
-                <tr><td className="font-medium whitespace-nowrap">暂定</td><td className="text-[14px]">有类别居首，但作品少于 50 篇，或领先幅度不明显。</td><td>否</td></tr>
-                <tr><td className="font-medium whitespace-nowrap">多学科</td><td className="text-[14px]">没有任何类别或领域占主导。</td><td>否</td></tr>
-                <tr><td className="font-medium whitespace-nowrap">未分类</td><td className="text-[14px]">没有主题数据。</td><td>否</td></tr>
+                <tr><td className="font-medium whitespace-nowrap">高置信度</td><td className="text-[15px]">首位类别至少占期刊主题权重的 35%，且至少为次位类别的 1.5 倍，期刊至少有 50 篇作品。</td><td>是</td></tr>
+                <tr><td className="font-medium whitespace-nowrap">暂定</td><td className="text-[15px]">有类别居首，但作品少于 50 篇，或领先幅度不明显。</td><td>否</td></tr>
+                <tr><td className="font-medium whitespace-nowrap">多学科</td><td className="text-[15px]">没有任何类别或领域占主导。</td><td>否</td></tr>
+                <tr><td className="font-medium whitespace-nowrap">未分类</td><td className="text-[15px]">没有主题数据。</td><td>否</td></tr>
               </tbody>
             </table>
           </div>
@@ -598,8 +598,8 @@ function Zh() {
 
         <section aria-labelledby="versions">
           <h2 id="versions">14. 版本管理</h2>
-          <div className="panel overflow-x-auto max-w-[560px]">
-            <table className="dtable">
+          <div className="ledger-scroll max-w-[560px]">
+            <table className="ledger">
               <tbody>
                 {[
                   ['评价体系', EVALUATION_EDITION_VERSION],
@@ -610,7 +610,7 @@ function Zh() {
                   ['PQF', 'PQF v1.0'],
                   ['PCI、PCS', 'PCI-1.0, PCS-1.0'],
                   ['学科对照表', 'PSC-CROSSWALK-0.3'],
-                ].map(([k, v]) => <tr key={k}><td>{k}</td><td className="font-mono text-[13px]">{v}</td></tr>)}
+                ].map(([k, v]) => <tr key={k}><td>{k}</td><td className="font-mono text-[14px]">{v}</td></tr>)}
               </tbody>
             </table>
           </div>

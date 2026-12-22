@@ -5,6 +5,8 @@
 // never as zero, and each column carries its metric year and ranking
 // status so different editions are not read as one.
 
+import { Binding } from '@/components/Binding'
+import { PageHeader } from '@/components/db'
 import Link from 'next/link'
 import { useEffect, useState } from 'react'
 import { useRouter, useSearchParams } from 'next/navigation'
@@ -72,39 +74,40 @@ export function JournalCompareView() {
   const rows = compareRows(loaded)
 
   return (
-    <article className="py-8 pb-12">
-      <h1 className="text-[24px] md:text-[32px] font-medium tracking-tight">{w.title}</h1>
-      <p className="mt-2 max-w-3xl text-[15px] leading-relaxed" style={{ color: 'var(--ink-2)' }}>{w.intro}</p>
+    <article>
+      <PageHeader tone="sand" art="pair" float locale={locale} title={w.title} crumbs={[{ label: 'POSI', href: localizedHref(locale, '/') }, { label: w.title }]}>
+        <p>{w.intro}</p>
+      </PageHeader>
 
-      <form className="mt-5 flex flex-wrap gap-2" onSubmit={e => {
+      <form className="float-search" onSubmit={e => {
         e.preventDefault()
         const key = input.trim().toUpperCase()
         if (key && !keys.includes(key) && keys.length < MAX_COMPARE) go([...keys, key])
         setInput('')
       }}>
         <label className="sr-only" htmlFor="compare-issn">{w.add}</label>
-        <input id="compare-issn" value={input} onChange={e => setInput(e.target.value)} placeholder="ISSN"
-          className="rounded-[var(--radius)] border px-3 py-2 font-mono text-[14px]" style={{ borderColor: 'var(--line)', background: 'var(--surface)' }} />
-        <button type="submit" className="btn" disabled={keys.length >= MAX_COMPARE}>{w.addBtn}</button>
+        <input id="compare-issn" value={input} onChange={e => setInput(e.target.value)} placeholder="ISSN" />
+        <button type="submit" className="btn btn-primary" disabled={keys.length >= MAX_COMPARE}>{w.addBtn}</button>
       </form>
 
-      {keys.length === 0 && <p className="mt-8 text-[15px]" style={{ color: 'var(--muted)' }}>{w.empty}</p>}
+      {keys.length === 0 && <p className="empty">{w.empty}</p>}
 
       {keys.length > 0 && (
-        <div className="mt-6 overflow-x-auto">
-          <table className="w-full min-w-[640px] text-[14px]" style={{ borderCollapse: 'collapse' }}>
+        <div className="ledger-scroll mt-16">
+          <table className="ledger ledger--compare min-w-[640px]">
             <thead>
               <tr>
-                <th className="p-3 text-left align-bottom" style={{ borderBottom: '1px solid var(--line)' }} />
+                <th />
                 {keys.map(key => {
                   const p = profiles[key]
                   return (
-                    <th key={key} className="p-3 text-left align-bottom" style={{ borderBottom: '1px solid var(--line)' }}>
+                    <th key={key}>
+                      {p && <Binding id={p.k} title={p.t} size="sm" />}
                       {p === undefined ? <span style={{ color: 'var(--muted)' }}>{w.loading}</span>
                         : p === null ? <span style={{ color: 'var(--muted)' }}>{key} · {w.notFound}</span>
-                        : <Link href={href(journalHref(p.k))} className="font-medium hover:underline" style={{ color: 'var(--teal)' }}>{p.t}</Link>}
-                      <div className="mt-1 font-mono text-[12px] font-normal" style={{ color: 'var(--muted)' }}>{key}</div>
-                      <button type="button" className="link mt-1 text-[12px] font-normal" onClick={() => go(keys.filter(k => k !== key))}>{w.remove}</button>
+                        : <Link href={href(journalHref(p.k))} className="name">{p.t}</Link>}
+                      <div className="mt-1 font-mono text-[13px] font-normal" style={{ color: 'var(--muted)' }}>{key}</div>
+                      <button type="button" className="tlink mt-1 text-[13px] font-normal" onClick={() => go(keys.filter(k => k !== key))}>{w.remove}</button>
                     </th>
                   )
                 })}
@@ -113,13 +116,13 @@ export function JournalCompareView() {
             <tbody>
               {rows.map(row => (
                 <tr key={row.id}>
-                  <th className="p-3 text-left font-normal" style={{ color: 'var(--muted)', borderBottom: '1px solid var(--line-soft)' }}>{w.rows[row.id] ?? row.id}</th>
+                  <th scope="row">{w.rows[row.id] ?? row.id}</th>
                   {keys.map(key => {
                     const p = profiles[key]
                     const idx = p ? loaded.indexOf(p) : -1
                     const v = idx >= 0 ? row.values[idx] : null
                     return (
-                      <td key={key} className="p-3" style={{ borderBottom: '1px solid var(--line-soft)', color: v == null ? 'var(--soft)' : 'var(--ink)' }}>
+                      <td key={key} style={v == null ? { color: 'var(--posi-faint)' } : undefined}>
                         {v ?? '—'}
                       </td>
                     )

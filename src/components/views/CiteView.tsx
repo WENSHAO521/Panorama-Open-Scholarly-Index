@@ -5,7 +5,7 @@
 import { useState, useEffect, useRef, FormEvent, ChangeEvent } from 'react'
 import { useRouter } from 'next/navigation'
 import {
-  MagnifyingGlass, XCircle, Copy, Check,
+  XCircle, Copy, Check,
   BookOpen, Globe, PencilSimple, Plus, Trash, Newspaper, UploadSimple,
 } from '@phosphor-icons/react/dist/ssr'
 import { CitationFormatter } from '@/components/CitationFormatter'
@@ -41,7 +41,7 @@ const en = {
     ['DOI', 'any Crossref DOI, e.g. 10.63802/afs.2024.008'],
     ['ISBN', '10 or 13 digits, e.g. 9780374528379'],
     ['URL', 'any web address, e.g. https://example.com/page'],
-    ['Title', 'article title, with author or journal if you have it'],
+    ['Title', 'article title, with author or journal where known'],
     ['Many', 'one per line, any mix of the above, or a BibTeX / RIS / CSL JSON file (up to 1,000)'],
   ],
   copy: 'Copy', copied: 'Copied',
@@ -514,7 +514,7 @@ function CopyBtn({ text }: { text: string }) {
         setCopied(true); setTimeout(() => setCopied(false), 2000)
       }}
       className="btn btn-sm"
-      style={copied ? { color: 'var(--verified)', background: 'var(--verified-soft)' } : undefined}
+      style={copied ? { color: 'var(--posi-success)', background: 'var(--posi-success-bg)' } : undefined}
     >
       {copied ? <Check className="h-3 w-3" weight="bold" /> : <Copy className="h-3 w-3" />}
       {copied ? w.copied : w.copy}
@@ -522,44 +522,20 @@ function CopyBtn({ text }: { text: string }) {
   )
 }
 
-const FMT_COLORS: Record<string, [string, string]> = {
-  psg: ['var(--teal-soft)', 'var(--teal)'],
-  apa: ['var(--info-soft)', 'var(--info)'],
-  mla: ['var(--verified-soft)', 'var(--verified)'],
-  chicago: ['var(--check-soft)', 'var(--check)'],
-}
-
 function CitCard({ fmt, pair }: { fmt: string; pair: CitPair }) {
   const w = useWords()
-  const [bg, color] = FMT_COLORS[fmt] ?? ['var(--surface-2)', 'var(--ink-2)']
   return (
-    <div className="panel">
-      <div className="px-4 py-2.5 flex items-center justify-between" style={{ borderBottom: '1px solid var(--posi-border)', background: bg }}>
-        <span className="text-[12px] font-mono font-medium" style={{ color }}>
-          {w.fmt[fmt] ?? fmt}
-        </span>
-        <CopyBtn text={pair.plain} />
-      </div>
-      <div className="p-5">
-        <p
-          className="text-[13px] leading-relaxed text-justify"
-          style={{ fontFamily: 'var(--font-body)', color: 'var(--posi-text)' }}
-          dangerouslySetInnerHTML={{ __html: pair.html }}
-        />
-      </div>
-      <div className="px-5 pb-4 pt-3" style={{ borderTop: '1px solid var(--posi-border-light)' }}>
-        <p className="text-[12px] font-medium mb-1" style={{ color: 'var(--posi-muted)', fontFamily: 'var(--font-mono)' }}>
-          {fmt === 'footnote' ? w.shortNote : w.inText}
-        </p>
-        <p className="text-sm font-mono" style={{ color: 'var(--posi-text)' }}>{pair.intext}</p>
-      </div>
-    </div>
+    <section className="citation">
+      <div className="citation__head"><h3 className="h3">{w.fmt[fmt] ?? fmt}</h3><CopyBtn text={pair.plain} /></div>
+      <p className="citation__text" dangerouslySetInnerHTML={{ __html: pair.html }} />
+      <p className="citation__short"><span>{fmt === 'footnote' ? w.shortNote : w.inText}</span> {pair.intext}</p>
+    </section>
   )
 }
 
 function MultiFormatCards({ citations }: { citations: AllCitations }) {
   return (
-    <div className="space-y-3">
+    <div>
       {(['psg', 'apa', 'mla', 'chicago', 'footnote'] as const).map(fmt => (
         <CitCard key={fmt} fmt={fmt} pair={citations[fmt]} />
       ))}
@@ -570,7 +546,7 @@ function MultiFormatCards({ citations }: { citations: AllCitations }) {
 const inputCls = "input"
 
 function FL({ children }: { children: React.ReactNode }) {
-  return <label className="block text-[12px] font-medium mb-1" style={{ color: 'var(--posi-muted)' }}>{children}</label>
+  return <label className="mb-2 block text-[15px] font-medium">{children}</label>
 }
 
 function FInput(props: React.InputHTMLAttributes<HTMLInputElement>) {
@@ -586,8 +562,7 @@ function AuthorList({ authors, onChange }: { authors: ManualAuthor[]; onChange: 
       <div className="flex items-center justify-between">
         <FL>{w.authors}</FL>
         <button type="button" onClick={() => onChange([...authors, { ...EMPTY_AUTHOR }])}
-          className="flex items-center gap-1 text-[12px] px-2 py-1"
-          style={{ border: '1px solid var(--posi-border)', color: 'var(--posi-muted)', fontFamily: 'var(--font-mono)' }}>
+          className="btn btn-sm">
           <Plus className="h-3 w-3" /> {w.add}
         </button>
       </div>
@@ -599,7 +574,7 @@ function AuthorList({ authors, onChange }: { authors: ManualAuthor[]; onChange: 
             {authors.length > 1 && (
               <button type="button" onClick={() => onChange(authors.filter((_, idx) => idx !== i))}
                 aria-label={`${w.removeAuthor} ${i + 1}`} title={w.removeAuthor}
-                className="inline-flex h-9 w-9 items-center justify-center hover:opacity-70 shrink-0" style={{ color: 'var(--posi-muted)' }}>
+                className="inline-flex h-11 w-11 items-center justify-center hover:opacity-70 shrink-0" style={{ color: 'var(--posi-muted)' }}>
                 <Trash className="h-3.5 w-3.5" />
               </button>
             )}
@@ -614,7 +589,7 @@ function GenBtn({ disabled }: { disabled?: boolean }) {
   const w = useWords()
   return (
     <button type="submit" disabled={disabled}
-      className="btn btn-primary w-full justify-center">
+      className="btn btn-primary">
       {w.generateCitations}
     </button>
   )
@@ -633,11 +608,11 @@ function ArticleForm({
       <AuthorList authors={form.authors} onChange={authors => setForm({ ...form, authors })} />
       <div className="grid sm:grid-cols-2 gap-3">
         <div className="sm:col-span-2">
-          <FL>{w.articleTitle} <span style={{ color: 'var(--teal)' }}>*</span></FL>
+          <FL>{w.articleTitle} <span style={{ color: 'var(--posi-brand)' }}>*</span></FL>
           <FInput value={form.title} onChange={s('title')} placeholder={w.articleTitlePh} required />
         </div>
         <div>
-          <FL>{w.journal} <span style={{ color: 'var(--teal)' }}>*</span></FL>
+          <FL>{w.journal} <span style={{ color: 'var(--posi-brand)' }}>*</span></FL>
           <FInput value={form.journal} onChange={s('journal')} placeholder={w.journalPh} required />
         </div>
         <div>
@@ -677,7 +652,7 @@ function BookForm({
       <AuthorList authors={form.authors} onChange={authors => setForm({ ...form, authors })} />
       <div className="grid sm:grid-cols-2 gap-3">
         <div className="sm:col-span-2">
-          <FL>{w.bookTitle} <span style={{ color: 'var(--teal)' }}>*</span></FL>
+          <FL>{w.bookTitle} <span style={{ color: 'var(--posi-brand)' }}>*</span></FL>
           <FInput value={form.title} onChange={s('title')} placeholder={w.bookTitlePh} required />
         </div>
         <div>
@@ -720,16 +695,16 @@ function WebsiteForm({
     <form onSubmit={onSubmit} className="space-y-3">
       <div className="grid sm:grid-cols-2 gap-3">
         <div>
-          <FL>{w.authorOrg} <span style={{ color: 'var(--teal)' }}>*</span></FL>
+          <FL>{w.authorOrg} <span style={{ color: 'var(--posi-brand)' }}>*</span></FL>
           <FInput value={form.authorName} onChange={s('authorName')} placeholder={w.authorOrgPh} required />
           <label className="flex items-center gap-1.5 mt-1.5 cursor-pointer">
             <input type="checkbox" checked={form.isOrg}
-              onChange={e => setForm({ ...form, isOrg: e.target.checked })} className="w-3 h-3" />
-            <span className="text-[12px]" style={{ color: 'var(--posi-muted)' }}>{w.orgNotPerson}</span>
+              onChange={e => setForm({ ...form, isOrg: e.target.checked })} />
+            <span className="text-[14px]" style={{ color: 'var(--posi-muted)' }}>{w.orgNotPerson}</span>
           </label>
         </div>
         <div>
-          <FL>{w.pageTitle} <span style={{ color: 'var(--teal)' }}>*</span></FL>
+          <FL>{w.pageTitle} <span style={{ color: 'var(--posi-brand)' }}>*</span></FL>
           <FInput value={form.title} onChange={s('title')} placeholder={w.pageTitlePh} required />
         </div>
         <div>
@@ -921,8 +896,8 @@ export function CiteView() {
 
   return (
     <div className="wrap pb-12">
-     <div className="max-w-[860px]">
       <PageHeader
+        tone="green" art="slip" float
         locale={locale}
         title={w.title}
         crumbs={[{ label: 'POSI', href: localizedHref(locale, '/') }, { label: w.services }, { label: w.title }]}
@@ -931,56 +906,37 @@ export function CiteView() {
         <p>{w.lead}</p>
       </PageHeader>
 
-      <div className="space-y-6">
+      <div className="space-y-14">
       {/* Auto-lookup input */}
-      <form onSubmit={e => { e.preventDefault(); doLookup(input) }}
-        className="panel p-6">
-        <label className="block text-sm font-medium mb-2" style={{ color: 'var(--posi-text)' }}>
-          {w.inputLabel}
-        </label>
-        <div className="flex flex-col sm:flex-row gap-3 sm:items-start">
-          <textarea value={input} onChange={e => setInput(e.target.value)} rows={input.includes('\n') ? 8 : 3}
+      <form onSubmit={e => { e.preventDefault(); doLookup(input) }}>
+        <div className="float-search float-search--area">
+          <label htmlFor="cite-input" className="sr-only">{w.inputLabel}</label>
+          <textarea id="cite-input" value={input} onChange={e => setInput(e.target.value)} rows={input.includes('\n') ? 8 : 2}
             onKeyDown={e => { if (e.key === 'Enter' && !e.shiftKey) { e.preventDefault(); doLookup(input) } }}
-            placeholder={w.inputPlaceholder}
-            className="input flex-1 h-auto py-2 resize-y" />
-          <button type="submit" disabled={loading || !input.trim()}
-            className="btn btn-primary justify-center sm:self-start">
-            <MagnifyingGlass className="h-4 w-4" />
-            {loading ? w.loading : w.generate}
-          </button>
+            placeholder={w.inputPlaceholder} />
+          <button type="submit" disabled={loading || !input.trim()} className="btn btn-primary">{loading ? w.loading : w.generate}</button>
         </div>
-        <label className="btn btn-sm mt-2 cursor-pointer">
-          <UploadSimple className="h-3 w-3" /> {w.openFile}
-          <input type="file" accept=".bib,.bibtex,.ris,.txt,.json,text/plain" className="hidden" onChange={onFile} />
-        </label>
-        <div className="flex flex-wrap gap-x-5 gap-y-1 mt-2">
-          {w.hints.map(([k, v]) => (
-            <p key={k} className="text-xs" style={{ color: 'var(--posi-muted)' }}>
-              <span className="font-mono font-medium" style={{ color: 'var(--posi-text)' }}>{k}</span> - {v}
-            </p>
-          ))}
+        <div className="cite-help">
+          <dl className="pairs">
+            {w.hints.map(([k, v]) => <div key={k}><dt>{k}</dt><dd>{v}</dd></div>)}
+          </dl>
+          <label className="btn cursor-pointer">
+            <UploadSimple className="h-4 w-4" /> {w.openFile}
+            <input type="file" accept=".bib,.bibtex,.ris,.txt,.json,text/plain" className="hidden" onChange={onFile} />
+          </label>
         </div>
       </form>
 
       {/* Loading */}
       {loading && (
-        <div className="panel p-6 animate-pulse">
-          <div className="h-4 rounded w-3/4 mb-3" style={{ background: 'var(--posi-bg)' }} />
-          <div className="h-3 rounded w-1/2 mb-2" style={{ background: 'var(--posi-bg)' }} />
-          <div className="h-3 rounded w-1/3" style={{ background: 'var(--posi-bg)' }} />
-        </div>
+        <p className="result-count animate-pulse" role="status">{w.loading}</p>
       )}
 
       {/* Error */}
       {!loading && error && (
-        <div className="p-5" style={{ background: 'var(--rejected-soft)', border: '1px solid var(--posi-danger-border)' }}>
-          <div className="flex items-start gap-3">
-            <XCircle className="h-5 w-5 shrink-0 mt-0.5" style={{ color: 'var(--rejected)' }} />
-            <div>
-              <p className="text-sm font-medium mb-1" style={{ color: 'var(--rejected)' }}>{w.notFound}</p>
-              <p className="text-xs leading-relaxed text-justify" style={{ color: 'var(--rejected)' }}>{error}</p>
-            </div>
-          </div>
+        <div className="verdict" style={{ ['--v' as string]: 'var(--posi-danger)', ['--v-bg' as string]: 'var(--posi-danger-bg)' }} role="alert">
+          <XCircle aria-hidden />
+          <div><h2>{w.notFound}</h2><p>{error}</p></div>
         </div>
       )}
 
@@ -989,21 +945,19 @@ export function CiteView() {
 
       {/* Title search results */}
       {!loading && autoResult?.type === 'search' && (
-        <div className="panel">
-          <p className="px-5 py-3 text-xs font-mono" style={{ borderBottom: '1px solid var(--posi-border)', color: 'var(--posi-muted)' }}>
-            {w.selectArticle}
-          </p>
-          <ul className="divide-y divide-[var(--line-soft)]">
+        <div>
+          <h2 className="h2 mb-6">{w.selectArticle}</h2>
+          <ul className="entries">
             {autoResult.results.map(a => (
               <li key={a.doi}>
-                <div className="flex items-start gap-3 px-5 py-3 hover:bg-[var(--surface-2)]">
-                <input type="checkbox" className="mt-1.5 w-3.5 h-3.5 shrink-0" aria-label={w.selectForBatch}
+                <div className="pick">
+                <input type="checkbox" className="mt-1.5" aria-label={w.selectForBatch}
                   checked={picked.has(a.doi)}
                   onChange={e => setPicked(p => { const n = new Set(p); if (e.target.checked) n.add(a.doi); else n.delete(a.doi); return n })} />
                 <button type="button" className="flex-1 text-left"
                   onClick={() => { setAutoResult({ type: 'article', article: a, source: 'crossref' }); router.replace(citeHref(a.doi), { scroll: false }) }}>
-                  <span className="block text-sm font-medium" style={{ color: 'var(--posi-text)' }}>{decodeHtml(a.title)}</span>
-                  <span className="block text-xs mt-0.5" style={{ color: 'var(--posi-muted)' }}>
+                  <span className="h3 block">{decodeHtml(a.title)}</span>
+                  <span className="mt-1 block text-[15px]" style={{ color: 'var(--muted)' }}>
                     {a.authors.slice(0, 3).map(x => x.display_name).join('; ')}{a.authors.length > 3 ? ' et al.' : ''}
                     {a.journal_title ? ` · ${decodeHtml(a.journal_title)}` : ''} · {a.publication_year}
                   </span>
@@ -1012,38 +966,37 @@ export function CiteView() {
               </li>
             ))}
           </ul>
-          <div className="px-5 py-3 flex items-center gap-3" style={{ borderTop: '1px solid var(--posi-border)' }}>
+          <div className="mt-6 flex flex-wrap items-center gap-4">
             <button type="button" disabled={!picked.size}
               onClick={() => runBatch(autoResult.results.filter(a => picked.has(a.doi)).map(a => ({ raw: a.doi, source: 'text' as const, doi: a.doi, authors: [] })))}
               className="btn btn-primary">
               {picked.size ? fill(w.convertSelected, { n: picked.size }) : w.convertNone}
             </button>
-            <span className="text-[12px]" style={{ color: 'var(--posi-muted)' }}>{w.tickHint}</span>
+            <span className="text-[14px]" style={{ color: 'var(--posi-muted)' }}>{w.tickHint}</span>
           </div>
         </div>
       )}
 
       {/* Article result */}
       {!loading && autoResult?.type === 'article' && (
-        <div className="space-y-4">
-          <div className="panel p-5">
+        <div className="space-y-10">
+          <div className="found">
             <div className="flex items-center gap-2 mb-3">
-              <p className="text-[12px] font-medium" style={{ color: 'var(--posi-brand)', fontFamily: 'var(--font-mono)' }}>{w.articleFound}</p>
-              <span className="text-[12px] px-1.5 py-0.5"
-                style={{ fontFamily: 'var(--font-mono)', background: autoResult.source === 'openalex' ? 'var(--verified-soft)' : 'var(--surface-2)', color: autoResult.source === 'openalex' ? 'var(--verified)' : 'var(--muted)', border: `1px solid ${autoResult.source === 'openalex' ? 'var(--posi-success-border)' : 'var(--line)'}` }}>
+              <p>{w.articleFound}</p>
+              <span className="tag">
                 {fill(w.via, { source: { openalex: 'OpenAlex', zenodo: 'Zenodo', datacite: 'DataCite', crossref: 'Crossref' }[autoResult.source] })}
               </span>
             </div>
-            <h2 className="text-sm font-medium leading-snug mb-2" style={{ color: 'var(--posi-text)' }}>
+            <h2 className="h2 mb-3">
               {decodeHtml(autoResult.article.title)}
             </h2>
             {autoResult.article.authors.length > 0 && (
-              <p className="text-xs mb-2" style={{ color: 'var(--posi-muted)' }}>
+              <p className="mb-2 text-[17px]" style={{ color: 'var(--ink-2)' }}>
                 {autoResult.article.authors.slice(0, 5).map(a => a.display_name).join('; ')}
-                {autoResult.article.authors.length > 5 && <span style={{ color: 'var(--posi-soft)' }}>{fill(w.more, { n: autoResult.article.authors.length - 5 })}</span>}
+                {autoResult.article.authors.length > 5 && <span style={{ color: 'var(--posi-faint)' }}>{fill(w.more, { n: autoResult.article.authors.length - 5 })}</span>}
               </p>
             )}
-            <div className="flex flex-wrap gap-x-4 gap-y-1 text-xs font-mono" style={{ color: 'var(--posi-muted)' }}>
+            <div className="flex flex-wrap gap-x-4 gap-y-1 text-[15px]" style={{ color: 'var(--muted)' }}>
               {autoResult.article.journal_title && <span>{decodeHtml(autoResult.article.journal_title)}</span>}
               {autoResult.article.volume && <span>{fill(w.vol, { v: autoResult.article.volume })}</span>}
               {autoResult.article.issue && <span>{fill(w.no, { v: autoResult.article.issue })}</span>}
@@ -1052,7 +1005,7 @@ export function CiteView() {
             {autoResult.article.doi && (
               <div className="mt-3">
                 <a href={`https://doi.org/${autoResult.article.doi}`} target="_blank" rel="noopener noreferrer"
-                  className="text-xs flex items-center gap-1 hover:underline" style={{ color: 'var(--posi-brand)' }}>
+                  className="tlink">
                   {autoResult.article.doi}
                 </a>
               </div>
@@ -1064,19 +1017,19 @@ export function CiteView() {
 
       {/* Book result (ISBN found) */}
       {!loading && autoResult?.type === 'book' && (
-        <div className="space-y-4">
-          <div className="panel p-5">
+        <div className="space-y-10">
+          <div className="found">
             <div className="flex items-center gap-2 mb-3">
               <BookOpen className="h-4 w-4" style={{ color: 'var(--posi-brand)' }} />
-              <p className="text-[12px] font-medium" style={{ color: 'var(--posi-brand)', fontFamily: 'var(--font-mono)' }}>{w.bookFound}</p>
+              <p>{w.bookFound}</p>
             </div>
-            <h2 className="text-sm font-medium leading-snug mb-1" style={{ color: 'var(--posi-text)' }}>
+            <h2 className="h2 mb-3">
               {autoResult.book.title}{autoResult.book.subtitle && <span style={{ color: 'var(--posi-muted)' }}>: {autoResult.book.subtitle}</span>}
             </h2>
             {autoResult.book.authors.length > 0 && (
-              <p className="text-xs mb-2" style={{ color: 'var(--posi-muted)' }}>{autoResult.book.authors.join('; ')}</p>
+              <p className="mb-2 text-[17px]" style={{ color: 'var(--ink-2)' }}>{autoResult.book.authors.join('; ')}</p>
             )}
-            <div className="flex flex-wrap gap-x-4 gap-y-1 text-xs font-mono" style={{ color: 'var(--posi-muted)' }}>
+            <div className="flex flex-wrap gap-x-4 gap-y-1 text-[15px]" style={{ color: 'var(--muted)' }}>
               {autoResult.book.year && <span>{autoResult.book.year}</span>}
               {autoResult.book.publisher && <span>{autoResult.book.publisher}</span>}
               {autoResult.book.place && <span>{autoResult.book.place}</span>}
@@ -1089,28 +1042,28 @@ export function CiteView() {
 
       {/* Webpage form */}
       {!loading && autoResult?.type === 'webpage-form' && (
-        <div className="panel p-5">
+        <div className="found">
           <div className="flex items-center gap-2 mb-4">
             <Globe className="h-4 w-4" style={{ color: 'var(--posi-brand)' }} />
-            <p className="text-[12px] font-medium" style={{ color: 'var(--posi-brand)', fontFamily: 'var(--font-mono)' }}>{w.webpageCitation}</p>
+            <p>{w.webpageCitation}</p>
           </div>
-          <p className="text-xs mb-4" style={{ color: 'var(--posi-muted)' }}>{w.noDoi}</p>
+          <p className="text-[14px] mb-4" style={{ color: 'var(--posi-muted)' }}>{w.noDoi}</p>
           <form onSubmit={handleWpSubmit} className="space-y-3">
             <div>
               <FL>{w.url}</FL>
-              <input value={wpForm.url} readOnly className={inputCls} style={{ background: 'var(--surface-2)' }} />
+              <input value={wpForm.url} readOnly className={inputCls} style={{ background: 'var(--posi-surface-soft)' }} />
             </div>
             <div className="grid sm:grid-cols-2 gap-3">
               <div>
-                <FL>{w.authorOrOrg} <span style={{ color: 'var(--teal)' }}>*</span></FL>
+                <FL>{w.authorOrOrg} <span style={{ color: 'var(--posi-brand)' }}>*</span></FL>
                 <FInput value={wpForm.author} onChange={e => setWpForm(f => ({ ...f, author: e.target.value }))} placeholder={w.authorOrgPh} required />
                 <label className="flex items-center gap-1.5 mt-1.5 cursor-pointer">
-                  <input type="checkbox" checked={wpForm.is_org} onChange={e => setWpForm(f => ({ ...f, is_org: e.target.checked }))} className="w-3 h-3" />
-                  <span className="text-[12px]" style={{ color: 'var(--posi-muted)' }}>{w.organization}</span>
+                  <input type="checkbox" checked={wpForm.is_org} onChange={e => setWpForm(f => ({ ...f, is_org: e.target.checked }))} />
+                  <span className="text-[14px]" style={{ color: 'var(--posi-muted)' }}>{w.organization}</span>
                 </label>
               </div>
               <div>
-                <FL>{w.pageTitle} <span style={{ color: 'var(--teal)' }}>*</span></FL>
+                <FL>{w.pageTitle} <span style={{ color: 'var(--posi-brand)' }}>*</span></FL>
                 <FInput value={wpForm.title} onChange={e => setWpForm(f => ({ ...f, title: e.target.value }))} placeholder={w.pageTitlePh2} required />
               </div>
               <div>
@@ -1127,7 +1080,7 @@ export function CiteView() {
               </div>
             </div>
             <button type="submit" disabled={!wpForm.author.trim() || !wpForm.title.trim()}
-              className="btn btn-primary w-full justify-center">
+              className="btn btn-primary">
               {w.generateCitations}
             </button>
           </form>
@@ -1136,17 +1089,17 @@ export function CiteView() {
 
       {/* Webpage result */}
       {!loading && autoResult?.type === 'webpage-result' && (
-        <div className="space-y-4">
-          <div className="panel p-4">
+        <div className="space-y-10">
+          <div className="found">
             <div className="flex items-center gap-2 mb-1">
               <Globe className="h-3.5 w-3.5" style={{ color: 'var(--posi-muted)' }} />
-              <p className="text-[12px] font-medium" style={{ color: 'var(--posi-muted)', fontFamily: 'var(--font-mono)' }}>{w.webpage}</p>
+              <p>{w.webpage}</p>
             </div>
-            <p className="text-sm font-medium" style={{ color: 'var(--posi-text)' }}>{autoResult.title}</p>
+            <h2 className="h2">{autoResult.title}</h2>
           </div>
           <MultiFormatCards citations={autoResult.citations} />
           <button onClick={() => setAutoResult({ type: 'webpage-form', url: autoResult.citations.psg.plain.match(/https?:\/\/\S+/)?.[0] ?? '' })}
-            className="text-xs hover:underline" style={{ color: 'var(--posi-brand)' }}>
+            className="btn">
             {w.editDetails}
           </button>
         </div>
@@ -1156,34 +1109,28 @@ export function CiteView() {
       <div ref={manualRef}>
         <button
           onClick={() => setShowManual(v => !v)}
-          className="flex items-center gap-2 text-sm font-medium transition-colors"
-          style={{ color: showManual ? 'var(--posi-brand)' : 'var(--posi-muted)' }}
+          className="btn" aria-expanded={showManual}
         >
           <PencilSimple className="h-4 w-4" />
           {showManual ? w.hideManual : w.showManual}
         </button>
 
         {showManual && (
-          <div className="mt-4 panel">
+          <div className="mt-8">
             {/* Source type tabs */}
-            <div className="flex" style={{ borderBottom: '1px solid var(--posi-border)' }}>
+            <div className="tabs w-fit">
               {TABS.map(tab => (
                 <button
                   key={tab.key}
+                  type="button" aria-pressed={manualType === tab.key}
                   onClick={() => { setManualType(tab.key); setManualResult(null) }}
-                  className="flex items-center gap-1.5 px-4 py-3 text-xs font-medium transition-colors"
-                  style={{
-                    borderBottom: manualType === tab.key ? '2px solid var(--teal)' : '2px solid transparent',
-                    color: manualType === tab.key ? 'var(--teal)' : 'var(--posi-muted)',
-                    marginBottom: '-1px',
-                  }}
                 >
                   {tab.icon} {tab.label}
                 </button>
               ))}
             </div>
 
-            <div className="p-6 space-y-6">
+            <div className="mt-8 space-y-14 max-w-[860px]">
               {manualType === 'article' && (
                 <ArticleForm form={aForm} setForm={f => { setAForm(f); setManualResult(null) }} onSubmit={handleManualArticle} />
               )}
@@ -1197,7 +1144,7 @@ export function CiteView() {
               {/* Manual result */}
               {manualResult && (
                 <div className="space-y-3">
-                  <p className="text-xs font-mono font-medium" style={{ color: 'var(--posi-muted)' }}>
+                  <p className="text-[14px] font-mono font-medium" style={{ color: 'var(--posi-muted)' }}>
                     {manualResult.label}
                   </p>
                   <MultiFormatCards citations={manualResult.citations} />
@@ -1208,11 +1155,10 @@ export function CiteView() {
         )}
       </div>
 
-      <p className="text-[13px]" style={{ color: 'var(--muted)' }}>
-        <Link href={localizedHref(locale, '/psg-format/')} className="link">{w.psgSpec}</Link>
+      <p className="text-[14px]" style={{ color: 'var(--muted)' }}>
+        <Link href={localizedHref(locale, '/psg-format/')} className="tlink">{w.psgSpec}</Link>
       </p>
       </div>
-     </div>
     </div>
   )
 }

@@ -92,32 +92,32 @@ export const VERIFICATION: Record<Verification, { label: string; rule: string; c
   VERIFIED: {
     label: 'Verified',
     rule: 'Persistent identifiers (ISSN, DOI prefix) checked and publisher evidence reviewed under PQF.',
-    color: 'var(--verified)', bg: 'var(--verified-soft)',
+    color: 'var(--posi-success)', bg: 'var(--posi-success-bg)',
   },
   PARTIALLY_VERIFIED: {
     label: 'Partially verified',
     rule: 'ISSN resolved to an OpenAlex source record; journal-level evidence not reviewed by POSI.',
-    color: 'var(--partial)', bg: 'var(--partial-soft)',
+    color: 'var(--posi-warning)', bg: 'var(--posi-warning-bg)',
   },
   NEEDS_CHECK: {
     label: 'Needs check',
     rule: 'Harvested from an open registry and plausible, but not independently confirmed. Do not use for high-confidence claims.',
-    color: 'var(--check)', bg: 'var(--check-soft)',
+    color: 'var(--posi-caution)', bg: 'var(--posi-caution-bg)',
   },
   REJECTED: {
     label: 'Rejected',
     rule: 'Could not be confirmed, or evidence contradicts the registry record. Retained only as an audit trail.',
-    color: 'var(--rejected)', bg: 'var(--rejected-soft)',
+    color: 'var(--posi-danger)', bg: 'var(--posi-danger-bg)',
   },
 }
 
 // Journal-profile freshness windows from scholarly-corpus-builder's
 // refresh policy: current within 6 months, aging to 12, stale after.
 export const FRESHNESS: Record<Freshness, { label: string; rule: string; color: string }> = {
-  CURRENT: { label: 'Current', rule: 'Record updated within 6 months of the data cutoff.', color: 'var(--verified)' },
-  AGING: { label: 'Aging', rule: 'Record last updated 6-12 months before the data cutoff.', color: 'var(--partial)' },
-  STALE: { label: 'Stale', rule: 'Record last updated more than 12 months before the data cutoff. Refresh due.', color: 'var(--check)' },
-  UNKNOWN: { label: 'Unknown', rule: 'No reliable update timestamp on the record.', color: 'var(--soft)' },
+  CURRENT: { label: 'Current', rule: 'Record updated within 6 months of the data cutoff.', color: 'var(--posi-success)' },
+  AGING: { label: 'Aging', rule: 'Record last updated 6-12 months before the data cutoff.', color: 'var(--posi-warning)' },
+  STALE: { label: 'Stale', rule: 'Record last updated more than 12 months before the data cutoff. Refresh due.', color: 'var(--posi-caution)' },
+  UNKNOWN: { label: 'Unknown', rule: 'No reliable update timestamp on the record.', color: 'var(--posi-faint)' },
 }
 
 export function collectionOf(j: Journal): Collection {

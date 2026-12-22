@@ -7,7 +7,7 @@ import { availableLocales, localizedHref, viewerHref } from '@/i18n/alternates'
 import { useLocale, useMessages } from '@/i18n/LocaleProvider'
 import { LocalizedLink } from './LocalizedLink'
 
-// The narrow-screen label, so the switch fits beside the logo and the menu button.
+// The label in the bar; the full name is the link's accessible name and tooltip.
 const SHORT_NAME: Record<Locale, string> = { en: 'EN', 'zh-Hans': '中文' }
 
 /**
@@ -35,8 +35,7 @@ export function LanguageSwitcher() {
       hrefLang={HTML_LANG[other]}
       aria-label={`${header.language}: ${LANGUAGE_NAME[other]}`}
       title={LANGUAGE_NAME[other]}
-      className="inline-flex h-8 items-center gap-1.5 px-2 sm:px-2.5 rounded-[var(--radius)] text-[13px] font-medium whitespace-nowrap transition-colors hover:bg-[var(--hover)] hover:text-[var(--ink)]"
-      style={{ border: '1px solid var(--line)', color: 'var(--ink-2)' }}
+      className="chrome-btn"
       onClick={e => {
         const { search, hash } = window.location
         if (target !== path || !(search || hash) || e.metaKey || e.ctrlKey || e.shiftKey || e.button !== 0) return
@@ -44,9 +43,8 @@ export function LanguageSwitcher() {
         router.push(`${localizedHref(other, target)}${search}${hash}`)
       }}
     >
-      <Translate className="h-3.5 w-3.5" aria-hidden="true" />
-      <span className="hidden sm:inline">{LANGUAGE_NAME[other]}</span>
-      <span className="sm:hidden">{SHORT_NAME[other]}</span>
+      <Translate aria-hidden="true" />
+      <span>{SHORT_NAME[other]}</span>
     </LocalizedLink>
   )
 }

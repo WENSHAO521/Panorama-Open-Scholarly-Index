@@ -2,7 +2,7 @@
 
 import Link from 'next/link'
 import { useDeferredValue, useMemo, useRef, useState } from 'react'
-import { DownloadSimple, MagnifyingGlass } from '@phosphor-icons/react/dist/ssr'
+import { DownloadSimple } from '@phosphor-icons/react/dist/ssr'
 import type { RankedJournal } from '@/lib/rankings'
 import { AJR_RATING_SCALE, type CitationQuartile, type CitationRankingStatus, type LifecycleStage, type PosiZone } from '@/lib/evaluation/rules'
 import { fmtPercentile, fmtScore, quartileLabel } from '@/lib/evaluation/display'
@@ -116,27 +116,20 @@ export function RankingTable({ rows, fileName, categories }: { rows: RankedJourn
     setTimeout(() => URL.revokeObjectURL(u), 1000)
   }
 
-  const select = 'input h-9 w-auto pr-8 text-[13px]'
+  const select = 'input input-sm'
   return (
     <div>
-      <div className="flex flex-col gap-3">
-        <div className="flex flex-col lg:flex-row gap-3 lg:items-center">
-          <div role="tablist" aria-label={w.collection} className="inline-flex rounded-[var(--radius)] p-0.5 self-start" style={{ background: 'var(--surface-2)', border: '1px solid var(--line)' }}>
+      <div className="grid grid-cols-[minmax(0,1fr)] gap-4">
+        <div className="toolbar">
+          <div role="tablist" aria-label={w.collection} className="tabs">
             {([['all', fill(w.all, { n: fmt(rows.length) })], ['core', fill(w.core, { n: fmt(coreCount) })], ['indexed', fill(w.indexed, { n: fmt(rows.length - coreCount) })]] as const).map(([k, label]) => (
-              <button key={k} type="button" role="tab" aria-selected={collection === k} onClick={() => setCollection(k)}
-                className="px-3 h-8 text-[13px] rounded-[var(--radius)]"
-                style={collection === k ? { background: 'var(--surface)', color: 'var(--ink)', fontWeight: 500, boxShadow: 'var(--shadow-1)' } : { color: 'var(--muted)' }}>
-                {label}
-              </button>
+              <button key={k} type="button" role="tab" aria-selected={collection === k} onClick={() => setCollection(k)}>{label}</button>
             ))}
           </div>
-          <div className="relative flex-1 min-w-[200px]">
-            <label htmlFor="rsearch" className="sr-only">{w.find}</label>
-            <MagnifyingGlass className="absolute left-3 top-1/2 -translate-y-1/2 h-4 w-4 pointer-events-none" style={{ color: 'var(--soft)' }} />
-            <input id="rsearch" type="search" value={q} onChange={e => setQ(e.target.value)} placeholder={w.findPlaceholder} className="input h-9 pl-9 text-[14px]" />
-          </div>
-          <button type="button" className="btn h-9 self-start" onClick={download} disabled={!filtered.length}><DownloadSimple className="h-4 w-4" /> CSV</button>
+          <button type="button" className="btn" onClick={download} disabled={!filtered.length}><DownloadSimple className="h-4 w-4" /> CSV</button>
         </div>
+        <label htmlFor="rsearch" className="sr-only">{w.find}</label>
+        <input id="rsearch" type="search" value={q} onChange={e => setQ(e.target.value)} placeholder={w.findPlaceholder} className="input" />
         <div className="flex flex-wrap gap-2">
           {categories && (
             <>
@@ -184,15 +177,15 @@ export function RankingTable({ rows, fileName, categories }: { rows: RankedJourn
         </div>
       </div>
 
-      <div ref={tableTop} className="panel overflow-x-auto mt-4" style={{ scrollMarginTop: 72 }}>
-        <table className="dtable min-w-[1000px]">
+      <div ref={tableTop} className="ledger-scroll mt-8" style={{ scrollMarginTop: 72 }}>
+        <table className="ledger min-w-[1000px]">
           <thead>
             <tr>
-              <th className="text-right w-[80px]" title={w.cols.rankTitle}>{w.cols.rank}</th>
+              <th className="num" title={w.cols.rankTitle}>{w.cols.rank}</th>
               <th>{w.cols.journal}</th>
               {categories && <th>PSC</th>}
-              <th className="text-right" title={w.cols.pnciTitle}>PNCI</th>
-              <th className="text-right">{w.cols.percentile}</th>
+              <th className="num" title={w.cols.pnciTitle}>PNCI</th>
+              <th className="num">{w.cols.percentile}</th>
               <th>{w.cols.quartile}</th>
               <th>{w.cols.zone}</th>
               <th>{w.cols.ajr}</th>
@@ -205,37 +198,36 @@ export function RankingTable({ rows, fileName, categories }: { rows: RankedJourn
               const href = jh && localizedHref(locale, jh)
               return (
                 <tr key={r.id}>
-                  <td className="text-right font-mono tnum">
-                    <span style={{ color: 'var(--ink)' }}>{r.rank}</span>
-                    <span className="text-[12px]" style={{ color: 'var(--soft)' }}>/{r.n}</span>
+                  <td className="num">
+                    <span className="rank">{r.rank}</span><small>/{r.n}</small>
                   </td>
                   <td className="max-w-[360px]">
-                    {href ? <Link href={href} className="font-medium hover:underline" style={{ color: 'var(--teal)' }}>{r.title}</Link> : <span className="font-medium">{r.title}</span>}
-                    <div className="text-[13px] truncate" style={{ color: 'var(--muted)' }}>
+                    {href ? <Link href={href} className="name">{r.title}</Link> : <span className="font-medium">{r.title}</span>}
+                    <div className="text-[14px] truncate" style={{ color: 'var(--muted)' }}>
                       {[r.core ? w.coreCollection : null, r.publisher, r.issn[0] && `ISSN ${r.issn[0]}`].filter(Boolean).join(w.sep)}
                     </div>
                   </td>
-                  {categories && <td className="font-mono text-[13px]"><Link href={localizedHref(locale, `/rankings/${r.cat}/`)} className="hover:underline">{r.cat}</Link></td>}
-                  <td className="text-right font-mono tnum">{fmtScore(r.pnci, '–')}</td>
-                  <td className="text-right font-mono tnum">{fmtPercentile(r.pct, '–')}</td>
+                  {categories && <td className="font-mono text-[14px]"><Link href={localizedHref(locale, `/rankings/${r.cat}/`)} className="hover:underline">{r.cat}</Link></td>}
+                  <td className="num">{fmtScore(r.pnci, '–')}</td>
+                  <td className="num">{fmtPercentile(r.pct, '–')}</td>
                   <td><QuartileBadge q={r.q} provisional={r.status === 'provisional'} locale={locale} /></td>
                   <td><ZoneBadge z={r.zone} status={r.zoneStatus} locale={locale} /></td>
-                  <td className="text-[13px] whitespace-nowrap">{r.ajr ? fill(w.rating, { r: r.ajr }) : <span style={{ color: 'var(--soft)' }}>–</span>}</td>
+                  <td className="text-[14px] whitespace-nowrap">{r.ajr ? fill(w.rating, { r: r.ajr }) : <span style={{ color: 'var(--posi-faint)' }}>–</span>}</td>
                   <td><RankingStatusBadge status={r.status} locale={locale} /></td>
                 </tr>
               )
             })}
             {!shown.length && (
-              <tr><td colSpan={categories ? 9 : 8} className="py-12 text-center" style={{ color: 'var(--muted)' }}>{w.none}</td></tr>
+              <tr><td colSpan={categories ? 9 : 8} className="empty">{w.none}</td></tr>
             )}
           </tbody>
         </table>
       </div>
 
       {pages > 1 && (
-        <nav aria-label={w.pagination} className="flex items-center justify-between mt-4 text-[13px]">
+        <nav aria-label={w.pagination} className="pager">
           <button type="button" className="btn btn-sm" disabled={page === 1} onClick={() => goTo(page - 1)}>{w.previous}</button>
-          <span className="font-mono" style={{ color: 'var(--muted)' }}>{fill(w.page, { page, pages })}</span>
+          <span>{fill(w.page, { page, pages })}</span>
           <button type="button" className="btn btn-sm" disabled={page === pages} onClick={() => goTo(page + 1)}>{w.next}</button>
         </nav>
       )}

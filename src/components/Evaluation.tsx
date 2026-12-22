@@ -3,7 +3,6 @@
 // static pages and inside client components alike.
 
 import Link from 'next/link'
-import { Hourglass } from '@phosphor-icons/react/dist/ssr'
 import type { JournalEvaluation } from '@/lib/evaluation/journal'
 import {
   AJR_MODEL_NAME, PCS_DISCLAIMER, PQF_DISCLAIMER, QUARTILE_TOOLTIP,
@@ -42,41 +41,26 @@ export function rankingStatusLabel(status: CitationRankingStatus, locale: Locale
 export function QuartileBadge({ q, provisional = false, locale = 'en' }: { q: CitationQuartile | null | undefined; provisional?: boolean; locale?: Locale }) {
   const zh = locale === 'zh-Hans'
   const label = quartileLabel(q)
-  if (!label || !q) return <span style={{ color: 'var(--soft)' }}>{zh ? ZH.notYetRanked : NOT_YET_RANKED}</span>
+  if (!label || !q) return <span style={{ color: 'var(--posi-faint)' }}>{zh ? ZH.notYetRanked : NOT_YET_RANKED}</span>
   const tip = zh ? ZH.quartileTitle : QUARTILE_TOOLTIP
-  const tone = {
-    Q1: { background: 'var(--teal)', color: 'var(--on-teal)', borderColor: 'var(--teal)' },
-    Q2: { background: 'var(--teal-soft)', color: 'var(--teal)', borderColor: 'var(--teal-line)' },
-    Q3: { background: 'var(--surface-2)', color: 'var(--ink-2)', borderColor: 'var(--line)' },
-    Q4: { background: 'transparent', color: 'var(--muted)', borderColor: 'var(--line)' },
-  }[q]
+  const look = ({ Q1: 'strong', Q2: 'brand', Q3: undefined, Q4: undefined } as const)[q]
   return (
-    <span className="chip font-medium whitespace-nowrap" title={provisional ? `${zh ? `${ZH.provisional}。` : 'Provisional. '}${tip}` : tip}
-      style={provisional ? { ...tone, background: 'transparent', color: 'var(--ink-2)', borderColor: 'var(--line)', borderStyle: 'dashed' } : tone}>
+    <span className="tag" data-look={provisional ? 'open' : look} title={provisional ? `${zh ? `${ZH.provisional}。` : 'Provisional. '}${tip}` : tip}>
       {provisional ? (zh ? `${ZH.provisional} ${label}` : `Provisional ${label}`) : label}
     </span>
   )
 }
 
-// One step per zone, outlined so zones stay distinct from the filled quartile chips.
-const ZONE_TONE: Record<PosiZone, React.CSSProperties> = {
-  1: { color: 'var(--teal)', borderColor: 'var(--teal)', background: 'var(--teal-soft)' },
-  2: { color: 'var(--teal)', borderColor: 'var(--teal-line)', background: 'transparent' },
-  3: { color: 'var(--ink-2)', borderColor: 'var(--line)', background: 'transparent' },
-  4: { color: 'var(--muted)', borderColor: 'var(--line)', background: 'transparent' },
-}
-
 /** POSI Zone chip: numbered and outlined, distinct from the filled quartile chips. */
 export function ZoneBadge({ z, status = 'official', long = false, locale = 'en' }: { z: PosiZone | null | undefined; status?: ZoneStatus; long?: boolean; locale?: Locale }) {
   const zh = locale === 'zh-Hans'
-  if (!z || status === 'not_assigned') return <span style={{ color: 'var(--soft)' }}>{zh ? ZH.noZone : 'No zone'}</span>
+  if (!z || status === 'not_assigned') return <span style={{ color: 'var(--posi-faint)' }}>{zh ? ZH.noZone : 'No zone'}</span>
   const provisional = status === 'provisional'
   const share = zh ? ZH.share[z] : ZONE_SHARE[z]
   return (
-    <span className="chip font-medium whitespace-nowrap" title={zh
+    <span className="tag" data-look={provisional ? 'open' : z === 1 ? 'strong' : z === 2 ? 'brand' : undefined} title={zh
         ? `${ZH.zoneTitle.replace('{z}', String(z)).replace('{share}', share)}${provisional ? ZH.zoneProvisional : ''}`
-        : `POSI Zone ${z}: ${ZONE_SHARE[z]} of the journal’s PSC category by PNCI percentile${provisional ? ' (provisional: category of 30–49 journals)' : ''}`}
-      style={{ ...ZONE_TONE[z], borderStyle: provisional ? 'dashed' : 'solid' }}>
+        : `POSI Zone ${z}: ${ZONE_SHARE[z]} of the journal’s PSC category by PNCI percentile${provisional ? ' (provisional: category of 30–49 journals)' : ''}`}>
       {provisional ? (zh ? `${ZH.provisional} ` : 'Provisional ') : ''}Zone {z}{long ? ` · ${share}` : ''}
     </span>
   )
@@ -85,7 +69,7 @@ export function ZoneBadge({ z, status = 'official', long = false, locale = 'en' 
 export function RankingStatusBadge({ status, locale = 'en' }: { status: CitationRankingStatus; locale?: Locale }) {
   const official = status === 'official'
   return (
-    <span className="chip whitespace-nowrap" style={official ? { color: 'var(--teal)', background: 'var(--teal-soft)', borderColor: 'transparent' } : status === 'provisional' ? { borderStyle: 'dashed' } : { color: 'var(--muted)' }}>
+    <span className="tag whitespace-nowrap" style={official ? { color: 'var(--posi-brand)', background: 'var(--posi-brand-soft)', borderColor: 'transparent' } : status === 'provisional' ? { borderStyle: 'dashed' } : { color: 'var(--muted)' }}>
       {rankingStatusLabel(status, locale)}
     </span>
   )
@@ -179,133 +163,40 @@ const PANEL: Record<Locale, PanelWords> = { en: PANEL_EN, 'zh-Hans': PANEL_ZH }
 
 export function AjrRatingBadge({ rating, locale = 'en' }: { rating: string | null | undefined; locale?: Locale }) {
   const t = PANEL[locale]
-  if (!rating) return <span style={{ color: 'var(--soft)' }}>{t.notAvailable}</span>
-  return <span className="chip whitespace-nowrap" title={t.ajrTitle}>{t.rating(rating)}</span>
+  if (!rating) return <span style={{ color: 'var(--posi-faint)' }}>{t.notAvailable}</span>
+  return <span className="tag whitespace-nowrap" title={t.ajrTitle}>{t.rating(rating)}</span>
 }
 
-function Row({ k, v, note }: { k: React.ReactNode; v: React.ReactNode; note?: React.ReactNode }) {
-  return (
-    <div className="grid grid-cols-[minmax(0,150px)_minmax(0,1fr)] gap-3 py-2 items-baseline">
-      <dt style={{ color: 'var(--muted)' }}>{k}</dt>
-      <dd className="min-w-0">
-        {v}
-        {note && <span className="block text-[12px] mt-0.5" style={{ color: 'var(--soft)' }}>{note}</span>}
-      </dd>
-    </div>
-  )
-}
-
-function Block({ title, id, children, aside }: { title: string; id: string; children: React.ReactNode; aside?: React.ReactNode }) {
-  return (
-    <section aria-labelledby={id} className="py-3 first:pt-0" style={{ borderTop: '1px solid var(--line-soft)' }}>
-      <div className="flex items-baseline justify-between gap-3">
-        <h3 id={id} className="text-[12px] font-medium" style={{ color: 'var(--muted)' }}>{title}</h3>
-        {aside}
-      </div>
-      <dl className="mt-1 text-[14px] divide-y divide-[var(--line-soft)]">{children}</dl>
-    </section>
-  )
-}
-
-const mono = (s: string) => <span className="font-mono tnum">{s}</span>
-const soft = (s: string) => <span style={{ color: 'var(--soft)' }}>{s}</span>
-
-/**
- * The fixed evaluation order: Core Collection status, PQF, AJR, Citation
- * Performance. `core` is null for journals outside the curated collections.
- * AJR is published for Core Collection journals only: no other journal
- * shows the AJR block.
- */
-export function EvaluationPanel({ ev, core, idPrefix = 'ev', showPqf = true, locale = 'en' }: {
-  ev: JournalEvaluation
-  core: 'core' | 'indexed' | null
-  idPrefix?: string
-  showPqf?: boolean
-  locale?: Locale
-}) {
-  const t = PANEL[locale]
-  const href = (p: string) => localizedHref(locale, p)
-  const r = ev.ranking
-  const ranked = r.rank != null
-  const provisional = r.status === 'provisional'
-  const a = ev.ajr
-  return (
-    <div className="space-y-1">
-      <Block title={t.coreCollection} id={`${idPrefix}-core`}>
-        <Row k={t.status} v={core === 'core' ? <span className="font-medium" style={{ color: 'var(--teal)' }}>{t.certified}</span> : t.notCertified} />
-      </Block>
-
-      {showPqf && (
-        <Block title="PQF" id={`${idPrefix}-pqf`} aside={ev.pqf.version ? <span className="font-mono text-[12px]" style={{ color: 'var(--soft)' }}>{ev.pqf.version}</span> : null}>
-          <Row k={t.pqfScore} v={ev.pqf.score != null ? mono(`${fmtPqf(ev.pqf.score)} / 100`) : soft(t.notAssessed)} />
-          <Row k={t.eligibility} v={t.pqfStatus(ev.pqf.status)} note={t.pqfDisclaimer} />
-        </Block>
-      )}
-
-      {core === 'core' && <Block title={t.devRating} id={`${idPrefix}-ajr`} aside={a.version ? <span className="font-mono text-[12px]" style={{ color: 'var(--soft)' }}>{a.version}</span> : null}>
-        <Row k={t.lifecycle} v={a.model ? `${a.model === 'Observation' ? t.observationModel : a.model} · ${t.model[a.model]}` : soft(t.notAvailable)}
-          note={a.monthsSinceLaunch != null ? t.months(a.monthsSinceLaunch) : undefined} />
-        {a.score != null
-          ? <Row k={a.model ?? 'AJR'} v={<>{mono(`${fmtScore(a.score)} / 100`)} <span className="ml-1"><AjrRatingBadge rating={a.rating} locale={locale} /></span></>}
-              note={a.status === 'provisional' ? t.provisionalScore : undefined} />
-          : <Row k="AJR" v={soft(a.lifecycle === 'observation' ? t.observation : a.model === 'AJR-M' ? (a.status === 'not_rated' ? t.ajrmNotYet : t.ajrmNot) : t.notRated)} note={a.reason ?? undefined} />}
-        {t.day(a.ratedAt) && <Row k={t.rated} v={t.day(a.ratedAt)} note={t.reRated} />}
-      </Block>}
-
-      <Block title={t.citationPerformance} id={`${idPrefix}-cit`} aside={<Link href={href('/methodology/#ranking')} className="link text-[12px]">{t.method}</Link>}>
-        <Row k="PNCI" v={ev.citations.pnci != null ? mono(fmtScore(ev.citations.pnci)) : soft(t.notAvailable)} note={ev.citations.pnciModel ?? undefined} />
-        {/* PCI is a Core Collection indicator: other journals do not show it at all. */}
-        {core === 'core' && <Row k="PCI" v={ev.citations.pci != null ? mono(fmtScore(ev.citations.pci)) : soft(t.notComputed)} />}
-        <Row k="PCS" v={ev.citations.pcs != null ? mono(fmtScore(ev.citations.pcs)) : soft(t.notAvailable)} note={t.pcsNote} />
-        <Row k={t.eligibleItems} v={ev.citations.eligibleItems != null ? mono(String(ev.citations.eligibleItems)) : soft(t.notAvailable)}
-          note={ev.citations.coverage != null ? t.coverage(fmtCoverage(ev.citations.coverage)) : undefined} />
-        <Row k={t.pscRank} v={ranked
-          ? (r.categoryId ? t.rankIn(mono(`${r.rank} / ${r.total}`), <Link href={href(`/rankings/${r.categoryId}/`)} className="link">{t.categoryName(r.categoryId, r.category ?? r.categoryId)}</Link>) : mono(`${r.rank} / ${r.total}`))
-          : soft(t.statusLabel[r.status])} />
-        {ranked && <Row k={t.percentile} v={mono(fmtPercentile(r.percentile))} />}
-        {ranked && <Row k={t.citationQuartile} v={<QuartileBadge q={r.quartile} provisional={provisional} locale={locale} />} note={t.quartileTooltip} />}
-        {ranked && <Row k="POSI Zone" v={<ZoneBadge z={r.zone} status={r.zoneStatus} long locale={locale} />} note={!r.zone ? (provisional ? t.noZoneProvisional : t.noZoneSmall) : undefined} />}
-        <Row k={t.rankingStatus} v={<RankingStatusBadge status={r.status} locale={locale} />} note={t.reason(r.reason, ev.citations.eligibleItems) ?? undefined} />
-        <Row k={t.snapshot} v={r.snapshot ? t.month(r.snapshot) : soft(t.notYetGenerated)} note={r.methodology ? `${r.methodology} · ${ev.evaluationVersion}` : ev.evaluationVersion} />
-      </Block>
-      <p className="pt-2 text-[12px] leading-snug" style={{ color: 'var(--soft)' }}>{t.pcsDisclaimer}</p>
-    </div>
-  )
-}
-
+const mono = (s: string) => <span className="tnum">{s}</span>
 type CardState = 'done' | 'pending' | 'none'
-const CARD_DOT: Record<CardState, string> = { done: 'var(--verified)', pending: 'var(--partial)', none: 'var(--soft)' }
+const CARD_DOT: Record<CardState, string> = { done: 'var(--posi-success)', pending: 'var(--posi-warning)', none: 'var(--posi-faint)' }
 
-function Card({ step, title, version, state, value, children, action, wide = false }: {
-  step: number; title: string; version?: string | null; state: CardState
+function Card({ title, version, state, value, children, action, wide = false }: {
+  title: string; version?: string | null; state: CardState
   value: React.ReactNode; children?: React.ReactNode; action?: React.ReactNode; wide?: boolean
 }) {
   return (
-    <div className={`p-4 flex flex-col gap-1.5 min-w-0${wide ? ' sm:col-span-2' : ''}`} style={{ background: 'var(--surface)' }}>
-      <div className="flex items-baseline justify-between gap-2">
-        <h3 className="text-[12px] font-medium" style={{ color: 'var(--muted)' }}>{step} · {title}</h3>
-        {version && <span className="font-mono text-[12px]" style={{ color: 'var(--soft)' }}>{version}</span>}
-      </div>
-      <div className="flex items-center gap-2 text-[15px] font-medium" style={{ color: 'var(--ink)' }}>
-        <span aria-hidden className="inline-block h-2 w-2 rounded-full shrink-0" style={{ background: CARD_DOT[state] }} />
-        <span className="min-w-0">{value}</span>
-      </div>
-      {children && <div className="text-[13px] leading-snug space-y-1" style={{ color: 'var(--muted)' }}>{children}</div>}
-      {action && <div className="mt-auto pt-1 text-[13px]">{action}</div>}
+    <div className="stage" data-wide={wide || undefined}>
+      <h3>{title}{version && <code>{version}</code>}</h3>
+      <div className="stage__value"><i aria-hidden style={{ ['--dot' as string]: CARD_DOT[state] }} />{value}</div>
+      {children && <div className="stage__note">{children}</div>}
+      {action && <div className="stage__act">{action}</div>}
     </div>
   )
 }
 
 /**
  * The evaluation as status cards in the fixed order (Core Collection, PQF,
- * AJR, Citation Ranking). Same values as EvaluationPanel, laid out so the
+ * AJR, Citation Ranking). Laid out so the
  * state of each stage reads at a glance on the journal record. The AJR card
  * is shown for Core Collection journals only.
  */
-export function EvaluationCards({ ev, core, autoPqf, locale = 'en' }: {
+export function EvaluationCards({ ev, core, autoPqf, showScores = false, locale = 'en' }: {
   ev: JournalEvaluation
   core: 'core' | 'indexed'
   autoPqf?: { total: number; version: string } | null
+  /** Adds PCI and PCS, on pages that do not list them as figures. */
+  showScores?: boolean
   locale?: Locale
 }) {
   const t = PANEL[locale]
@@ -318,28 +209,28 @@ export function EvaluationCards({ ev, core, autoPqf, locale = 'en' }: {
   const reason = t.reason(r.reason, c.eligibleItems)
   return (
     <div>
-      <div className="grid sm:grid-cols-2 gap-px rounded-[var(--radius-lg)] overflow-hidden" style={{ background: 'var(--line)', border: '1px solid var(--line)' }}>
-        <Card step={1} title={t.coreCollection} state={core === 'core' ? 'done' : 'none'}
+      <div className="stages">
+        <Card title={t.coreCollection} state={core === 'core' ? 'done' : 'none'}
           value={core === 'core' ? <span>{t.certified}</span> : t.notCertified}
           action={core === 'core'
-            ? <Link href={href('/core-collection/')} className="link">{t.coreCollection}</Link>
-            : <Link href={href('/certification/')} className="link">{t.apply}</Link>}>
+            ? <Link href={href('/core-collection/')} className="tlink">{t.coreCollection}</Link>
+            : <Link href={href('/certification/')} className="tlink">{t.apply}</Link>}>
           <p>{core === 'core' ? t.passed : t.listed}</p>
         </Card>
 
-        <Card step={2} title="PQF" version={ev.pqf.version} state={ev.pqf.status === 'eligible' ? 'done' : ev.pqf.score != null ? 'pending' : 'none'}
+        <Card title="PQF" version={ev.pqf.version} state={ev.pqf.status === 'eligible' ? 'done' : ev.pqf.score != null ? 'pending' : 'none'}
           value={ev.pqf.score != null ? <>{mono(`${fmtPqf(ev.pqf.score)} / 100`)} · {t.pqfStatus(ev.pqf.status)}</> : t.notAssessed}
-          action={<Link href={href('/pqf/')} className="link">{t.whatPqf}</Link>}>
+          action={<Link href={href('/pqf/')} className="tlink">{t.whatPqf}</Link>}>
           {autoPqf && ev.pqf.score == null && <p>{t.autoPqf(mono(String(autoPqf.total)), autoPqf.version)}</p>}
           <p>{t.pqfFramework}</p>
         </Card>
 
-        {core === 'core' && <Card step={3} title={t.ajrLifecycle} version={a.version}
+        {core === 'core' && <Card title={t.ajrLifecycle} version={a.version}
           state={a.score != null ? (a.status === 'provisional' ? 'pending' : 'done') : a.model === 'AJR-M' || a.lifecycle === 'observation' ? 'pending' : 'none'}
           value={a.score != null
             ? <span className="inline-flex flex-wrap items-center gap-2">{mono(`${fmtScore(a.score)} / 100`)}<AjrRatingBadge rating={a.rating} locale={locale} /></span>
             : a.lifecycle === 'observation' ? t.observation : a.model === 'AJR-M' && a.status === 'not_rated' ? t.notYetRated : t.notRated}
-          action={<Link href={href('/ratings/')} className="link">{t.aboutAjr}</Link>}>
+          action={<Link href={href('/ratings/')} className="tlink">{t.aboutAjr}</Link>}>
           <p>
             {a.model ? t.model[a.model] : t.notAvailable}
             {a.monthsSinceLaunch != null && ` · ${t.months(a.monthsSinceLaunch)}`}
@@ -349,12 +240,12 @@ export function EvaluationCards({ ev, core, autoPqf, locale = 'en' }: {
           {a.score == null && a.reason && <p>{a.reason}.</p>}
         </Card>}
 
-        <Card step={core === 'core' ? 4 : 3} wide={core !== 'core'} title={t.citationRanking} version={r.methodology} state={ranked ? (provisional ? 'pending' : 'done') : 'none'}
+        <Card wide={core !== 'core'} title={t.citationRanking} version={r.methodology} state={ranked ? (provisional ? 'pending' : 'done') : 'none'}
           value={ranked
             ? <span className="inline-flex flex-wrap items-center gap-2">{mono(`${r.rank} / ${r.total}`)}<QuartileBadge q={r.quartile} provisional={provisional} locale={locale} /><ZoneBadge z={r.zone} status={r.zoneStatus} locale={locale} /></span>
             : t.statusLabel[r.status]}
-          action={<Link href={href('/methodology/#ranking')} className="link">{t.rankingMethod}</Link>}>
-          {ranked && r.categoryId && <p>{t.inCategory(<Link href={href(`/rankings/${r.categoryId}/`)} className="link">{t.categoryName(r.categoryId, r.category ?? r.categoryId)}</Link>, fmtPercentile(r.percentile))}</p>}
+          action={<Link href={href('/methodology/#ranking')} className="tlink">{t.rankingMethod}</Link>}>
+          {ranked && r.categoryId && <p>{t.inCategory(<Link href={href(`/rankings/${r.categoryId}/`)} className="tlink">{t.categoryName(r.categoryId, r.category ?? r.categoryId)}</Link>, fmtPercentile(r.percentile))}</p>}
           <p>
             {t.pnci(c.pnci != null ? mono(fmtScore(c.pnci)) : t.notAvailableLower)}
             {' · '}{c.eligibleItems != null ? t.itemsCount(c.eligibleItems) : t.itemsNA}
@@ -362,48 +253,37 @@ export function EvaluationCards({ ev, core, autoPqf, locale = 'en' }: {
           </p>
           {!ranked && reason && <p>{reason}{t.stop}</p>}
           {ranked && !r.zone && <p>{provisional ? t.noZoneProvisional : t.noZoneSmall}{t.stop}</p>}
+          {showScores && (c.pcs != null || (core === 'core' && c.pci != null)) && (
+            <p>{core === 'core' && c.pci != null && <>PCI {mono(fmtScore(c.pci))}{c.pcs != null && ' · '}</>}{c.pcs != null && <>PCS {mono(fmtScore(c.pcs))}</>}</p>
+          )}
           <p>{t.snapshotLine(r.snapshot ? t.month(r.snapshot) : t.notYetGeneratedLower)}</p>
         </Card>
       </div>
-      <p className="mt-2 text-[12px] leading-snug" style={{ color: 'var(--soft)' }}>{t.pqfDisclaimer} {t.pcsDisclaimer}</p>
+      <p className="mt-6 text-[14px] leading-relaxed" style={{ color: 'var(--muted)' }}>{t.pqfDisclaimer} {t.pcsDisclaimer}</p>
     </div>
   )
 }
 
+const PENDING: Record<Locale, { title: string; body: string; note: string }> = {
+  en: {
+    title: 'The first ranking edition is in preparation',
+    body: 'The first Citation Ranking edition under POSI-EVAL-1.0 (PNCI-1.0) is computed from item-level citation data in the next data cycle. Until then no journal has a rank, quartile or zone.',
+    note: 'The earlier PCS-based quartiles (PCS-Q) were retired on 28 September 2026: PCS is a supplementary indicator and no longer determines any rank, quartile or zone.',
+  },
+  'zh-Hans': {
+    title: '首个排名版本正在编制中',
+    body: '依据 POSI-EVAL-1.0（PNCI-1.0）编制的首个引文排名版本，将在下一个数据周期依据篇级引文数据计算。在此之前，所有期刊均无排名、引文分区或 POSI Zone。',
+    note: '此前基于 PCS 的分区（PCS-Q）已于 2026 年 9 月 28 日停用：PCS 仅为补充指标，不再决定任何排名、分区或 Zone。',
+  },
+}
+
 /** Shown until the first PNCI-1.0 Citation Ranking edition is published. */
 export function RankingsPending({ locale = 'en' }: { locale?: Locale }) {
-  if (locale === 'zh-Hans') return (
-    <div className="panel p-5 flex gap-4">
-      <span aria-hidden className="h-10 w-10 shrink-0 grid place-items-center rounded-[var(--radius)]" style={{ background: 'var(--posi-info-bg)', color: 'var(--posi-info)' }}>
-        <Hourglass className="h-5 w-5" />
-      </span>
-      <div className="min-w-0 text-[14px] leading-relaxed" style={{ color: 'var(--ink-2)' }}>
-        <p className="text-[15px] font-medium" style={{ color: 'var(--ink)' }}>首个排名版本正在编制中</p>
-        <p className="mt-1">
-          依据 POSI-EVAL-1.0（PNCI-1.0）编制的首个引文排名版本，将在下一个数据周期依据篇级引文数据计算。在此之前，所有期刊均无排名、引文分区或 POSI Zone。
-        </p>
-        <p className="mt-1.5 text-[13px]" style={{ color: 'var(--muted)' }}>
-          此前基于 PCS 的分区（PCS-Q）已于 2026 年 9 月 28 日停用：PCS 仅为补充指标，不再决定任何排名、分区或 Zone。
-        </p>
-      </div>
-    </div>
-  )
+  const t = PENDING[locale]
   return (
-    <div className="panel p-5 flex gap-4">
-      <span aria-hidden className="h-10 w-10 shrink-0 grid place-items-center rounded-[var(--radius)]" style={{ background: 'var(--posi-info-bg)', color: 'var(--posi-info)' }}>
-        <Hourglass className="h-5 w-5" />
-      </span>
-      <div className="min-w-0 text-[14px] leading-relaxed" style={{ color: 'var(--ink-2)' }}>
-        <p className="text-[15px] font-medium" style={{ color: 'var(--ink)' }}>The first ranking edition is in preparation</p>
-        <p className="mt-1">
-          The first Citation Ranking edition under POSI-EVAL-1.0 (PNCI-1.0) is computed from item-level citation data in
-          the next data cycle. Until then no journal has a rank, quartile or zone.
-        </p>
-        <p className="mt-1.5 text-[13px]" style={{ color: 'var(--muted)' }}>
-          The earlier PCS-based quartiles (PCS-Q) were retired on 28 September 2026: PCS is a supplementary indicator and
-          no longer determines any rank, quartile or zone.
-        </p>
-      </div>
+    <div className="pending">
+      <h2 className="h2">{t.title}</h2>
+      <div><p>{t.body}</p><p>{t.note}</p></div>
     </div>
   )
 }

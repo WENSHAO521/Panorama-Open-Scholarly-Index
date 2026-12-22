@@ -17,9 +17,9 @@ const en = {
   sourceNote: {
     doi: '', none: '',
     search: 'Found by title search - check it is the right work',
-    input: 'Built from your input, not verified against Crossref',
+    input: 'Built from the input, not verified against Crossref',
   } as Record<BatchItem['source'], string>,
-  failed: 'Conversion failed. Check your connection and try again.',
+  failed: 'Conversion failed. Check the connection and try again.',
   converting: 'Converting {done} / {total}…', converted: '{n} converted', notFound: ' · {n} not found',
   outputFormat: 'Output format', sort: 'Sort A-Z', copyAll: 'Copy all', copied: 'Copied', download: 'Download',
   shortNote: 'Short note', inText: 'In-text', byHand: 'Not found - convert these by hand',
@@ -99,27 +99,27 @@ export function BatchRun({ entries }: { entries: RefEntry[] }) {
 
   return (
     <div className="space-y-4">
-      {error && <p className="text-xs" style={{ color: 'var(--rejected)' }}>{error}</p>}
+      {error && <p className="text-[14px]" style={{ color: 'var(--posi-danger)' }}>{error}</p>}
       {!items && !error && (
-        <p className="text-xs font-mono" style={{ color: 'var(--posi-muted)' }}>{fill(w.converting, { done: progress[0], total: progress[1] })}</p>
+        <p className="text-[14px] font-mono" style={{ color: 'var(--posi-muted)' }}>{fill(w.converting, { done: progress[0], total: progress[1] })}</p>
       )}
       {items && (
-        <div className="panel">
-          <div className="px-5 py-3 flex flex-wrap items-center justify-between gap-2" style={{ borderBottom: '1px solid var(--posi-border)' }}>
-            <p className="text-xs font-mono" style={{ color: 'var(--posi-muted)' }}>
+        <div>
+          <div className="mb-6 flex flex-wrap items-center justify-between gap-3">
+            <p className="h3">
               {fill(w.converted, { n: rows.length })}{failed.length > 0 && fill(w.notFound, { n: failed.length })}
             </p>
             <div className="flex flex-wrap items-center gap-3">
               <select value={fmt} onChange={e => setFmt(e.target.value as CitationFormat)} aria-label={w.outputFormat}
-                className="input" style={{ width: 'auto', height: 28, fontSize: 12.5 }}>
+                className="input input-sm">
                 {FORMATS.map(f => <option key={f.id} value={f.id}>{formatLabel(f, locale)}</option>)}
               </select>
-              <label className="flex items-center gap-1.5 text-xs cursor-pointer" style={{ color: 'var(--posi-muted)' }}>
-                <input type="checkbox" checked={sort} onChange={e => setSort(e.target.checked)} className="w-3 h-3" />
+              <label className="flex items-center gap-1.5 text-[14px] cursor-pointer" style={{ color: 'var(--posi-muted)' }}>
+                <input type="checkbox" checked={sort} onChange={e => setSort(e.target.checked)} />
                 {w.sort}
               </label>
               <button onClick={copyAll} disabled={!rows.length} className="btn btn-sm"
-                style={copied ? { color: 'var(--verified)', background: 'var(--verified-soft)' } : undefined}>
+                style={copied ? { color: 'var(--posi-success)', background: 'var(--posi-success-bg)' } : undefined}>
                 {copied ? <Check className="h-3 w-3" weight="bold" /> : <Copy className="h-3 w-3" />}
                 {copied ? w.copied : w.copyAll}
               </button>
@@ -128,30 +128,30 @@ export function BatchRun({ entries }: { entries: RefEntry[] }) {
               </button>
             </div>
           </div>
-          <ol className="divide-y divide-[var(--line-soft)]">
+          <ol className="entries">
             {rows.map(({ it, text, intext }, i) => (
-              <li key={i} className="px-5 py-3">
-                <p className="text-[13px] leading-relaxed whitespace-pre-wrap break-words"
+              <li key={i} className="py-5" style={{ borderBottom: '1px solid var(--line)' }}>
+                <p className="text-[17px] leading-relaxed whitespace-pre-wrap break-words"
                   style={{ fontFamily: fmt === 'bibtex' || fmt === 'ris' ? 'var(--font-mono)' : 'var(--font-body)', color: 'var(--posi-text)' }}>
                   {text}
                 </p>
                 {intext && (
-                  <p className="text-[12px] mt-1" style={{ color: 'var(--posi-muted)' }}>
+                  <p className="text-[14px] mt-1" style={{ color: 'var(--posi-muted)' }}>
                     {fmt === 'footnote' ? w.shortNote : w.inText}{locale === 'zh-Hans' ? '：' : ': '}<span className="font-mono">{intext}</span>
                   </p>
                 )}
                 {w.sourceNote[it.source] && (
-                  <p className="text-[12px] mt-1" style={{ color: 'var(--check)' }}>{w.sourceNote[it.source]}</p>
+                  <p className="text-[14px] mt-1" style={{ color: 'var(--posi-caution)' }}>{w.sourceNote[it.source]}</p>
                 )}
               </li>
             ))}
           </ol>
           {failed.length > 0 && (
-            <div className="px-5 py-4" style={{ borderTop: '1px solid var(--posi-border)', background: 'var(--rejected-soft)' }}>
-              <p className="text-xs font-medium mb-2" style={{ color: 'var(--rejected)' }}>{w.byHand}</p>
+            <div className="callout mt-6" style={{ background: 'var(--posi-danger-bg)' }}>
+              <p className="text-[14px] font-medium mb-2" style={{ color: 'var(--posi-danger)' }}>{w.byHand}</p>
               <ul className="space-y-1">
                 {failed.map((it, i) => (
-                  <li key={i} className="text-xs font-mono break-words" style={{ color: 'var(--rejected)' }}>{it.entry.raw.slice(0, 200)}</li>
+                  <li key={i} className="text-[14px] font-mono break-words" style={{ color: 'var(--posi-danger)' }}>{it.entry.raw.slice(0, 200)}</li>
                 ))}
               </ul>
             </div>

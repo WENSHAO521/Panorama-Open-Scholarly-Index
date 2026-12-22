@@ -71,12 +71,15 @@ export function SubjectJournalsView({ code, locale }: { code: string; locale: Lo
   return (
     <div className="wrap pb-10">
       <PageHeader
+        tone="sand"
+        art="tiles"
+        float
         locale={locale}
         title={nameOf(locale, code)}
         crumbs={[{ label: 'POSI', href: href('/') }, { label: w.journals, href: href('/journals/') }, { label: code === 'unclassified' ? w.unclassified : code === 'multidisciplinary' ? w.multi : code }]}
         actions={!special ? <Link href={href(`/rankings/${code}/`)} className="btn">{w.rankings}</Link> : undefined}
       >
-        <p className="max-w-[68ch]">
+        <p>
           {fill(w.count, { n: fmt(cat.count) })}{cat.core ? fill(w.core, { n: fmt(cat.core) }) : ''}{w.end}
           {code === 'unclassified'
             ? w.unclassifiedNote
@@ -95,8 +98,8 @@ export function SubjectJournalsView({ code, locale }: { code: string; locale: Lo
 function TableSkeleton() {
   return (
     <div className="space-y-3" aria-hidden="true">
-      <div className="h-16 rounded-[var(--radius)] animate-pulse" style={{ background: 'var(--surface-3)' }} />
-      {Array.from({ length: 10 }).map((_, i) => <div key={i} className="h-11 rounded-[var(--radius)] animate-pulse" style={{ background: 'var(--surface-2)' }} />)}
+      <div className="h-16 rounded-[var(--radius)] animate-pulse" style={{ background: 'var(--posi-surface-sunken)' }} />
+      {Array.from({ length: 10 }).map((_, i) => <div key={i} className="h-11 rounded-[var(--radius)] animate-pulse" style={{ background: 'var(--posi-surface-soft)' }} />)}
     </div>
   )
 }

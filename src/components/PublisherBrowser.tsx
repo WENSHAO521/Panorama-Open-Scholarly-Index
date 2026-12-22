@@ -69,59 +69,57 @@ export function PublisherBrowser({ top }: { top: PublisherRow[] }) {
 
   return (
     <div>
-      <div className="panel p-3 flex flex-col sm:flex-row gap-2">
-        <div className="relative flex-1">
-          <label htmlFor="pub-search" className="sr-only">{w.filter}</label>
-          <MagnifyingGlass className="absolute left-3 top-1/2 -translate-y-1/2 h-4 w-4 pointer-events-none" style={{ color: 'var(--soft)' }} />
-          <input id="pub-search" type="search" value={q} onChange={e => setQ(e.target.value)} placeholder={w.placeholder} className="input h-10 pl-9" />
-        </div>
+      <div className="float-search">
+        <MagnifyingGlass aria-hidden />
+        <label htmlFor="pub-search" className="sr-only">{w.filter}</label>
+        <input id="pub-search" type="search" value={q} onChange={e => setQ(e.target.value)} placeholder={w.placeholder} />
         <label htmlFor="pub-sort" className="sr-only">{w.sort}</label>
-        <select id="pub-sort" value={sort} onChange={e => setSort(e.target.value as Sort)} className="input h-10 w-auto pr-8">
+        <select id="pub-sort" value={sort} onChange={e => setSort(e.target.value as Sort)}>
           {(['journals', 'works', 'oa', 'name'] as const).map(k => <option key={k} value={k}>{w.sorts[k]}</option>)}
         </select>
       </div>
 
-      <p className="mt-4 mb-2 text-[13px]" style={{ color: 'var(--muted)' }} aria-live="polite">
-        <span className="font-medium tnum" style={{ color: 'var(--ink)' }}>{fmt(filtered.length)}</span>{' '}{w.count}
-        {!full && <span style={{ color: 'var(--soft)' }}>{w.loading}</span>}
+      <p className="result-count mt-10 mb-4" aria-live="polite">
+        <b>{fmt(filtered.length)}</b>{' '}{w.count}
+        {!full && <span style={{ color: 'var(--posi-faint)' }}>{w.loading}</span>}
       </p>
 
-      <div ref={tableTop} className="panel overflow-x-auto" style={{ scrollMarginTop: 72 }}>
-        <table className="dtable min-w-[720px]">
+      <div ref={tableTop} className="ledger-scroll" style={{ scrollMarginTop: 72 }}>
+        <table className="ledger min-w-[720px]">
           <thead>
             <tr>
               <th>{w.cols.publisher}</th>
-              <th className="text-right">{w.cols.journals}</th>
-              <th className="text-right">{w.cols.core}</th>
-              <th className="text-right">{w.cols.oa}</th>
-              <th className="text-right">{w.cols.doaj}</th>
-              <th className="text-right">{w.cols.works}</th>
+              <th className="num">{w.cols.journals}</th>
+              <th className="num">{w.cols.core}</th>
+              <th className="num">{w.cols.oa}</th>
+              <th className="num">{w.cols.doaj}</th>
+              <th className="num">{w.cols.works}</th>
             </tr>
           </thead>
           <tbody>
             {shown.map(r => (
               <tr key={r.slug}>
                 <td className="max-w-[360px]">
-                  <Link href={localizedHref(locale, publisherHref(r))} prefetch={false} className="font-medium hover:underline" style={{ color: 'var(--teal)' }}>{r.name}</Link>
+                  <Link href={localizedHref(locale, publisherHref(r))} prefetch={false} className="name">{r.name}</Link>
                 </td>
-                <td className="text-right font-mono tnum">{fmt(r.n)}</td>
-                <td className="text-right font-mono tnum" style={{ color: r.core ? 'var(--ink)' : 'var(--soft)' }}>{fmt(r.core)}</td>
-                <td className="text-right font-mono tnum">{Math.round((r.oa / r.n) * 100)}%</td>
-                <td className="text-right font-mono tnum" style={{ color: r.doaj ? 'var(--ink)' : 'var(--soft)' }}>{fmt(r.doaj)}</td>
-                <td className="text-right font-mono tnum" style={{ color: 'var(--muted)' }}>{fmt(r.works)}</td>
+                <td className="num">{fmt(r.n)}</td>
+                <td className="num" style={{ color: r.core ? 'var(--ink)' : 'var(--posi-faint)' }}>{fmt(r.core)}</td>
+                <td className="num">{Math.round((r.oa / r.n) * 100)}%</td>
+                <td className="num" style={{ color: r.doaj ? 'var(--ink)' : 'var(--posi-faint)' }}>{fmt(r.doaj)}</td>
+                <td className="num" style={{ color: 'var(--muted)' }}>{fmt(r.works)}</td>
               </tr>
             ))}
             {!shown.length && (
-              <tr><td colSpan={6} className="py-12 text-center" style={{ color: 'var(--muted)' }}>{w.none}</td></tr>
+              <tr><td colSpan={6} className="empty">{w.none}</td></tr>
             )}
           </tbody>
         </table>
       </div>
 
       {pages > 1 && (
-        <nav aria-label={w.pagination} className="flex items-center justify-between mt-4 text-[13px]">
+        <nav aria-label={w.pagination} className="pager">
           <button type="button" className="btn btn-sm" disabled={page === 1} onClick={() => setPage(p => p - 1)}>{w.previous}</button>
-          <span className="font-mono" style={{ color: 'var(--muted)' }}>{fill(w.page, { page, pages: fmt(pages) })}</span>
+          <span>{fill(w.page, { page, pages: fmt(pages) })}</span>
           <button type="button" className="btn btn-sm" disabled={page === pages} onClick={() => setPage(p => p + 1)}>{w.next}</button>
         </nav>
       )}

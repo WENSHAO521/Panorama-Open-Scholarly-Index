@@ -111,12 +111,12 @@ export function CertificationApply() {
   }
 
   return (
-    <form onSubmit={submit} noValidate className="panel p-5 md:p-6">
-      <div className="grid gap-5 md:grid-cols-2">
+    <form onSubmit={submit} noValidate>
+      <div className="form">
         {FIELDS.map(f => (
-          <div key={f.key} className={`flex flex-col gap-2 ${f.key === 'title' || f.key === 'ethics' || f.key === 'license' ? 'md:col-span-2' : ''}`}>
-            <label htmlFor={`ap-${f.key}`} className="text-[14px] font-medium">
-              {w.label[f.key]}{!f.required && <span className="font-normal" style={{ color: 'var(--muted)' }}>{w.optional}</span>}
+          <div key={f.key} className={`field ${f.key === 'title' || f.key === 'ethics' || f.key === 'license' ? 'md:col-span-2' : ''}`}>
+            <label htmlFor={`ap-${f.key}`}>
+              {w.label[f.key]}{!f.required && <small>{w.optional}</small>}
             </label>
             <div className={f.key === 'issn' ? 'flex gap-2' : undefined}>
               <input
@@ -131,16 +131,16 @@ export function CertificationApply() {
               />
               {f.key === 'issn' && <button type="button" className="btn shrink-0" onClick={checkIssn} disabled={check.state === 'checking'}>{check.state === 'checking' ? w.checking : w.check}</button>}
             </div>
-            <p id={`ap-${f.key}-help`} className="text-[13px]" style={{ color: errors[f.key] ? 'var(--rejected)' : 'var(--muted)' }}>
+            <p id={`ap-${f.key}-help`} className="help" style={errors[f.key] ? { color: 'var(--posi-danger)' } : undefined}>
               {errors[f.key] ?? w.help[f.key]}
             </p>
             {f.key === 'issn' && check.state === 'found' && (
-              <p className="text-[13px] inline-flex items-center gap-1.5" style={{ color: 'var(--verified)' }}>
+              <p className="text-[14px] inline-flex items-center gap-1.5" style={{ color: 'var(--posi-success)' }}>
                 <CheckCircle className="h-4 w-4" /> {w.found(check.via, check.name)}
               </p>
             )}
             {f.key === 'issn' && check.state === 'missing' && (
-              <p className="text-[13px] inline-flex items-start gap-1.5" style={{ color: 'var(--check)' }}>
+              <p className="text-[14px] inline-flex items-start gap-1.5" style={{ color: 'var(--posi-caution)' }}>
                 <WarningCircle className="h-4 w-4 shrink-0 mt-0.5" /> {w.missing}
               </p>
             )}
@@ -152,7 +152,7 @@ export function CertificationApply() {
         {ready && (
           <a href={ready} className="btn"><EnvelopeSimple className="h-4 w-4" /> {w.openMail}</a>
         )}
-        <span className="text-[13px]" style={{ color: 'var(--muted)' }}>
+        <span className="text-[14px]" style={{ color: 'var(--muted)' }}>
           {ready ? fill(w.ready, { to: TO }) : w.notSent}
         </span>
       </div>

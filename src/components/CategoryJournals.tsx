@@ -104,84 +104,77 @@ export function CategoryJournals({ code, files, total }: { code: string; files: 
 
   return (
     <div>
+      <div className="float-search">
+        <MagnifyingGlass aria-hidden />
+        <label htmlFor="cat-q" className="sr-only">{t.filter}</label>
+        <input id="cat-q" type="search" value={q} onChange={e => setQ(e.target.value)} placeholder={t.placeholder} />
+        <label htmlFor="cat-sort" className="sr-only">{t.sort}</label>
+        <select id="cat-sort" value={sort} onChange={e => setSort(e.target.value as Sort)}>
+          <option value="works">{t.mostWorks}</option>
+          <option value="title">{t.titleAz}</option>
+        </select>
+      </div>
+
       {split && (
-        <nav aria-label={t.byLetter} className="flex flex-wrap gap-1 mb-4">
+        <nav aria-label={t.byLetter} className="letters">
           {letters.map(l => (
-            <button key={l} type="button" onClick={() => setLetter(l)} aria-pressed={letter === l}
-              className="h-8 min-w-8 px-2 rounded-[var(--radius)] text-[13px] font-mono uppercase"
-              style={letter === l ? { background: 'var(--teal)', color: 'var(--on-teal)' } : { background: 'var(--surface-2)', color: 'var(--ink-2)' }}>
-              {l === '0' ? '#' : l}
-            </button>
+            <button key={l} type="button" onClick={() => setLetter(l)} aria-pressed={letter === l}>{l === '0' ? '#' : l}</button>
           ))}
         </nav>
       )}
 
-      <div className="panel p-3 grid gap-3 lg:grid-cols-[minmax(0,1fr)_auto_auto] lg:items-center">
-        <div className="relative">
-          <label htmlFor="cat-q" className="sr-only">{t.filter}</label>
-          <MagnifyingGlass className="absolute left-3 top-1/2 -translate-y-1/2 h-4 w-4 pointer-events-none" style={{ color: 'var(--soft)' }} />
-          <input id="cat-q" type="search" value={q} onChange={e => setQ(e.target.value)} placeholder={t.placeholder} className="input h-10 pl-9" />
-        </div>
-        <div className="flex flex-wrap items-center gap-4 text-[14px]">
+      <div className="toolbar">
+        <div className="toggles">
           {([[t.oa, oa, setOa], [t.doaj, doaj, setDoaj], [t.coreOnly, coreOnly, setCoreOnly]] as const).map(([label, val, set]) => (
-            <label key={label} className="flex items-center gap-1.5 cursor-pointer">
-              <input type="checkbox" checked={val} onChange={() => set(!val)} style={{ accentColor: 'var(--teal)' }} /> {label}
-            </label>
+            <label key={label}><input type="checkbox" checked={val} onChange={() => set(!val)} /> {label}</label>
           ))}
         </div>
-        <div className="flex gap-2">
-          <label htmlFor="cat-sort" className="sr-only">{t.sort}</label>
-          <select id="cat-sort" value={sort} onChange={e => setSort(e.target.value as Sort)} className="input h-10 w-auto pr-8">
-            <option value="works">{t.mostWorks}</option>
-            <option value="title">{t.titleAz}</option>
-          </select>
-          <button type="button" className="btn h-10" onClick={download} disabled={!filtered.length}><DownloadSimple className="h-4 w-4" /> CSV</button>
-        </div>
+        <button type="button" className="btn" onClick={download} disabled={!filtered.length}><DownloadSimple className="h-4 w-4" /> CSV</button>
       </div>
 
-      <p className="mt-4 mb-2 text-[13px]" style={{ color: 'var(--muted)' }} aria-live="polite">
+      <p className="mt-4 mb-2 text-[14px]" style={{ color: 'var(--muted)' }} aria-live="polite">
         {rows
           ? <><span className="font-medium tnum" style={{ color: 'var(--ink)' }}>{fmt(filtered.length)}</span>{t.count}{split ? fill(t.startingWith, { letter: letter === '0' ? t.digit : letter.toUpperCase() }) : ''}{fill(t.ofTotal, { total: fmt(total) })}</>
           : current ? t.loadFailed : t.loading}
       </p>
 
-      <div ref={tableTop} className="panel overflow-x-auto" style={{ scrollMarginTop: 72 }}>
-        <table className="dtable min-w-[760px]">
+      <div ref={tableTop} className="ledger-scroll" style={{ scrollMarginTop: 72 }}>
+        <table className="ledger min-w-[760px]">
           <thead>
-            <tr><th>{t.cols.journal}</th><th>{t.cols.issn}</th><th>{t.cols.country}</th><th className="text-right">{t.cols.works}</th><th>{t.cols.access}</th><th>{t.cols.status}</th></tr>
+            <tr><th>{t.cols.journal}</th><th>{t.cols.issn}</th><th>{t.cols.country}</th><th className="num">{t.cols.works}</th><th>{t.cols.access}</th><th>{t.cols.status}</th></tr>
           </thead>
           <tbody>
             {!rows && Array.from({ length: 10 }).map((_, i) => (
-              <tr key={i} aria-hidden="true">{Array.from({ length: 6 }).map((__, j) => <td key={j}><div className="h-3.5 rounded-[var(--radius)] animate-pulse" style={{ background: 'var(--surface-3)' }} /></td>)}</tr>
+              <tr key={i} aria-hidden="true">{Array.from({ length: 6 }).map((__, j) => <td key={j}><div className="h-3.5 rounded-[var(--radius)] animate-pulse" style={{ background: 'var(--posi-surface-sunken)' }} /></td>)}</tr>
             ))}
             {shown.map(r => (
               <tr key={r.id}>
                 <td className="max-w-[420px]">
-                  <Link href={localizedHref(locale, r.h)} prefetch={false} className="font-medium hover:underline" style={{ color: 'var(--teal)' }}>{r.t}</Link>
-                  {r.p && <div className="text-[13px] truncate" title={r.p} style={{ color: 'var(--muted)' }}>{r.p}</div>}
+                  <Link href={localizedHref(locale, r.h)} prefetch={false} className="name">{r.t}</Link>
+                  {r.p && <div className="text-[14px] truncate" title={r.p} style={{ color: 'var(--muted)' }}>{r.p}</div>}
                 </td>
-                <td className="font-mono text-[13px] whitespace-nowrap">{r.i[0] ?? ''}</td>
-                <td className="text-[13px]">{countryNameIn(locale, r.co) ?? ''}</td>
-                <td className="text-right font-mono tnum text-[13px]">{r.w != null ? fmt(r.w) : ''}</td>
-                <td className="text-[13px]">{[r.oa ? t.oa : null, r.dj ? 'DOAJ' : null].filter(Boolean).join(locale === 'zh-Hans' ? '、' : ', ')}</td>
+                <td className="font-mono text-[14px] whitespace-nowrap">{r.i[0] ?? ''}</td>
+                <td className="text-[14px]">{countryNameIn(locale, r.co) ?? ''}</td>
+                <td className="num">{r.w != null ? fmt(r.w) : ''}</td>
+                <td className="text-[14px]">{[r.oa ? t.oa : null, r.dj ? 'DOAJ' : null].filter(Boolean).join(locale === 'zh-Hans' ? '、' : ', ')}</td>
                 <td>
-                  <span className="chip" style={r.core ? { color: 'var(--teal)', background: 'var(--teal-soft)', borderColor: 'transparent' } : undefined}>
+                  <span className={r.core ? 'tag tag--brand' : 'tag'}>
                     {r.core ? t.core : t.indexed}
                   </span>
                 </td>
               </tr>
             ))}
             {rows && !shown.length && (
-              <tr><td colSpan={6} className="py-12 text-center" style={{ color: 'var(--muted)' }}>{t.none}</td></tr>
+              <tr><td colSpan={6} className="empty">{t.none}</td></tr>
             )}
           </tbody>
         </table>
       </div>
 
       {pages > 1 && (
-        <nav aria-label={t.pagination} className="flex items-center justify-between mt-4 text-[13px]">
+        <nav aria-label={t.pagination} className="pager">
           <button type="button" className="btn btn-sm" disabled={page === 1} onClick={() => goTo(page - 1)}>{t.previous}</button>
-          <span className="font-mono" style={{ color: 'var(--muted)' }}>{fill(t.page, { page, pages: fmt(pages) })}</span>
+          <span>{fill(t.page, { page, pages: fmt(pages) })}</span>
           <button type="button" className="btn btn-sm" disabled={page === pages} onClick={() => goTo(page + 1)}>{t.next}</button>
         </nav>
       )}

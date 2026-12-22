@@ -42,19 +42,19 @@ export function AnnouncementsView({ locale }: { locale: Locale }) {
       <PageHeader locale={locale} title={w.title} crumbs={[{ label: 'POSI', href: href('/') }, { label: w.about, href: href('/about/') }, { label: w.title }]}>
         <p className="max-w-[68ch]">{w.description}</p>
       </PageHeader>
-      <ol className="max-w-[760px] panel divide-y divide-[var(--line-soft)]">
+      <ol className="news-list">
         {items.map(a => {
           const text = locale === 'zh-Hans' && a.zh ? a.zh : null
           const lang = locale !== 'en' && !text ? 'en' : undefined
           return (
-            <li key={a.slug} style={{ borderColor: 'var(--line-soft)' }}>
-              <Link href={href(`/announcements/${a.slug}/`)} className="block p-5 transition-colors hover:bg-[var(--hover)]">
-                <span className="flex items-center gap-2">
-                  <time dateTime={a.date} className="font-mono text-[12px]" style={{ color: 'var(--muted)' }}>{when(locale, a.date)}</time>
-                  {lang && w.english && <span className="chip text-[12px]">{w.english}</span>}
-                </span>
-                <h2 lang={lang} className="mt-1 text-[16px] font-medium leading-snug" style={{ color: 'var(--ink)' }}>{text?.title ?? a.title}</h2>
-                <p lang={lang} className="mt-1.5 text-[14px] leading-relaxed" style={{ color: 'var(--ink-2)' }}>{text?.summary ?? a.summary}</p>
+            <li key={a.slug}>
+              <Link href={href(`/announcements/${a.slug}/`)}>
+                <time dateTime={a.date}>{when(locale, a.date)}</time>
+                <div>
+                  <h2 lang={lang} className="h2">{text?.title ?? a.title}</h2>
+                  <p lang={lang}>{text?.summary ?? a.summary}</p>
+                  {lang && w.english && <span className="tag mt-3">{w.english}</span>}
+                </div>
               </Link>
             </li>
           )

@@ -38,12 +38,12 @@ function En() {
       <div className="doc">
         <section aria-labelledby="sources">
           <h2 id="sources">Sources</h2>
-          <div className="panel overflow-x-auto">
-            <table className="dtable">
+          <div className="ledger-scroll">
+            <table className="ledger">
               <thead><tr><th>Source</th><th>Used for</th><th>Updated</th></tr></thead>
               <tbody>
                 {SOURCES.map(([s, u, f]) => (
-                  <tr key={s}><td className="font-medium whitespace-nowrap">{s}</td><td className="text-[14px]">{u}</td><td className="whitespace-nowrap text-[14px]">{f}</td></tr>
+                  <tr key={s}><td className="font-medium whitespace-nowrap">{s}</td><td className="text-[15px]">{u}</td><td className="whitespace-nowrap text-[15px]">{f}</td></tr>
                 ))}
               </tbody>
             </table>
@@ -56,12 +56,12 @@ function En() {
 
         <section aria-labelledby="formats">
           <h2 id="formats">Downloads</h2>
-          <div className="panel overflow-x-auto">
-            <table className="dtable">
+          <div className="ledger-scroll">
+            <table className="ledger">
               <thead><tr><th>Data</th><th>Format</th><th>Where</th></tr></thead>
               <tbody>
                 {FORMATS.map(([d, f, w]) => (
-                  <tr key={d as string}><td className="font-medium whitespace-nowrap">{d}</td><td className="text-[14px]">{f}</td><td className="text-[14px]">{w}</td></tr>
+                  <tr key={d as string}><td className="font-medium whitespace-nowrap">{d}</td><td className="text-[15px]">{f}</td><td className="text-[15px]">{w}</td></tr>
                 ))}
               </tbody>
             </table>
@@ -85,11 +85,11 @@ function En() {
           <h2 id="api">Developer API</h2>
           <p>
             There is no query server and no API key. The developer interface is the versioned static data
-            layer at <span className="font-mono text-[13px]">data.posi.panorama-sg.com</span>, described by an{' '}
+            layer at <span className="font-mono text-[14px]">data.posi.panorama-sg.com</span>, described by an{' '}
             <a href="/openapi.json">OpenAPI 3.1 document</a>: start at{' '}
-            <span className="font-mono text-[13px]">/current.json</span>, read the snapshot or release
+            <span className="font-mono text-[14px]">/current.json</span>, read the snapshot or release
             manifest for provenance and methodology versions, verify files against{' '}
-            <span className="font-mono text-[13px]">SHA256SUMS</span>, and download whole collections.
+            <span className="font-mono text-[14px]">SHA256SUMS</span>, and download whole collections.
             There is no server-side filtering, search or pagination; filter client-side. A dated snapshot
             is not a formal release — cite the release identifier (for example POSI-R-2026.1) for
             reproducible work. Missing values are absent or null, never zero-filled.
@@ -153,12 +153,12 @@ function Zh() {
       <div className="doc">
         <section aria-labelledby="sources">
           <h2 id="sources">数据来源</h2>
-          <div className="panel overflow-x-auto">
-            <table className="dtable">
+          <div className="ledger-scroll">
+            <table className="ledger">
               <thead><tr><th>来源</th><th>用途</th><th>更新频率</th></tr></thead>
               <tbody>
                 {SOURCES_ZH.map(([s, u, f]) => (
-                  <tr key={s}><td className="font-medium whitespace-nowrap">{s}</td><td className="text-[14px]">{u}</td><td className="text-[14px] min-w-[120px]">{f}</td></tr>
+                  <tr key={s}><td className="font-medium whitespace-nowrap">{s}</td><td className="text-[15px]">{u}</td><td className="text-[15px] min-w-[120px]">{f}</td></tr>
                 ))}
               </tbody>
             </table>
@@ -170,12 +170,12 @@ function Zh() {
 
         <section aria-labelledby="formats">
           <h2 id="formats">下载</h2>
-          <div className="panel overflow-x-auto">
-            <table className="dtable">
+          <div className="ledger-scroll">
+            <table className="ledger">
               <thead><tr><th>数据</th><th>格式</th><th>位置</th></tr></thead>
               <tbody>
                 {FORMATS_ZH.map(([d, f, w]) => (
-                  <tr key={d as string}><td className="font-medium whitespace-nowrap">{d}</td><td className="text-[14px]">{f}</td><td className="text-[14px]">{w}</td></tr>
+                  <tr key={d as string}><td className="font-medium whitespace-nowrap">{d}</td><td className="text-[15px]">{f}</td><td className="text-[15px]">{w}</td></tr>
                 ))}
               </tbody>
             </table>
@@ -196,10 +196,10 @@ function Zh() {
           <h2 id="api">开发者 API</h2>
           <p>
             POSI 没有查询服务器，也不需要 API 密钥。开发者接口是版本化静态数据层{' '}
-            <span className="font-mono text-[13px]">data.posi.panorama-sg.com</span>，由{' '}
+            <span className="font-mono text-[14px]">data.posi.panorama-sg.com</span>，由{' '}
             <a href="/openapi.json">OpenAPI 3.1 文档</a>描述：从{' '}
-            <span className="font-mono text-[13px]">/current.json</span> 开始，读取快照或正式发布版的
-            manifest 了解溯源与方法版本，用 <span className="font-mono text-[13px]">SHA256SUMS</span>{' '}
+            <span className="font-mono text-[14px]">/current.json</span> 开始，读取快照或正式发布版的
+            manifest 了解溯源与方法版本，用 <span className="font-mono text-[14px]">SHA256SUMS</span>{' '}
             校验文件，再整份下载数据集合。服务端不提供过滤、检索或分页，请在客户端处理。带日期的快照
             不是正式发布版——可复现工作请引用发布版标识（例如 POSI-R-2026.1）。缺失值为空缺或 null，
             从不以零填充。

@@ -283,79 +283,25 @@ export function CitationFormatter({ article }: Props) {
   }
 
   return (
-    <div className="panel">
-      {/* Format tabs */}
-      <div className="flex overflow-x-auto scroll-contain scrollbar-none" style={{ borderBottom: '1px solid var(--posi-border)' }}>
-        {FORMATS.map(f => (
-          <button
-            key={f.id}
-            onClick={() => setFormat(f.id)}
-            className="shrink-0 px-4 py-2.5 text-[12px] font-medium transition-colors"
-            style={
-              format === f.id
-                ? {
-                    color: 'var(--posi-brand)',
-                    borderBottom: '2px solid var(--posi-brand)',
-                    fontFamily: 'var(--font-mono)',
-                    background: 'var(--posi-brand-soft)',
-                    marginBottom: '-1px',
-                  }
-                : {
-                    color: 'var(--posi-muted)',
-                    fontFamily: 'var(--font-mono)',
-                    borderBottom: '2px solid transparent',
-                    marginBottom: '-1px',
-                  }
-            }
-          >
-            {formatLabel(f, locale)}
-          </button>
-        ))}
-      </div>
-
-      {/* Citation output */}
-      <div className="relative p-5">
-        <pre
-          className="text-sm leading-relaxed whitespace-pre-wrap break-words pr-20"
-          style={{
-            fontFamily: isCode ? 'var(--font-mono)' : 'var(--font-body)',
-            color: 'var(--posi-text)',
-            fontSize: '0.8125rem',
-          }}
-        >
-          {text}
-        </pre>
-
-        <button
-          onClick={handleCopy}
-          className="btn btn-sm absolute top-4 right-4"
-          style={copied ? { color: 'var(--verified)', background: 'var(--verified-soft)' } : undefined}
-          title={w.copyTitle}
-        >
-          {copied
-            ? <Check className="h-3 w-3" weight="bold" />
-            : <Copy className="h-3 w-3" />
-          }
+    <section className="citation">
+      <div className="citation__head">
+        <div className="tabs">
+          {FORMATS.map(f => (
+            <button key={f.id} type="button" aria-pressed={format === f.id} onClick={() => setFormat(f.id)}>{formatLabel(f, locale)}</button>
+          ))}
+        </div>
+        <button type="button" onClick={handleCopy} className="btn btn-sm" title={w.copyTitle}
+          style={copied ? { color: 'var(--posi-success)', background: 'var(--posi-success-bg)' } : undefined}>
+          {copied ? <Check className="h-4 w-4" weight="bold" /> : <Copy className="h-4 w-4" />}
           {copied ? w.copied : w.copy}
         </button>
       </div>
-
+      {isCode
+        ? <pre className="code whitespace-pre-wrap break-words">{text}</pre>
+        : <p className="citation__text whitespace-pre-wrap break-words">{text}</p>}
       {/* PSG in-text citation, or the short form of a footnote */}
-      {second?.text && (
-        <div className="px-5 pb-4 pt-0" style={{ borderTop: '1px solid var(--posi-border-light)' }}>
-          <p className="text-[12px] font-medium mt-3 mb-1.5" style={{ color: 'var(--posi-muted)', fontFamily: 'var(--font-mono)' }}>
-            {second.label}
-          </p>
-          <p className="text-sm font-mono" style={{ color: 'var(--posi-text)' }}>{second.text}</p>
-        </div>
-      )}
-
-      {/* Format note */}
-      <div className="px-5 pb-4" style={{ borderTop: '1px solid var(--posi-border-light)' }}>
-        <p className="text-[12px] pt-3" style={{ color: 'var(--posi-soft)', fontFamily: 'var(--font-mono)' }}>
-          {w.notes[format]}
-        </p>
-      </div>
-    </div>
+      {second?.text && <p className="citation__short"><span>{second.label}</span> {second.text}</p>}
+      <p className="citation__short">{w.notes[format]}</p>
+    </section>
   )
 }

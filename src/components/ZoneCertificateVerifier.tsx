@@ -19,7 +19,7 @@ import type { Zone } from '@/lib/zones'
 // The certificate itself is English; the page that verifies it follows the visitor's language (decided 2026-10-24).
 const en = {
   incomplete: 'This verification address is incomplete. Open it from the QR code on the certificate, or copy the full address printed under it.',
-  loadError: 'The journal record could not be loaded. Check your connection and reload the page.',
+  loadError: 'The journal record could not be loaded. Check the connection and reload the page.',
   validTitle: 'Valid certificate',
   validBody: 'The certificate number matches its date of issue and the journal\u2019s zones in the current ranking edition.',
   mismatchTitle: 'Does not match the current ranking',
@@ -82,10 +82,7 @@ export function ZoneCertificateVerifier() {
   const current = result?.key === key ? result : null
   if (!current) {
     return (
-      <div className="rounded-[2px] p-5 animate-pulse max-w-[860px]" style={{ background: 'var(--surface-2)' }} aria-busy="true">
-        <div className="h-5 w-56 rounded-[2px]" style={{ background: 'var(--surface-3)' }} />
-        <div className="h-4 w-80 rounded-[2px] mt-2" style={{ background: 'var(--surface-3)' }} />
-      </div>
+      <div className="verdict animate-pulse h-40" style={{ ['--v-bg' as string]: 'var(--posi-surface-sunken)' }} aria-busy="true" />
     )
   }
   if (current.error) return <Note tone="warn">{t.loadError}</Note>
@@ -94,47 +91,44 @@ export function ZoneCertificateVerifier() {
   const valid = !!current.expected && current.expected === code
   const zones = j ? placements(j) : []
   const m = valid
-    ? { Icon: CheckCircle, color: 'var(--verified)', bg: 'var(--verified-soft)', title: t.validTitle, body: t.validBody }
-    : { Icon: WarningCircle, color: 'var(--check)', bg: 'var(--check-soft)', title: t.mismatchTitle, body: j ? t.mismatchBody : t.noJournal }
+    ? { Icon: CheckCircle, color: 'var(--posi-success)', bg: 'var(--posi-success-bg)', title: t.validTitle, body: t.validBody }
+    : { Icon: WarningCircle, color: 'var(--posi-caution)', bg: 'var(--posi-caution-bg)', title: t.mismatchTitle, body: j ? t.mismatchBody : t.noJournal }
 
   return (
-    <div className="space-y-6 max-w-[860px]">
-      <div className="rounded-[2px] p-5 flex gap-4 items-start" style={{ background: m.bg, border: '1px solid var(--line)' }} role="status">
-        <m.Icon className="h-7 w-7 shrink-0" style={{ color: m.color }} />
-        <div>
-          <p className="text-[18px] font-semibold" style={{ color: m.color }}>{m.title}</p>
-          <p className="mt-1 text-[14px]" style={{ color: 'var(--ink-2)' }}>{m.body}</p>
-        </div>
+    <div className="space-y-12">
+      <div className="verdict" style={{ ['--v' as string]: m.color, ['--v-bg' as string]: m.bg }} role="status">
+        <m.Icon aria-hidden />
+        <div><h2>{m.title}</h2><p>{m.body}</p></div>
       </div>
 
-      <dl className="panel p-5 grid gap-x-8 gap-y-2 sm:grid-cols-[auto_minmax(0,1fr)] text-[14px]">
-        <dt style={{ color: 'var(--muted)' }}>{t.number}</dt>
-        <dd className="font-mono font-medium">{code}</dd>
-        <dt style={{ color: 'var(--muted)' }}>{t.issued}</dt>
-        <dd className="font-mono">{issued}</dd>
+      <dl className="pairs pairs--wide">
+        <div><dt>{t.number}</dt>
+        <dd className="font-mono font-medium">{code}</dd></div>
+        <div><dt>{t.issued}</dt>
+        <dd className="font-mono">{issued}</dd></div>
         {j && <>
-          <dt style={{ color: 'var(--muted)' }}>{t.journal}</dt>
-          <dd><Link href={href(journalHref(j.k))} className="link">{j.t}</Link> <span className="font-mono text-[12.5px]" style={{ color: 'var(--muted)' }}>{j.pid}</span></dd>
-          <dt style={{ color: 'var(--muted)' }}>ISSN</dt>
-          <dd className="font-mono">{j.is.join(', ')}</dd>
-          <dt style={{ color: 'var(--muted)' }}>{t.zoneToday}</dt>
+          <div><dt>{t.journal}</dt>
+          <dd><Link href={href(journalHref(j.k))} className="tlink">{j.t}</Link> <span className="font-mono text-[14px]" style={{ color: 'var(--muted)' }}>{j.pid}</span></dd></div>
+          <div><dt>ISSN</dt>
+          <dd className="font-mono">{j.is.join(', ')}</dd></div>
+          <div><dt>{t.zoneToday}</dt>
           <dd>
             {zones.length ? (
               <ul className="space-y-0.5">
                 {zones.map(p => (
                   <li key={p.scope}>
                     <strong>Zone {p.zone}</strong> ({t.share[p.zone]}){t.inA}{zoneCategory(locale, j, p.label)}
-                    <span className="font-mono text-[12.5px]" style={{ color: 'var(--muted)' }}> · {t.rank} {fmt(p.rank)} / {fmt(p.size)}{j.ev?.y ? ` · ${j.ev.y}` : ''}</span>
+                    <span className="font-mono text-[14px]" style={{ color: 'var(--muted)' }}> · {t.rank} {fmt(p.rank)} / {fmt(p.size)}{j.ev?.y ? ` · ${j.ev.y}` : ''}</span>
                   </li>
                 ))}
               </ul>
             ) : <span style={{ color: 'var(--muted)' }}>{t.noZone}</span>}
-          </dd>
+          </dd></div>
         </>}
       </dl>
 
-      <p className="text-[13px] leading-relaxed max-w-[75ch]" style={{ color: 'var(--muted)' }}>
-        {t.footer}<Link href={href('/docs/certificates/#zone-certificates')} className="link">{t.how}</Link>{t.end}
+      <p className="text-[14px] leading-relaxed max-w-[75ch]" style={{ color: 'var(--muted)' }}>
+        {t.footer}<Link href={href('/docs/certificates/#zone-certificates')} className="tlink">{t.how}</Link>{t.end}
       </p>
     </div>
   )

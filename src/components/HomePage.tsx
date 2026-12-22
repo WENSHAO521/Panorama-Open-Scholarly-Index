@@ -1,8 +1,9 @@
-import Link from 'next/link'
 import type { Metadata } from 'next'
 import { HomeSearch, LiveWorksCount } from '@/components/HomeSearch'
-import { getDirectory, getDirectoryCategories, getPublishers } from '@/lib/global-journals'
+import { HomeKit } from '@/components/HomeKit'
 import { IndexGlance } from '@/components/IndexGlance'
+import { Seal } from '@/components/Seal'
+import { getDirectory, getDirectoryCategories, getPublishers } from '@/lib/global-journals'
 import { getCoreCollection } from '@/lib/data'
 import { publisherHref } from '@/lib/publishers'
 import { ajrOf } from '@/lib/evaluation/journal'
@@ -11,63 +12,282 @@ import type { Journal } from '@/lib/types'
 import { getRankings, getCategories, getCategoryRanking, RANKING_AVAILABLE, RANKING_SNAPSHOT } from '@/lib/rankings'
 import { fmtScore, fmtSnapshot } from '@/lib/evaluation/display'
 import { getSortedAnnouncements } from '@/lib/announcements'
+import { psgArticle } from '@/lib/psg'
 import { fmt } from '@/components/db'
 import { getMessages, type Messages } from '@/i18n'
 import type { Locale } from '@/i18n/config'
 import { localizedHref, pageAlternates } from '@/i18n/alternates'
 import { fill, formatDate, formatMonth, subjectName } from '@/i18n/format'
-import { ArrowRight, Certificate, Database, Medal, SealCheck, Stamp, TextAa } from '@phosphor-icons/react/dist/ssr'
-import type { Icon } from '@phosphor-icons/react'
 
 // The home page, shared by the root of every language (src/app/(en)/page.tsx, src/app/zh/page.tsx).
+//
+// It is the one page built on the design kit in public/assets (style sheets here, scripts in HomeKit): one section
+// per screen, class names from the kit, the page's own rules in src/styles/home.css. The pictures are drawn in
+// HTML and SVG from real records. Links are plain anchors, see LocalizedLink.
+
+type Home = Messages['home']
+type Graded = { j: Journal; ajr: string }
+
+const KIT_STYLES = ['system.css', 'ui/cards.css', 'motion/motion.css', 'layout/layout.css', 'diagrams/diagram.css']
+
+/** Hides the hero's words until motion.js brings them in, for at most 700 ms. */
+const ENTER_SCRIPT = "document.documentElement.classList.add('m-enter');setTimeout(function(){document.documentElement.classList.add('m-enter-done')},700)"
 
 // The ranking snapshot's month; English keeps fmtSnapshot's wording.
 const snapshotDate = (locale: Locale, d: string) => (locale === 'en' ? fmtSnapshot(d) : formatMonth(locale, d))
 
-type Service = { key: keyof Messages['home']['services']['items']; href: string; icon: Icon }
-
-// Grouped by who each service is for; the first of each group is the main task.
-const SERVICE_GROUPS: { key: 'forAuthors' | 'forJournals'; items: Service[] }[] = [
-  { key: 'forAuthors', items: [
-    { key: 'certificate', href: '/certificate/', icon: Certificate },
-    { key: 'verify', href: '/certificate/verify/', icon: SealCheck },
-    { key: 'psgFormat', href: '/psg-format/', icon: TextAa },
-  ] },
-  { key: 'forJournals', items: [
-    { key: 'certification', href: '/certification/', icon: Stamp },
-    { key: 'logos', href: '/logos/', icon: Medal },
-    { key: 'datasets', href: '/datasets/', icon: Database },
-  ] },
-]
-
-// What the site is for, in the order a visitor meets it: check a journal, find its papers, cite them.
-const PILLARS: { key: 'journal' | 'publications' | 'cite'; href: string; moreHref?: string }[] = [
-  { key: 'journal', href: '/journals/', moreHref: '/methodology/' },
-  { key: 'publications', href: '/publications/' },
-  { key: 'cite', href: '/cite/', moreHref: '/psg-format/' },
-]
-
-/**
- * The journal shown on the home page's catalogue card: a Core Collection
- * journal with a PQF score, an AJR rating and a Latin-script title, picked by
- * the build day so the card changes with each daily build. Real data only.
- */
-function cardJournal(): { j: Journal; ajr: string } | null {
-  const pool: { j: Journal; ajr: string }[] = []
-  for (const j of getCoreCollection()) {
+/** Core Collection journals with a PQF score, an AJR rating and a Latin-script title. Real data only. */
+function gradedJournals(): Graded[] {
+  return getCoreCollection().flatMap(j => {
     const ajr = ajrOf(j).rating
-    if (ajr && j.pqf && j.issn_online && j.posi_id && /^[\x20-\x7e]+$/.test(j.title)) pool.push({ j, ajr })
+    return ajr && j.pqf && j.issn_online && j.posi_id && /^[\x20-\x7e]+$/.test(j.title) ? [{ j, ajr }] : []
+  })
+}
+
+/** The journals of the record window, one publisher after the other, starting with the build day's journal. */
+function windowJournals(pool: Graded[], n: number): Graded[] {
+  if (!pool.length) return []
+  const day = Math.floor(Date.now() / 86_400_000) % pool.length
+  const byPublisher = new Map<string, Graded[]>()
+  for (const g of [...pool.slice(day), ...pool.slice(0, day)]) byPublisher.set(g.j.publisher, [...(byPublisher.get(g.j.publisher) ?? []), g])
+  const queues = [...byPublisher.values()]
+  const out: Graded[] = []
+  while (out.length < Math.min(n, pool.length)) for (const q of queues) { const g = q.shift(); if (g) out.push(g) }
+  return out.slice(0, n)
+}
+
+/** A library shelf drawn behind the first screen's window: bound journal volumes, the same on every build. */
+function Shelf() {
+  let seed = 11
+  const rand = () => (seed = (seed * 16807) % 2147483647) / 2147483647
+  const inks = ['var(--shelf-1)', 'var(--shelf-2)', 'var(--shelf-3)', 'var(--shelf-4)', 'var(--shelf-5)']
+  const books: React.ReactNode[] = []
+  let x = 0
+  while (x < 1280) {
+    // A run of volumes of one journal: same height and colour, a different number of bands.
+    const run = 2 + Math.floor(rand() * 5), w = 18 + Math.floor(rand() * 20), h = 196 + Math.floor(rand() * 116)
+    const ink = inks[Math.floor(rand() * inks.length)]
+    for (let i = 0; i < run && x < 1280; i++, x += w + 1) {
+      books.push(
+        <g key={x} transform={`translate(${x} ${340 - h})`}>
+          <rect width={w} height={h} rx="1.5" fill={ink} />
+          <rect y="16" width={w} height="2" fill="var(--shelf-foil)" />
+          <rect y="22" width={w} height="1" fill="var(--shelf-foil)" />
+          <rect x={w * 0.3} y="40" width={w * 0.4} height={h * 0.34} rx="1" fill="var(--shelf-foil)" opacity=".55" />
+          <rect x={w * 0.2} y={h - 58} width={w * 0.6} height="20" rx="1" fill="var(--shelf-label)" />
+          <rect x={w * 0.36} y={h - 51} width={w * 0.28} height="6" fill={ink} opacity={0.4 + 0.12 * i} />
+          <rect y={h - 24} width={w} height="2" fill="var(--shelf-foil)" />
+        </g>,
+      )
+    }
+    x += 5
   }
-  if (!pool.length) return null
-  const day = Math.floor(Date.now() / 86_400_000)
-  return pool[day % pool.length]
+  return (
+    <svg className="shelf" viewBox="0 0 1280 352" preserveAspectRatio="xMidYMax slice" aria-hidden="true">
+      {books}
+      <rect y="340" width="1280" height="12" fill="var(--shelf-board)" />
+    </svg>
+  )
+}
+
+/** The search window of the first screen: a journal search and its graded results, arriving one by one. */
+function SearchWindow({ m, pool }: { m: Home; pool: Graded[] }) {
+  const w = m.window
+  const hits = pool.filter(g => g.j.title.toLowerCase().includes(w.query))
+  const rows = [...hits, ...pool.filter(g => !hits.includes(g))].slice(0, Math.max(4, Math.min(hits.length, 5)))
+  return (
+    <div className="hero__window" role="img" aria-label={w.label}>
+      <Shelf />
+      <div className="ly-piece win" aria-hidden="true">
+        <div className="win__bar">
+          <span className="win__field"><svg viewBox="0 0 16 16"><circle cx="7" cy="7" r="4.5" /><path d="m10.5 10.5 3 3" /></svg>{hits.length ? w.query : ''}</span>
+          <span className="win__count">{fill(w.results, { n: hits.length || pool.length })}</span>
+        </div>
+        <div className="win__rows" data-ly-steps="420" data-ly-hold="2400">
+          {rows.map(({ j, ajr }, i) => (
+            <div key={j.posi_id} className="win__row" data-step={i ? '' : undefined}>
+              <b lang="en">{j.title}</b>
+              <span className="win__pub" lang="en">{j.publisher}</span>
+              <code>{j.issn_online}</code>
+              <span className="grade"><small>PQF</small>{j.pqf!.total}</span>
+              <span className="grade"><small>AJR</small>{ajr}</span>
+            </div>
+          ))}
+        </div>
+      </div>
+    </div>
+  )
+}
+
+/** The four registries flowing into one list (public/assets/diagrams, spec in references of the kit's presets). */
+function SourceDiagram({ m }: { m: Home['publications'] }) {
+  const spec = {
+    layout: 'fanin', size: 'section', alt: m.diagram,
+    sources: [
+      { label: 'OpenAlex', icon: 'ui:book-open', sub: m.sources.openalex },
+      { label: 'Crossref', icon: 'ui:link', sub: m.sources.crossref },
+      { label: 'DataCite', icon: 'ui:database', sub: m.sources.datacite },
+      { label: 'Zenodo', icon: 'ui:archive', sub: m.sources.zenodo },
+    ],
+    target: { label: m.merge, icon: 'ui:layers' },
+    then: { label: m.list, icon: 'ui:list-checks', meta: m.listMeta },
+  }
+  return (
+    <div className="panel sources" data-icon-base="/assets/icons">
+      {/* The kit replaces what is inside; React leaves it alone because the markup never changes. */}
+      <div className="dg" suppressHydrationWarning dangerouslySetInnerHTML={{ __html: `<script type="application/json">${JSON.stringify(spec).replace(/</g, '\\u003c')}</script>` }} data-diagram="" />
+    </div>
+  )
+}
+
+/** A Core Collection record as the site shows it: the list on the left, the open journal on the right. */
+function RecordWindow({ locale, m, pool, total }: { locale: Locale; m: Home['records']; pool: Graded[]; total: number }) {
+  const href = (p: string) => localizedHref(locale, p)
+  const list = windowJournals(pool, 7)
+  if (!list.length) return null
+  const { j, ajr } = list[0]
+  const s = j.pqf!.subfactors
+  const factors = [[s.jtf, 25], [s.mqf, 25], [s.egf, 20], [s.tdf, 15], [s.cvf, 10], [s.rif, 5]]
+  const country = countryNameIn(locale, j.registration_country ?? j.country)
+  const facts: [string, React.ReactNode][] = [
+    [m.facts.articles, fmt(j.article_count)],
+    [m.facts.access, j.open_access ? m.openAccess : null],
+    [m.facts.licence, j.license],
+    [m.facts.country, country],
+  ]
+  return (
+    <div className="records fill">
+      <div className="records__list">
+        <p className="records__head"><b>{m.list}</b><a href={href('/core-collection/')}>{fill(m.all, { n: fmt(total) })}</a></p>
+        <ul>
+          {list.map(g => (
+            <li key={g.j.posi_id}>
+              <a href={href(`/journal/${g.j.journal_code}/`)} data-open={g.j === j || undefined}>
+                <b lang="en">{g.j.title}</b><span lang="en">{g.j.publisher}</span><i>{g.j.pqf!.total}</i>
+              </a>
+            </li>
+          ))}
+        </ul>
+      </div>
+      <div className="records__open">
+        <p className="records__ids"><code>{j.posi_id}</code><code>ISSN {j.issn_online}</code></p>
+        <h3 lang="en">{j.title}</h3>
+        <p className="records__pub" lang="en">{j.publisher}</p>
+        <div className="records__grades">
+          <p><small>{m.pqf}</small><b>{j.pqf!.total}</b><span>{m.of}</span></p>
+          <p><small>{m.ajr}</small><b>{ajr}</b></p>
+        </div>
+        <ul className="factors">
+          {factors.map(([v, max], i) => (
+            <li key={m.factors[i]}><span>{m.factors[i]}</span><i style={{ ['--v' as string]: `${(v / max) * 100}%` }} /><b>{v}/{max}</b></li>
+          ))}
+        </ul>
+        <dl>{facts.filter(([, v]) => v).map(([k, v]) => <div key={k}><dt>{k}</dt><dd>{v}</dd></div>)}</dl>
+        <a href={href(`/journal/${j.journal_code}/`)} className="hm-link">{m.open}</a>
+      </div>
+    </div>
+  )
+}
+
+// The worked example of the citation card: the paper that describes OpenAlex, one of the four sources.
+const EXAMPLE = {
+  authors: [{ family: 'Priem', given: 'Jason' }, { family: 'Piwowar', given: 'Heather' }, { family: 'Orr', given: 'Richard' }],
+  year: 2022,
+  title: 'OpenAlex: A fully-open index of scholarly works, authors, venues, institutions, and concepts',
+  journal: 'arXiv',
+  doi: '10.48550/arXiv.2205.01833',
+}
+
+function Tools({ locale, m }: { locale: Locale; m: Home['tools'] }) {
+  const href = (p: string) => localizedHref(locale, p)
+  return (
+    <section className="section tools" id="services" style={{ ['--hm' as string]: 2 }} aria-labelledby="services-h">
+      <div className="wrap">
+        <div className="hm-head"><h2 id="services-h">{m.title}</h2></div>
+        <div className="tools__row">
+          <article className="tool">
+            <div className="tool__pic tool__pic--cite" role="img" aria-label="PSG, RIS">
+              <div className="slip" aria-hidden="true" lang="en"><code>{EXAMPLE.doi}</code></div>
+              <div className="slip slip--ref" aria-hidden="true" lang="en"><small>PSG</small>{psgArticle(EXAMPLE)}</div>
+              <pre className="slip slip--ris" aria-hidden="true">{`TY  - PREP\nAU  - Priem, Jason\nAU  - Piwowar, Heather\nPY  - 2022`}</pre>
+            </div>
+            <h3>{m.cite.title}</h3>
+            <p>{m.cite.body}</p>
+            <a href={href('/cite/')} className="hm-link">{m.cite.cta}</a>
+          </article>
+          <article className="tool">
+            <div className="tool__pic tool__pic--cert" role="img" aria-label={m.certificate.heading}>
+              <div className="sheet-paper" aria-hidden="true" lang="en">
+                <small>Panorama Open Scholarly Index</small>
+                <b>{m.certificate.heading}</b>
+                <i /><i /><i />
+                <Seal size={104} />
+              </div>
+            </div>
+            <h3>{m.certificate.title}</h3>
+            <p>{m.certificate.body}</p>
+            <span className="tool__links">
+              <a href={href('/certificate/')} className="hm-link">{m.certificate.cta}</a>
+              <a href={href('/certificate/verify/')} className="hm-link">{m.certificate.verify}</a>
+            </span>
+          </article>
+          <article className="tool">
+            <div className="tool__pic tool__pic--path" role="img" aria-label={m.certification.steps.join(', ')}>
+              <ol aria-hidden="true">
+                {m.certification.steps.map((s, i) => (
+                  <li key={s} data-last={i === 2 || undefined}>
+                    <svg viewBox="0 0 24 24"><path d={i === 0 ? 'M7 3h7l4 4v14H7zM10 11h5M10 15h5' : i === 1 ? 'M4 6h9M4 12h9M4 18h9M17 5l1.5 1.5L21 4M17 11l1.5 1.5L21 10M17 17l1.5 1.5L21 16' : 'M5 12.5l4.5 4.5L19 7.5'} /></svg>
+                    {s}
+                  </li>
+                ))}
+              </ol>
+            </div>
+            <h3>{m.certification.title}</h3>
+            <p>{m.certification.body}</p>
+            <a href={href('/certification/')} className="hm-link">{m.certification.cta}</a>
+          </article>
+        </div>
+      </div>
+    </section>
+  )
+}
+
+/** The ranking's largest categories; only once an edition is published. */
+function Rankings({ locale, m }: { locale: Locale; m: Home['rankings'] }) {
+  if (!RANKING_AVAILABLE) return null
+  const href = (p: string) => localizedHref(locale, p)
+  const top = getCategories().filter(c => c.ranked > 0).sort((a, b) => b.ranked - a.ranked).slice(0, 8)
+    .map(c => ({ ...c, name: subjectName(locale, c.code, c.name), lead: getCategoryRanking(c.code)[0] }))
+  return (
+    <section className="section ranks" id="rankings" aria-labelledby="rankings-h">
+      <div className="wrap">
+        <div className="hm-head">
+          <h2 id="rankings-h">{fill(m.title, { year: getRankings().year })}</h2>
+          <p>{RANKING_SNAPSHOT ? fill(m.introSnapshot, { date: snapshotDate(locale, RANKING_SNAPSHOT) }) : m.intro} <a href={href('/rankings/')} className="hm-link">{m.allCategories}</a></p>
+        </div>
+        <table>
+          <thead><tr><th>{m.colCategory}</th><th className="num">{m.colRanked}</th><th className="ranks__lead">{m.colHighest}</th><th className="num">{m.colPnci}</th></tr></thead>
+          <tbody>
+            {top.map(c => (
+              <tr key={c.code}>
+                <td><a href={href(`/rankings/${c.code}/`)}>{c.name}</a></td>
+                <td className="num">{fmt(c.ranked)}</td>
+                <td className="ranks__lead" lang="en">{c.lead?.title ?? '-'}</td>
+                <td className="num">{fmtScore(c.lead?.pnci, '-')}</td>
+              </tr>
+            ))}
+          </tbody>
+        </table>
+      </div>
+    </section>
+  )
 }
 
 /** The Panorama Scholarly Group logo: its block mark (ink follows the colour scheme, the red stays) and wordmark. */
 function PsgLogo() {
   return (
-    <span className="inline-flex items-center gap-3" style={{ color: 'var(--ink)' }}>
-      <svg viewBox="88 88 214 226" className="h-11 w-auto" aria-hidden="true">
+    <span className="psg-logo">
+      <svg viewBox="88 88 214 226" aria-hidden="true">
         <g transform="translate(100, 100)">
           <rect x="0" y="0" width="30" height="200" fill="currentColor" />
           <path d="M30 0 H120 C150 0, 150 70, 120 70 H30 Z" fill="#CC0000" />
@@ -76,109 +296,51 @@ function PsgLogo() {
           <rect x="160" y="10" width="30" height="30" fill="#CC0000" />
         </g>
       </svg>
-      <span className="leading-none">
-        <span className="block font-display text-[20px]" style={{ fontWeight: 600, letterSpacing: '-0.02em' }}>PANORAMA</span>
-        <span className="block mt-1 text-[9px] font-medium" style={{ letterSpacing: '0.15em', color: 'var(--muted)' }}>SCHOLARLY GROUP</span>
-      </span>
+      <span><b>PANORAMA</b><small>SCHOLARLY GROUP</small></span>
     </span>
   )
 }
 
-/** POSI's publisher and its publishing partner, with the conflict-of-interest note that has to go with them. */
-function Partners({ locale, m }: { locale: Locale; m: Messages['home']['partners'] }) {
+/** News, and POSI's publisher and publishing partner with the conflict-of-interest note that has to go with them. */
+function NewsAndPartners({ locale, h }: { locale: Locale; h: Home }) {
   const href = (p: string) => localizedHref(locale, p)
   const atri = getPublishers().find(p => /^Asia Technology Research Institute$/i.test(p.name))
-  const items: { key: string; role: string; to: string; external?: boolean; logo: React.ReactNode }[] = [
-    { key: 'psg', role: m.publisher, to: 'https://panorama-sg.com/', external: true, logo: <PsgLogo /> },
-    {
-      key: 'atri', role: m.partner, to: atri ? href(publisherHref(atri)) : href('/publishers/'),
-      // eslint-disable-next-line @next/next/no-img-element -- a small static logo; the site is a static export without image optimisation
-      logo: <img src="/partners/atri-logo.webp" alt="Asia Technology Research Institute" width={110} height={48} className="partner-raster h-12 w-auto" />,
-    },
-  ]
+  const gap = locale === 'en' ? ' ' : ''
   return (
-    <section aria-labelledby="partners" className="pt-12 md:pt-16 grid gap-8 lg:grid-cols-[minmax(0,1fr)_minmax(0,1.4fr)] lg:items-center" style={{ borderTop: '1px solid var(--line)' }}>
-      <div>
-        <h2 id="partners" className="font-display text-[24px] md:text-[28px] leading-tight" style={{ color: 'var(--ink)' }}>{m.title}</h2>
-        <p className="mt-3 text-[14px] leading-relaxed max-w-[440px]" style={{ color: 'var(--muted)' }}>
-          {m.note}{locale === 'en' ? ' ' : ''}<Link href={href('/coi/')} className="link">{m.coi}</Link>
-        </p>
-      </div>
-      <ul className="grid sm:grid-cols-2 gap-px rounded-[var(--radius-lg)] overflow-hidden" style={{ background: 'var(--line)', border: '1px solid var(--line)' }}>
-        {items.map(i => (
-          <li key={i.key} style={{ background: 'var(--surface)' }}>
-            <a href={i.to} {...(i.external ? { target: '_blank', rel: 'noopener noreferrer' } : {})} className="flex h-full flex-col justify-between gap-6 p-6 transition-colors hover:bg-[var(--hover)]">
-              <span className="flex h-12 items-center">{i.logo}</span>
-              <span className="text-[13px]" style={{ color: 'var(--muted)' }}>{i.role}</span>
-            </a>
-          </li>
-        ))}
-      </ul>
-    </section>
-  )
-}
-
-/** A Core Collection journal set as a library catalogue card: the home page's one rich moment. */
-function CatalogueCard({ locale, m }: { locale: Locale; m: Messages['home']['card'] }) {
-  const pick = cardJournal()
-  if (!pick) return null
-  const { j, ajr } = pick
-  const country = countryNameIn(locale, j.registration_country ?? j.country)
-  const rows: [string, React.ReactNode][] = [
-    [m.collection, m.core],
-    [m.pqf, <><span className="tnum">{j.pqf!.total}</span><span style={{ color: 'var(--muted)' }}> / 100</span></>],
-    [m.ajr, ajr],
-    [m.articles, <span key="a" className="tnum">{fmt(j.article_count)}</span>],
-  ]
-  return (
-    <figure className="catalogue relative mx-auto w-full max-w-[520px]" aria-label={m.label}>
-      {/* the card behind, slightly turned, so the front one reads as one of a drawer */}
-      <div className="relative">
-      <div aria-hidden className="catalogue-card catalogue-back absolute inset-0" />
-      <Link href={localizedHref(locale, `/journal/${j.journal_code}/`)} className="catalogue-card catalogue-front relative block px-6 pt-5 pb-12 sm:px-8 sm:pt-6">
-        <div className="flex items-baseline justify-between gap-4 font-mono text-[12px]" style={{ color: 'var(--muted)' }}>
-          <span>{j.psc_category ? `${j.psc_category} · ` : ''}{j.posi_id}</span>
-          <span>ISSN {j.issn_online}</span>
+    <section className="section news" id="news" style={{ ['--hm' as string]: 2 }} aria-labelledby="news-h">
+      <div className="wrap">
+        <div className="hm-head">
+          <h2 id="news-h">{h.news.title}</h2>
+          <p><a href={href('/announcements/')} className="hm-link">{h.news.all}</a></p>
         </div>
-        <div className="catalogue-rule mt-3" aria-hidden />
-        <p lang="en" className="mt-4 font-display text-[26px] sm:text-[30px] leading-[1.12]" style={{ color: 'var(--ink)' }}>{j.title}</p>
-        <p className="mt-2 text-[14px]" style={{ color: 'var(--ink-2)' }}>{j.publisher}{country ? ` · ${country}` : ''}</p>
-        <dl className="mt-6 grid sm:grid-cols-2 gap-x-6">
-          {rows.map(([k, v]) => (
-            <div key={k} className="flex items-baseline justify-between gap-3 py-2" style={{ borderTop: '1px solid var(--line)' }}>
-              <dt className="text-[13px]" style={{ color: 'var(--muted)' }}>{k}</dt>
-              <dd className="text-[14px] font-medium text-right" style={{ color: 'var(--ink)' }}>{v}</dd>
-            </div>
-          ))}
-        </dl>
-        <p className="mt-5 inline-flex items-center gap-1.5 text-[14px] font-medium" style={{ color: 'var(--posi-brand)' }}>
-          {m.open}<ArrowRight className="h-4 w-4" aria-hidden />
-        </p>
-        <span aria-hidden className="catalogue-hole" />
-      </Link>
+        <ul className="news__list">
+          {getSortedAnnouncements().slice(0, 5).map(a => {
+            const zh = locale === 'zh-Hans' ? a.zh : undefined
+            return (
+              <li key={a.slug}>
+                <a href={href(`/announcements/${a.slug}/`)}>
+                  <time dateTime={a.date}>{formatDate(locale, a.date)}</time>
+                  <span lang={locale === 'en' || zh ? undefined : 'en'}>{zh ? zh.title : a.title}</span>
+                </a>
+              </li>
+            )
+          })}
+        </ul>
+        <div className="partners">
+          <div>
+            <h3>{h.partners.title}</h3>
+            <p>{h.partners.note}{gap}<a href={href('/coi/')} className="hm-link">{h.partners.coi}</a></p>
+          </div>
+          <a className="partner" href="https://panorama-sg.com/" target="_blank" rel="noopener noreferrer"><PsgLogo /><span>{h.partners.publisher}</span></a>
+          <a className="partner" href={atri ? href(publisherHref(atri)) : href('/publishers/')}>
+            {/* eslint-disable-next-line @next/next/no-img-element -- a small static logo; the site is a static export without image optimisation */}
+            <img src="/partners/atri-logo.webp" alt="Asia Technology Research Institute" width={110} height={48} className="partner-raster" />
+            <span>{h.partners.partner}</span>
+          </a>
+        </div>
+        <p className="news__policy">{h.policyNote}{gap}<a href={href('/editorial-policy/')} className="hm-link">{h.editorialPolicy}</a> <a href={href('/responsible-use/')} className="hm-link">{h.responsibleUse}</a></p>
       </div>
-      <figcaption className="mt-4 text-center text-[13px]" style={{ color: 'var(--muted)' }}>{m.label} · {m.note}</figcaption>
-    </figure>
-  )
-}
-
-const QUICK: { key: keyof Messages['home']['quick']; href: string }[] = [
-  { key: 'allJournals', href: '/journals/' },
-  { key: 'coreCollection', href: '/core-collection/' },
-  { key: 'openAccessJournals', href: '/journals/open-access/' },
-  { key: 'subjectCategories', href: '/subjects/' },
-  { key: 'publishers', href: '/publishers/' },
-]
-
-function SectionHead({ id, title, href, linkLabel, children }: { id: string; title: string; href?: string; linkLabel?: string; children?: React.ReactNode }) {
-  return (
-    <div className="mb-4">
-      <div className="flex items-end justify-between gap-4">
-        <h2 id={id} className="font-display text-[24px] md:text-[28px] leading-tight" style={{ color: 'var(--ink)' }}>{title}</h2>
-        {href && <Link href={href} className="link text-[14px] shrink-0 pb-1">{linkLabel}</Link>}
-      </div>
-      {children && <p className="mt-1 text-[14px]" style={{ color: 'var(--muted)' }}>{children}</p>}
-    </div>
+    </section>
   )
 }
 
@@ -189,173 +351,76 @@ export function homeMetadata(locale: Locale): Metadata {
     title: { absolute: m.metaTitle },
     description: m.metaDescription,
     alternates: pageAlternates('/', locale),
+    // Read by the design kit's checks.
+    other: { 'site-kind': 'software', 'page-type': 'software' },
   }
 }
 
 /** The home page, in the language of the root layout it is rendered under. */
 export function HomePage({ locale }: { locale: Locale }) {
-  const m = getMessages(locale)
-  const h = m.home
+  const h = getMessages(locale).home
   const href = (p: string) => localizedHref(locale, p)
-  const news = getSortedAnnouncements().slice(0, 4)
-  const coreCount = getCoreCollection().length
   const records = getDirectory().records
-  const { ranked, year } = getRankings()
-  const cats = getCategories().filter(c => c.ranked > 0)
-  const top = [...cats].sort((a, b) => b.ranked - a.ranked).slice(0, 12).map(c => ({ ...c, name: subjectName(locale, c.code, c.name), lead: getCategoryRanking(c.code)[0] }))
-  const dirCats = getDirectoryCategories()
-  const oaKnown = records.filter(r => r.oa != null).length
-  const oaShare = oaKnown ? Math.round((records.filter(r => r.oa).length / oaKnown) * 100) : null
-
-  // Only figures that exist today: a pending ranking is said once, in its own section, not as a row of "Pending".
-  const stats: [string, React.ReactNode, string][] = [
-    [h.stats.publications, <LiveWorksCount key="w" />, '/publications/'],
-    [h.stats.indexedJournals, fmt(records.length), '/journals/'],
-    [h.stats.coreJournals, fmt(coreCount), '/core-collection/'],
-    ...(RANKING_AVAILABLE
-      ? [[h.stats.rankedJournals, fmt(ranked.length), '/rankings/'] as [string, React.ReactNode, string]]
-      : oaShare != null ? [[h.stats.openAccessJournals, `${oaShare}%`, '/journals/open-access/'] as [string, React.ReactNode, string]] : []),
-  ]
+  const pool = gradedJournals()
+  const [countBefore, countAfter] = h.publications.count.split('{n}')
 
   return (
-    <div>
-      <section>
-        <div className="wrap pt-12 pb-12 md:pt-20 md:pb-16">
-          <div className="grid gap-12 lg:gap-16 lg:grid-cols-[minmax(0,1.05fr)_minmax(0,1fr)] lg:items-center">
-            <div className="min-w-0">
-              <h1 className="home-title text-[40px] md:text-[60px] leading-[1.04]" style={{ color: 'var(--ink)' }}>
-                {h.title}
-              </h1>
-              <p className="mt-5 text-[17px] md:text-[18px] leading-relaxed max-w-[560px]" style={{ color: 'var(--ink-2)' }}>
-                {fill(h.lead, { journals: fmt(records.length) })}
-              </p>
-              <div className="mt-8 max-w-[600px]">
-                <HomeSearch />
-              </div>
-              <nav aria-label={h.browse} className="mt-5 flex flex-wrap items-baseline gap-x-4 gap-y-2 text-[14px]">
-                <span style={{ color: 'var(--muted)' }}>{h.browse}</span>
-                {QUICK.map(l => <Link key={l.href} href={href(l.href)} className="link">{h.quick[l.key]}</Link>)}
-              </nav>
-            </div>
-            <CatalogueCard locale={locale} m={h.card} />
-          </div>
+    <>
+      {KIT_STYLES.map(f => <link key={f} rel="stylesheet" href={`/assets/${f}`} precedence="kit" />)}
+      <script dangerouslySetInnerHTML={{ __html: ENTER_SCRIPT }} />
 
-          <dl className="stat-strip mt-14 md:mt-20 grid grid-cols-2 lg:grid-cols-4">
-            {stats.map(([k, v, to]) => (
-              <Link key={k} href={href(to)} className="block group">
-                <dd className="figure text-[28px] md:text-[32px] leading-none transition-colors group-hover:text-[var(--posi-brand)]">{v}</dd>
-                <dt className="mt-2 text-[13px]" style={{ color: 'var(--muted)' }}>{k}</dt>
-              </Link>
-            ))}
+      <section className="hero hero--centred" data-enter="" aria-labelledby="hero-h">
+        <div className="wrap"><div className="hero-text">
+          <div className="hero__c">
+            <h1 id="hero-h">{h.title}</h1>
+            <p className="hero__lead">{fill(h.lead, { journals: fmt(records.length) })}</p>
+            <HomeSearch />
+          </div>
+          <SearchWindow m={h} pool={pool} />
+        </div></div>
+      </section>
+
+      <section className="section pubs" id="publications" aria-labelledby="publications-h">
+        <div className="wrap">
+          <div className="hm-head">
+            <h2 id="publications-h">{h.publications.title}</h2>
+            <p>{h.publications.body}</p>
+            <p className="pubs__act"><a href={href('/publications/')} className="btn btn--secondary">{h.publications.cta}</a><span>{countBefore}<LiveWorksCount />{countAfter}</span></p>
+          </div>
+          <SourceDiagram m={h.publications} />
+        </div>
+      </section>
+
+      <section className="section recs" id="records" aria-labelledby="records-h">
+        <div className="wrap">
+          <div className="hm-head">
+            <h2 id="records-h">{h.records.title}</h2>
+            <p>{h.records.body}{RANKING_AVAILABLE ? '' : `${locale === 'en' ? ' ' : ''}${h.records.rankingPending}`} <a href={href('/methodology/')} className="hm-link">{h.records.method}</a></p>
+          </div>
+          <RecordWindow locale={locale} m={h.records} pool={pool} total={getCoreCollection().length} />
+        </div>
+      </section>
+
+      <Rankings locale={locale} m={h.rankings} />
+
+      <IndexGlance locale={locale} records={records} cats={getDirectoryCategories()} publishers={getPublishers().slice(0, 6)} />
+
+      {/* The statement lights up word by word as it crosses the screen (public/assets/moments/word-highlight). */}
+      <section className="section statement" id="evaluation" data-moment="word-highlight" aria-label={h.statement.label}>
+        <div className="wrap">
+          <p className="t-label">{h.statement.label}</p>
+          <p className="mo-wh__text">{h.statement.before}<strong>{h.statement.strong}</strong>{h.statement.after}</p>
+          <dl className="layers">
+            {h.statement.layers.map(l => <div key={l.name}><dt>{l.name}</dt><dd>{l.body}</dd></div>)}
           </dl>
         </div>
       </section>
 
-      <div className="wrap pb-16 space-y-16 md:space-y-24">
-        <section aria-labelledby="pillars" className="pt-12 md:pt-16" style={{ borderTop: '1px solid var(--line)' }}>
-          <h2 id="pillars" className="sr-only">{h.pillarsHeading}</h2>
-          <div className="grid gap-10 md:gap-12 md:grid-cols-3">
-            {PILLARS.map(p => (
-              <div key={p.key} className="flex flex-col">
-                <h3 className="font-display text-[22px] leading-tight" style={{ color: 'var(--ink)' }}>{h.pillars[p.key].title}</h3>
-                <p className="mt-3 text-[15px] leading-relaxed flex-1" style={{ color: 'var(--ink-2)' }}>{h.pillars[p.key].body}</p>
-                <div className="mt-5 flex flex-wrap items-center gap-x-5 gap-y-2 text-[14px]">
-                  <Link href={href(p.href)} className="inline-flex items-center gap-1.5 font-medium transition-colors hover:text-[var(--posi-brand-hover)]" style={{ color: 'var(--posi-brand)' }}>{h.pillars[p.key].cta}<ArrowRight className="h-4 w-4" aria-hidden /></Link>
-                  {p.moreHref && <Link href={href(p.moreHref)} className="transition-colors hover:text-[var(--ink)]" style={{ color: 'var(--muted)' }}>{(h.pillars[p.key] as { more?: string }).more}</Link>}
-                </div>
-              </div>
-            ))}
-          </div>
-        </section>
+      <Tools locale={locale} m={h.tools} />
 
-        <section aria-labelledby="rankings">
-          <SectionHead id="rankings" title={fill(h.rankings.title, { year })} href={href('/rankings/')} linkLabel={h.rankings.allCategories}>
-            {RANKING_SNAPSHOT ? fill(h.rankings.introSnapshot, { date: snapshotDate(locale, RANKING_SNAPSHOT) }) : h.rankings.intro}
-          </SectionHead>
-          {!RANKING_AVAILABLE && (
-            <div className="panel px-5 py-4 flex flex-col sm:flex-row sm:items-center gap-3 sm:gap-6">
-              <p className="flex-1 text-[14px] leading-relaxed" style={{ color: 'var(--ink-2)' }}>
-                <span className="font-medium" style={{ color: 'var(--ink)' }}>{h.rankings.pendingTitle}</span>{locale === 'en' ? ' ' : ''}
-                {h.rankings.pendingBody}
-              </p>
-              <Link href={href('/methodology/')} className="btn shrink-0">{h.rankings.howRankingsWork}</Link>
-            </div>
-          )}
-          {RANKING_AVAILABLE && <div className="panel overflow-x-auto">
-            <table className="dtable">
-              <thead>
-                <tr>
-                  <th>{h.rankings.colCategory}</th>
-                  <th className="text-right">{h.rankings.colRanked}</th>
-                  <th>{h.rankings.colHighest}</th>
-                  <th className="text-right">{h.rankings.colPnci}</th>
-                </tr>
-              </thead>
-              <tbody>
-                {top.map(c => (
-                  <tr key={c.code}>
-                    <td className="whitespace-nowrap">
-                      <span className="font-mono text-[12px] mr-2" style={{ color: 'var(--muted)' }}>{c.code}</span>
-                      <Link href={href(`/rankings/${c.code}/`)} className="link">{c.name}</Link>
-                    </td>
-                    <td className="text-right font-mono tnum">{fmt(c.ranked)}</td>
-                    <td className="max-w-[220px] xl:max-w-[340px] truncate" title={c.lead?.title}>{c.lead?.title ?? '-'}</td>
-                    <td className="text-right font-mono tnum">{fmtScore(c.lead?.pnci, '-')}</td>
-                  </tr>
-                ))}
-              </tbody>
-            </table>
-          </div>}
-        </section>
+      <NewsAndPartners locale={locale} h={h} />
 
-        <IndexGlance locale={locale} records={records} cats={dirCats} publishers={getPublishers().slice(0, 8)} />
-
-        <Partners locale={locale} m={h.partners} />
-
-        <div className="grid gap-12 lg:gap-16 lg:grid-cols-[minmax(0,1fr)_minmax(0,1fr)]">
-          <section aria-labelledby="services">
-            <SectionHead id="services" title={h.services.title} />
-            <div className="grid gap-6 sm:grid-cols-2">
-              {SERVICE_GROUPS.map(g => (
-                <div key={g.key}>
-                  <h3 className="mb-2 text-[13px] font-medium" style={{ color: 'var(--muted)' }}>{h.services[g.key]}</h3>
-                  <ul>
-                    {g.items.map(s => (
-                      <li key={s.href}>
-                        <Link href={href(s.href)} className="flex items-start gap-3 py-3 transition-colors hover:text-[var(--posi-brand)]" style={{ borderTop: '1px solid var(--line)' }}>
-                          <s.icon aria-hidden className="mt-0.5 h-[18px] w-[18px] shrink-0" style={{ color: 'var(--muted)' }} />
-                          <span className="min-w-0">
-                            <span className="block text-[15px] font-medium leading-snug">{h.services.items[s.key].label}</span>
-                            <span className="block mt-0.5 text-[13px] leading-snug" style={{ color: 'var(--muted)' }}>{h.services.items[s.key].note}</span>
-                          </span>
-                        </Link>
-                      </li>
-                    ))}
-                  </ul>
-                </div>
-              ))}
-            </div>
-          </section>
-
-          <section aria-labelledby="news">
-            <SectionHead id="news" title={h.news.title} href={href('/announcements/')} linkLabel={h.news.all} />
-            <ul className="panel">
-              {news.map((a, i) => (
-                <li key={a.slug} style={i ? { borderTop: '1px solid var(--line-soft)' } : undefined}>
-                  <Link href={href(`/announcements/${a.slug}/`)} className="flex gap-4 px-5 py-4 transition-colors hover:bg-[var(--hover)]">
-                    <time dateTime={a.date} className={`shrink-0 ${locale === 'en' ? 'w-[92px]' : 'w-[116px]'} text-[13px] tnum`} style={{ color: 'var(--muted)' }}>{formatDate(locale, a.date)}</time>
-                    <span lang={locale === 'en' || (locale === 'zh-Hans' && a.zh) ? undefined : 'en'} className="text-[14px] leading-snug" style={{ color: 'var(--ink)' }}>{locale === 'zh-Hans' && a.zh ? a.zh.title : a.title}</span>
-                  </Link>
-                </li>
-              ))}
-            </ul>
-            <p className="mt-4 text-[13px] leading-relaxed" style={{ color: 'var(--muted)' }}>
-              {h.policyNote}{locale === 'en' ? ' ' : ''}
-              <Link href={href('/editorial-policy/')} className="link">{h.editorialPolicy}</Link> · <Link href={href('/responsible-use/')} className="link">{h.responsibleUse}</Link>
-            </p>
-          </section>
-        </div>
-      </div>
-    </div>
+      <HomeKit />
+    </>
   )
 }

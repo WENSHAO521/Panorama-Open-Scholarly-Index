@@ -1,46 +1,59 @@
+'use client'
+
+import { usePathname } from 'next/navigation'
 import { Logo } from './SiteHeader'
 import { LocalizedLink } from './LocalizedLink'
 import { footerNav } from '@/lib/site-nav'
-import { getMessages } from '@/i18n'
-import type { Locale } from '@/i18n/config'
+import { stripLocale } from '@/i18n/config'
+import { useMessages } from '@/i18n/LocaleProvider'
 
-export function SiteFooter({ locale }: { locale: Locale }) {
-  const m = getMessages(locale)
+/** The footer of every page. On the home page it also carries the closing line, and the two make one screen. */
+export function SiteFooter({ year }: { year: number }) {
+  const m = useMessages()
+  const onHome = stripLocale(usePathname() || '/') === '/'
   const columns = footerNav(m.nav)
-  const year = new Date().getFullYear()
-  return (
-    <footer className="mt-16" style={{ background: 'var(--surface-2)', color: 'var(--ink)', borderTop: '1px solid var(--line)' }}>
-      <div className="wrap py-12 grid gap-8 lg:grid-cols-[1.4fr_repeat(4,1fr)]">
-        <div className="max-w-sm">
-          <Logo />
-          <p className="mt-4 text-[13px] leading-relaxed" style={{ color: 'var(--muted)' }}>
-            {m.footer.blurb}
-          </p>
-          <p className="mt-3 text-[13px] leading-relaxed" style={{ color: 'var(--muted)' }}>
-            {m.footer.openSource}
-          </p>
-        </div>
+  const links = (
+    <div className={onHome ? 'closing__links footer__links' : 'footer__links'}>
+      <div className="footer__cols">
+        {!onHome && (
+          <div className="footer__about">
+            <LocalizedLink href="/" className="brand"><Logo full /></LocalizedLink>
+            <p>{m.footer.blurb}</p>
+          </div>
+        )}
         {columns.map(col => (
-          <nav key={col.title} aria-label={col.title}>
-            <h2 className="text-[13px] font-medium mb-3" style={{ color: 'var(--ink)' }}>{col.title}</h2>
-            <ul className="space-y-2 text-[13px]">
-              {col.links.map(l => (
-                <li key={l.href}>
-                  <LocalizedLink href={l.href} className="transition-colors hover:text-[var(--ink)]" style={{ color: 'var(--muted)' }}>{l.label}</LocalizedLink>
-                </li>
-              ))}
+          <nav key={col.title} aria-label={col.title} className={`footer__col${col.links.length > 7 ? ' footer__col--two' : ''}`}>
+            <p className="footer__title">{col.title}</p>
+            <ul>
+              {col.links.map(l => <li key={l.href}><LocalizedLink href={l.href}><span>{l.label}</span></LocalizedLink></li>)}
             </ul>
           </nav>
         ))}
       </div>
-      <div style={{ borderTop: '1px solid var(--line)' }}>
-        <div className="wrap py-5 grid gap-2 md:grid-cols-[1fr_auto] md:items-center text-[12px]" style={{ color: 'var(--muted)' }}>
-          <p>
-            &copy; {year} {m.footer.copyrightLead}{' '}
-            <a href="https://creativecommons.org/licenses/by/4.0/" target="_blank" rel="noopener noreferrer" className="underline">{m.footer.licenceName}</a>{m.footer.copyrightTail}
-          </p>
-          <p>{m.footer.independence}</p>
+      <div className="footer__legal">
+        <p>
+          &copy; {year} {m.footer.copyrightLead}{' '}
+          <a href="https://creativecommons.org/licenses/by/4.0/" target="_blank" rel="noopener noreferrer">{m.footer.licenceName}</a>{m.footer.copyrightTail}
+        </p>
+        <p>{m.footer.independence}</p>
+      </div>
+    </div>
+  )
+  if (!onHome) return <footer className="footer"><div className="wrap">{links}</div></footer>
+  return (
+    <footer className="footer closing" aria-labelledby="close-h">
+      <div className="wrap">
+        <div className="closing__cta close--word">
+          <div className="section-head--split">
+            <div>
+              <h2 id="close-h">{m.footer.closeTitle}</h2>
+              <p className="t-lead">{m.footer.openSource}</p>
+            </div>
+            <LocalizedLink href="/journals/" className="btn btn--primary">{m.header.searchJournals}</LocalizedLink>
+          </div>
+          <p className="close__word" aria-hidden="true">Panorama</p>
         </div>
+        {links}
       </div>
     </footer>
   )

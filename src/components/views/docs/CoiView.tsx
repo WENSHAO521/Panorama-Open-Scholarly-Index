@@ -42,14 +42,14 @@ function En() {
 
         <section aria-labelledby="journals">
           <h2 id="journals">Journals published by Panorama Scholarly Group</h2>
-          <div className="panel overflow-x-auto">
-            <table className="dtable">
+          <div className="ledger-scroll">
+            <table className="ledger">
               <thead><tr><th>Journal</th><th>ISSN</th></tr></thead>
               <tbody>
                 {psg.map(j => (
                   <tr key={j.id}>
-                    <td><Link href={`/journal/${j.journal_code}/`} className="hover:underline" style={{ color: 'var(--teal)' }}>{j.title}</Link></td>
-                    <td className="font-mono text-[13px] whitespace-nowrap">{j.issn_online ?? j.issn_print ?? '-'}</td>
+                    <td><Link href={`/journal/${j.journal_code}/`} className="name">{j.title}</Link></td>
+                    <td className="font-mono text-[14px] whitespace-nowrap">{j.issn_online ?? j.issn_print ?? '-'}</td>
                   </tr>
                 ))}
               </tbody>
@@ -114,14 +114,14 @@ function Zh() {
 
         <section aria-labelledby="journals">
           <h2 id="journals">Panorama Scholarly Group 出版的期刊</h2>
-          <div className="panel overflow-x-auto">
-            <table className="dtable">
+          <div className="ledger-scroll">
+            <table className="ledger">
               <thead><tr><th>期刊</th><th>ISSN</th></tr></thead>
               <tbody>
                 {psg.map(j => (
                   <tr key={j.id}>
-                    <td><Link href={L(`/journal/${j.journal_code}/`)} className="hover:underline" style={{ color: 'var(--teal)' }}>{j.title}</Link></td>
-                    <td className="font-mono text-[13px] whitespace-nowrap">{j.issn_online ?? j.issn_print ?? '-'}</td>
+                    <td><Link href={L(`/journal/${j.journal_code}/`)} className="name">{j.title}</Link></td>
+                    <td className="font-mono text-[14px] whitespace-nowrap">{j.issn_online ?? j.issn_print ?? '-'}</td>
                   </tr>
                 ))}
               </tbody>
