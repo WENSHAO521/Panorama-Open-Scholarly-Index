@@ -151,3 +151,10 @@ footer.footer .footer__links { display: grid; gap: var(--s-6); }
   footer.footer .footer__cols { grid-template-columns: 3.2fr 1.7fr 3.8fr 1.6fr 1.6fr; }
   .footer__about, .footer__col--two { grid-column: auto; }
 }
+
+/* The first Tab stop: off the screen until it has the focus, then above the header. */
+.skip-to {
+  position: fixed; top: 10px; left: 10px; z-index: 100; padding: 12px 20px; border-radius: 999px;
+  background: var(--posi-brand); color: var(--posi-on-brand); font-size: 15px; font-weight: 500; transform: translateY(-80px);
+}
+.skip-to:focus { transform: none; }

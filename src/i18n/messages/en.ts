@@ -65,7 +65,7 @@ export const en = {
     // The drawn search window in the first screen.
     window: { label: 'Journal search results in POSI with PQF scores and AJR ratings', query: 'social', results: '{n} Core Collection journals' },
     publications: {
-      title: 'One search across four registries',
+      title: 'Publication search across four registries',
       body: 'Each query is sent to OpenAlex, Crossref, DataCite and Zenodo. Duplicate records are merged, and a DOI opens its publication directly.',
       cta: 'Search publications',
       count: '{n} publications',

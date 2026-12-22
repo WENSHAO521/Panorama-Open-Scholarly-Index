@@ -99,8 +99,8 @@ function Treemap({ cells, w, h, className, t, href }: { cells: Cell[]; w: number
         return (
           <a
             key={c.code}
-            href={href(`/journals/subject/${c.code}/`)}
-            title={fill(t.cellTitle, { name: c.name, domain: c.domainName, n: fmt(c.count) })}
+            href={href(c.code === c.domain ? `/subjects/#${c.code === 'P0' ? 'other' : `d-${c.code}`}` : `/journals/subject/${c.code}/`)}
+            title={fill(c.code === c.domain ? t.cellLabel : t.cellTitle, { name: c.name, domain: c.domainName, n: fmt(c.count) })}
             aria-label={fill(t.cellLabel, { name: c.name, n: fmt(c.count) })}
             className="glance-cell"
             style={{
@@ -149,7 +149,11 @@ export function IndexGlance({ locale, records, cats, publishers }: { locale: Loc
     .sort((a, b) => (a[0] === 'P0' ? 1 : b[0] === 'P0' ? -1 : a[0].localeCompare(b[0])))
   const wide = layout(shown, 1280, 500)
   const mid = layout(shown, 672, 640)
-  const tall = layout(shown, 342, 300)
+  // On a phone the blocks are the domains: a category's block would be too small to touch.
+  const byDomain = domains.map(([code, name]) => ({
+    code, name, domain: code, domainName: name, core: 0, oa: 0, count: shown.reduce((s, c) => s + (c.domain === code ? c.count : 0), 0),
+  }))
+  const tall = layout(byDomain, 280, 420)
 
   // Journals per listed country or territory, each territory in its own right.
   const byCode = new Map<string, number>()
@@ -179,7 +183,7 @@ export function IndexGlance({ locale, records, cats, publishers }: { locale: Loc
           </div>
           <Treemap cells={wide} w={1280} h={500} className="treemap--wide" t={t} href={href} />
           <Treemap cells={mid} w={672} h={640} className="treemap--mid" t={t} href={href} />
-          <Treemap cells={tall} w={342} h={300} className="treemap--tall" t={t} href={href} />
+          <Treemap cells={tall} w={280} h={420} className="treemap--tall" t={t} href={href} />
           <ul className="glance__key" aria-label={t.domains}>
             {domains.map(([d, name]) => <li key={d}><i style={{ background: DOMAIN_COLOR[d] ?? DOMAIN_COLOR.P0 }} />{name}</li>)}
           </ul>

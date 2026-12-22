@@ -68,7 +68,7 @@ export const zhHans: Messages = {
     // 首屏中绘制的检索窗口。
     window: { label: 'POSI 期刊检索结果，列明 PQF 得分与 AJR 评级', query: 'social', results: '{n} 种核心合集期刊' },
     publications: {
-      title: '一次检索，覆盖四个登记机构',
+      title: '四个登记机构的文献检索',
       body: '每次检索同时查询 OpenAlex、Crossref、DataCite 与 Zenodo，重复记录自动合并；输入 DOI 可直接打开相应文献。',
       cta: '检索文献',
       count: '{n} 篇文献',

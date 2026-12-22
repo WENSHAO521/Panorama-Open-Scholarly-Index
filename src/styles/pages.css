@@ -161,7 +161,6 @@ a.box { transition: transform 180ms var(--ease), background-color 180ms var(--ea
 @media (hover: hover) and (pointer: fine) { a.box:hover { transform: translateY(-2px); background: var(--posi-hover); } }
 .callout { padding: 16px 20px; border-radius: 16px; background: var(--posi-info-bg); color: var(--ink-2); font-size: 15px; line-height: 1.55; }
 .callout--warn { background: var(--posi-caution-bg); }
-.callout--ok { background: var(--posi-success-bg); }
 .empty { padding: 56px 20px; text-align: center; color: var(--muted); }
 .animate-pulse { animation: posi-pulse 1.6s ease-in-out infinite; }
 @keyframes posi-pulse { 50% { opacity: .5; } }
