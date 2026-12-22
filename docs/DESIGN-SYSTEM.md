@@ -46,8 +46,8 @@ content's right edge and stands on the band's foot, or on the search field; phon
 - `Binding`: a journal drawn as a bound volume; the colour follows its subject domain.
 - `figures`: large numbers. `domains`: subject bars. `stages` / `steps`: a process. `verdict`: a verification result.
   `tiers`: grade scales. `citation`: a formatted reference. `docs-shell`: documentation with its sidebar.
-- Home sections fill one screen each from 1024px (the index two) and grow when the content needs more; below 1024px they
-  take the height of their content, 40px above and below. The source diagram's lines move only while it is pointed at.
+- Home sections take the height of their content, 96px apart (80px below 1024px); pictures have set heights and are never
+  stretched to the screen. The source diagram's lines move only while it is pointed at.
 - One control, one focus ring: a field that sits in a bar (`.float-search`, `.hm-search`, `.toggles`) leaves the ring to
   the bar; a select inside it rings itself.
 - The page's scrollbar shows only while scrolling or when the pointer is near it (`ScrollbarReveal`).

@@ -21,7 +21,7 @@ const TOPICS = [
 
 function En() {
   return (
-    <div className="pb-12">
+    <div>
       <PageHeader title="Contact" crumbs={[{ label: 'POSI', href: '/' }, { label: 'About', href: '/about/' }, { label: 'Contact' }]}>
         <p className="max-w-[68ch]">
           Write to <a href="mailto:posi@panorama-sg.com" className="tlink">posi@panorama-sg.com</a> with the subject line
@@ -87,7 +87,7 @@ const TOPICS_ZH = [
 
 function Zh() {
   return (
-    <div className="pb-12">
+    <div>
       <PageHeader locale="zh-Hans" title="联系我们" crumbs={[{ label: 'POSI', href: L('/') }, { label: '关于', href: L('/about/') }, { label: '联系我们' }]}>
         <p className="max-w-[68ch]">
           请发送邮件至 <a href="mailto:posi@panorama-sg.com" className="tlink">posi@panorama-sg.com</a>，并使用与您的请求对应的邮件主题。我们会在两至三个工作日内确认收到。

@@ -65,7 +65,7 @@ export function CertificateView({ locale }: { locale: Locale }) {
   const w = WORDS[locale]
   const href = (p: string) => localizedHref(locale, p)
   return (
-    <div className="wrap pb-10">
+    <div className="wrap">
       <div className="no-print">
         <PageHeader tone="green" art="certificate" locale={locale} title={w.title} crumbs={[{ label: 'POSI', href: href('/') }, { label: w.crumb }]}>
           <p className="max-w-[68ch]">
@@ -90,7 +90,7 @@ export function ZoneCertificateView({ locale }: { locale: Locale }) {
   const w = WORDS[locale]
   const href = (p: string) => localizedHref(locale, p)
   return (
-    <div className="wrap pb-10">
+    <div className="wrap">
       <div className="no-print">
         <PageHeader tone="green" art="certificate" locale={locale} title={w.zoneTitle} crumbs={[{ label: 'POSI', href: href('/') }, { label: w.crumb, href: href('/certificate/') }, { label: w.zoneCrumb }]}>
           <p className="max-w-[68ch]">
@@ -114,7 +114,7 @@ export function VerifyCertificateView({ locale }: { locale: Locale }) {
   const w = WORDS[locale]
   const href = (p: string) => localizedHref(locale, p)
   return (
-    <div className="wrap pb-10">
+    <div className="wrap">
       <PageHeader tone="green" art="verify" locale={locale} title={w.verifyTitle} crumbs={[{ label: 'POSI', href: href('/') }, { label: w.crumb, href: href('/certificate/') }, { label: w.verifyCrumb }]}>
         <p className="max-w-[65ch]">{w.verifyLead}</p>
       </PageHeader>
@@ -134,7 +134,7 @@ export function VerifyZoneCertificateView({ locale }: { locale: Locale }) {
   const w = WORDS[locale]
   const href = (p: string) => localizedHref(locale, p)
   return (
-    <div className="wrap pb-10">
+    <div className="wrap">
       <PageHeader tone="green" art="verify" locale={locale} title={w.zoneVerifyTitle} crumbs={[{ label: 'POSI', href: href('/') }, { label: w.crumb, href: href('/certificate/') }, { label: w.zoneCrumb, href: href('/certificate/zone/') }, { label: w.verifyCrumb }]}>
         <p className="max-w-[65ch]">{w.zoneVerifyLead}</p>
       </PageHeader>

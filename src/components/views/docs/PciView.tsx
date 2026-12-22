@@ -14,7 +14,7 @@ const EN_META = {
 
 function En() {
   return (
-    <div className="pb-12">
+    <div>
       <PageHeader title="Citation indicators: PCI, PNCI and PCS" crumbs={[{ label: 'POSI', href: '/' }, { label: 'Methodology', href: '/methodology/' }, { label: 'Citation indicators' }]}>
         <p className="max-w-[68ch]">
           PCI is one component of POSI Citation Analytics. PNCI is the normalized metric used for official subject-level
@@ -76,7 +76,7 @@ const L = (p: string) => localizedHref('zh-Hans', p)
 
 function Zh() {
   return (
-    <div className="pb-12">
+    <div>
       <PageHeader locale="zh-Hans" title="引文指标：PCI、PNCI 与 PCS" crumbs={[{ label: 'POSI', href: L('/') }, { label: '评价方法', href: L('/methodology/') }, { label: '引文指标' }]}>
         <p className="max-w-[68ch]">
           PCI 是 POSI 引文分析的组成部分之一。PNCI 是官方学科引文排名所用的标准化指标。PCS 提供独立的补充性引文视角。

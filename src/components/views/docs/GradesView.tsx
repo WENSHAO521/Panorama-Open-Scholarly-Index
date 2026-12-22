@@ -28,7 +28,7 @@ const keepWhole = (values: string) =>
 
 function En() {
   return (
-    <div className="pb-12">
+    <div>
       <PageHeader title="How to read POSI grades" crumbs={[{ label: 'POSI', href: '/' }, { label: 'Methodology', href: '/methodology/' }, { label: 'POSI grades' }]}>
         <p className="max-w-[68ch]">
           Every journal in POSI carries one grades badge, the same on every page: its collection tier, then its AJR
@@ -118,7 +118,7 @@ const PARTS_ZH: [string, string, string, React.ReactNode][] = [
 
 function Zh() {
   return (
-    <div className="pb-12">
+    <div>
       <PageHeader locale="zh-Hans" title="如何解读 POSI 等级" crumbs={[{ label: 'POSI', href: L('/') }, { label: '评价方法', href: L('/methodology/') }, { label: 'POSI 等级' }]}>
         <p className="max-w-[68ch]">
           POSI 中的每本期刊都带有一枚等级徽章，在所有页面上保持一致：依次为收录层级、AJR 评级（仅核心合集期刊），以及已评定的引文分区与 POSI Zone。

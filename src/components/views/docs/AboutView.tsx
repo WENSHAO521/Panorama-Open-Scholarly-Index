@@ -40,7 +40,7 @@ export function AboutView({ locale }: { locale: Locale }) {
   const d: Data = { core, psg }
 
   return (
-    <div className="pb-12">
+    <div>
       <PageHeader locale={locale} title={w.title} crumbs={[{ label: 'POSI', href: localizedHref(locale, '/') }, { label: w.crumb }]}>
         <p className="max-w-[68ch]">{w.lead}</p>
       </PageHeader>

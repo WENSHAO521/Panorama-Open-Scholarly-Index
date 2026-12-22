@@ -15,7 +15,7 @@ const EN_META = {
 
 function En() {
   return (
-    <div className="pb-10 max-w-[820px]">
+    <div className="max-w-[820px]">
       <PageHeader title="How certificates work" crumbs={[{ label: 'Docs', href: '/docs/' }, { label: 'Certificates' }]}>
         <p>
           A certificate of indexing states that specific publications are indexed in the Panorama Open Scholarly Index,
@@ -127,7 +127,7 @@ const L = (p: string) => localizedHref('zh-Hans', p)
 
 function Zh() {
   return (
-    <div className="pb-10 max-w-[820px]">
+    <div className="max-w-[820px]">
       <PageHeader locale="zh-Hans" title="证书说明" crumbs={[{ label: '文档', href: L('/docs/') }, { label: '证书' }]}>
         <p>
           收录证书证明特定文献已被 Panorama Open Scholarly Index 收录，并注明每篇文献是否发表于核心合集期刊。<Link href={L('/certificate/')} className="tlink">在此出具证书</Link>，免费且即时生成。

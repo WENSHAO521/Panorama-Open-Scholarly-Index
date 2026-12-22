@@ -55,7 +55,7 @@ const CONTENTS: [string, string][] = [
 
 function En() {
   return (
-    <div className="pb-12">
+    <div>
       <PageHeader title="Editorial policy" crumbs={[{ label: 'POSI', href: '/' }, { label: 'About', href: '/about/' }, { label: 'Editorial policy' }]}>
         <p className="max-w-[68ch]">
           How journals enter POSI, how the Core Collection is certified, and how coverage is reviewed and changed.
@@ -239,7 +239,7 @@ const CONTENTS_ZH: [string, string][] = [
 
 function Zh() {
   return (
-    <div className="pb-12">
+    <div>
       <PageHeader locale="zh-Hans" title="编辑政策" crumbs={[{ label: 'POSI', href: L('/') }, { label: '关于', href: L('/about/') }, { label: '编辑政策' }]}>
         <p className="max-w-[68ch]">
           期刊如何进入 POSI、核心合集如何认证，以及收录范围如何复核与调整。

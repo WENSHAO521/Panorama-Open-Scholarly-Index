@@ -69,7 +69,7 @@ export function SubjectJournalsView({ code, locale }: { code: string; locale: Lo
   const special = code === 'unclassified' || code === 'multidisciplinary'
 
   return (
-    <div className="wrap pb-10">
+    <div className="wrap">
       <PageHeader
         tone="sand"
         art="tiles"

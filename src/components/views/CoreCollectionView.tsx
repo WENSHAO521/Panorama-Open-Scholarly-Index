@@ -78,7 +78,7 @@ export function CoreCollectionView({ locale }: { locale: Locale }) {
   const ranked = rows.filter(x => x.r?.rank != null).length
 
   return (
-    <div className="wrap pb-12">
+    <div className="wrap">
       <PageHeader
         tone="blue"
         art="spread"

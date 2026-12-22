@@ -19,7 +19,7 @@ const DIMENSIONS = [
 
 function En() {
   return (
-    <div className="pb-12">
+    <div>
       <PageHeader title="AJR-E: Early-stage Journal Rating" crumbs={[{ label: 'POSI', href: '/' }, { label: 'AJR', href: '/ratings/' }, { label: 'AJR-E' }]}>
         <p className="max-w-[68ch]">For journals 12–59 months after their first publication (<code>AJR-E-1.2</code> from the October 2026 rerate; <code>AJR-E-1.1</code> before).</p>
       </PageHeader>
@@ -63,7 +63,7 @@ const DIMENSIONS_ZH = ['编辑治理与同行评议', '科研诚信与出版伦�
 
 function Zh() {
   return (
-    <div className="pb-12">
+    <div>
       <PageHeader locale="zh-Hans" title="AJR-E：早期期刊评级" crumbs={[{ label: 'POSI', href: L('/') }, { label: 'AJR', href: L('/ratings/') }, { label: 'AJR-E' }]}>
         <p className="max-w-[68ch]">适用于首次出版后 12–59 个月的期刊（自 2026 年 10 月重新评级起为 <code>AJR-E-1.2</code>，此前为 <code>AJR-E-1.1</code>）。</p>
       </PageHeader>

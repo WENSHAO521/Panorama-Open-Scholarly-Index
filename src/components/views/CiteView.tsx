@@ -895,7 +895,7 @@ export function CiteView() {
   ]
 
   return (
-    <div className="wrap pb-12">
+    <div className="wrap">
       <PageHeader
         tone="green" art="slip" float
         locale={locale}

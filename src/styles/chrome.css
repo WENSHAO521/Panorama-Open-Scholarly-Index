@@ -127,7 +127,7 @@ header.site-head .menu__tools { display: flex; align-items: center; gap: var(--s
 /* The stone colour of the plain page bands. */
 :root { --ground: #d9ccb7; }
 :root[data-theme="dark"] { --ground: #1b1a15; }
-footer.site-foot { margin: var(--s-8) 0 0; padding: 56px 0 32px; border-top: 1px solid var(--line); background: var(--paper); color: var(--ink); }
+footer.site-foot { margin: 48px 0 0; padding: 48px 0 28px; border-top: 1px solid var(--line); background: var(--paper); color: var(--ink); }
 main:has(.not-found) ~ footer.site-foot, main:has(> .hero) ~ footer.site-foot { margin-top: 0; }
 .foot__top { display: grid; gap: 40px; }
 .foot__about .brand, .foot__about .brand__logo { min-width: 0; flex: 0 1 auto; }

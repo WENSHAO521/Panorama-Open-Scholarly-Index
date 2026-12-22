@@ -112,7 +112,7 @@ export function CertificationView({ locale }: { locale: Locale }) {
   const w = WORDS[locale]
   const core = getCoreCollection().length
   return (
-    <div className="wrap pb-10">
+    <div className="wrap">
       <PageHeader tone="green" art="path" locale={locale} title={w.title} crumbs={[{ label: 'POSI', href: localizedHref(locale, '/') }, { label: w.crumb }]}>
         <p className="max-w-[68ch]">{fill(w.lead, { n: fmt(core) })}</p>
       </PageHeader>

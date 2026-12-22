@@ -127,7 +127,7 @@ export function LogosView({ locale }: { locale: Locale }) {
   const href = (p: string) => localizedHref(locale, p)
   const core = getCoreCollection().map(j => ({ code: j.journal_code, title: j.title })).sort((a, b) => a.title.localeCompare(b.title))
   return (
-    <div className="wrap pb-12">
+    <div className="wrap">
       <PageHeader tone="green" art="marks" locale={locale} title={w.title} crumbs={[{ label: 'POSI', href: href('/') }, { label: w.title }]}>
         <p className="max-w-[68ch]">{w.lead}</p>
       </PageHeader>

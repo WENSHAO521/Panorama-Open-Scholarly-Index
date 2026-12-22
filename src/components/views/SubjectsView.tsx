@@ -61,7 +61,7 @@ export function SubjectsView({ locale }: { locale: Locale }) {
   const unclassified = dir.get('unclassified')
 
   return (
-    <div className="wrap pb-12">
+    <div className="wrap">
       <PageHeader tone="sand" art="tiles" locale={locale} title={w.title} crumbs={[{ label: 'POSI', href: href('/') }, { label: w.journals, href: href('/journals/') }, { label: w.title }]}>
         <p>
           {fill(w.lead, { version: psc.version, domains: domains.length, cats: CATS.filter(c => c.level === 2).length })}

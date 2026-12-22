@@ -119,7 +119,7 @@ export function RankingsOverview({ e, byYear = false, locale = 'en' }: { e: Edit
   })])
 
   return (
-    <div className="wrap pb-10">
+    <div className="wrap">
       <PageHeader
         tone="gold" art="ranks"
         locale={locale}
@@ -233,7 +233,7 @@ export function CategoryRankingView({ e, code, byYear = false, locale = 'en' }: 
   const csv = (f: string, label: string) => <a href={`${RANKING_DOWNLOADS}/${f}`} className="tlink">{label}</a>
 
   return (
-    <div className="wrap pb-10">
+    <div className="wrap">
       <PageHeader
         tone="gold" art="ranks"
         locale={locale}

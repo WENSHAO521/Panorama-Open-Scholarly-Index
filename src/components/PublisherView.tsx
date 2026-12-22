@@ -127,7 +127,7 @@ export function PublisherView({ p }: { p: PublisherDetail }) {
   const classified = p.subjects.reduce((s, [, n]) => s + n, 0)
 
   return (
-    <div className="pb-10">
+    <div>
       <PageHeader
         tone="olive" art="press"
         title={p.name}

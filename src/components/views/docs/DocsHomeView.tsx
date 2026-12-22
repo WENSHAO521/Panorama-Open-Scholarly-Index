@@ -16,7 +16,7 @@ const EN_META = {
 function En() {
   const sections = docsNav(getMessages('en').docs)
   return (
-    <div className="pb-10">
+    <div>
       <PageHeader title="Documentation">
         <p className="max-w-[62ch]">
           Policies, methodology and data documentation for the Panorama Open Scholarly Index.
@@ -58,7 +58,7 @@ const ZH_META = {
 function Zh() {
   const sections = docsNav(getMessages('zh-Hans').docs)
   return (
-    <div className="pb-10">
+    <div>
       <PageHeader locale="zh-Hans" title="文档">
         <p className="max-w-[62ch]">
           Panorama Open Scholarly Index 的政策、评价方法与数据文档。

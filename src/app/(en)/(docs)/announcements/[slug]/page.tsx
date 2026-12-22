@@ -23,7 +23,7 @@ export default async function AnnouncementDetailPage(props: { params: Promise<{ 
   const date = new Date(`${a.date}T00:00:00Z`).toLocaleDateString('en-GB', { day: 'numeric', month: 'long', year: 'numeric', timeZone: 'UTC' })
 
   return (
-    <div className="pb-12">
+    <div>
       <PageHeader title={a.title} crumbs={[{ label: 'POSI', href: '/' }, { label: 'News', href: '/announcements/' }, { label: date }]}>
         <time dateTime={a.date} className="font-mono text-[14px]" style={{ color: 'var(--muted)' }}>{date}</time>
       </PageHeader>

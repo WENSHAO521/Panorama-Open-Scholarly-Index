@@ -14,7 +14,7 @@ const EN_META = {
 
 function En() {
   return (
-    <div className="pb-12">
+    <div>
       <PageHeader title="AJR-M: Mature Journal Rating" crumbs={[{ label: 'POSI', href: '/' }, { label: 'AJR', href: '/ratings/' }, { label: 'AJR-M' }]}>
         <p className="max-w-[68ch]">For journals 60 months or more after their first publication (<code>AJR-M-1.2</code> from the October 2026 rerate).</p>
       </PageHeader>
@@ -49,7 +49,7 @@ const L = (p: string) => localizedHref('zh-Hans', p)
 
 function Zh() {
   return (
-    <div className="pb-12">
+    <div>
       <PageHeader locale="zh-Hans" title="AJR-M：成熟期刊评级" crumbs={[{ label: 'POSI', href: L('/') }, { label: 'AJR', href: L('/ratings/') }, { label: 'AJR-M' }]}>
         <p className="max-w-[68ch]">适用于首次出版 60 个月及以上的期刊（自 2026 年 10 月重新评级起为 <code>AJR-M-1.2</code>）。</p>
       </PageHeader>

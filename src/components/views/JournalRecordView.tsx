@@ -68,7 +68,7 @@ export function JournalRecordView({ code, locale }: { code: string; locale: Loca
   const issn = j.issn_online ?? j.issn_print
 
   return (
-    <div className="wrap pb-12">
+    <div className="wrap">
       <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: jsonLdText(periodicalJsonLd(j, `/journal/${j.journal_code}/`)) }} />
       <RecordView
         locale={locale}

@@ -38,7 +38,7 @@ export function AnnouncementsView({ locale }: { locale: Locale }) {
   const href = (p: string) => localizedHref(locale, p)
   const items = getSortedAnnouncements()
   return (
-    <div className="pb-12">
+    <div>
       <PageHeader locale={locale} title={w.title} crumbs={[{ label: 'POSI', href: href('/') }, { label: w.about, href: href('/about/') }, { label: w.title }]}>
         <p className="max-w-[68ch]">{w.description}</p>
       </PageHeader>
