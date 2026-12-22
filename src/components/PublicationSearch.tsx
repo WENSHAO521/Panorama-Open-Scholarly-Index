@@ -22,11 +22,9 @@ import { PUBLICATION_TYPE_ZH } from '@/i18n/publication-types'
 const en = {
   presets: { '7d': 'Last 7 days', '30d': 'Last 30 days', '1y': 'Last 12 months', '5y': 'Last 5 years' } as Record<string, string>,
   down: {
-    budget: 'OpenAlex\'s free daily limit for this network is used up until {until}',
-    rateLimited: 'OpenAlex is busy right now', timeout: 'OpenAlex did not answer in time',
+    timeout: 'OpenAlex did not answer in time',
     unreachable: 'OpenAlex could not be reached from this browser', other: 'OpenAlex is temporarily unavailable',
   },
-  dateLocale: 'en-GB',
   filters: 'Filters', clearAll: 'Clear all', published: 'Published', anyTime: 'Any time', fromYear: 'From year', toYear: 'To year', apply: 'Apply',
   access: 'Access', oaOnly: 'Open access only', type: 'Publication type',
   issnLimit: 'Limited to source ISSN ', issnEnd: '.', remove: 'Remove',
@@ -37,12 +35,13 @@ const en = {
   export: 'Export', thisPage: '{format} (this page)',
   saveSearch: 'Save this search', searchSaved: 'Search saved to workspace', searchSaveFailed: 'Could not save (browser storage unavailable)',
   unavailable: 'Search is temporarily unavailable',
-  errRate: 'The request limit for this connection has been reached on every registry. Wait a few minutes before searching again.',
+  errRate: 'The registries are busy at the moment. Wait a few minutes before searching again.',
   errTimeout: 'The registries did not answer in time. Check the connection and try again.',
   errUnreachable: 'The registries could not be reached directly from this browser. A network filter, VPN or extension may be blocking them.',
   errOther: 'None of OpenAlex, Crossref, DataCite or Zenodo answered ({message}). This usually clears within a minute.',
   again: 'Search again',
   via: 'Results from {source} ({why}). Some abstracts, open access details and type filters may be missing.',
+  from: 'Results from {source}.',
   totalsAsOf: ' Totals are OpenAlex’s, as of {date}.',
   retry: 'Retry with OpenAlex',
   merged: 'Merged from {names}; a record held by more than one counts once.',
@@ -58,11 +57,9 @@ const WORDS: Record<Locale, typeof en> = {
   'zh-Hans': {
     presets: { '7d': '最近 7 天', '30d': '最近 30 天', '1y': '最近 12 个月', '5y': '最近 5 年' },
     down: {
-      budget: '您所在网络的 OpenAlex 每日免费额度已用完，将于 {until} 恢复',
-      rateLimited: 'OpenAlex 当前繁忙', timeout: 'OpenAlex 未能及时响应',
+      timeout: 'OpenAlex 未能及时响应',
       unreachable: '您的浏览器无法连接 OpenAlex', other: 'OpenAlex 暂时不可用',
     },
-    dateLocale: 'zh-Hans-CN',
     filters: '筛选', clearAll: '全部清除', published: '出版时间', anyTime: '不限', fromYear: '起始年份', toYear: '截止年份', apply: '应用',
     access: '获取方式', oaOnly: '仅限开放获取', type: '文献类型',
     issnLimit: '仅限来源 ISSN ', issnEnd: '。', remove: '移除',
@@ -73,12 +70,13 @@ const WORDS: Record<Locale, typeof en> = {
     export: '导出', thisPage: '{format}（本页）',
     saveSearch: '保存此检索', searchSaved: '检索已保存到工作区', searchSaveFailed: '无法保存（浏览器存储不可用）',
     unavailable: '检索暂时不可用',
-    errRate: '您的网络连接在所有注册机构均已达到请求上限，请等待几分钟后再检索。',
+    errRate: '各注册机构当前繁忙，请等待几分钟后再检索。',
     errTimeout: '注册机构未能及时响应，请检查网络连接后重试。',
     errUnreachable: '您的浏览器无法直接连接注册机构，可能被网络过滤、VPN 或浏览器扩展拦截。',
     errOther: 'OpenAlex、Crossref、DataCite 与 Zenodo 均未响应（{message}）。通常一分钟内即可恢复。',
     again: '重新检索',
     via: '检索结果来自 {source}（{why}）。部分摘要、开放获取信息与类型筛选可能缺失。',
+    from: '检索结果来自 {source}。',
     totalsAsOf: '总数为 OpenAlex 截至 {date} 的数据。',
     retry: '改用 OpenAlex 重试',
     merged: '已合并 {names} 的记录，同一记录只计一次。',
@@ -106,16 +104,14 @@ const PRESETS = [
   { key: '5y', from: () => `${new Date().getFullYear() - 5}-01-01` },
 ]
 
-// Why the results below did not come from OpenAlex, in a few words. A spent daily budget says when it resets. The
-// keyless budget belongs to the visitor's IP address (shared on a VPN or campus network), not to this browser.
+// Why the results below did not come from OpenAlex, in a few words. A spent request limit is not reported (see below).
 function openalexDown(t: typeof en, why?: ProviderErrorKind): string {
-  const until = openalexBlockedUntil()
-  if (until) return fill(t.down.budget, { until: new Date(until).toLocaleString(t.dateLocale, { dateStyle: 'medium', timeStyle: 'short' }) })
-  if (why === 'rate-limited') return t.down.rateLimited
   if (why === 'timeout') return t.down.timeout
   if (why === 'unreachable') return t.down.unreachable
   return t.down.other
 }
+
+const VIA_NAME = { crossref: 'Crossref', datacite: 'DataCite', zenodo: 'Zenodo' }
 
 type Status = { kind: 'idle' } | { kind: 'loading' } | { kind: 'error'; message: string; why?: ProviderErrorKind } | ({ kind: 'ok' } & WorkPage)
 
@@ -171,6 +167,7 @@ export function PublicationSearch() {
   const totals = openalexTotals()
   const unnarrowed = !q && !preset && !fromYear && !toYear && !types.length && !oa && !issn
   const snapshot = status.kind === 'ok' && status.via && unnarrowed && totals ? totals : null
+  const limited = status.kind === 'ok' && !!status.via && (status.viaWhy === 'rate-limited' || !!openalexBlockedUntil())
   const facets = snapshot ? snapshot.types : fac?.key === queryKey ? fac.facets : null
 
   useEffect(() => {
@@ -413,13 +410,20 @@ export function PublicationSearch() {
             </div>
           )}
 
-          {status.kind === 'ok' && status.via && (
+          {/* A spent OpenAlex request limit is routine: the other registries answer, and only the source is named. */}
+          {status.kind === 'ok' && status.via && limited && (!status.sources?.length || snapshot?.fetched_at) && (
+            <p className="mt-2 mb-3 text-[14px]" style={{ color: 'var(--muted)' }}>
+              {!status.sources?.length && fill(t.from, { source: VIA_NAME[status.via] })}
+              {snapshot?.fetched_at && fill(t.totalsAsOf, { date: snapshot.fetched_at })}
+            </p>
+          )}
+
+          {status.kind === 'ok' && status.via && !limited && (
             <div className="mt-2 mb-3">
               <Note>
-                {fill(t.via, { source: { crossref: 'Crossref', datacite: 'DataCite', zenodo: 'Zenodo' }[status.via], why: openalexDown(t, status.viaWhy) })}
+                {fill(t.via, { source: VIA_NAME[status.via], why: openalexDown(t, status.viaWhy) })}
                 {snapshot?.fetched_at && fill(t.totalsAsOf, { date: snapshot.fetched_at })}{' '}
-                {/* While the free daily budget is spent the page sends no OpenAlex request, so a retry would change nothing. */}
-                {!openalexBlockedUntil() && <button type="button" className="tlink" onClick={() => { setRes(null); setAttempt(a => a + 1) }}>{t.retry}</button>}
+                <button type="button" className="tlink" onClick={() => { setRes(null); setAttempt(a => a + 1) }}>{t.retry}</button>
               </Note>
             </div>
           )}
