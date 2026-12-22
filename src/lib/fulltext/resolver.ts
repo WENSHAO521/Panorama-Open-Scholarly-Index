@@ -138,3 +138,19 @@ function preferredLicense(a: string | null, b: string | null): string | null {
   if (a && b && compatibleLicense(a, b)) return a.length > b.length ? a : b
   return a ?? b
 }
+
+const REPORTERS = new Set(['OpenAlex', 'Crossref', 'DataCite', 'Unpaywall', 'OpenAIRE', 'DOAJ', 'Europe PMC'])
+
+/** Splits a link's sources into where the text is (a journal or repository) and the metadata services that reported it. */
+export function linkNames(link: FullTextLink): { places: string[]; reporters: string[] } {
+  const names = link.sources ?? [link.source]
+  const places = names.filter(n => !REPORTERS.has(n))
+  return places.length ? { places, reporters: names.filter(n => REPORTERS.has(n)) } : { places: names, reporters: [] }
+}
+
+/** "cc-by-nc-nd-4.0" as it is usually written, "CC BY-NC-ND 4.0"; other licence values are unchanged. */
+export function licenseLabel(license: string): string {
+  const cc = /^cc-?(by(?:-[a-z]+)*|0)(?:-(\d\.\d))?$/i.exec(license)
+  if (!cc) return license
+  return `CC${cc[1] === '0' ? '0' : ` ${cc[1].toUpperCase()}`}${cc[2] ? ` ${cc[2]}` : ''}`
+}

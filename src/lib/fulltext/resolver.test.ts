@@ -1,6 +1,6 @@
 import { test } from 'node:test'
 import assert from 'node:assert/strict'
-import { resolveFullText, safeFullTextUrl, normalizeFullTextLicense, normalizeFullTextVersion, combineFullTextLink } from './resolver.ts'
+import { resolveFullText, safeFullTextUrl, normalizeFullTextLicense, normalizeFullTextVersion, combineFullTextLink, licenseLabel, linkNames } from './resolver.ts'
 
 test('uses best open-access PDF and landing page with version and licence', () => {
   const links = resolveFullText({
@@ -66,4 +66,17 @@ test('PSG canonical article paths deduplicate legacy index.php routes', () => {
   assert.equal(safeFullTextUrl(legacy + '?lang=en'), legacy + '?lang=en')
   assert.equal(safeFullTextUrl('https://other.example/index.php/HealthNexus/article/view/308'), 'https://other.example/index.php/HealthNexus/article/view/308')
   assert.equal(resolveFullText({ locations: [{ is_oa: true, landing_page_url: legacy }, { is_oa: true, landing_page_url: canonical }] }).length, 1)
+})
+
+test('separates where the text is from who reported it', () => {
+  const link = { url: 'https://example.org/a', format: 'pdf' as const, source: 'Vestnik', license: null, version: null }
+  assert.deepEqual(linkNames({ ...link, sources: ['Vestnik', 'Unpaywall'] }), { places: ['Vestnik'], reporters: ['Unpaywall'] })
+  assert.deepEqual(linkNames({ ...link, source: 'Unpaywall' }), { places: ['Unpaywall'], reporters: [] })
+})
+
+test('writes Creative Commons licences in their usual form', () => {
+  assert.equal(licenseLabel('cc-by'), 'CC BY')
+  assert.equal(licenseLabel('cc-by-nc-nd-4.0'), 'CC BY-NC-ND 4.0')
+  assert.equal(licenseLabel('cc0-1.0'), 'CC0 1.0')
+  assert.equal(licenseLabel('publisher-specific-oa'), 'publisher-specific-oa')
 })
