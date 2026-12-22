@@ -1,8 +1,6 @@
 'use client'
 
-import { useRouter } from 'next/navigation'
 import { useEffect, useState, type FormEvent } from 'react'
-import { MagnifyingGlass } from '@phosphor-icons/react/dist/ssr'
 import { extractDoi } from '@/lib/utils'
 import { getTotalWorks, getTotalJournals } from '@/lib/openalex'
 import { OPENALEX_TOTALS } from '@/lib/openalex-totals'
@@ -14,13 +12,13 @@ const SCOPES = ['sources', 'publications', 'publishers'] as const
 type Scope = typeof SCOPES[number]
 
 export function HomeSearch() {
-  const router = useRouter()
   const locale = useLocale()
   const { search: t } = useMessages()
   const [q, setQ] = useState('')
   const [scope, setScope] = useState<Scope>('sources')
   const active = t.scopes[scope]
-  const go = (href: string) => router.push(localizedHref(locale, href))
+  // A full page load, like every link out of the home page (see LocalizedLink).
+  const go = (href: string) => window.location.assign(localizedHref(locale, href))
 
   function submit(e: FormEvent) {
     e.preventDefault()
@@ -37,41 +35,15 @@ export function HomeSearch() {
   }
 
   return (
-    <div className="w-full">
-      <div role="tablist" aria-label={t.scopeLabel} className="flex gap-6 mb-3">
-        {SCOPES.map(s => (
-          <button
-            key={s}
-            type="button"
-            role="tab"
-            aria-selected={scope === s}
-            onClick={() => setScope(s)}
-            className="h-8 text-[14px] font-medium transition-colors hover:text-[var(--ink)]"
-            style={scope === s
-              ? { color: 'var(--ink)', boxShadow: 'inset 0 -2px 0 var(--ink)' }
-              : { color: 'var(--muted)' }}
-          >
-            {t.scopes[s].label}
-          </button>
-        ))}
-      </div>
-      <form onSubmit={submit} role="search" className="flex flex-col sm:flex-row gap-2">
-        <div className="relative flex-1">
-          <label htmlFor="home-search" className="sr-only">{fill(t.searchIn, { scope: locale === 'en' ? active.label.toLowerCase() : active.label })}</label>
-          <MagnifyingGlass className="absolute left-4 top-1/2 -translate-y-1/2 h-5 w-5 pointer-events-none" style={{ color: 'var(--soft)' }} />
-          <input
-            id="home-search"
-            type="search"
-            value={q}
-            onChange={e => setQ(e.target.value)}
-            placeholder={active.placeholder}
-            className="input h-12 pl-12 text-[16px]"
-            style={{ background: 'var(--surface)' }}
-          />
-        </div>
-        <button type="submit" className="btn btn-primary h-12 px-6 text-[15px]">{t.submit}</button>
-      </form>
-    </div>
+    <form onSubmit={submit} role="search" className="hm-search">
+      <label htmlFor="home-scope" className="sr-only">{t.scopeLabel}</label>
+      <select id="home-scope" value={scope} onChange={e => setScope(e.target.value as Scope)}>
+        {SCOPES.map(s => <option key={s} value={s}>{t.scopes[s].label}</option>)}
+      </select>
+      <label htmlFor="home-search" className="sr-only">{fill(t.searchIn, { scope: locale === 'en' ? active.label.toLowerCase() : active.label })}</label>
+      <input id="home-search" type="search" value={q} onChange={e => setQ(e.target.value)} placeholder={active.placeholder} />
+      <button type="submit" className="btn btn--primary">{t.submitScope[scope]}</button>
+    </form>
   )
 }
 

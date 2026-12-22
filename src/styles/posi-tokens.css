@@ -1,15 +1,16 @@
 /*
- * POSI design tokens: the catalogue-card system (November 2026).
+ * POSI design tokens: the stone-and-blueprint system (December 2026).
  *
  * One file owns every colour. Components read the semantic tokens below
  * (--posi-*); they never hold raw hex. The older short names used across the
  * code base (--paper, --ink, --teal, --line, --verified ...) are aliases in
  * globals.css, so every page follows the palette and the colour scheme.
  *
- * World: a library catalogue card and a printed citation index. Warm paper
- * neutrals, ink text, and one ink-blue brand used for the primary action,
- * links and the selection. The Panorama red stays in the logo only. No
- * gradients, no glass, depth from hairlines. Controls 8px, cards 12px.
+ * Palette dealt by the taste-skill for a software / research-database site
+ * (stone-blueprint): a warm stone ground, near-black warm ink, one blueprint
+ * blue for the primary action, links, focus and selection. The Panorama red
+ * stays in the logo only. The --p-* block is the palette as dealt; the kit's
+ * system.css (home page) and every --posi-* token read it.
  *
  * Schemes: light by default; dark when the visitor chose it with the sun/moon
  * switch (html[data-theme="dark"]). See ThemeToggle + THEME_SCRIPT.
@@ -18,67 +19,76 @@
  * (--posi-border-strong) are >= 3:1 on their surface.
  */
 
+/* Written as html:root so it wins over the defaults in the kit's system.css, which loads later (home page). */
+html:root {
+  /* ── The dealt palette (start.mjs css --palette stone-blueprint) ── */
+  --p-bg: #dfdedb; --p-surface: #d3d2ce; --p-ink: #26251e; --p-muted: #5a5850;
+  --p-accent: #2456d6; --p-accent-ink: #ffffff; --p-action: #2456d6; --p-action-ink: #ffffff;
+  --p-inv-bg: #26251e; --p-inv-surface: #313029; --p-inv-ink: #dfdedb; --p-inv-muted: #9e9d99;
+  --p-inv-accent: #dfdedb; --p-inv-accent-ink: #26251e; --p-inv-action: #dfdedb; --p-inv-action-ink: #26251e;
+}
+
 :root {
   color-scheme: light;
 
   /* ── Surfaces ───────────────────────────────────────────── */
-  --posi-canvas: #f7f4ee;          /* page: warm paper */
-  --posi-surface: #fdfbf7;         /* cards, tables, inputs */
-  --posi-surface-soft: #f1ece3;    /* table headers, chips, hero band */
-  --posi-surface-sunken: #e7e0d4;  /* tracks, unfilled bars */
-  --posi-hover: #f3eee6;           /* row / item hover */
+  --posi-canvas: #dfdedb;          /* page: stone */
+  --posi-surface: #eeedea;         /* cards, tables, inputs: a step lighter than the stone */
+  --posi-surface-soft: #d3d2ce;    /* table headers, chips, alternate bands */
+  --posi-surface-sunken: #c8c7c2;  /* tracks, unfilled bars */
+  --posi-hover: #e6e5e1;           /* row / item hover */
 
   /* ── Lines ──────────────────────────────────────────────── */
-  --posi-border: #e3dccf;          /* hairlines, dividers */
-  --posi-border-soft: #ece6dc;     /* row separators */
-  --posi-border-strong: #8a8175;   /* input / control edges, >= 3:1 */
+  --posi-border: #c6c5bf;          /* hairlines, dividers (ink at about 14%) */
+  --posi-border-soft: #d4d3ce;     /* row separators */
+  --posi-border-strong: #77756c;   /* input / control edges, >= 3:1 */
 
   /* ── Text ───────────────────────────────────────────────── */
-  --posi-text: #1f1b16;            /* ink */
-  --posi-text-2: #3b352e;
-  --posi-muted: #5e554a;           /* secondary */
-  --posi-faint: #6b6257;           /* placeholders, tertiary; still AA */
+  --posi-text: #26251e;            /* ink */
+  --posi-text-2: #3a3931;
+  --posi-muted: #57554d;           /* secondary */
+  --posi-faint: #5f5d55;           /* placeholders, tertiary; still AA */
 
-  /* ── Brand: ink blue ───────────────────────────────────── */
-  --posi-brand: #1f4370;
-  --posi-brand-hover: #173559;
-  --posi-brand-soft: #e5e9ef;
-  --posi-brand-line: #b4c0d0;
+  /* ── Brand: blueprint blue ─────────────────────────────── */
+  --posi-brand: #2456d6;
+  --posi-brand-hover: #1d46b0;
+  --posi-brand-soft: #d6dcec;
+  --posi-brand-line: #9db0e2;
   --posi-on-brand: #ffffff;
 
-  /* ── Accent: the brand ink, kept as its own name for older code ── */
-  --posi-accent: #1f4370;          /* fills, rules (non-text) */
-  --posi-accent-text: #1f4370;     /* text and icons */
-  --posi-accent-soft: #dfe5ee;
+  /* ── Accent: the brand, kept as its own name for older code ── */
+  --posi-accent: #2456d6;          /* fills, rules (non-text) */
+  --posi-accent-text: #1f4dc2;     /* text and icons */
+  --posi-accent-soft: #cfd7ee;
 
   /* ── Status (always paired with a word or icon, never colour alone) ── */
-  --posi-success: #2b6b4a;  --posi-success-bg: #e4efe7;  --posi-success-border: #b7d3c1;
-  --posi-warning: #76591c;  --posi-warning-bg: #f1ecd9;  --posi-warning-border: #d9cfa6;
-  --posi-caution: #93502b;  --posi-caution-bg: #f5e8de;  --posi-caution-border: #e0c3ae;
-  --posi-danger: #9b3b3b;   --posi-danger-bg: #f4e3e1;   --posi-danger-border: #e0b9b5;
-  --posi-info: #3d5f73;     --posi-info-bg: #e3ebef;     --posi-info-border: #b7c8d2;
+  --posi-success: #24633f;  --posi-success-bg: #d3e3d6;  --posi-success-border: #a5c6ae;
+  --posi-warning: #6b5014;  --posi-warning-bg: #e7dfc5;  --posi-warning-border: #cdbf8f;
+  --posi-caution: #8a4622;  --posi-caution-bg: #ead8cb;  --posi-caution-border: #d6b39b;
+  --posi-danger: #923333;   --posi-danger-bg: #ead3d0;   --posi-danger-border: #d6a9a4;
+  --posi-info: #33566b;     --posi-info-bg: #d3dde3;     --posi-info-border: #a7bcc8;
 
-  /* ── Dark band: utility bar, footer, code blocks ─────────── */
-  --posi-band: #22201c;
-  --posi-band-ink: #efe9de;
-  --posi-band-muted: #b5ada1;
-  --posi-band-line: rgba(239, 233, 222, 0.14);
-  --posi-code-bg: #22201c;
-  --posi-code-ink: #e9e3d8;
+  /* ── Dark band: footer statement, code blocks ────────────── */
+  --posi-band: #26251e;
+  --posi-band-ink: #dfdedb;
+  --posi-band-muted: #a8a7a2;
+  --posi-band-line: rgba(223, 222, 219, 0.16);
+  --posi-code-bg: #26251e;
+  --posi-code-ink: #e4e3df;
 
   /* ── Charts ────────────────────────────────────────────────
      Categorical: one hue per category, same lightness band, low chroma.
      Sequential: --posi-brand mixed into --posi-surface (see IndexGlance);
      a single hue, darker/more saturated = more.                        */
-  --posi-cat-1: #3f6b8c;  /* 藍 indigo */
-  --posi-cat-2: #b0623a;  /* 柿 persimmon */
-  --posi-cat-3: #4d8a68;  /* 常磐 evergreen */
-  --posi-cat-4: #a8832a;  /* 黄土 ochre */
-  --posi-cat-5: #a9677f;  /* 桃鼠 dusty rose */
-  --posi-cat-6: #4f4388;  /* 菖蒲 iris */
-  --posi-cat-neutral: #aaa398; /* 鼠 multidisciplinary / other */
+  --posi-cat-1: #2f5f8f;  /* blueprint */
+  --posi-cat-2: #b0623a;  /* persimmon */
+  --posi-cat-3: #3f7d5c;  /* evergreen */
+  --posi-cat-4: #9c7a22;  /* ochre */
+  --posi-cat-5: #a35a72;  /* dusty rose */
+  --posi-cat-6: #2c7a80;  /* teal (no violet in the palette) */
+  --posi-cat-neutral: #9a988f; /* multidisciplinary / other */
 
-  /* ── External index buttons (text only, no logos) ──────────── */
+/* ── External index buttons (text only, no logos) ──────────── */
   --posi-wos: #4f3f86;     --posi-on-wos: #ffffff;
   --posi-scopus: #b4571a;  --posi-on-scopus: #ffffff;
   --posi-pubmed: #2f5a7d;  --posi-on-pubmed: #ffffff;
@@ -87,62 +97,68 @@
   --posi-brand-red: #e30613;   /* the red block of the Panorama mark */
 
   /* ── Shape, type ───────────────────────────────────────────── */
-  --posi-radius: 8px;               /* controls, chips */
-  --posi-radius-lg: 12px;           /* panels, cards */
-  --posi-shadow-card: 0 1px 2px rgba(31, 27, 22, 0.04);
-  --posi-shadow-pop: 0 2px 8px rgba(31, 27, 22, 0.08), 0 1px 2px rgba(31, 27, 22, 0.05);  /* menus only */
-  --posi-focus: #1f4370;
+  --posi-radius: 8px;               /* controls, chips (data-radius soft: --r-sm) */
+  --posi-radius-lg: 12px;           /* panels, cards (--r-md) */
+  --posi-shadow-card: none;
+  --posi-shadow-pop: 0 12px 32px -12px rgba(38, 37, 30, 0.22);  /* menus only */
+  --posi-focus: #2456d6;
   --posi-focus-ring: 2px solid var(--posi-focus);
 }
 
 /* Dark: only when the visitor chose it with the sun/moon switch (ThemeToggle stores the choice; THEME_SCRIPT applies
    it before first paint). Without a choice the page is light, whatever the operating system prefers. */
-:root[data-theme="dark"] {
+html:root[data-theme="dark"] {
   color-scheme: dark;
-  --posi-canvas: #161513;
-  --posi-surface: #1c1a18;
-  --posi-surface-soft: #24221f;
-  --posi-surface-sunken: #12110f;
-  --posi-hover: #23211e;
+  /* the dealt palette's inverse grade */
+  --p-bg: #26251e; --p-surface: #313029; --p-ink: #dfdedb; --p-muted: #a3a29d;
+  --p-accent: #8aa8f4; --p-accent-ink: #1a1914; --p-action: #8aa8f4; --p-action-ink: #1a1914;
+  --p-inv-bg: #dfdedb; --p-inv-surface: #d3d2ce; --p-inv-ink: #26251e; --p-inv-muted: #5a5850;
+  --p-inv-accent: #26251e; --p-inv-accent-ink: #dfdedb; --p-inv-action: #26251e; --p-inv-action-ink: #dfdedb;
 
-  --posi-border: #34312c;
-  --posi-border-soft: #2a2825;
-  --posi-border-strong: #6e675d;
+  --posi-canvas: #26251e;
+  --posi-surface: #2e2d26;
+  --posi-surface-soft: #363530;
+  --posi-surface-sunken: #1e1d18;
+  --posi-hover: #34332c;
 
-  --posi-text: #efe9de;
-  --posi-text-2: #d6cfc3;
-  --posi-muted: #aaa398;
-  --posi-faint: #9a9388;
+  --posi-border: #45443d;
+  --posi-border-soft: #3a3933;
+  --posi-border-strong: #85837a;
 
-  --posi-brand: #a9c0de;
-  --posi-brand-hover: #c3d3ea;
-  --posi-brand-soft: #222b38;
-  --posi-brand-line: #485870;
-  --posi-on-brand: #161513;
+  --posi-text: #e4e3df;
+  --posi-text-2: #cfcec9;
+  --posi-muted: #a8a7a1;
+  --posi-faint: #9b9a94;
 
-  --posi-accent: #a9c0de;
-  --posi-accent-text: #a9c0de;
-  --posi-accent-soft: #2a3443;
+  --posi-brand: #8aa8f4;
+  --posi-brand-hover: #a9c0f7;
+  --posi-brand-soft: #2c3247;
+  --posi-brand-line: #4d5d8c;
+  --posi-on-brand: #1a1914;
 
-  --posi-success: #9acbae;  --posi-success-bg: #274236;  --posi-success-border: #3f6552;
+  --posi-accent: #8aa8f4;
+  --posi-accent-text: #8aa8f4;
+  --posi-accent-soft: #333c58;
+
+  --posi-success: #9acbae;  --posi-success-bg: #2a3f33;  --posi-success-border: #3f6552;
   --posi-warning: #d9be7c;  --posi-warning-bg: #3f3a24;  --posi-warning-border: #665c35;
   --posi-caution: #e3a585;  --posi-caution-bg: #46302a;  --posi-caution-border: #6d4a3e;
   --posi-danger: #e8a3a0;   --posi-danger-bg: #472b2d;   --posi-danger-border: #724346;
   --posi-info: #9cbfd3;     --posi-info-bg: #2a3e49;     --posi-info-border: #46606f;
 
-  --posi-band: #100f0d;
-  --posi-band-ink: #efe9de;
-  --posi-band-muted: #aaa398;
-  --posi-band-line: rgba(239, 233, 222, 0.14);
-  --posi-code-bg: #100f0d;
-  --posi-code-ink: #e9e3d8;
+  --posi-band: #1a1914;
+  --posi-band-ink: #e4e3df;
+  --posi-band-muted: #a8a7a1;
+  --posi-band-line: rgba(228, 227, 223, 0.14);
+  --posi-code-bg: #1a1914;
+  --posi-code-ink: #e4e3df;
 
   --posi-cat-1: #9cc6e0;
   --posi-cat-2: #d68e66;
   --posi-cat-3: #7fb596;
   --posi-cat-4: #d2ae5a;
   --posi-cat-5: #d198ae;
-  --posi-cat-6: #8274bd;
+  --posi-cat-6: #7cc2c9;
   --posi-cat-neutral: #7f786e;
 
   --posi-wos: #b9aee6;     --posi-on-wos: #161c1a;
@@ -151,6 +167,6 @@
 
   --posi-shadow-pop: 0 2px 8px rgba(0, 0, 0, 0.4);
   --posi-shadow-card: none;
-  --posi-focus: #a9c0de;
+  --posi-focus: #8aa8f4;
 }
 :root[data-theme="light"] { color-scheme: light; }

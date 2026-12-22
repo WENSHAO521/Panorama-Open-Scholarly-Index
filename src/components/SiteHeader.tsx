@@ -5,7 +5,7 @@ import { useEffect, useId, useRef, useState, type FormEvent } from 'react'
 import { MagnifyingGlass, List, X, CaretDown } from '@phosphor-icons/react/dist/ssr'
 import { extractDoi } from '@/lib/utils'
 import { ThemeToggle } from './ThemeToggle'
-import { primaryNav, utilityNav, type NavGroup } from '@/lib/site-nav'
+import { primaryNav, type NavGroup } from '@/lib/site-nav'
 import { stripLocale } from '@/i18n/config'
 import { localizedHref } from '@/i18n/alternates'
 import { useLocale, useMessages } from '@/i18n/LocaleProvider'
@@ -17,23 +17,20 @@ import { LanguageSwitcher } from './LanguageSwitcher'
  * ink blocks, one brand-red block, one bar). Ink blocks use currentColor so
  * the mark follows the colour scheme; the red block stays the brand red.
  */
-export function Logo({ inverted = false }: { inverted?: boolean }) {
+export function Logo({ full = false }: { full?: boolean }) {
   const { header } = useMessages()
   return (
-    <span className="inline-flex items-center gap-2.5" style={{ color: inverted ? 'var(--band-ink)' : 'var(--ink)' }}>
-      <svg width="22" height="22" viewBox="20 20 54 54" aria-hidden="true">
+    <>
+      <svg viewBox="20 20 54 54" aria-hidden="true">
         <rect x="20" y="20" width="24" height="24" fill="currentColor" />
         <rect x="50" y="20" width="24" height="24" fill="var(--brand-red)" />
         <rect x="20" y="50" width="24" height="24" fill="currentColor" />
         <rect x="50" y="50" width="24" height="8" fill="currentColor" />
       </svg>
-      <span className="leading-none whitespace-nowrap">
-        <span className="text-[14px] sm:text-[16px] font-medium">{header.brand}</span>
-        <span className="hidden xl:inline font-mono text-[12px] ml-2 pl-2" style={{ color: inverted ? 'var(--band-muted)' : 'var(--muted)', borderLeft: `1px solid ${inverted ? 'var(--band-line)' : 'var(--line)'}` }}>
-          {header.brandShort}
-        </span>
-      </span>
-    </span>
+      {full
+        ? <span className="brand__name">{header.brand}</span>
+        : <><span className="brand__name brand__short">{header.brandShort}</span><span className="brand__name brand__long">{header.brand}</span></>}
+    </>
   )
 }
 
@@ -53,16 +50,10 @@ function HeaderSearch({ onDone }: { onDone?: () => void }) {
     onDone?.()
   }
   return (
-    <form onSubmit={submit} role="search" className="relative w-full">
+    <form onSubmit={submit} role="search" className="nav__search">
       <label htmlFor={inputId} className="sr-only">{header.searchLabel}</label>
-      <MagnifyingGlass className="absolute left-2.5 top-1/2 -translate-y-1/2 h-4 w-4 pointer-events-none" style={{ color: 'var(--soft)' }} />
-      <input
-        id={inputId}
-        value={q}
-        onChange={e => setQ(e.target.value)}
-        placeholder={header.searchPlaceholder}
-        className="input pl-8 !min-h-8 h-8 text-[13px]"
-      />
+      <MagnifyingGlass aria-hidden="true" />
+      <input id={inputId} value={q} onChange={e => setQ(e.target.value)} placeholder={header.searchPlaceholder} />
     </form>
   )
 }
@@ -84,7 +75,7 @@ function Dropdown({ group, active, open, onOpen, onClose }: { group: NavGroup; a
   return (
     <div
       ref={ref}
-      className="relative"
+      className="nav__item"
       onMouseEnter={() => { hoverOpened.current = true; onOpen() }}
       onMouseLeave={() => { hoverOpened.current = false; onClose() }}
       onBlur={e => { if (!ref.current?.contains(e.relatedTarget as Node)) onClose() }}
@@ -96,21 +87,20 @@ function Dropdown({ group, active, open, onOpen, onClose }: { group: NavGroup; a
         aria-controls={id}
         aria-current={active ? 'true' : undefined}
         onClick={() => { if (open && hoverOpened.current) { hoverOpened.current = false } else if (open) { onClose() } else { onOpen() } }}
-        className="nav-item inline-flex h-9 items-center gap-1 px-3 rounded-[var(--radius)] text-[14px] font-medium transition-colors hover:bg-[var(--hover)] hover:text-[var(--ink)]"
+        className="nav__link"
         data-active={active || undefined}
-        style={{ color: active || open ? 'var(--ink)' : 'var(--muted)' }}
       >
         {group.label}
-        <CaretDown className="h-3 w-3 transition-transform" style={{ transform: open ? 'rotate(180deg)' : undefined }} />
+        <CaretDown aria-hidden="true" />
       </button>
       {open && (
-        <div id={id} className="absolute left-0 top-full z-50 pt-2">
-          <ul className="w-[300px] p-2" style={{ background: 'var(--surface)', border: '1px solid var(--line)', borderRadius: 'var(--radius-lg)', boxShadow: 'var(--posi-shadow-pop)' }}>
+        <div id={id} className="nav__drop">
+          <ul>
             {group.links!.map(l => (
               <li key={l.href}>
-                <LocalizedLink href={l.href} onClick={onClose} className="block px-3 py-2 rounded-[var(--radius)] transition-colors hover:bg-[var(--hover)]">
-                  <span className="block text-[14px] font-medium" style={{ color: 'var(--ink)' }}>{l.label}</span>
-                  {l.description && <span className="block text-[12px] mt-0.5 leading-snug" style={{ color: 'var(--muted)' }}>{l.description}</span>}
+                <LocalizedLink href={l.href} onClick={onClose}>
+                  <b>{l.label}</b>
+                  {l.description && <span>{l.description}</span>}
                 </LocalizedLink>
               </li>
             ))}
@@ -124,7 +114,6 @@ function Dropdown({ group, active, open, onOpen, onClose }: { group: NavGroup; a
 export function SiteHeader() {
   const { header, nav } = useMessages()
   const groups = primaryNav(nav)
-  const utility = utilityNav(nav)
   const pathname = norm(stripLocale(usePathname() || '/'))
   const onHome = pathname === '/'
   const [mobileOpen, setMobileOpen] = useState(false)
@@ -138,15 +127,18 @@ export function SiteHeader() {
     return () => window.removeEventListener('keydown', onKey)
   }, [])
 
+  // The page behind the open sheet does not scroll.
+  useEffect(() => {
+    document.body.style.overflow = mobileOpen ? 'hidden' : ''
+    return () => { document.body.style.overflow = '' }
+  }, [mobileOpen])
+  const closeSheet = () => setMobileOpen(false)
+
   return (
-    <>
-    <header
-      className="sticky top-0 z-40"
-      style={{ background: 'var(--paper)', borderBottom: '1px solid var(--line)' }}
-    >
-      <div className="wrap flex items-center gap-2 sm:gap-4 h-16">
-        <LocalizedLink href="/" aria-label={header.homeLabel} className="shrink-0"><Logo /></LocalizedLink>
-        <nav aria-label={header.navPrimary} className="hidden lg:flex shrink-0 items-center gap-0.5 ml-2">
+    <header className="nav">
+      <div className="wrap nav__bar">
+        <LocalizedLink href="/" aria-label={header.homeLabel} className="brand"><Logo /></LocalizedLink>
+        <nav aria-label={header.navPrimary} className="nav__links">
           {groups.map(g => g.links ? (
             <Dropdown
               key={g.id}
@@ -157,88 +149,73 @@ export function SiteHeader() {
               onClose={() => setOpenMenu(m => (m === g.id ? null : m))}
             />
           ) : (
-            <LocalizedLink
-              key={g.id}
-              href={g.href!}
-              aria-current={groupActive(g, pathname) ? 'page' : undefined}
-              className="nav-item inline-flex h-9 items-center px-3 rounded-[var(--radius)] text-[14px] font-medium transition-colors hover:bg-[var(--hover)] hover:text-[var(--ink)]"
-              data-active={groupActive(g, pathname) || undefined}
-              style={{ color: groupActive(g, pathname) ? 'var(--ink)' : 'var(--muted)' }}
-            >
-              {g.label}
-            </LocalizedLink>
+            <div key={g.id} className="nav__item">
+              <LocalizedLink
+                href={g.href!}
+                aria-current={groupActive(g, pathname) ? 'page' : undefined}
+                className="nav__link"
+                data-active={groupActive(g, pathname) || undefined}
+              >
+                {g.label}
+              </LocalizedLink>
+            </div>
           ))}
         </nav>
-        <div className="hidden md:flex ml-auto min-w-0 items-center gap-3">
-          {/* Between lg and xl the primary nav leaves no room for the box, so the search page stands in for it. */}
-          {!onHome && <div className="w-[220px] xl:w-[280px] min-w-[150px] shrink lg:hidden xl:block"><HeaderSearch /></div>}
-          {!onHome && (
-            <LocalizedLink href="/publications/" aria-label={header.searchLabel} className="hidden lg:inline-flex xl:hidden h-9 w-9 items-center justify-center rounded-[var(--radius)] transition-colors hover:bg-[var(--hover)]" style={{ color: 'var(--ink-2)' }}>
-              <MagnifyingGlass className="h-4 w-4" aria-hidden="true" />
-            </LocalizedLink>
-          )}
+        <div className="nav__tools">
+          {/* The home page has its own search field, so its header carries the journal directory instead. */}
+          {onHome
+            ? <LocalizedLink href="/journals/" className="chrome-btn chrome-btn--main from-tablet">{header.searchJournals}</LocalizedLink>
+            : (
+              <>
+                <div className="only-wide"><HeaderSearch /></div>
+                <LocalizedLink href="/publications/" aria-label={header.searchLabel} title={header.searchLabel} className="chrome-btn not-wide">
+                  <MagnifyingGlass aria-hidden="true" />
+                </LocalizedLink>
+              </>
+            )}
           <LanguageSwitcher />
-          <ThemeToggle />
+          <span className="only-desk"><ThemeToggle /></span>
         </div>
-        <div className="md:hidden ml-auto"><LanguageSwitcher /></div>
         <button
           ref={menuButtonRef}
           type="button"
-          className="lg:hidden md:ml-0 btn btn-sm !px-2 shrink-0"
+          className="chrome-btn nav__menu-btn"
           aria-expanded={mobileOpen}
           aria-controls="mobile-menu"
           aria-label={mobileOpen ? header.menuClose : header.menuOpen}
           onClick={() => setMobileOpen(o => !o)}
         >
-          {mobileOpen ? <X className="h-4 w-4" /> : <List className="h-4 w-4" />}
+          {mobileOpen ? <X aria-hidden="true" /> : <List aria-hidden="true" />}
         </button>
       </div>
 
       {mobileOpen && (
-        <div id="mobile-menu" className="lg:hidden max-h-[calc(100dvh-64px)] overflow-y-auto" style={{ borderTop: '1px solid var(--line)', background: 'var(--surface)' }}>
-          <div className="wrap py-3 space-y-3">
-            <div className="md:hidden"><HeaderSearch onDone={() => setMobileOpen(false)} /></div>
-            <div className="md:hidden flex items-center justify-between text-[13px]" style={{ color: 'var(--muted)' }}>{header.colourScheme} <ThemeToggle /></div>
-            <nav aria-label={header.navUtility} className="flex flex-wrap gap-x-4 gap-y-1 text-[13px]">
-              {utility.map(l => <LocalizedLink key={l.href} href={l.href} onClick={() => setMobileOpen(false)} className="link">{l.label}</LocalizedLink>)}
-            </nav>
-            <nav aria-label={header.navMobile}>
-              <ul>
-                {groups.map(g => (
-                  <li key={g.id} style={{ borderBottom: '1px solid var(--line-soft)' }}>
-                    {g.links ? (
-                      <>
-                        <button
-                          type="button"
-                          aria-expanded={expanded === g.id}
-                          onClick={() => setExpanded(x => (x === g.id ? null : g.id))}
-                          className="w-full flex items-center justify-between py-3 text-[15px]"
-                          style={{ color: 'var(--ink)' }}
-                        >
-                          {g.label}
-                          <CaretDown className="h-4 w-4" style={{ transform: expanded === g.id ? 'rotate(180deg)' : undefined }} />
-                        </button>
-                        {expanded === g.id && (
-                          <ul className="pb-2">
-                            {g.links.map(l => (
-                              <li key={l.href}>
-                                <LocalizedLink href={l.href} onClick={() => setMobileOpen(false)} className="block py-2 pl-3 text-[14px]" style={{ color: 'var(--ink-2)' }}>{l.label}</LocalizedLink>
-                              </li>
-                            ))}
-                          </ul>
-                        )}
-                      </>
-                    ) : (
-                      <LocalizedLink href={g.href!} onClick={() => setMobileOpen(false)} className="block py-3 text-[15px]" style={{ color: 'var(--ink)' }}>{g.label}</LocalizedLink>
+        <div id="mobile-menu" className="sheet">
+          <HeaderSearch onDone={closeSheet} />
+          <ul aria-label={header.navMobile}>
+            {groups.map(g => (
+              <li key={g.id}>
+                {g.links ? (
+                  <>
+                    <button type="button" aria-expanded={expanded === g.id} onClick={() => setExpanded(x => (x === g.id ? null : g.id))} className="sheet__row">
+                      {g.label}
+                      <CaretDown aria-hidden="true" />
+                    </button>
+                    {expanded === g.id && (
+                      <ul>
+                        {g.links.map(l => <li key={l.href}><LocalizedLink href={l.href} onClick={closeSheet}>{l.label}</LocalizedLink></li>)}
+                      </ul>
                     )}
-                  </li>
-                ))}
-              </ul>
-            </nav>
-          </div>
+                  </>
+                ) : (
+                  <LocalizedLink href={g.href!} onClick={closeSheet} className="sheet__row">{g.label}</LocalizedLink>
+                )}
+              </li>
+            ))}
+          </ul>
+          <div className="sheet__foot">{header.colourScheme} <ThemeToggle /></div>
         </div>
       )}
     </header>
-    </>
   )
 }

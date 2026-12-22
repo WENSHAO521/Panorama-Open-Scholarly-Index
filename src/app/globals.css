@@ -1,24 +1,26 @@
 @import "tailwindcss";
 
+@import "../styles/fonts.css";
 @import "../styles/posi-tokens.css";
+@import "../styles/chrome.css";
+@import "../styles/home.css";
 
 /*
- * POSI interface: a research database set like a library catalogue card.
- * Warm paper, ink text, hairline rules; one ink-blue brand for the primary
- * action, links and the selection. Page titles in Newsreader, the interface
- * in IBM Plex Sans, identifiers in IBM Plex Mono. All colour lives in
- * src/styles/posi-tokens.css (Light / Dark); this file and every
- * component read tokens, never raw hex.
+ * POSI interface: stone ground, warm near-black ink, one blueprint blue.
+ * Page titles in Gabarito, the interface in Figtree, identifiers in DM Mono.
+ * All colour lives in src/styles/posi-tokens.css (Light / Dark); this file and
+ * every component read tokens, never raw hex. The header and footer are in
+ * src/styles/chrome.css, the home page in src/styles/home.css.
  *
- * Shape rule: controls and tags use --radius (8px), panels and cards
- * --radius-lg (12px).
+ * Shape rule: controls use --radius (8px), buttons are pills, panels and
+ * cards --radius-lg (12px).
  */
 :root {
   /*
    * Short names used throughout the components. They are aliases of the
    * semantic --posi-* tokens, so a page written against either vocabulary
    * follows the palette and the colour scheme. New code should use --posi-*.
-   * The --teal-* names are historical: they now mean the deep-green brand.
+   * The --teal-* names are historical: they now mean the brand blue.
    */
   --paper: var(--posi-canvas);
   --surface: var(--posi-surface);
@@ -71,10 +73,20 @@
   --posi-soft: var(--posi-faint);
   --posi-accent-light: var(--posi-brand-soft);
 
-  --font-mono: var(--font-plex-mono), 'IBM Plex Mono', ui-monospace, 'SFMono-Regular', Menlo, monospace;
-  --ease: cubic-bezier(0.22, 1, 0.36, 1);
-  --font-body: var(--font-ibm), 'IBM Plex Sans', 'Helvetica Neue', Arial, sans-serif;
-  --font-display: var(--font-newsreader), 'Newsreader', Georgia, 'Times New Roman', serif;
+}
+
+/* Faces and headline settings, as html:root for the same reason as the palette in posi-tokens.css. */
+html:root {
+  --font-mono: 'DM Mono', ui-monospace, 'SFMono-Regular', Menlo, monospace;
+  --ease: cubic-bezier(.2, .8, .2, 1);
+  --font-body: 'Figtree', 'PingFang SC', 'Hiragino Sans GB', 'Microsoft YaHei', 'Noto Sans SC', 'Noto Sans CJK SC', system-ui, sans-serif;
+  --font-display: 'Gabarito', 'PingFang SC', 'Hiragino Sans GB', 'Microsoft YaHei', 'Noto Sans SC', 'Noto Sans CJK SC', system-ui, sans-serif;
+  /* the names the home page's kit (public/assets) reads */
+  --font-text: var(--font-body);
+  --display-weight: 400;
+  --display-tracking: -0.03em;
+  --display-tracking-xl: -0.04em;
+  --ly-scale: 0.98;
 }
 
 html { background: var(--posi-canvas); }
@@ -83,32 +95,28 @@ body {
   background: var(--paper);
   color: var(--ink);
   font-family: var(--font-body);
-  font-size: 15px;
+  font-size: 16px;
   line-height: 1.6;
   -webkit-font-smoothing: antialiased;
   -moz-osx-font-smoothing: grayscale;
-  font-feature-settings: "ss01", "tnum" 0;
 }
 
 .font-mono, code, .mono, kbd, samp { font-family: var(--font-mono); }
-.font-display { font-family: var(--font-display); font-weight: 500; letter-spacing: -0.01em; }
+.font-display { font-family: var(--font-display); font-weight: 400; letter-spacing: -0.02em; }
 .tnum { font-variant-numeric: tabular-nums; }
 /* Numbers read in the body face with tabular figures: monospace digits (and
    their wide commas) are kept for identifiers and code only. */
 .font-mono.tnum, .figure { font-family: var(--font-body); font-variant-numeric: tabular-nums lining-nums; }
 .figure { font-weight: 500; letter-spacing: -0.01em; color: var(--ink); }
 
-/* Page titles are set in the display serif, like the title line of a
-   catalogue card. Unlayered so it wins over a weight utility on the h1.
-   Chinese pages keep the interface face: Newsreader has no CJK glyphs. */
-h1 { font-family: var(--font-display); font-weight: 500; letter-spacing: -0.015em; }
-h1:lang(zh), .font-display:lang(zh) { font-family: var(--font-body); font-weight: 600; letter-spacing: 0; }
-.home-title:lang(zh) { font-size: 36px; line-height: 1.2; }
-@media (min-width: 768px) { .home-title:lang(zh) { font-size: 48px; } }
+/* Page titles in the display face at its regular weight: size and tight tracking carry them.
+   Unlayered so it wins over a weight utility on the h1. Chinese is not tracked. */
+h1 { font-family: var(--font-display); font-weight: 400; letter-spacing: -0.03em; text-wrap: balance; }
+h1:lang(zh), .font-display:lang(zh) { font-weight: 500; letter-spacing: 0; }
 
 :focus-visible { outline: var(--posi-focus-ring); outline-offset: 2px; border-radius: 2px; }
 /* Controls on a dark or brand fill need an outline that still reads. */
-.btn-primary:focus-visible { outline-color: var(--posi-accent); }
+.btn-primary:focus-visible { outline-color: var(--ink); }
 
 /* In the base layer so component classes (.link, .btn) can colour links. */
 @layer base {
@@ -123,8 +131,8 @@ h1:lang(zh), .font-display:lang(zh) { font-family: var(--font-body); font-weight
 @layer components {
 /* ── Primitives ─────────────────────────────────────────────── */
 
-.wrap { max-width: 1320px; margin: 0 auto; padding-left: 16px; padding-right: 16px; }
-@media (min-width: 768px) { .wrap { padding-left: 32px; padding-right: 32px; } }
+/* One column for the header, every page and the footer: 1280 wide, the same gutter on both sides. */
+.wrap { width: min(100% - 2 * var(--gut), 1280px); margin-inline: auto; }
 
 .panel {
   background: var(--surface);
@@ -140,28 +148,31 @@ h1:lang(zh), .font-display:lang(zh) { font-family: var(--font-body); font-weight
   color: var(--muted);
 }
 
-.link { color: var(--teal); text-underline-offset: 3px; }
-
-/* Header navigation: the current section is ink text over a short ink rule,
-   not a tinted pill. */
-.nav-item { position: relative; }
-.nav-item[data-active]::after {
-  content: ""; position: absolute; left: 12px; right: 12px; bottom: -14px; height: 2px; background: var(--ink);
+/* An ink line draws under a link from the left on hover and focus. */
+.link {
+  color: var(--posi-accent-text);
+  background: linear-gradient(currentColor, currentColor) 0 100% / 0 1px no-repeat;
+  transition: background-size 150ms var(--ease);
 }
-.link:hover { text-decoration: underline; }
+.link:hover, .link:focus-visible { background-size: 100% 1px; }
 
 .btn {
   display: inline-flex; align-items: center; justify-content: center; gap: 6px;
-  min-height: 36px; padding: 0 16px;
-  font-size: 14px; font-weight: 500;
-  border-radius: var(--radius-sm);
-  border: 1px solid var(--line-strong);
-  background: var(--surface); color: var(--ink);
-  transition: background-color 150ms var(--ease), border-color 150ms var(--ease), color 150ms var(--ease), transform 120ms var(--ease);
+  min-height: 40px; padding: 0 18px;
+  font-size: 15px; font-weight: 500;
+  border-radius: 999px;
+  border: 1px solid transparent;
+  background: color-mix(in oklab, var(--ink) 9%, var(--surface)); color: var(--ink);
+  transition: background-color 120ms var(--ease), color 120ms var(--ease), transform 120ms var(--ease);
   white-space: nowrap; cursor: pointer;
 }
-.btn:hover { border-color: var(--ink); background: var(--hover); color: var(--ink); }
-.btn:active { transform: scale(0.98); }
+.btn:hover { background: color-mix(in oklab, var(--ink) 16%, var(--surface)); color: var(--ink); }
+a.panel { transition: transform 150ms var(--ease), border-color 150ms var(--ease); }
+@media (hover: hover) and (pointer: fine) {
+  .btn:hover { transform: translateY(-1px); }
+  a.panel:hover { transform: translateY(-2px); border-color: var(--line-strong); }
+}
+.btn:active { transform: translateY(1px) scale(.985); }
 /* Disabled: faded AND not-allowed AND (where used) aria-disabled, so it is
    not conveyed by lightness alone. */
 .btn:disabled, .btn[aria-disabled="true"] {
@@ -175,14 +186,14 @@ h1:lang(zh), .font-display:lang(zh) { font-family: var(--font-body); font-weight
   border: 2px solid currentColor; border-right-color: transparent;
   animation: posi-spin .8s linear infinite;
 }
-.btn-primary { background: var(--posi-brand); border-color: var(--posi-brand); color: var(--posi-on-brand); }
-.btn-primary:hover { background: var(--posi-brand-hover); border-color: var(--posi-brand-hover); color: var(--posi-on-brand); }
-.btn-sm { min-height: 32px; padding: 0 12px; font-size: 13px; }
+.btn-primary { background: var(--posi-brand); color: var(--posi-on-brand); }
+.btn-primary:hover { background: var(--posi-brand-hover); color: var(--posi-on-brand); }
+.btn-sm { min-height: 34px; padding: 0 14px; font-size: 14px; }
 @keyframes posi-spin { to { transform: rotate(360deg); } }
 
 /* Form controls: input, select, textarea share one look. */
 .input, select.input, textarea.input {
-  min-height: 40px; padding: 0 12px; width: 100%;
+  min-height: 44px; padding: 0 14px; width: 100%;
   background: var(--surface); color: var(--ink);
   border: 1px solid var(--line-strong); border-radius: var(--radius-sm);
   font-size: 14px;
@@ -256,10 +267,10 @@ input[type="checkbox"], input[type="radio"] { accent-color: var(--posi-brand); }
 .dtable th {
   text-align: left; font-weight: 500; font-size: 13px;
   color: var(--ink-2); background: var(--surface-2);
-  padding: 8px 12px; border-bottom: 1px solid var(--line-strong);
+  padding: 10px 14px; border-bottom: 1px solid var(--line-strong);
   white-space: nowrap; position: sticky; top: 0;
 }
-.dtable td { padding: 8px 12px; border-bottom: 1px solid var(--line-soft); vertical-align: top; }
+.dtable td { padding: 11px 14px; border-bottom: 1px solid var(--line-soft); vertical-align: top; }
 .dtable tbody tr:hover td { background: var(--hover); }
 .dtable caption { text-align: left; padding: 8px 12px; color: var(--muted); font-size: 13px; }
 /* Wide tables scroll sideways on narrow screens; none of their columns is hidden. */
@@ -279,8 +290,8 @@ input[type="checkbox"], input[type="radio"] { accent-color: var(--posi-brand); }
 }
 
 /* Long-form documentation */
-.prose-doc { font-size: 15px; line-height: 1.7; color: var(--ink-2); }
-.prose-doc h2 { font-size: 20px; color: var(--ink); font-weight: 500; margin: 2em 0 .6em; letter-spacing: -0.01em; }
+.prose-doc { font-size: 16px; line-height: 1.7; color: var(--ink-2); }
+.prose-doc h2 { font-family: var(--font-display); font-size: 26px; line-height: 1.2; color: var(--ink); font-weight: 400; margin: 2em 0 .6em; letter-spacing: -0.01em; }
 .prose-doc h3 { font-size: 16px; color: var(--ink); font-weight: 600; margin: 1.6em 0 .4em; }
 .prose-doc p { margin: 0 0 1em; }
 .prose-doc ul { margin: 0 0 1em; padding-left: 1.2em; list-style: disc; }
@@ -356,7 +367,7 @@ pre.code {
     --posi-canvas: #ffffff; --posi-surface: #ffffff; --posi-surface-soft: #f3f3f0; --posi-hover: #ffffff;
     --posi-border: #c9cbc3; --posi-border-soft: #dcded6; --posi-border-strong: #6f7a72;
     --posi-text: #1b211e; --posi-text-2: #2c3430; --posi-muted: #3e4a43; --posi-faint: #4d5a52;
-    --posi-brand: #1f4370; --posi-brand-soft: #eceff4; --posi-on-brand: #ffffff;
+    --posi-brand: #1f4dc2; --posi-brand-soft: #eceff4; --posi-on-brand: #ffffff;
     --posi-success: #1f5a3c; --posi-success-bg: #ffffff; --posi-warning: #6a4f15; --posi-warning-bg: #ffffff;
     --posi-caution: #823f1f; --posi-caution-bg: #ffffff; --posi-danger: #8a2d2d; --posi-danger-bg: #ffffff;
     --posi-info: #2e4f63; --posi-info-bg: #ffffff;
@@ -365,7 +376,7 @@ pre.code {
   a { color: inherit !important; text-decoration: underline; }
   .dtable th { position: static; }
   .glance-cell { background: #ffffff !important; }
-  header.sticky, footer, .no-print, nextjs-portal { display: none !important; }
+  header.nav, footer, .no-print, nextjs-portal { display: none !important; }
   main { padding: 0 !important; }
   .wrap { padding: 0 !important; max-width: none !important; }
   .cert { box-shadow: none !important; padding: 0 !important; max-width: none !important; border-radius: 0 !important; }
@@ -378,9 +389,9 @@ pre.code {
 
 /* Documentation prose: policy, methodology and about pages. */
 @layer components {
-  .doc { max-width: 760px; color: var(--ink-2); font-size: 15px; line-height: 1.7; }
+  .doc { max-width: 760px; color: var(--ink-2); font-size: 16px; line-height: 1.7; }
   .doc > section + section { margin-top: 2.75rem; }
-  .doc h2 { color: var(--ink); font-size: 20px; font-weight: 500; letter-spacing: -0.01em; line-height: 1.3; scroll-margin-top: 7rem; }
+  .doc h2 { color: var(--ink); font-family: var(--font-display); font-size: 26px; font-weight: 400; letter-spacing: -0.02em; line-height: 1.2; scroll-margin-top: 7rem; }
   /* Pages that put h2s straight in .doc (no <section> wrappers) still need
      section spacing; a heading that opens a section keeps none. */
   .doc h2:not(:first-child) { margin-top: 2.5rem; }
@@ -434,30 +445,6 @@ pre.code {
 .map-zoom:hover { background: var(--hover); color: var(--ink); }
 .map-zoom:disabled { opacity: .4; pointer-events: none; }
 
-/* Home page catalogue card: a Core Collection journal set as a library
-   catalogue card, with the red heading rule and the rod hole of the real
-   thing. The one rich object on the home page; everything around it stays
-   quiet. */
-.catalogue-card {
-  background: var(--posi-card-paper, var(--surface));
-  border: 1px solid var(--line);
-  border-radius: 6px;
-  box-shadow: 0 1px 2px rgba(31, 27, 22, 0.05), 0 12px 32px -12px rgba(31, 27, 22, 0.16);
-}
-.catalogue-back { transform: rotate(-2deg) translate(4px, 8px); background: var(--surface-2); box-shadow: 0 1px 2px rgba(31, 27, 22, 0.05); }
-.catalogue-front { transition: transform 200ms var(--ease), box-shadow 200ms var(--ease); }
-.catalogue-front:hover { transform: translateY(-2px); box-shadow: 0 1px 2px rgba(31, 27, 22, 0.05), 0 18px 40px -14px rgba(31, 27, 22, 0.22); }
-.catalogue-rule { height: 1px; background: color-mix(in srgb, var(--brand-red) 85%, var(--surface)); }
-.catalogue-hole {
-  position: absolute; left: 50%; bottom: 16px; width: 16px; height: 16px; margin-left: -8px;
-  border-radius: 999px; background: var(--paper);
-  box-shadow: inset 0 1px 2px rgba(31, 27, 22, 0.25);
-}
-:root[data-theme="dark"] .catalogue-card { box-shadow: none; }
-:root[data-theme="dark"] .catalogue-back { background: var(--surface-3); }
-:root[data-theme="dark"] .catalogue-hole { box-shadow: inset 0 1px 2px rgba(0, 0, 0, 0.6); }
-@media (prefers-reduced-motion: reduce) { .catalogue-front:hover { transform: none; } }
-
 /* Partner logos supplied as dark-on-transparent rasters: turned light on the dark scheme. */
 :root[data-theme="dark"] .partner-raster { filter: invert(1) hue-rotate(180deg); }
 
@@ -468,3 +455,4 @@ pre.code {
   .map-zoom { width: 36px; height: 36px; }
   .chip { height: 28px; }
 }
+
