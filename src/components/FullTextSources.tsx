@@ -3,6 +3,7 @@
 import { useEffect, useState } from 'react'
 import { arxivNativeLink, biomedicalLookupId, discoverBiomedicalFullText, discoverFullText, mergeFullTextLinks, normalizeLookupDoi, type ProviderResult, type PublicationIds } from '@/lib/fulltext/providers'
 import { discoverPublisherManifest } from '@/lib/fulltext/publisher-manifest'
+import { LICENSE_ZH } from '@/i18n/openalex-zh-Hans'
 import type { Locale } from '@/i18n/config'
 import { licenseLabel, linkNames, resolveFullText, type FullTextRecord } from '@/lib/fulltext/resolver'
 import { discoverIntegrityNotices, type IntegrityNotice } from '@/lib/fulltext/integrity'
@@ -77,7 +78,7 @@ export function FullTextSources({ work, locale }: { work: FullTextRecord & { doi
                 <span className="block font-medium" style={{ color: 'var(--ink)' }}>{linkNames(link).places.join(' · ')}</span>
                 <span className="break-all">{new URL(link.url).hostname}</span>
                 {link.version && <> · {t.version}{colon}{versions[link.version] ?? link.version}</>}
-                {link.license && <> · {t.license}{colon}{licenseLabel(link.license)}</>}
+                {link.license && <> · {t.license}{colon}{(locale === 'zh-Hans' ? LICENSE_ZH[link.license] : undefined) ?? licenseLabel(link.license)}</>}
                 {!!linkNames(link).reporters.length && <> · {locale === 'en' ? 'Reported by' : '数据来源'}{colon}{linkNames(link).reporters.join(locale === 'en' ? ', ' : '、')}</>}
                 {link.oaStatus && <> · {t.oa}{colon}{oaStatuses[link.oaStatus] ?? link.oaStatus}</>}
                 {link.conflicts?.includes('oaStatus') && <> · {locale === 'en' ? 'Sources disagree on the OA route' : '各来源对开放获取类型的记录不一致'}</>}
@@ -118,7 +119,7 @@ export function FullTextSources({ work, locale }: { work: FullTextRecord & { doi
         </dl>
       </details>}
       {incomplete && <div className="mt-2 flex flex-wrap items-center gap-2 text-[15px]" style={{ color: 'var(--muted)' }}>
-        <p role="status">{locale === 'en' ? 'Some sources could not be reached: ' : '部分来源暂时无法访问：'}{unavailable.map(r => r.provider).join(', ')}</p>
+        <p role="status">{locale === 'en' ? 'Some sources could not be reached: ' : '部分来源暂时无法访问：'}{unavailable.map(r => r.provider).join(locale === 'en' ? ', ' : '、')}</p>
         <button type="button" disabled={loading} className="btn btn-sm" onClick={() => setRetry(n => n + 1)}>{locale === 'en' ? 'Retry unavailable sources' : '重试不可用来源'}</button>
       </div>}
     </section>

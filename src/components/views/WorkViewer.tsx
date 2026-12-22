@@ -14,6 +14,8 @@ import { recordHref } from '@/lib/records'
 import { PageHeader, CollectionTag, SectionTitle } from '@/components/db'
 import { SaveToWorkspaceButton } from '@/components/SaveToWorkspaceButton'
 import { PUBLICATION_TYPE_ZH } from '@/i18n/publication-types'
+import { FIELD_ZH, LICENSE_ZH, OA_STATUS_ZH } from '@/i18n/openalex-zh-Hans'
+import { licenseLabel } from '@/lib/fulltext/resolver'
 import type { Locale } from '@/i18n/config'
 import { useLocale } from '@/i18n/LocaleProvider'
 import { localizedHref } from '@/i18n/alternates'
@@ -90,10 +92,10 @@ function workToArticle(w: Work): Article {
 }
 
 // OpenAlex gives either a short key ("cc-by") or a licence URL; show a short label, link the URL.
-function LicenseValue({ value }: { value: string }) {
+function LicenseValue({ value, locale }: { value: string; locale: Locale }) {
   const cc = value.match(/creativecommons\.org\/(?:licenses|publicdomain)\/([a-z-]+)\/([\d.]+)/i)
   const kind = cc?.[1].toLowerCase()
-  const label = !cc ? value : kind === 'zero' ? 'CC0' : `CC ${kind!.toUpperCase()} ${cc[2]}`
+  const label = !cc ? (locale === 'zh-Hans' ? LICENSE_ZH[value] : undefined) ?? licenseLabel(value) : kind === 'zero' ? 'CC0' : `CC ${kind!.toUpperCase()} ${cc[2]}`
   return /^https?:\/\//.test(value)
     ? <a href={value} target="_blank" rel="noopener noreferrer" className="tlink">{label}</a>
     : <>{label}</>
@@ -176,7 +178,7 @@ export function WorkViewer() {
           <p className="entry__meta mt-5">
             {w.type && <span>{t.types?.[w.type] ?? TYPE_LABEL[w.type] ?? w.type}</span>}
             {w.publication_date && <time dateTime={w.publication_date}>{w.publication_date}</time>}
-            {w.open_access?.is_oa && <span className="inline-flex items-center gap-1.5"><LockOpen className="h-4 w-4" /> {fill(t.openAccess, { status: w.open_access.oa_status })}</span>}
+            {w.open_access?.is_oa && <span className="inline-flex items-center gap-1.5"><LockOpen className="h-4 w-4" /> {fill(t.openAccess, { status: (locale === 'zh-Hans' ? OA_STATUS_ZH[w.open_access.oa_status] : undefined) ?? w.open_access.oa_status })}</span>}
             {w.is_retracted && <strong className="inline-flex items-center gap-1.5"><Warning className="h-4 w-4" /> {t.retracted}</strong>}
           </p>
           <div className="band__actions">
@@ -231,7 +233,7 @@ export function WorkViewer() {
             <pre className="code whitespace-pre-wrap break-words"><code>{citeText}</code></pre>
             {citeExtra?.text && (
               <p className="mt-2 text-[14px]" style={{ color: 'var(--muted)' }}>
-                {citeExtra.label}: <span className="font-mono" style={{ color: 'var(--ink-2)' }}>{citeExtra.text}</span>
+                {citeExtra.label}{locale === 'zh-Hans' ? '：' : ': '}<span className="font-mono" style={{ color: 'var(--ink-2)' }}>{citeExtra.text}</span>
               </p>
             )}
             <div className="mt-3 flex flex-wrap items-center gap-2">
@@ -263,7 +265,7 @@ export function WorkViewer() {
             <dl className="pairs mt-3">
               {([
                 [t.volume, w.biblio?.volume], [t.issue, w.biblio?.issue], [t.pages, pg], ['ISSN-L', src?.issn_l], ['DOI', doi],
-                [t.license, w.primary_location?.license && <LicenseValue key="l" value={w.primary_location.license} />],
+                [t.license, w.primary_location?.license && <LicenseValue key="l" value={w.primary_location.license} locale={locale} />],
               ] as const).filter(([, v]) => v).map(([label, v]) => <div key={label}><dt>{label}</dt><dd>{v}</dd></div>)}
             </dl>
             {src?.issn_l && <Link href={href(`/publications/?issn=${src.issn_l}&sort=newest`)} className="mt-3 inline-block tlink">{t.moreFromSource}</Link>}
@@ -285,7 +287,7 @@ export function WorkViewer() {
             )}
             {w.primary_topic && (
               <p className="mt-4 leading-relaxed" style={{ color: 'var(--muted)' }}>
-                {fill(t.topic, { topic: w.primary_topic.display_name, field: w.primary_topic.field ? (locale === 'zh-Hans' ? `（${w.primary_topic.field.display_name}）` : ` (${w.primary_topic.field.display_name})`) : '' })}
+                {fill(t.topic, { topic: w.primary_topic.display_name, field: w.primary_topic.field ? (locale === 'zh-Hans' ? `（${FIELD_ZH[w.primary_topic.field.display_name] ?? w.primary_topic.field.display_name}）` : ` (${w.primary_topic.field.display_name})`) : '' })}
               </p>
             )}
           </section>
