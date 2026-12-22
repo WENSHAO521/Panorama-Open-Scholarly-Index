@@ -4,7 +4,7 @@ import { useEffect, useState } from 'react'
 import { arxivNativeLink, biomedicalLookupId, discoverBiomedicalFullText, discoverFullText, mergeFullTextLinks, normalizeLookupDoi, type ProviderResult, type PublicationIds } from '@/lib/fulltext/providers'
 import { discoverPublisherManifest } from '@/lib/fulltext/publisher-manifest'
 import type { Locale } from '@/i18n/config'
-import { resolveFullText, type FullTextRecord } from '@/lib/fulltext/resolver'
+import { licenseLabel, linkNames, resolveFullText, type FullTextRecord } from '@/lib/fulltext/resolver'
 import { discoverIntegrityNotices, type IntegrityNotice } from '@/lib/fulltext/integrity'
 
 const words = {
@@ -57,6 +57,7 @@ export function FullTextSources({ work, locale }: { work: FullTextRecord & { doi
       ? (locale === 'en' ? 'No open full-text link found so far. Some sources could not be checked; access remains uncertain.' : '暂未找到开放全文链接。部分来源未能完成检索，全文获取状态尚不确定。')
       : t.none
   const versions: Record<string, string> = t.versions
+  const colon = locale === 'en' ? ': ' : '：'
   const oaStatuses: Record<string, string> = t.oaStatuses
   const noticeLabels: Record<string, string> = t.notices
   return (
@@ -73,14 +74,15 @@ export function FullTextSources({ work, locale }: { work: FullTextRecord & { doi
             <li key={link.url}>
               <a href={link.url} target="_blank" rel="noopener noreferrer" className="btn btn-sm" aria-label={`${link.format === 'pdf' ? t.pdf : t.read} — ${(link.sources ?? [link.source]).join(', ')} (${new URL(link.url).hostname})`}>{link.format === 'pdf' ? t.pdf : t.read}</a>
               <span>
-                <span className="block font-medium" style={{ color: 'var(--ink)' }}>{(link.sources ?? [link.source]).join(' · ')}</span>
+                <span className="block font-medium" style={{ color: 'var(--ink)' }}>{linkNames(link).places.join(' · ')}</span>
                 <span className="break-all">{new URL(link.url).hostname}</span>
-                {link.version && <> · {t.version}: {versions[link.version] ?? link.version}</>}
-                {link.license && <> · {t.license}: {link.license}</>}
-                {link.oaStatus && <> · {t.oa}: {oaStatuses[link.oaStatus] ?? link.oaStatus}</>}
-                {link.conflicts?.includes('oaStatus') && <> · {locale === 'en' ? 'Conflicting OA route reports' : '开放获取类型来源存在冲突'}</>}
-                {link.conflicts?.includes('license') && <> · {locale === 'en' ? 'Conflicting licence reports' : '许可协议来源存在冲突'}</>}
-                {link.conflicts?.includes('version') && <> · {locale === 'en' ? 'Conflicting version reports' : '版本来源存在冲突'}</>}
+                {link.version && <> · {t.version}{colon}{versions[link.version] ?? link.version}</>}
+                {link.license && <> · {t.license}{colon}{licenseLabel(link.license)}</>}
+                {!!linkNames(link).reporters.length && <> · {locale === 'en' ? 'Reported by' : '数据来源'}{colon}{linkNames(link).reporters.join(locale === 'en' ? ', ' : '、')}</>}
+                {link.oaStatus && <> · {t.oa}{colon}{oaStatuses[link.oaStatus] ?? link.oaStatus}</>}
+                {link.conflicts?.includes('oaStatus') && <> · {locale === 'en' ? 'Sources disagree on the OA route' : '各来源对开放获取类型的记录不一致'}</>}
+                {link.conflicts?.includes('license') && <> · {locale === 'en' ? 'Sources disagree on the licence' : '各来源对许可协议的记录不一致'}</>}
+                {link.conflicts?.includes('version') && <> · {locale === 'en' ? 'Sources disagree on the version' : '各来源对版本的记录不一致'}</>}
               </span>
             </li>
           ))}
