@@ -149,6 +149,7 @@ h1:lang(zh), .font-display:lang(zh) { font-weight: 500; letter-spacing: 0; }
   background: var(--surface); color: var(--ink-2); border: 1px solid var(--line); border-radius: 6px;
 }
 .map-zoom:hover { background: var(--posi-hover); color: var(--ink); }
+.map-zoom:focus-visible { outline: var(--posi-focus-ring); outline-offset: 2px; }
 .map-zoom:disabled { opacity: .4; pointer-events: none; }
 
 /* Partner logos supplied as dark-on-transparent rasters: turned light on the dark scheme. */
@@ -158,7 +159,7 @@ h1:lang(zh), .font-display:lang(zh) { font-weight: 500; letter-spacing: 0; }
    (WCAG 2.2 target size), without changing the dense desktop layout. */
 @media (pointer: coarse) {
   .btn-sm { min-height: 40px; }
-  .map-zoom { width: 36px; height: 36px; }
+  .map-zoom { width: 44px; height: 44px; }
   .tag { height: 28px; }
 }
 

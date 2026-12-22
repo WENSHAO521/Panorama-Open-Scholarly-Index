@@ -13,10 +13,10 @@ export interface MarkFile { file: string; label: string; width: number; height: 
 
 // The form's words; the embed code itself (alt text, links) stays in English, as it appears on the journal's website.
 const en = {
-  yourJournal: 'Your journal is', indexed: 'Indexed in POSI', core: 'In the Core Collection', issn: 'Journal ISSN',
-  badIssn: 'Enter an ISSN such as 1234-567X.', issnHelp: 'The mark links to your journal’s POSI profile.',
+  yourJournal: 'Journal status', indexed: 'Indexed in POSI', core: 'In the Core Collection', issn: 'Journal ISSN',
+  badIssn: 'Enter an ISSN such as 1234-567X.', issnHelp: 'The mark links to the journal’s POSI profile.',
   journal: 'Journal', coreHelp: 'Only journals currently certified are listed. The mark links to the journal’s POSI record.',
-  style: 'Style', code: 'Embed code', copied: 'Copied', copy: 'Copy code', first: 'Enter your journal’s ISSN first.',
+  style: 'Style', code: 'Embed code', copied: 'Copied', copy: 'Copy code', first: 'Enter the journal’s ISSN first.',
 }
 const WORDS: Record<Locale, typeof en> = {
   en,

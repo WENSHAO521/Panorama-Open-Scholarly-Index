@@ -41,7 +41,7 @@ const en = {
     ['DOI', 'any Crossref DOI, e.g. 10.63802/afs.2024.008'],
     ['ISBN', '10 or 13 digits, e.g. 9780374528379'],
     ['URL', 'any web address, e.g. https://example.com/page'],
-    ['Title', 'article title, with author or journal if you have it'],
+    ['Title', 'article title, with author or journal where known'],
     ['Many', 'one per line, any mix of the above, or a BibTeX / RIS / CSL JSON file (up to 1,000)'],
   ],
   copy: 'Copy', copied: 'Copied',

@@ -21,7 +21,7 @@ export function DocsSidebar() {
     <nav aria-label={m.common.documentation}>
       {sections.map(section => (
         <div key={section.title}>
-          <h2>{section.title}</h2>
+          <p>{section.title}</p>
           <ul>
             {section.links.map(l => {
               const active = norm(l.href) === pathname

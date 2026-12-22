@@ -46,8 +46,8 @@ html:root {
   /* ── Text ───────────────────────────────────────────────── */
   --posi-text: #26251e;            /* ink */
   --posi-text-2: #3a3931;
-  --posi-muted: #57554d;           /* secondary */
-  --posi-faint: #5f5d55;           /* placeholders, tertiary; still AA */
+  --posi-muted: #4c4a43;           /* secondary */
+  --posi-faint: #57554d;           /* placeholders, tertiary; still AA */
 
   /* ── Brand: blueprint blue ─────────────────────────────── */
   --posi-brand: #2456d6;

@@ -21,10 +21,10 @@ import { fill } from '@/i18n/format'
 
 const en = {
   title: 'Research workspace',
-  intro: 'Your saved publications, tags, reading status, notes, saved searches and search history. Everything is stored only in this browser (IndexedDB) — no account, and nothing is uploaded to POSI. Clearing this browser’s site data deletes it, so keep a backup file.',
-  loading: 'Loading your workspace…',
+  intro: 'Saved publications, tags, reading status, notes, saved searches and search history. Everything is stored only in this browser (IndexedDB) — no account, and nothing is uploaded to POSI. Clearing this browser’s site data deletes it, so keep a backup file.',
+  loading: 'Loading the workspace…',
   unavailable: 'This browser would not open local storage (IndexedDB), so the workspace cannot be read or saved here. Nothing was changed.',
-  library: 'Library', items: '{n} saved items', empty: 'Your library is empty.',
+  library: 'Library', items: '{n} saved items', empty: 'The library is empty.',
   emptyHint: 'Search publications and use “Save to workspace”, or import a BibTeX, RIS or CSL-JSON file from Zotero or another reference manager.',
   searchPublications: 'Search publications',
   filterText: 'Filter by title, author, source, DOI, tag or note',

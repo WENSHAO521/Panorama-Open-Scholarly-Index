@@ -34,7 +34,7 @@ type State = { key: string; profile: JournalProfile | null; error?: boolean }
 // The page's words. Journal titles, publishers, topics (OpenAlex's English names) and identifiers are not translated.
 const en = {
   noneTitle: 'No journal selected', noneBody: 'Open a journal from the directory or search by title or ISSN.',
-  errorTitle: 'The journal could not be loaded', errorBody: 'Check your connection and reload the page.',
+  errorTitle: 'The journal could not be loaded', errorBody: 'Check the connection and reload the page.',
   missingTitle: 'Journal not found', missingBody: 'No indexed journal matches “{key}”. POSI indexes journals with an ISSN registered with Crossref or described by OpenAlex.',
   multidisciplinary: 'Multidisciplinary', since: 'Since {y}', journals: 'Journals',
   openAccess: 'Open access', publisherMissing: 'Publisher not recorded', alsoKnown: 'Also known as ',
@@ -213,7 +213,7 @@ export function JournalProfileView() {
             <h2 id="ids">{w.identifiers}</h2>
             <dl className="pairs">
               <Row k="ISSN-L" v={j.k} mono />
-              <Row k="ISSN" v={j.is.join(', ')} mono />
+              <Row k="ISSN" v={j.is.map((i, n) => <span key={i}>{n > 0 && ', '}<span className="whitespace-nowrap">{i}</span></span>)} mono />
               <Row k="POSI ID" v={j.pid} mono />
               {j.oid && <Row k="OpenAlex" v={<a href={`https://openalex.org/${j.oid}`} className="tlink" target="_blank" rel="noopener noreferrer">{j.oid}</a>} mono />}
               {j.cr != null && <Row k={w.crossrefDois} v={fmt(j.cr)} mono />}

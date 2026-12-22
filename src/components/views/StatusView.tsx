@@ -16,7 +16,7 @@ import { fill } from '@/i18n/format'
 
 const en = {
   title: 'Status',
-  intro: 'Each row below is checked live from your browser when this page opens — nothing here is a fixed label. A service that does not answer from your network is shown as unreachable, which can also mean a local network or content blocker is in the way. The probes are the lightest read each service offers and carry no query about you.',
+  intro: 'Each row below is checked live from the browser when this page opens — nothing here is a fixed label. A service that does not answer from the current network is shown as unreachable, which can also mean a local network or content blocker is in the way. The probes are the lightest read each service offers and carry no query about the visitor.',
   recheck: 'Check again',
   checking: 'Checking…',
   unknown: 'Not checked yet',
@@ -150,8 +150,8 @@ export function StatusView() {
               return (
                 <tr key={def.id}>
                   <td><span className="h3">{w.services[def.id]}</span></td>
-                  <td className="whitespace-nowrap" aria-live="polite">
-                    <span className="inline-flex items-center gap-2.5"><i aria-hidden className="tag-dot" style={{ background: !o || o.kind === 'unknown' || o.kind === 'checking' ? 'var(--posi-faint)' : o.kind === 'ok' ? 'var(--posi-success)' : 'var(--posi-danger)' }} />{label(o)}</span>
+                  <td className="min-w-[120px]" aria-live="polite">
+                    <span className="inline-flex items-start gap-2.5"><i aria-hidden className="tag-dot mt-2" style={{ background: !o || o.kind === 'unknown' || o.kind === 'checking' ? 'var(--posi-faint)' : o.kind === 'ok' ? 'var(--posi-success)' : 'var(--posi-danger)' }} />{label(o)}</span>
                   </td>
                   <td className="num whitespace-nowrap" style={{ color: 'var(--muted)' }}>
                     {o && 'ms' in o ? `${fill(w.ms, { ms: o.ms })} · ${fill(w.checkedAt, { time: new Date(o.at).toLocaleTimeString(locale) })}` : ''}

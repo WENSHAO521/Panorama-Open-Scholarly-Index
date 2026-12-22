@@ -12,7 +12,7 @@ export const DOMAIN_COLOR: Record<string, string> = {
 }
 
 /** Subject categories grouped by domain, each linking to its journal list; the bar is its share of the largest. */
-export function SubjectGrid({ cats, count = c => c.count, query = '', locale = 'en' }: { cats: DirCategory[]; count?: (c: DirCategory) => number; query?: string; locale?: Locale }) {
+export function SubjectGrid({ cats, count = c => c.count, query = '', locale = 'en', level: H = 'h3' }: { cats: DirCategory[]; count?: (c: DirCategory) => number; query?: string; locale?: Locale; level?: 'h2' | 'h3' }) {
   const shown = cats.filter(c => c.code !== 'unclassified' && count(c) > 0)
   const domains = [...new Map(shown.map(c => [c.domain, subjectName(locale, c.domain, c.domainName)])).entries()]
   const max = Math.max(1, ...shown.map(count))
@@ -20,7 +20,7 @@ export function SubjectGrid({ cats, count = c => c.count, query = '', locale = '
     <div className="domains">
       {domains.map(([d, name]) => (
         <div key={d} className="domain" style={{ ['--c' as string]: DOMAIN_COLOR[d] ?? DOMAIN_COLOR.P0 }}>
-          <h3><i aria-hidden /><span>{name}</span></h3>
+          <H><i aria-hidden /><span>{name}</span></H>
           <ul>
             {shown.filter(c => c.domain === d).map(c => (
               <li key={c.code}>

@@ -27,6 +27,7 @@ const CITE_FORMATS = [
 // The page's words. The citations themselves stay in English, as on the citation generator.
 const en = {
   loading: 'Loading publication', notFoundTitle: 'Publication not found', errorTitle: 'Could not load this publication',
+  noId: 'The address does not name a publication.',
   notFoundBody: 'No work found for "{id}" in OpenAlex, Crossref, DataCite or Zenodo.',
   errorBody: 'None of OpenAlex, Crossref, DataCite or Zenodo answered. This usually clears within a minute; reload the page to try again.',
   search: 'Search publications', breadcrumb: 'Breadcrumb', publications: 'Publications',
@@ -45,6 +46,7 @@ const WORDS: Record<Locale, typeof en> = {
   en,
   'zh-Hans': {
     loading: '正在加载文献', notFoundTitle: '未找到该文献', errorTitle: '无法加载该文献',
+    noId: '该网址未指定文献。',
     notFoundBody: '在 OpenAlex、Crossref、DataCite 和 Zenodo 中均未找到“{id}”。',
     errorBody: 'OpenAlex、Crossref、DataCite 和 Zenodo 均未响应。这通常会在一分钟内恢复，请刷新页面重试。',
     search: '检索文献', breadcrumb: '面包屑导航', publications: '文献',
@@ -135,9 +137,9 @@ export function WorkViewer() {
   if (state.kind === 'error') {
     return (
       <PageHeader tone="blue" art="gap" locale={locale} title={state.notFound ? t.notFoundTitle : t.errorTitle}
-        crumbs={[{ label: 'POSI', href: href('/') }, { label: t.publications, href: href('/publications/') }, { label: id }]}
-        actions={<Link href={href(`/publications/?q=${encodeURIComponent(id)}`)} className="btn btn-primary">{t.search}</Link>}>
-        <p>{state.notFound ? fill(t.notFoundBody, { id }) : t.errorBody}</p>
+        crumbs={[{ label: 'POSI', href: href('/') }, { label: t.publications, href: href('/publications/') }, ...(id ? [{ label: id }] : [])]}
+        actions={<Link href={href(id ? `/publications/?q=${encodeURIComponent(id)}` : '/publications/')} className="btn btn-primary">{t.search}</Link>}>
+        <p>{!id ? t.noId : state.notFound ? fill(t.notFoundBody, { id }) : t.errorBody}</p>
       </PageHeader>
     )
   }

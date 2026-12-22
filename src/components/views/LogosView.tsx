@@ -18,11 +18,11 @@ const en = {
   style: { hl: 'Horizontal, light', hd: 'Horizontal, dark', sl: 'Stacked, light', sd: 'Stacked, dark', mono: 'Horizontal, black (print)', logo: 'Logo', logoWhite: 'Logo, white', mark: 'Mark' },
   which: 'Which mark to use', indexed: 'Indexed in POSI', core: 'Core Collection',
   indexedBody: 'For any journal in the POSI index: every journal with an ISSN that is registered with Crossref or described by OpenAlex. Link it to the journal’s profile. ',
-  findJournal: 'Find your journal', end: '.',
+  findJournal: 'Find the journal', end: '.',
   coreBodyA: 'Only for journals currently certified in the ', coreLink: 'Core Collection',
   coreBodyB: ', linked to the journal’s POSI record. It must be removed if certification lapses. Other journals can ', apply: 'apply for certification',
   embed: 'Embed code',
-  embedLead: 'Choose your journal and a style, then paste the code into your website’s footer or sidebar. The image is served from POSI, so it stays current if the design is updated.',
+  embedLead: 'Choose the journal and a style, then paste the code into the journal website’s footer or sidebar. The image is served from POSI, so it stays current if the design is updated.',
   rules: 'Using the marks',
   ruleItems: [
     'Link every mark to the journal’s own POSI page, so readers can check its status. The embed code does this.',

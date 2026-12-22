@@ -46,7 +46,7 @@ export function OpenAccessView({ locale }: { locale: Locale }) {
       <PageHeader tone="sand" art="open" locale={locale} title={w.title} crumbs={[{ label: 'POSI', href: href('/') }, { label: w.journals, href: href('/journals/') }, { label: w.crumb }]}>
         <p>{fill(w.lead, { n: fmt(oa.length), doaj: fmt(doaj) })}</p>
       </PageHeader>
-      <SubjectGrid cats={getDirectoryCategories()} count={c => c.oa} query="?oa=1" locale={locale} />
+      <SubjectGrid cats={getDirectoryCategories()} count={c => c.oa} query="?oa=1" locale={locale} level="h2" />
       <p className="mt-8 text-[15px]" style={{ color: 'var(--muted)' }}>
         {w.source} <Link href={href('/journals/')} className="tlink">{w.all}</Link>
       </p>

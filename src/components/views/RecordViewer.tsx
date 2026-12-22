@@ -19,7 +19,7 @@ import { localizedHref } from '@/i18n/alternates'
 const WORDS = {
   en: {
     loading: 'Loading record', errorTitle: 'Could not load this record', missingTitle: 'Record not found',
-    errorBody: 'The record file did not load. Check your connection and reload the page.',
+    errorBody: 'The record file did not load. Check the connection and reload the page.',
     missingBody: (code: string) => `No record has the key "${code}".`, noKey: 'No record key was given.', browse: 'Browse records',
   },
   'zh-Hans': {

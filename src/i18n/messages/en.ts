@@ -205,7 +205,7 @@ export const en = {
             label: 'Citation generator',
             description: 'Convert one or many DOIs, titles or references to PSG, APA, MLA and Chicago',
           },
-          researchWorkspace: { label: 'Research workspace', description: 'Saved publications, tags and notes, kept only in your browser' },
+          researchWorkspace: { label: 'Research workspace', description: 'Saved publications, tags and notes, kept only in the browser' },
           pSGCitationFormat: { label: 'PSG citation format', description: 'The PSG author-date citation standard' },
           logosAndJournalMarks: {
             label: 'Logos and journal marks',

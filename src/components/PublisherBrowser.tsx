@@ -79,8 +79,8 @@ export function PublisherBrowser({ top }: { top: PublisherRow[] }) {
         </select>
       </div>
 
-      <p className="mt-4 mb-2 text-[14px]" style={{ color: 'var(--muted)' }} aria-live="polite">
-        <span className="font-medium tnum" style={{ color: 'var(--ink)' }}>{fmt(filtered.length)}</span>{' '}{w.count}
+      <p className="result-count mt-10 mb-4" aria-live="polite">
+        <b>{fmt(filtered.length)}</b>{' '}{w.count}
         {!full && <span style={{ color: 'var(--posi-faint)' }}>{w.loading}</span>}
       </p>
 

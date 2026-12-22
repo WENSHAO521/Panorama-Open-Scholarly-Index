@@ -57,7 +57,7 @@ function Seal({ x, y, r }: { x: number; y: number; r: number }) {
 }
 
 const ART: Record<ArtKind, React.ReactNode> = {
-  shelf: volumes(3, 470),
+  shelf: volumes(3, 440),
   gap: volumes(4, 430, 6),
   open: <>
     {volumes(5, 140)}
@@ -77,7 +77,7 @@ const ART: Record<ArtKind, React.ReactNode> = {
   tiles: ([[0, 60, 170, 220, 1], [174, 60, 140, 126, 2], [174, 190, 140, 90, 3], [318, 60, 158, 74, 5], [318, 138, 76, 142, 4], [398, 138, 78, 142, 6]] as const).map(([x, y, w, h, c]) => (
     <g key={c}><rect x={x} y={y} width={w} height={h} fill={`color-mix(in srgb, var(--posi-cat-${c}) 30%, ${PAPER})`} /><rect x={x} y={y} width={w} height="6" fill={`var(--posi-cat-${c})`} /><Lines x={x + 12} y={y + 20} w={[Math.min(80, w - 28), 34]} fill={INK} /></g>
   )),
-  press: ([[0, 92, 5], [104, 170, 9], [208, 220, 12], [312, 130, 7], [416, 60, 3]] as const).map(([x, , n], k) => (
+  press: ([[0, 92, 5], [97, 170, 9], [194, 220, 12], [291, 130, 7], [388, 60, 3]] as const).map(([x, , n], k) => (
     <g key={x}>{Array.from({ length: n }, (_, i) => <rect key={i} x={x + ((i * 7) % 3) * 2} y={264 - i * 18} width="88" height="16" rx="2" fill={CLOTH[(k + Math.floor(i / 4)) % 5]} />)}{Array.from({ length: n }, (_, i) => <rect key={i} x={x + 14 + ((i * 7) % 3) * 2} y={269 - i * 18} width="30" height="6" rx="1" fill="var(--shelf-label)" />)}</g>
   )),
   results: <>

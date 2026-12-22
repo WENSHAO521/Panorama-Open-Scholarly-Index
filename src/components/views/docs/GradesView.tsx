@@ -4,6 +4,7 @@ import { PageHeader } from '@/components/db'
 import { PosiGrades } from '@/components/PosiGrades'
 import { AJR_RATING_SCALE } from '@/lib/evaluation/rules'
 import { ZONE_SHARE } from '@/lib/evaluation/display'
+import { RANKING_AVAILABLE } from '@/lib/rankings'
 import type { Metadata } from 'next'
 import type { Locale } from '@/i18n/config'
 import { localizedHref, pageAlternates } from '@/i18n/alternates'
@@ -65,9 +66,9 @@ function En() {
           </table>
         </div>
         <p>
-          A part is left out, or shown as a dash, until it has been assigned. The first Citation Ranking edition under
-          PNCI-1.0 is computed in the next data cycle; until then no journal has a C-Q or Zone. A dashed border marks
-          a provisional value.
+          A part is left out, or shown as a dash, until it has been assigned.{' '}
+          {!RANKING_AVAILABLE && 'The first Citation Ranking edition under PNCI-1.0 is computed in the next data cycle; until then no journal has a C-Q or Zone. '}
+          A provisional value carries the word Provisional.
         </p>
 
         <h2 id="not">What POSI grades are not</h2>
@@ -154,7 +155,7 @@ function Zh() {
           </table>
         </div>
         <p>
-          某一部分在评定之前不显示或显示为短横线。基于 PNCI-1.0 的首期引文排名将在下一个数据周期计算，在此之前任何期刊都没有 C-Q 或 Zone。虚线边框表示暂定值。
+          某一部分在评定之前不显示或显示为短横线。{!RANKING_AVAILABLE && '基于 PNCI-1.0 的首期引文排名将在下一个数据周期计算，在此之前任何期刊都没有 C-Q 或 Zone。'}暂定值标有“暂定”字样。
         </p>
 
         <h2 id="not">POSI 等级不是什么</h2>

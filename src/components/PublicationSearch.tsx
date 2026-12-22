@@ -22,9 +22,9 @@ import { PUBLICATION_TYPE_ZH } from '@/i18n/publication-types'
 const en = {
   presets: { '7d': 'Last 7 days', '30d': 'Last 30 days', '1y': 'Last 12 months', '5y': 'Last 5 years' } as Record<string, string>,
   down: {
-    budget: 'OpenAlex\'s free daily limit for your network is used up until {until}',
+    budget: 'OpenAlex\'s free daily limit for this network is used up until {until}',
     rateLimited: 'OpenAlex is busy right now', timeout: 'OpenAlex did not answer in time',
-    unreachable: 'OpenAlex could not be reached from your browser', other: 'OpenAlex is temporarily unavailable',
+    unreachable: 'OpenAlex could not be reached from this browser', other: 'OpenAlex is temporarily unavailable',
   },
   dateLocale: 'en-GB',
   filters: 'Filters', clearAll: 'Clear all', published: 'Published', anyTime: 'Any time', fromYear: 'From year', toYear: 'To year', apply: 'Apply',
@@ -37,9 +37,9 @@ const en = {
   export: 'Export', thisPage: '{format} (this page)',
   saveSearch: 'Save this search', searchSaved: 'Search saved to workspace', searchSaveFailed: 'Could not save (browser storage unavailable)',
   unavailable: 'Search is temporarily unavailable',
-  errRate: 'The request limit for your connection has been reached on every registry. Wait a few minutes before searching again.',
-  errTimeout: 'The registries did not answer in time. Check your connection and try again.',
-  errUnreachable: 'The registries could not be reached directly from your browser. A network filter, VPN or extension may be blocking them.',
+  errRate: 'The request limit for this connection has been reached on every registry. Wait a few minutes before searching again.',
+  errTimeout: 'The registries did not answer in time. Check the connection and try again.',
+  errUnreachable: 'The registries could not be reached directly from this browser. A network filter, VPN or extension may be blocking them.',
   errOther: 'None of OpenAlex, Crossref, DataCite or Zenodo answered ({message}). This usually clears within a minute.',
   again: 'Search again',
   via: 'Results from {source} ({why}). Some abstracts, open access details and type filters may be missing.',
@@ -447,6 +447,7 @@ export function PublicationSearch() {
             </div>
           )}
 
+          {status.kind === 'ok' && !!results.length && <h2 className="sr-only">{t.results}</h2>}
           {status.kind === 'ok' && !!results.length && <ul className="entries">{results.map(w => (
             <WorkItem
               key={w.id}

@@ -15,9 +15,9 @@ import { fill } from '@/i18n/format'
 // The tool's words. The certificate itself (CertificateDocument) stays in English in every language, so a certificate
 // reads the same wherever it is shown; its verification page is translated.
 const en = {
-  noDoi: 'Enter at least one DOI.', tooMany: 'One certificate covers at most {max} DOIs. You entered {n}.',
+  noDoi: 'Enter at least one DOI.', tooMany: 'One certificate covers at most {max} DOIs. {n} were entered.',
   requester: 'Requester name', requesterHelp: 'Printed on the certificate. Not included in the verification link.',
-  affiliation: 'Affiliation', optional: 'optional', optionalHelp: 'Optional.', purpose: 'Purpose',
+  affiliation: 'Affiliation', optional: 'optional', purpose: 'Purpose',
   dois: 'DOIs', doisHint: 'one per line, up to {max}', doisHelp: 'DOI URLs are accepted. Duplicates are removed.',
   checking: 'Checking', submit: 'Check and issue',
   submitNote: 'Each DOI is checked against Crossref, DataCite, Zenodo, OpenAlex and the POSI index. Google Scholar has no API; each result links to a Google Scholar search to check by hand.',
@@ -34,7 +34,7 @@ const WORDS: Record<Locale, typeof en> = {
   'zh-Hans': {
     noDoi: '请至少输入一个 DOI。', tooMany: '每份证书最多包含 {max} 个 DOI，您输入了 {n} 个。',
     requester: '申请人姓名', requesterHelp: '将印在证书上，不包含在验证链接中。',
-    affiliation: '所属机构', optional: '选填', optionalHelp: '选填。', purpose: '用途',
+    affiliation: '所属机构', optional: '选填', purpose: '用途',
     dois: 'DOI', doisHint: '每行一个，最多 {max} 个', doisHelp: '可输入 DOI 链接，重复项会自动去除。',
     checking: '正在核查', submit: '核查并出具证书',
     submitNote: '每个 DOI 均会在 Crossref、DataCite、Zenodo、OpenAlex 与 POSI 索引中核查。Google Scholar 未提供 API，每条结果均附有 Google Scholar 检索链接，供人工核对。',
@@ -134,7 +134,6 @@ export function CertificateTool() {
         <div className="field">
           <label htmlFor="aff">{t.affiliation} <small>{t.optional}</small></label>
           <input id="aff" className="input" value={affiliation} onChange={e => setAffiliation(e.target.value)} autoComplete="organization" />
-          <p className="help">{t.optionalHelp}</p>
         </div>
         <div className="field md:col-span-2">
           <label htmlFor="pur">{t.purpose} <small>{t.optional}</small></label>

@@ -23,7 +23,7 @@ export function SiteFooter({ year }: { year: number }) {
         )}
         {columns.map(col => (
           <nav key={col.title} aria-label={col.title} className={`footer__col${col.links.length > 7 ? ' footer__col--two' : ''}`}>
-            <h3>{col.title}</h3>
+            <p className="footer__title">{col.title}</p>
             <ul>
               {col.links.map(l => <li key={l.href}><LocalizedLink href={l.href}><span>{l.label}</span></LocalizedLink></li>)}
             </ul>

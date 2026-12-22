@@ -65,7 +65,7 @@ export function FullTextSources({ work, locale }: { work: FullTextRecord & { doi
         <h2 id="full-text-sources" className="h2">{t.title}</h2>
         {!!links.length && <span className="tag">{locale === 'en' ? `${links.length} reported ${links.length === 1 ? 'link' : 'links'}` : `已发现 ${links.length} 个来源链接`}</span>}
       </div>
-      {key && <p className="mt-2 text-[14px]" style={{ color: 'var(--muted)' }}>{locale === 'en' ? 'Additional sources are searched automatically using this publication’s identifier. Your browser sends it to external metadata services.' : '系统使用本文献标识符自动检索其他来源，浏览器会将该标识符发送至外部元数据服务。'}</p>}
+      {key && <p className="mt-2 text-[14px]" style={{ color: 'var(--muted)' }}>{locale === 'en' ? 'Additional sources are searched automatically using this publication’s identifier. The browser sends it to external metadata services.' : '系统使用本文献标识符自动检索其他来源，浏览器会将该标识符发送至外部元数据服务。'}</p>}
       {loading && <p role="status" className="mt-2 text-[15px]" style={{ color: 'var(--muted)' }}>{locale === 'en' ? 'Searching additional open-access sources…' : '正在检索其他开放获取来源…'}</p>}
       {links.length ? <>
         <ul className="fulltext">

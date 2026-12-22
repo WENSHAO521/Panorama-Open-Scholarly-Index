@@ -19,7 +19,7 @@ import type { Zone } from '@/lib/zones'
 // The certificate itself is English; the page that verifies it follows the visitor's language (decided 2026-10-24).
 const en = {
   incomplete: 'This verification address is incomplete. Open it from the QR code on the certificate, or copy the full address printed under it.',
-  loadError: 'The journal record could not be loaded. Check your connection and reload the page.',
+  loadError: 'The journal record could not be loaded. Check the connection and reload the page.',
   validTitle: 'Valid certificate',
   validBody: 'The certificate number matches its date of issue and the journal\u2019s zones in the current ranking edition.',
   mismatchTitle: 'Does not match the current ranking',
