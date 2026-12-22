@@ -36,6 +36,7 @@ export function Logo({ full = false }: { full?: boolean }) {
 
 function HeaderSearch({ onDone }: { onDone?: () => void }) {
   const router = useRouter()
+  const onHome = stripLocale(usePathname() || '/') === '/'
   const locale = useLocale()
   const { header } = useMessages()
   const [q, setQ] = useState('')
@@ -46,7 +47,10 @@ function HeaderSearch({ onDone }: { onDone?: () => void }) {
     const v = q.trim()
     if (!v) return
     const doi = extractDoi(v)
-    router.push(localizedHref(locale, doi ? `/work/?id=${encodeURIComponent(doi)}` : `/publications/?q=${encodeURIComponent(v)}`))
+    const to = localizedHref(locale, doi ? `/work/?id=${encodeURIComponent(doi)}` : `/publications/?q=${encodeURIComponent(v)}`)
+    // Leaving the home page is a full load, like its links (see LocalizedLink).
+    if (onHome) window.location.assign(to)
+    else router.push(to)
     onDone?.()
   }
   return (
@@ -132,6 +136,13 @@ export function SiteHeader() {
     document.body.style.overflow = mobileOpen ? 'hidden' : ''
     return () => { document.body.style.overflow = '' }
   }, [mobileOpen])
+  // The sheet and its button exist only under 1024px (chrome.css): a wider window closes it, or the page stays locked.
+  useEffect(() => {
+    const wide = window.matchMedia('(min-width: 1024px)')
+    const onWide = () => { if (wide.matches) setMobileOpen(false) }
+    wide.addEventListener('change', onWide)
+    return () => wide.removeEventListener('change', onWide)
+  }, [])
   const closeSheet = () => setMobileOpen(false)
 
   return (

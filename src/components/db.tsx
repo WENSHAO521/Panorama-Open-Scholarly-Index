@@ -2,6 +2,7 @@
 // Server-safe (no hooks) so both server and client components can use them.
 
 import Link from 'next/link'
+import { PageLink } from '@/components/PageLink'
 import { COLLECTIONS, VERIFICATION, FRESHNESS, type Collection, type Verification, type Freshness } from '@/lib/records'
 import { BASIS, type Basis } from '@/lib/schema'
 import { PageArt, type ArtKind } from './PageArt'
@@ -74,7 +75,7 @@ export function PageHeader({
       <div className="band__text">
         {crumbs && (
           <nav aria-label={locale === 'zh-Hans' ? '面包屑导航' : 'Breadcrumb'} className="crumbs">
-            {crumbs.map((c, i) => c.href ? <Link key={i} href={c.href}>{c.label}</Link> : <span key={i}>{c.label}</span>)}
+            {crumbs.map((c, i) => c.href ? <PageLink key={i} href={c.href}>{c.label}</PageLink> : <span key={i}>{c.label}</span>)}
           </nav>
         )}
         <h1>{title}</h1>
