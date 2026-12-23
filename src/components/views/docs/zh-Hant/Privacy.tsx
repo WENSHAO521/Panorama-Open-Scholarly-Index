@@ -15,7 +15,7 @@ export function Page() {
     <div>
       <PageHeader locale="zh-Hant" title="隱私權政策" crumbs={[{ label: 'POSI', href: L('/') }, { label: '法律資訊' }, { label: '隱私權政策' }]}>
         <p className="max-w-[68ch]">
-          本政策說明您使用 posi.panorama-sg.com（「POSI」）時會處理哪些個人資料、處理的原因與期限、還有誰會接收這些資料，以及您享有的權利。最後更新於 2026 年 10 月 23 日。
+          本政策說明您使用 posi.panorama-sg.com（「POSI」）時會處理哪些個人資料、處理的原因與期限、還有誰會接收這些資料，以及您享有的權利。最後更新於 2026 年 12 月 23 日。
         </p>
       </PageHeader>
 
@@ -94,6 +94,14 @@ export function Page() {
           <h3>3.6 書目後設資料</h3>
           <p>
             與文獻一同顯示的作者姓名、ORCID iD 與所屬機構，來自出版商透過 Crossref 與 OpenAlex 公開的後設資料。POSI 顯示這些資訊以描述學術記錄。如需更正，請聯絡出版商或登記機構，詳見<Link href={L('/docs/data/#corrections')}>資料來源與取得</Link>。您也可以寫信給我們，我們會告訴您應聯絡的來源。
+          </p>
+
+          <h3 id="ai-assistant">3.7 AI 檢索助手</h3>
+          <p>
+            AI 檢索助手為選用功能，在您輸入自己的 AI 服務 API 金鑰之前不會運作。金鑰只存放在您的瀏覽器中：預設存於工作階段儲存空間，關閉分頁即刪除；如您選擇記住，則存於本機儲存空間，直至您移除。金鑰從不傳送給 POSI。
+          </p>
+          <p>
+            當您提問或提交檢索結果時，您的瀏覽器會將金鑰、問題、先前的對話以及檢索到的書目記錄（含摘要）直接傳送至您選擇的服務。該服務同時會收到您的 IP 位址，並作為獨立服務提供方處理上述資訊：DeepSeek，資料儲存於中華人民共和國（<a href="https://cdn.deepseek.com/policies/en-US/deepseek-privacy-policy.html" target="_blank" rel="noopener noreferrer">DeepSeek 隱私權政策</a>）；或 Anthropic，位於美國（<a href="https://www.anthropic.com/legal/privacy" target="_blank" rel="noopener noreferrer">Anthropic 隱私權政策</a>）。POSI 不接收也不儲存這些對話；重新載入或離開網站後，對話即消失。請勿輸入機密或個人資訊。
           </p>
         </section>
 

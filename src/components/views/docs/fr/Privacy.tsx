@@ -15,7 +15,7 @@ export function Page() {
     <div>
       <PageHeader locale="fr" title="Politique de confidentialité" crumbs={[{ label: 'POSI', href: L('/') }, { label: 'Informations juridiques' }, { label: 'Politique de confidentialité' }]}>
         <p className="max-w-[68ch]">
-          La présente politique explique quelles données personnelles sont traitées lors de l’utilisation de posi.panorama-sg.com (« POSI »), à quelles fins, pendant combien de temps, qui d’autre les reçoit et quels sont les droits de l’utilisateur. Dernière mise à jour : 23 octobre 2026.
+          La présente politique explique quelles données personnelles sont traitées lors de l’utilisation de posi.panorama-sg.com (« POSI »), à quelles fins, pendant combien de temps, qui d’autre les reçoit et quels sont les droits de l’utilisateur. Dernière mise à jour : 23 décembre 2026.
         </p>
       </PageHeader>
 
@@ -87,6 +87,14 @@ export function Page() {
           <h3>3.6 Métadonnées bibliographiques</h3>
           <p>
             Les noms d’auteurs, les ORCID iD et les affiliations affichés avec les publications proviennent de métadonnées que les éditeurs ont rendues publiques par l’intermédiaire de Crossref et d’OpenAlex. POSI les affiche pour décrire les archives de la science. Pour les faire corriger, il convient de s’adresser à l’éditeur ou au registre ; voir <Link href={L('/docs/data/#corrections')}>sources de données et accès</Link>. Il est également possible de nous écrire afin que nous indiquions la source appropriée.
+          </p>
+
+          <h3 id="ai-assistant">3.7 Assistant de recherche IA</h3>
+          <p>
+            L’assistant de recherche IA est facultatif et reste inactif tant que l’utilisateur n’a pas saisi sa propre clé d’API pour un service d’IA. La clé est stockée uniquement dans le navigateur : dans le stockage de session, supprimé à la fermeture de l’onglet, ou dans le stockage local si l’utilisateur demande sa mémorisation, jusqu’à sa suppression. Elle n’est jamais transmise à POSI.
+          </p>
+          <p>
+            Lorsqu’une question est posée ou que des résultats de recherche sont fournis, le navigateur envoie la clé, la question, le début de la conversation et les notices bibliographiques trouvées, résumés compris, directement au service choisi, qui reçoit aussi l’adresse IP et traite ces données en tant que prestataire indépendant : DeepSeek, qui stocke les données en République populaire de Chine (<a href="https://cdn.deepseek.com/policies/en-US/deepseek-privacy-policy.html" target="_blank" rel="noopener noreferrer">politique de confidentialité</a>), ou Anthropic, établi aux États-Unis (<a href="https://www.anthropic.com/legal/privacy" target="_blank" rel="noopener noreferrer">politique de confidentialité</a>). POSI ne reçoit ni ne conserve ces conversations, qui disparaissent au rechargement de la page ou à la sortie du site. Aucune information confidentielle ou personnelle ne doit être saisie.
           </p>
         </section>
 

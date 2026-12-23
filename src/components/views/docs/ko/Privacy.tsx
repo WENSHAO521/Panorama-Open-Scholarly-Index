@@ -15,7 +15,7 @@ export function Page() {
     <div>
       <PageHeader locale="ko" title="개인정보 처리방침" crumbs={[{ label: 'POSI', href: L('/') }, { label: '법적 고지' }, { label: '개인정보 처리방침' }]}>
         <p className="max-w-[68ch]">
-          이 방침은 posi.panorama-sg.com(&ldquo;POSI&rdquo;)을 이용할 때 처리되는 개인정보의 항목, 목적, 기간, 제공받는 자 및 이용자의 권리를 설명합니다. 최종 갱신일: 2026년 10월 23일.
+          이 방침은 posi.panorama-sg.com(&ldquo;POSI&rdquo;)을 이용할 때 처리되는 개인정보의 항목, 목적, 기간, 제공받는 자 및 이용자의 권리를 설명합니다. 최종 갱신일: 2026년 12월 23일.
         </p>
       </PageHeader>
 
@@ -94,6 +94,14 @@ export function Page() {
           <h3>3.6 서지 메타데이터</h3>
           <p>
             문헌과 함께 표시되는 저자명, ORCID iD 및 소속은 출판사가 Crossref와 OpenAlex를 통해 공개한 메타데이터에서 가져옵니다. POSI는 학술 기록을 설명하기 위해 이를 표시합니다. 정정하려면 출판사나 등록기관에 문의하십시오. <Link href={L('/docs/data/#corrections')}>데이터 출처 및 이용</Link>을 참조하십시오. 당사에 문의하면 해당 출처를 안내합니다.
+          </p>
+
+          <h3 id="ai-assistant">3.7 AI 검색 도우미</h3>
+          <p>
+            AI 검색 도우미는 선택 기능이며, 이용자가 본인의 AI 서비스 API 키를 입력하기 전에는 작동하지 않습니다. 키는 이용자의 브라우저에만 저장됩니다. 기본적으로 세션 저장소에 보관되어 탭을 닫으면 삭제되고, 저장을 선택한 경우에는 삭제할 때까지 로컬 저장소에 보관됩니다. 키는 POSI로 전송되지 않습니다.
+          </p>
+          <p>
+            질문하거나 검색 결과를 제출하면 브라우저가 키, 질문, 이전 대화 및 검색된 서지 기록(초록 포함)을 이용자가 선택한 서비스로 직접 전송합니다. 해당 서비스는 IP 주소도 받으며 독립된 제공자로서 이를 처리합니다. DeepSeek은 데이터를 중화인민공화국에 저장하며(<a href="https://cdn.deepseek.com/policies/en-US/deepseek-privacy-policy.html" target="_blank" rel="noopener noreferrer">DeepSeek 개인정보 처리방침</a>), Anthropic은 미국에 소재합니다(<a href="https://www.anthropic.com/legal/privacy" target="_blank" rel="noopener noreferrer">Anthropic 개인정보 처리방침</a>). POSI는 이러한 대화를 수신하거나 저장하지 않으며, 페이지를 새로 고치거나 사이트를 떠나면 대화는 사라집니다. 기밀 정보나 개인정보는 입력하지 마십시오.
           </p>
         </section>
 

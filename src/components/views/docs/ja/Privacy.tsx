@@ -15,7 +15,7 @@ export function Page() {
     <div>
       <PageHeader locale="ja" title="プライバシーポリシー" crumbs={[{ label: 'POSI', href: L('/') }, { label: '法的事項' }, { label: 'プライバシーポリシー' }]}>
         <p className="max-w-[68ch]">
-          本ポリシーは、posi.panorama-sg.com（「POSI」）の利用時に処理される個人データの種類、目的、保存期間、提供先および利用者の権利を説明します。最終更新日：2026 年 10 月 23 日。
+          本ポリシーは、posi.panorama-sg.com（「POSI」）の利用時に処理される個人データの種類、目的、保存期間、提供先および利用者の権利を説明します。最終更新日：2026 年 12 月 23 日。
         </p>
       </PageHeader>
 
@@ -81,6 +81,14 @@ export function Page() {
           <h3>3.6 書誌メタデータ</h3>
           <p>
             文献とともに表示される著者名、ORCID iD および所属は、出版社が Crossref と OpenAlex を通じて公開したメタデータによるものです。POSI は学術記録を示すためにこれを表示します。訂正するには、出版社または登録機関にご連絡ください。<Link href={L('/docs/data/#corrections')}>データの出典と利用</Link>もご覧ください。当社にご連絡いただければ、適切な提供元をご案内します。
+          </p>
+
+          <h3 id="ai-assistant">3.7 AI 検索アシスタント</h3>
+          <p>
+            AI 検索アシスタントは任意の機能であり、利用者が自身の AI サービスの API キーを入力するまで動作しません。キーは利用者のブラウザー内にのみ保存されます。通常はセッションストレージに保存され、タブを閉じると削除されます。保存を選択した場合は、削除するまでローカルストレージに保存されます。キーが POSI に送信されることはありません。
+          </p>
+          <p>
+            質問または検索結果の送信時に、ブラウザーはキー、質問、それまでの会話および見つかった書誌レコード（抄録を含む）を、選択されたサービスに直接送信します。そのサービスは IP アドレスも受け取り、独立した提供者としてこれらを取り扱います。DeepSeek はデータを中華人民共和国で保存し（<a href="https://cdn.deepseek.com/policies/en-US/deepseek-privacy-policy.html" target="_blank" rel="noopener noreferrer">DeepSeek プライバシーポリシー</a>）、Anthropic は米国に所在します（<a href="https://www.anthropic.com/legal/privacy" target="_blank" rel="noopener noreferrer">Anthropic プライバシーポリシー</a>）。POSI がこれらの会話を受信または保存することはなく、再読み込みまたはサイトを離れると会話は消去されます。機密情報や個人情報は入力しないでください。
           </p>
         </section>
 

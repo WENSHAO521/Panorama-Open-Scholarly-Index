@@ -4,6 +4,7 @@ import type { Messages } from '../index.ts'
 export const ja: Messages = {
   common: { skipToContent: '本文へ移動', documentation: 'ドキュメント' },
   header: {
+    assistant: 'AI 検索アシスタント',
     orgName: 'Panorama Scholarly Group Ltd.',
     brand: 'Panorama Open Scholarly Index',
     brandShort: 'POSI',

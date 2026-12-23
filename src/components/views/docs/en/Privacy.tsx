@@ -13,7 +13,7 @@ export function Page() {
       <PageHeader title="Privacy policy" crumbs={[{ label: 'POSI', href: '/' }, { label: 'Legal' }, { label: 'Privacy policy' }]}>
         <p className="max-w-[68ch]">
           This policy explains what personal data is processed when you use posi.panorama-sg.com (&ldquo;POSI&rdquo;),
-          why, for how long, who else receives it, and the rights you have. Last updated 23 October 2026.
+          why, for how long, who else receives it, and the rights you have. Last updated 23 December 2026.
         </p>
       </PageHeader>
 
@@ -112,6 +112,14 @@ export function Page() {
             made public through Crossref and OpenAlex. POSI displays it to describe the scholarly record. To correct
             it, contact the publisher or the registry; see <Link href="/docs/data/#corrections">data sources and access</Link>.
             You may also write to us and we will point you to the right source.
+          </p>
+
+          <h3 id="ai-assistant">3.7 AI search assistant</h3>
+          <p>
+            The AI search assistant is optional and does nothing until you enter your own API key for an AI service. The key is stored only in your browser: in session storage, deleted when you close the tab, or in local storage if you ask for it to be remembered, until you remove it. It is never sent to POSI.
+          </p>
+          <p>
+            When you ask a question or hand over search results, your browser sends the key, your question, the earlier part of the conversation and the bibliographic records found, abstracts included, directly to the service you chose, which also receives your IP address and handles all of this as an independent provider: DeepSeek, which stores data in the People&rsquo;s Republic of China (<a href="https://cdn.deepseek.com/policies/en-US/deepseek-privacy-policy.html" target="_blank" rel="noopener noreferrer">DeepSeek privacy policy</a>), or Anthropic, based in the United States (<a href="https://www.anthropic.com/legal/privacy" target="_blank" rel="noopener noreferrer">Anthropic privacy policy</a>). POSI neither receives nor stores these conversations; they disappear when you reload or leave the site. Do not enter confidential or personal information.
           </p>
         </section>
 

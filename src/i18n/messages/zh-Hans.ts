@@ -9,6 +9,7 @@ import type { Messages } from '../index.ts'
 export const zhHans: Messages = {
   common: { skipToContent: '跳至正文', documentation: '文档' },
   header: {
+    assistant: 'AI 检索助手',
     orgName: 'Panorama Scholarly Group Ltd.',
     brand: 'Panorama Open Scholarly Index',
     brandShort: 'POSI',
