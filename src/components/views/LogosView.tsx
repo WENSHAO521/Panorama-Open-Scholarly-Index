@@ -130,7 +130,7 @@ export function LogosView({ locale }: { locale: Locale }) {
           <SectionTitle id="rules">{w.rules}</SectionTitle>
           <ul className="lines">
             {w.ruleItems.map(r => <li key={r}>{r}</li>)}
-            <li>{w.reportA}<Link href={href('/contact/')} className="tlink">{w.contact}</Link>{locale === 'zh-Hans' ? '告知我们。' : '.'}</li>
+            <li>{w.reportA}<Link href={href('/contact/')} className="tlink">{w.contact}</Link>{w.reportB}</li>
           </ul>
         </section>
 

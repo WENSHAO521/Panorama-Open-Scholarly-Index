@@ -15,12 +15,13 @@ import { localizedHref } from '@/i18n/alternates'
 import { fill, formatMonth, subjectName } from '@/i18n/format'
 import { text as en } from '@/i18n/pages/en/RankingViews'
 import { text as zhHans } from '@/i18n/pages/zh-Hans/RankingViews'
+import { text as categoryEn } from '@/i18n/pages/en/CategoryRanking'
+import { text as categoryZhHans } from '@/i18n/pages/zh-Hans/CategoryRanking'
 
 // The overview's words.
 const WORDS: Record<Locale, typeof en> = { en, 'zh-Hans': zhHans }
-const ZH = WORDS['zh-Hans']
 
-const snapshotOf = (locale: Locale, d: string | null | undefined) => (locale === 'zh-Hans' && d && /^\d{4}-\d{2}-\d{2}$/.test(d) ? formatMonth(locale, d) : fmtSnapshot(d))
+const snapshotOf = (locale: Locale, d: string | null | undefined) => (locale !== 'en' && d && /^\d{4}-\d{2}-\d{2}$/.test(d) ? formatMonth(locale, d) : fmtSnapshot(d))
 
 /** Where an edition's pages live: the current edition at /rankings/ (and at
  *  its year's permanent address when `byYear`), others by year. */
@@ -29,14 +30,14 @@ export const editionBase = (e: { year: number; current: boolean }, byYear = fals
 /** One link per edition, newest first; `code` keeps the reader on the same category. */
 export function EditionNav({ year, code, locale = 'en' }: { year: number; code?: string; locale?: Locale }) {
   const list = getEditionList()
-  const zh = locale === 'zh-Hans'
+  const w = WORDS[locale]
   return (
-    <nav aria-label={zh ? ZH.editions : 'Ranking editions'} className="mb-10 flex flex-wrap items-center gap-4 text-[15px]">
-      <span style={{ color: 'var(--muted)' }}>{zh ? ZH.edition : 'Edition'}</span>
+    <nav aria-label={w.editions} className="mb-10 flex flex-wrap items-center gap-4 text-[15px]">
+      <span style={{ color: 'var(--muted)' }}>{w.edition}</span>
       <span className="tabs">
         {list.map(e => (
           <Link key={e.year} href={localizedHref(locale, `${editionBase(e)}/${code ? `${code}/` : ''}`)} aria-current={e.year === year ? 'page' : undefined}>
-            {e.year}{e.current ? (zh ? ZH.current : ' · current') : ''}
+            {e.year}{e.current ? w.current : ''}
           </Link>
         ))}
       </span>
@@ -47,17 +48,10 @@ export function EditionNav({ year, code, locale = 'en' }: { year: number; code?:
 function EditionNote({ e, locale = 'en' }: { e: Edition; locale?: Locale }) {
   if (e.current) return null
   const archive = e.info.edition
-  if (locale === 'zh-Hans') return (
-    <p className="callout mb-10">
-      {fill(ZH.archived, { year: e.year, snapshot: e.snapshot ? fill(ZH.snapshot, { date: snapshotOf(locale, e.snapshot) }) : '', archive: archive ? fill(ZH.archive, { archive }) : '', version: e.version, pnciVersion: e.pnciVersion })}
-    </p>
-  )
+  const w = WORDS[locale]
   return (
     <p className="callout mb-10">
-      The {e.year} edition, as published{e.snapshot ? ` (snapshot ${fmtSnapshot(e.snapshot)})` : ''}{archive ? `, archive ${archive}` : ''}.
-      Editions are frozen once published; each year is computed under the methodology version it names ({e.version}, {e.pnciVersion}),
-      so ranks from different editions compare journals within that year only. Core Collection membership and AJR Ratings describe
-      a journal&rsquo;s current state and are shown with the current edition only.
+      {fill(w.archived, { year: e.year, snapshot: e.snapshot ? fill(w.snapshot, { date: snapshotOf(locale, e.snapshot) }) : '', archive: archive ? fill(w.archive, { archive }) : '', version: e.version, pnciVersion: e.pnciVersion })}
     </p>
   )
 }
@@ -143,36 +137,7 @@ export function RankingsOverview({ e, byYear = false, locale = 'en' }: { e: Edit
 }
 
 // A category page's words, for any edition.
-const CAT_WORDS = {
-  en: {
-    allTitle: 'Citation Rankings, all categories', rankings: 'Rankings', allCrumb: 'All categories', csv: 'Ranked journals CSV',
-    allLead: (n: string) => <>All {n} journals with a category rank, listed by PNCI. Ranks, percentiles, quartiles and zones are each journal&rsquo;s place within its own PSC category.</>,
-    lead: (n: string, code: string, name: string, domain: string, core: number) => <>{n} journals in <span className="font-mono">{code}</span> {name} ({domain}), ranked by PNCI. {core > 0 ? `${core} of them are Core Collection journals.` : ''}</>,
-    none: (code: string, name: string, domain: string, when: string, why: string) => <><span className="font-mono">{code}</span> {name} ({domain}) has no Citation Ranking{when}{why}.</>,
-    yet: ' yet', inYear: (y: number) => ` in ${y}`, tooFew: (q: number) => `: fewer than ${q} journals meet the minimum data requirements`,
-    snapshot: (d: string) => ` Snapshot ${d}.`, how: 'How the ranking works', end: '.',
-    capped: (cap: string, total: string, ranked: React.ReactNode, complete: React.ReactNode, index: React.ReactNode) => <>Showing the top {cap} of {total} journals. The {ranked} lists every ranked journal; the {complete} has every journal of the edition, and the {index} lists one file per category.</>,
-    rankedCsv: 'ranked journals CSV', completeCsv: 'complete CSV', editionIndex: 'edition index',
-    provisionalZones: (n: number, z: number) => `This category has ${n} ranked journals: POSI Zones are provisional below ${z}.`,
-    noZones: (n: number, z: number) => `This category has ${n} ranked journals: no POSI Zones are assigned below ${z}.`,
-    footer: (v: string, p: number, m: number) => `${v}. Provisional rankings (dashed) have ${p}–${m} eligible items or items from a single publication year, and carry no zone.`,
-    unranked: (n: string, current: boolean) => ` ${n} further journals in this category have citation data but no rank (too few items, incomplete citation coverage, or category too small)${current ? '; their PNCI is shown on their journal pages' : ''}.`,
-  },
-  'zh-Hans': {
-    allTitle: '引文排名：全部类别', rankings: '排名', allCrumb: '全部类别', csv: '已排名期刊 CSV',
-    allLead: (n: string) => <>全部 {n} 种获得类别排名的期刊，按 PNCI 列出。所示名次、百分位、分区和 Zone 均为期刊在其所属 PSC 类别内的位置。</>,
-    lead: (n: string, code: string, name: string, domain: string, core: number) => <><span className="font-mono">{code}</span> {name}（{domain}）类别中按 PNCI 排名的期刊共 {n} 种。{core > 0 ? `其中 ${core} 种为核心合集期刊。` : ''}</>,
-    none: (code: string, name: string, domain: string, when: string, why: string) => <><span className="font-mono">{code}</span> {name}（{domain}）{when}无引文排名{why}。</>,
-    yet: '尚', inYear: (y: number) => `在 ${y} 年`, tooFew: (q: number) => `：满足最低数据要求的期刊少于 ${q} 种`,
-    snapshot: (d: string) => `数据快照：${d}。`, how: '排名方法', end: '。',
-    capped: (cap: string, total: string, ranked: React.ReactNode, complete: React.ReactNode, index: React.ReactNode) => <>显示 {total} 种期刊中的前 {cap} 种。{ranked}列出所有已排名期刊；{complete}包含本版次的全部期刊；{index}列出每个类别的文件。</>,
-    rankedCsv: '已排名期刊 CSV', completeCsv: '完整 CSV', editionIndex: '版次索引',
-    provisionalZones: (n: number, z: number) => `本类别有 ${n} 种已排名期刊：少于 ${z} 种时 POSI Zone 为暂定。`,
-    noZones: (n: number, z: number) => `本类别有 ${n} 种已排名期刊：少于 ${z} 种时不划定 POSI Zone。`,
-    footer: (v: string, p: number, m: number) => `${v}。暂定排名（虚线标示）的合格文献为 ${p}–${m} 篇，或仅来自一个出版年份，不划定 Zone。`,
-    unranked: (n: string, current: boolean) => `本类别另有 ${n} 种期刊有引文数据但未获排名（文献过少、引文覆盖不完整或类别规模过小）${current ? '；其 PNCI 显示在各自的期刊页面上' : ''}。`,
-  },
-} satisfies Record<Locale, unknown>
+const CAT_WORDS: Record<Locale, typeof categoryEn> = { en: categoryEn, 'zh-Hans': categoryZhHans }
 
 export function CategoryRankingView({ e, code, byYear = false, locale = 'en' }: { e: Edition; code: string; byYear?: boolean; locale?: Locale }) {
   const w = CAT_WORDS[locale]

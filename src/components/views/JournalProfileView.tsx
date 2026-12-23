@@ -28,6 +28,7 @@ import { localizedHref } from '@/i18n/alternates'
 import { fill, subjectName } from '@/i18n/format'
 import { text as en } from '@/i18n/pages/en/JournalProfileView'
 import { text as zhHans } from '@/i18n/pages/zh-Hans/JournalProfileView'
+import { COMMON } from '@/i18n/common'
 
 const PSC_NAME: Record<string, string> = Object.fromEntries(psc.categories.map(c => [c.code, c.name]))
 
@@ -128,7 +129,7 @@ export function JournalProfileView() {
                   : <span style={{ color: 'var(--muted)' }}>{w.notClassified}</span>}
               </p>
               <p className="mt-3 text-[15px]" style={{ color: 'var(--muted)' }}>
-                {w.confidence[j.sc ?? 'unclassified'] ?? j.sc}{w.classA}{locale === 'en' ? ' ' : ''}<Link href={href('/subjects/')} className="tlink">{w.psc}</Link>{locale === 'en' ? ' ' : ''}{w.classB}
+                {w.confidence[j.sc ?? 'unclassified'] ?? j.sc}{w.classA}{COMMON[locale].space}<Link href={href('/subjects/')} className="tlink">{w.psc}</Link>{COMMON[locale].space}{w.classB}
               </p>
               {!!j.tp?.length && (
                 <h3 className="mt-10 mb-2 text-[15px]" style={{ color: 'var(--muted)' }}>{w.topics}</h3>

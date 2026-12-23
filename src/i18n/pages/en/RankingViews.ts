@@ -17,5 +17,6 @@ export const text = {
   notRanked: 'Not ranked', core: '{n} Core', sep: ', ',
   all: 'All categories', highest: 'Highest PNCI journals, top {n}',
   highestNote: 'Listed by PNCI across categories for browsing. Every rank, percentile, quartile and zone shown is the journal’s place within its own PSC category.',
-  archived: '', snapshot: '', archive: '',
+  archived: 'The {year} edition, as published{snapshot}{archive}. Editions are frozen once published; each year is computed under the methodology version it names ({version}, {pnciVersion}), so ranks from different editions compare journals within that year only. Core Collection membership and AJR Ratings describe a journal’s current state and are shown with the current edition only.',
+  snapshot: ' (snapshot {date})', archive: ', archive {archive}',
 }

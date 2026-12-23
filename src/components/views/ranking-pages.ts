@@ -6,8 +6,10 @@ import { editionCategories, getEdition, getEditionList } from '@/lib/ranking-edi
 import type { Locale } from '@/i18n/config'
 import { pageAlternates } from '@/i18n/alternates'
 import { subjectName } from '@/i18n/format'
+import { text as en } from '@/i18n/pages/en/ranking-pages'
+import { text as zhHans } from '@/i18n/pages/zh-Hans/ranking-pages'
 
-const zh = (l: Locale) => l === 'zh-Hans'
+const WORDS: Record<Locale, typeof en> = { en, 'zh-Hans': zhHans }
 
 // Every PSC category and "all", ranked or not, so no category URL ever 404s.
 export function categoryParams() {
@@ -15,17 +17,10 @@ export function categoryParams() {
 }
 
 export function categoryMetadata(code: string, locale: Locale): Metadata {
-  const path = `/rankings/${code}/`
-  if (code === 'all') return zh(locale)
-    ? { title: '引文排名：全部类别', description: '所有期刊在各自 PSC 类别内按 PNCI 排名，合并列出；名次均为类别内名次。', alternates: pageAlternates(path, locale) }
-    : { title: 'Citation Rankings, all categories', description: 'Every journal ranked by PNCI within its PSC category, listed together; ranks are category ranks.', alternates: pageAlternates(path, locale) }
+  const alternates = pageAlternates(`/rankings/${code}/`, locale)
+  if (code === 'all') return { ...WORDS[locale].all, alternates }
   const c = getCategories().find(x => x.code === code)
-  if (!c) return {}
-  if (zh(locale)) {
-    const name = subjectName(locale, c.code, c.name)
-    return { title: `${name}期刊引文排名`, description: `${name}（${c.code}）类别期刊按 PNCI 排名，附引文百分位、引文分区（C-Q1 至 C-Q4）与 POSI Zone。`, alternates: pageAlternates(path, locale) }
-  }
-  return { title: `${c.name} journal citation ranking`, description: `Journals in ${c.name} (${c.code}) ranked by PNCI, with citation percentile, Citation Quartile (C-Q1 to C-Q4) and POSI Zone.`, alternates: pageAlternates(path, locale) }
+  return c ? { ...WORDS[locale].category(subjectName(locale, c.code, c.name), c.code), alternates } : {}
 }
 
 // Every edition has a permanent address, the current one included.
@@ -34,10 +29,7 @@ export function editionParams() {
 }
 
 export function editionMetadata(year: string, locale: Locale): Metadata {
-  const alternates = pageAlternates(`/rankings/edition/${year}/`, locale)
-  return zh(locale)
-    ? { title: `${year} 年期刊引文排名`, description: `POSI 引文排名 ${year} 年版本：期刊在其 PSC 学科类别内按 PNCI 排名，按发布时原样保存。`, alternates }
-    : { title: `Journal Citation Rankings ${year}`, description: `The ${year} edition of the POSI Citation Ranking: journals ranked by PNCI within their PSC subject category, as published.`, alternates }
+  return { ...WORDS[locale].edition(year), alternates: pageAlternates(`/rankings/edition/${year}/`, locale) }
 }
 
 export function editionCategoryParams() {
@@ -48,13 +40,9 @@ export function editionCategoryParams() {
 }
 
 export function editionCategoryMetadata(year: string, code: string, locale: Locale): Metadata {
+  const w = WORDS[locale]
   const e = getEdition(Number(year))
   const c = e ? editionCategories(e).find(x => x.code === code) : null
-  const alternates = pageAlternates(`/rankings/edition/${year}/${code}/`, locale)
-  if (zh(locale)) {
-    const name = code === 'all' ? '全部类别' : c ? subjectName(locale, c.code, c.name) : code
-    return { title: `${year} 年引文排名：${name}`, description: `POSI ${year} 年${name}引文排名，按发布时原样保存。`, alternates }
-  }
-  const name = code === 'all' ? 'all categories' : c?.name ?? code
-  return { title: `Citation Ranking ${year}, ${name}`, description: `The ${year} POSI Citation Ranking for ${name}, as published.`, alternates }
+  const name = code === 'all' ? w.allCategories : c ? subjectName(locale, c.code, c.name) : code
+  return { ...w.editionCategory(year, name), alternates: pageAlternates(`/rankings/edition/${year}/${code}/`, locale) }
 }

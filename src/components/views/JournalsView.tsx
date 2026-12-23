@@ -11,6 +11,7 @@ import { localizedHref, pageAlternates } from '@/i18n/alternates'
 import { fill } from '@/i18n/format'
 import { text as en } from '@/i18n/pages/en/JournalsView'
 import { text as zhHans } from '@/i18n/pages/zh-Hans/JournalsView'
+import { COMMON } from '@/i18n/common'
 
 const WORDS: Record<Locale, typeof en> = { en, 'zh-Hans': zhHans }
 
@@ -54,7 +55,7 @@ export function JournalsView({ locale }: { locale: Locale }) {
         {unclassified && unclassified.count > 0 && (
           <div className="callout mt-10 flex flex-col sm:flex-row sm:items-center gap-3 sm:gap-6">
             <p className="flex-1">
-              <span className="font-medium" style={{ color: 'var(--ink)' }}>{fill(w.unclassifiedTitle, { n: fmt(unclassified.count) })}</span>{locale === 'en' ? ' ' : ''}
+              <span className="font-medium" style={{ color: 'var(--ink)' }}>{fill(w.unclassifiedTitle, { n: fmt(unclassified.count) })}</span>{COMMON[locale].space}
               {w.unclassifiedBody}
             </p>
             <Link href={href('/journals/subject/unclassified/')} className="btn shrink-0">{w.az}</Link>

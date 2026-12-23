@@ -19,6 +19,6 @@ export const text = {
     'The Core Collection mark may be shown only while the journal is certified. If certification lapses or is withdrawn, replace it with the Indexed in POSI mark.',
     'The marks state indexing and certification status. They do not state that POSI endorses the journal’s content, and must not be presented as such.',
   ],
-  reportA: 'To report a mark used without the status it states, such as the Core Collection mark on a journal that is not certified, use the ', contact: 'contact page',
+  reportB: '.', reportA: 'To report a mark used without the status it states, such as the Core Collection mark on a journal that is not certified, use the ', contact: 'contact page',
   logo: 'The POSI logo', logoLead: 'For publications, presentations and news items about POSI. Journals should use the marks above instead.',
 }

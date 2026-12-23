@@ -119,3 +119,4 @@ export const stripLocale = (pathname: string) => …                            
   - 新闻动态:每则一个文件 `content/announcements/<slug>.json`,各语言放在一起(见该目录的 `README.md`)。
   - 路由:英文以外的语言共用 `src/app/[lang]/`(`src/i18n/routes.tsx`),新增语言不再复制路由文件。上文 §2 的 `zh/` 目录结构已被取代。
   - 文字:组件和页面里的文字移到 `src/i18n/pages/<语言>/`,文档类页面的正文移到 `src/components/views/docs/<语言>/`。
+  - 判断:代码里不再有「是否中文」的分支。共用词与标点在 `pages/<语言>/Common.ts`(经 `src/i18n/common.ts`),记录字段与状态名在 `src/i18n/records.ts`,国家和地区名在 `src/i18n/place-name.ts`(没有编辑译名的语言用 Intl 标准名称),日期格式与学科名在 `src/i18n/format.ts`。新增语言时,漏掉必需的文字会使 typecheck 失败。

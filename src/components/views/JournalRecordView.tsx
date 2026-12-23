@@ -19,6 +19,9 @@ import type { Locale } from '@/i18n/config'
 import { localizedHref, pageAlternates } from '@/i18n/alternates'
 import { subjectName } from '@/i18n/format'
 import { jsonLdText, periodicalJsonLd } from '@/lib/structured-data'
+import { COMMON } from '@/i18n/common'
+import { text as en } from '@/i18n/pages/en/JournalRecordView'
+import { text as zhHans } from '@/i18n/pages/zh-Hans/JournalRecordView'
 
 // Core, other curated and Global Benchmark records get a static page. Discovered
 // records (~24k) are served by the in-browser viewer at /record/ to stay
@@ -34,26 +37,21 @@ function find(code: string) {
 
 export function journalRecordMetadata(code: string, locale: Locale): Metadata {
   const j = find(code)
-  if (!j) return { title: locale === 'zh-Hans' ? '未找到记录' : 'Record not found' }
-  const issn = j.issn_online ? (locale === 'zh-Hans' ? `（eISSN ${j.issn_online}）` : ` (eISSN ${j.issn_online})`) : ''
+  if (!j) return { title: WORDS[locale].notFound }
+  const issn = j.issn_online ? COMMON[locale].paren(`eISSN ${j.issn_online}`) : ''
   return {
     title: j.title,
-    description: locale === 'zh-Hans'
-      ? `${j.title}${issn}的 POSI 期刊记录：标识符、核心合集状态、PQF、AJR 评级（核心合集期刊）、PNCI 引文排名与数据溯源。`
-      : `POSI journal record for ${j.title}${issn}: identifiers, Core Collection status, PQF, AJR rating (Core Collection journals), PNCI citation ranking and provenance.`,
+    description: WORDS[locale].description(`${j.title}${issn}`),
     alternates: pageAlternates(`/journal/${j.journal_code}/`, locale),
   }
 }
 
-const LINKS = {
-  en: { profile: 'Publications and citations by year', zone: 'Zone certificate', certification: 'Certification certificate (PDF)' },
-  'zh-Hans': { profile: '逐年发文量与被引量', zone: 'POSI Zone 证书', certification: '认证证书（PDF）' },
-}
+const WORDS: Record<Locale, typeof en> = { en, 'zh-Hans': zhHans }
 
 const PSC_NAME: Record<string, string> = Object.fromEntries(psc.categories.map(c => [c.code, c.name]))
 
 export function JournalRecordView({ code, locale }: { code: string; locale: Locale }) {
-  const w = LINKS[locale]
+  const w = WORDS[locale]
   const href = (p: string) => localizedHref(locale, p)
   const j = find(code)
   if (!j) notFound()

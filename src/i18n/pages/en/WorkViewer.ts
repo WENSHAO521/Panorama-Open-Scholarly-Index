@@ -14,4 +14,6 @@ export const text = {
   issueCertificate: 'Issue a certificate', notJournal: 'Not a journal publication, so it is not certified.',
   citations: 'Citations', references: 'References', topic: 'Topic: {topic}{field}. Data: OpenAlex, CC0.',
   types: null as Record<string, string> | null,
+  /** Open access routes and OpenAlex fields by their English name; a value without a name is shown as given. */
+  oaStatus: {} as Record<string, string>, fields: {} as Record<string, string>,
 }

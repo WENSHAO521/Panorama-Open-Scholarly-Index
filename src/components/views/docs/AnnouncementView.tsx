@@ -9,15 +9,10 @@ import { PageHeader } from '@/components/db'
 import { DEFAULT_LOCALE, HTML_LANG, LOCALES, localePath, type Locale } from '@/i18n/config'
 import { localizedHref, pageAlternates } from '@/i18n/alternates'
 import { formatLongDate } from '@/i18n/format'
+import { text as en } from '@/i18n/pages/en/AnnouncementView'
+import { text as zhHans } from '@/i18n/pages/zh-Hans/AnnouncementView'
 
-const en = { news: 'News', all: 'All news', notFound: 'News item not found' }
-const WORDS: Record<Locale, typeof en> = {
-  en,
-  'zh-Hans': { news: '新闻动态', all: '全部动态', notFound: '未找到该新闻' },
-}
-
-/** The link to the item in each language, written in that language. */
-const READ_IN: Record<Locale, string> = { en: 'English version', 'zh-Hans': '阅读中文版' }
+const WORDS: Record<Locale, typeof en> = { en, 'zh-Hans': zhHans }
 
 export function announcementParams(locale: Locale) {
   return announcementsIn(locale).map(a => ({ slug: a.slug }))
@@ -46,7 +41,7 @@ export function AnnouncementView({ slug, locale }: { slug: string; locale: Local
         <p className="pt-4">
           <Link href={localizedHref(locale, '/announcements/')}>{w.all}</Link>
           {LOCALES.filter(l => l !== locale && a.text[l]).map(l => (
-            <Fragment key={l}> · <Link href={localePath(l, `/announcements/${a.slug}/`)} lang={HTML_LANG[l]}>{READ_IN[l]}</Link></Fragment>
+            <Fragment key={l}> · <Link href={localePath(l, `/announcements/${a.slug}/`)} lang={HTML_LANG[l]}>{WORDS[l].readIn}</Link></Fragment>
           ))}
         </p>
       </div>

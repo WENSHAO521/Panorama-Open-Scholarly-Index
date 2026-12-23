@@ -11,6 +11,10 @@ import { fmt } from './db'
 import type { Locale } from '@/i18n/config'
 import { localizedHref } from '@/i18n/alternates'
 import { subjectName } from '@/i18n/format'
+import { text as en } from '@/i18n/pages/en/RankingHistory'
+import { text as zhHans } from '@/i18n/pages/zh-Hans/RankingHistory'
+
+const WORDS: Record<Locale, typeof en> = { en, 'zh-Hans': zhHans }
 
 export interface RankingHistoryRow {
   year: number
@@ -28,7 +32,7 @@ export interface RankingHistoryRow {
 /** One compact entry per edition: year and badges, then category and rank. */
 export function RankingHistory({ rows, locale = 'en' }: { rows: RankingHistoryRow[]; locale?: Locale }) {
   if (!rows.length) return null
-  const zh = locale === 'zh-Hans'
+  const w = WORDS[locale]
   return (
     <div>
       <ol className="editions">
@@ -40,7 +44,7 @@ export function RankingHistory({ rows, locale = 'en' }: { rows: RankingHistoryRo
             <li key={r.year}>
               <div className="flex items-center justify-between gap-3">
                 <span className="h3">
-                  {r.year}{r.current && <span className="ml-2 font-sans text-[14px]" style={{ color: 'var(--muted)' }}>{zh ? '当前' : 'current'}</span>}
+                  {r.year}{r.current && <span className="ml-2 font-sans text-[14px]" style={{ color: 'var(--muted)' }}>{w.current}</span>}
                 </span>
                 <span className="flex items-center gap-1.5">
                   <QuartileBadge q={r.q} provisional={r.status === 'provisional'} locale={locale} />
@@ -49,16 +53,14 @@ export function RankingHistory({ rows, locale = 'en' }: { rows: RankingHistoryRo
               </div>
               <p className="mt-1 text-[14px] leading-snug" style={{ color: 'var(--muted)' }}>
                 {href ? <Link href={href} className="tlink">{catName ?? r.cat}</Link> : (catName ?? r.cat ?? '–')}
-                {r.rank != null && (zh
-                  ? <> · 排名 <span className="font-mono tnum" style={{ color: 'var(--ink-2)' }}>{fmt(r.rank)}</span> / {fmt(r.total ?? 0)}</>
-                  : <> · rank <span className="font-mono tnum" style={{ color: 'var(--ink-2)' }}>{fmt(r.rank)}</span> of {fmt(r.total ?? 0)}</>)}
+                {r.rank != null && w.rank(<span className="font-mono tnum" style={{ color: 'var(--ink-2)' }}>{fmt(r.rank)}</span>, fmt(r.total ?? 0))}
               </p>
             </li>
           )
         })}
       </ol>
       <p className="mt-2.5 text-[13px] leading-snug" style={{ color: 'var(--posi-faint)' }}>
-        {zh ? '各版本均按发布时原样保留；每一版均依据当年的类别对期刊进行排名。' : 'Editions are kept as published; each ranks the journal within its category that year.'}
+        {w.note}
       </p>
     </div>
   )
