@@ -96,6 +96,18 @@ test('a turn answers all parallel calls in one message and keeps the whole reply
   assert.equal(t.history.length, 2)
 })
 
+test('the number of searches can be limited', async () => {
+  const bodies: Anthropic.MessageCreateParamsNonStreaming[] = []
+  const create: Create = async body => {
+    bodies.push(structuredClone(body))
+    return body.tool_choice?.type === 'none' ? reply('end_turn', [{ type: 'text', text: 'Done.' }]) : reply('tool_use', ['a', 'b', 'c'].map(x => call(x, x)))
+  }
+  const r = await runTurn({ create, search: async () => '[R1] A', model: 'm', system: 's', history: [], question: 'q', signal: new AbortController().signal, maxSearches: 2 })
+  assert.equal(r.text, 'Done.')
+  assert.equal(r.searches.length, 2)
+  assert.equal(bodies.length, 2)
+})
+
 test('a failed search is reported to the model, not thrown', async () => {
   const r = await turn([reply('tool_use', [call('a', 'one')]), reply('end_turn', [{ type: 'text', text: 'Nothing.' }])], async () => { throw new Error('down') }).done
   assert.equal((r.messages[4].content as Anthropic.ToolResultBlockParam[])[0].is_error, true)

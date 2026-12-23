@@ -15,7 +15,8 @@ import { TOOLS } from './tools.ts'
 export const FREE_MODEL = '@cf/google/gemma-4-26b-a4b-it'
 // A small model otherwise goes on announcing searches, or writes a review without references.
 const LAST = 'There are no more searches. Write the complete answer to my question now, from the records above only, in the language of my question. Put the reference, such as [R3], in every sentence that says something about the literature; leave out what no record supports.'
-const MAX_BODY = 100_000
+// Room for a conversation at its limit (FULL_FREE in AssistantPanel.tsx, about 80,000 characters) and one more question's searches.
+const MAX_BODY = 160_000
 const MAX_MESSAGES = 60
 
 export interface CountStore {

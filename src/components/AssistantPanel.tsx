@@ -9,12 +9,12 @@ import type Anthropic from '@anthropic-ai/sdk'
 import { ArrowUp, Article, Books, Check, Copy, DownloadSimple, GearSix, Lock, LockOpen, MagnifyingGlass, Plus, Stop, Warning, X } from '@phosphor-icons/react/dist/ssr'
 import { answerText, checkAnswer, doisIn, type Answer } from '@/lib/assistant/answer'
 import { connect, type Failure } from '@/lib/assistant/client'
-import { FREE_QUESTIONS, FREE_ROUNDS } from '@/lib/assistant/free'
+import { FREE_QUESTIONS, FREE_ROUNDS, FREE_SEARCHES } from '@/lib/assistant/free'
 import type { ReviewRequest } from '@/lib/assistant/open'
 import { cleanKey, clearSettings, FREE, loadSettings, PROVIDER_IDS, PROVIDERS, saveSettings, type ProviderId, type Settings } from '@/lib/assistant/providers'
 import { RecordBook, type Found } from '@/lib/assistant/records'
 import { searchPath, type SearchQuery } from '@/lib/assistant/tools'
-import { MAX_ROUNDS, runTurn, systemPrompt } from '@/lib/assistant/turn'
+import { runTurn, systemPrompt } from '@/lib/assistant/turn'
 import { download, shortId, toRis, type Work } from '@/lib/openalex'
 import { journalHref } from '@/lib/journal-profile'
 import { matchIssn, usePosiIssnMap } from '@/lib/use-posi-issn'
@@ -118,7 +118,7 @@ export function AssistantPanel({ open, onClose, review, onReviewTaken }: { open:
       const r = await runTurn({
         create: api.create, search: (q, signal) => records.search(q, signal), model: PROVIDERS[s.provider].model,
         system: systemPrompt(LANGUAGE_NAME[locale], new Date().getFullYear()), history: history.current, question: content, signal: ctrl.signal,
-        onSearch: q => change(x => ({ searches: [...x.searches, q] })), rounds: s.provider === 'free' ? FREE_ROUNDS : MAX_ROUNDS,
+        onSearch: q => change(x => ({ searches: [...x.searches, q] })), ...(s.provider === 'free' && { rounds: FREE_ROUNDS, maxSearches: FREE_SEARCHES }),
       })
       ctrl.signal.throwIfAborted()
       history.current = r.messages

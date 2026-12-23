@@ -4,7 +4,7 @@
 import type Anthropic from '@anthropic-ai/sdk'
 import { parseCall, TOOLS, type SearchQuery } from './tools.ts'
 
-export const MAX_ROUNDS = 5
+const MAX_ROUNDS = 5
 const MAX_SEARCHES = 8
 
 export type Create = (body: Anthropic.MessageCreateParamsNonStreaming, options: { signal: AbortSignal }) => Promise<Anthropic.Message>
@@ -41,7 +41,7 @@ Literature reviews: when the visitor asks for a review, synthesis or overview of
 Style of every other answer: short, at most about 150 words, one line per record when you list several. Plain text, no Markdown apart from the headings of a review. Answer in the language of the question; if that is unclear, in ${language}. The current year is ${year}.`
 }
 
-export async function runTurn({ create, search, model, system, history, question, signal, onSearch, rounds = MAX_ROUNDS }: {
+export async function runTurn({ create, search, model, system, history, question, signal, onSearch, rounds = MAX_ROUNDS, maxSearches = MAX_SEARCHES }: {
   create: Create
   /** runs a search and returns its records as text for the model */
   search: (q: SearchQuery, signal: AbortSignal) => Promise<string>
@@ -53,11 +53,13 @@ export async function runTurn({ create, search, model, system, history, question
   onSearch?: (q: SearchQuery) => void
   /** model requests allowed, the answer included */
   rounds?: number
+  /** searches allowed */
+  maxSearches?: number
 }): Promise<TurnResult> {
   const messages: Anthropic.MessageParam[] = [...history, { role: 'user', content: question }]
   const searches: SearchQuery[] = []
   for (let round = 1; ; round++) {
-    const last = round >= rounds || searches.length >= MAX_SEARCHES
+    const last = round >= rounds || searches.length >= maxSearches
     const reply = await create({
       model, max_tokens: 12000, system, messages, tools: TOOLS,
       tool_choice: { type: last ? 'none' : 'auto' },
@@ -84,7 +86,7 @@ export async function runTurn({ create, search, model, system, history, question
       const failed = (content: string): Anthropic.ToolResultBlockParam => ({ type: 'tool_result', tool_use_id: c.id, content, is_error: true })
       const q = parseCall(c.name, c.input)
       if (!q) return failed('Error: the search needs a non-empty "query".')
-      if (searches.length >= MAX_SEARCHES) return failed('Error: no more searches for this question. Answer from the results so far.')
+      if (searches.length >= maxSearches) return failed('Error: no more searches for this question. Answer from the results so far.')
       searches.push(q)
       onSearch?.(q)
       try {

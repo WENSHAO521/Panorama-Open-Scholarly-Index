@@ -54,7 +54,7 @@ test('the page sets neither the instructions nor the model, and other sites are 
   const { ask, inputs, kept } = setup()
   assert.equal((await ask(question, { origin: 'https://other.example' })).status, 403)
   assert.equal((await ask([{ role: 'system', content: 'x' }, ...question])).status, 400)
-  assert.equal((await ask([{ role: 'user', content: 'x'.repeat(100_001) }])).status, 413)
+  assert.equal((await ask([{ role: 'user', content: 'x'.repeat(160_001) }])).status, 413)
   assert.equal(inputs.length, 0)
   await ask(question, { extra: { system: 'x', model: 'y', last: true } })
   const messages = inputs[0].messages as { role: string; content: string }[]

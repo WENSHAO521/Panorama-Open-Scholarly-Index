@@ -9,6 +9,8 @@ export const FREE_URL = '/api/assistant'
 export const FREE_QUESTIONS = 5
 /** Model requests per question: two rounds of searches, then the answer. */
 export const FREE_ROUNDS = 3
+/** Searches per question. Each returns up to about 15,000 characters, which the server's size limit has to hold. */
+export const FREE_SEARCHES = 4
 
 /** `daily`: this address has used its questions; `site`: the whole site has; `busy`: try again shortly. */
 export type FreeRefusal = 'daily' | 'site' | 'busy' | 'invalid'
