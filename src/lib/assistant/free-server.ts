@@ -15,6 +15,8 @@ import { TOOLS } from './tools.ts'
 export const FREE_MODEL = '@cf/google/gemma-4-26b-a4b-it'
 // A small model otherwise goes on announcing searches, or writes a review without references.
 const LAST = 'There are no more searches. Write the complete answer to my question now, from the records above only, in the language of my question. Put the reference, such as [R3], in every sentence that says something about the literature; leave out what no record supports.'
+// It also tends to write a review from its first search alone, where most records may have no abstract.
+const MORE = 'If I asked for a literature review, run two or three more searches now, all at once, with other keywords for the same topic (a method, an effect, a synonym). If I asked for anything else, answer now.'
 const MAX_MESSAGES = 60
 
 export interface CountStore {
@@ -103,6 +105,8 @@ export async function answerFree(request: Request, env: FreeEnv, counts: CountSt
     await counts.put(key, Response.json(next, { headers: { 'cache-control': `public, max-age=${seconds}` } }))
     return next.questions
   })
+  const searches = messages.length - 1 - messages.findLastIndex(m => m.role !== 'tool')
+  const note = body.last === true ? LAST : searches === 1 && messages.at(-3)?.role === 'user' ? MORE : ''
   const asked = await count(asks, 1)
   if (asked === null) return refuse(429, 'daily')
 
@@ -110,7 +114,7 @@ export async function answerFree(request: Request, env: FreeEnv, counts: CountSt
   const language = isText(body.language) && /^[\p{L}\p{M} ]{1,30}$/u.test(body.language) ? body.language : 'English'
   try {
     const completion = await env.AI.run(FREE_MODEL, {
-      messages: [{ role: 'system', content: systemPrompt(language, now.getUTCFullYear()) }, ...messages, ...(last ? [{ role: 'user', content: LAST }] : [])],
+      messages: [{ role: 'system', content: systemPrompt(language, now.getUTCFullYear()) }, ...messages, ...(note ? [{ role: 'user', content: note }] : [])],
       tools: TOOLS.map(t => ({ type: 'function', function: { name: t.name, description: t.description, parameters: t.input_schema } })),
       tool_choice: last ? 'none' : 'auto',
       max_completion_tokens: 4000,

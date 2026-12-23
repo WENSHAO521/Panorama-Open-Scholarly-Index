@@ -78,6 +78,15 @@ test('the page sets neither the instructions nor the model, and other sites are 
   assert.ok(![...kept.keys()].some(k => k.includes('203.0.113.5')))
 })
 
+test('after a single search the model is reminded that a review needs more', async () => {
+  const { ask, inputs } = setup()
+  await ask(step)
+  await ask([...step, ...step.slice(1)])
+  const ends = inputs.map(i => (i.messages as { role: string; content: string }[]).at(-1)!)
+  assert.match(ends[0].content, /more searches now/)
+  assert.equal(ends[1].role, 'tool')
+})
+
 test('messages are read field by field', () => {
   assert.deepEqual(readMessages(step)?.[1], { role: 'assistant', content: '', tool_calls: calls })
   for (const bad of [null, [], [{ role: 'user', content: 1 }], [{ role: 'assistant', content: 'x' }], [...question, { role: 'assistant', content: 'x' }]]) assert.equal(readMessages(bad), null)
