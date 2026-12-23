@@ -22,7 +22,7 @@ import type { Locale } from '@/i18n/config'
 import { localizedHref, pageAlternates } from '@/i18n/alternates'
 import { fill, formatDate, formatMonth, subjectName } from '@/i18n/format'
 
-// The home page, shared by the root of every language (src/app/(en)/page.tsx, src/app/zh/page.tsx).
+// The home page, shared by the root of every language (src/app/(en)/page.tsx, src/app/[lang]/page.tsx).
 // One section per screen on a desktop. The pictures are drawn in HTML and SVG from real records; the rules are in
 // src/styles/home.css.
 

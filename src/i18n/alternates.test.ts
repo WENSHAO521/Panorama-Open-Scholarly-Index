@@ -77,13 +77,13 @@ test('localePath and stripLocale are inverse for a prefixed language', () => {
   assert.equal(stripLocale('/zhang/', two.prefix), '/zhang/')
 })
 
-test('every translated path has its page under src/app/zh, so no switcher or hreflang link points at a 404', async () => {
+test('every translated path has its page under src/app/[lang], so no switcher or hreflang link points at a 404', async () => {
   const { existsSync } = await import('node:fs')
   for (const p of TRANSLATED_PATHS['zh-Hans'] ?? []) {
     // A journal record page is built by the dynamic route for its code.
     const route = /^\/journal\/[^/]+\/$/.test(p) ? '/journal/[code]/' : /^\/announcements\/[^/]+\/$/.test(p) ? '/announcements/[slug]/' : p
     // Documentation pages sit in the (docs) route group, which shares their sidebar.
-    const at = (dir: string) => existsSync(new URL(`../app/zh${dir}${route}page.tsx`, import.meta.url))
+    const at = (dir: string) => existsSync(new URL(`../app/[lang]${dir}${route}page.tsx`, import.meta.url))
     assert.ok(at('') || at('/(docs)'), p)
   }
 })
@@ -123,7 +123,7 @@ test('a section translated whole has a Chinese route for every English one', asy
   const { readdirSync } = await import('node:fs')
   const routes = (dir: URL): string[] => readdirSync(dir, { recursive: true, encoding: 'utf8' }).filter(f => f.endsWith('page.tsx')).sort()
   for (const section of TRANSLATED_SECTIONS['zh-Hans']) {
-    assert.deepEqual(routes(new URL(`../app/zh${section}`, import.meta.url)), routes(new URL(`../app/(en)${section}`, import.meta.url)), section)
+    assert.deepEqual(routes(new URL(`../app/[lang]${section}`, import.meta.url)), routes(new URL(`../app/(en)${section}`, import.meta.url)), section)
   }
   assert.equal(localizedHref('zh-Hans', '/rankings/P1.01/'), '/zh/rankings/P1.01/')
   assert.equal(localizedHref('zh-Hans', '/journals/subject/P1.01/?oa=1'), '/zh/journals/subject/P1.01/?oa=1')

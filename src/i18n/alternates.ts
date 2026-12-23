@@ -19,7 +19,7 @@ export interface LocaleTable {
 
 /**
  * The pages translated so far. A path is added here in the same change that adds its page under the language's
- * route group (src/app/zh/…), so the switcher, hreflang and the sitemap pick it up together.
+ * shared routes (src/app/[lang]/…), so the switcher, hreflang and the sitemap pick it up together.
  */
 export const TRANSLATED_PATHS: Record<Locale, readonly string[] | null> = {
   en: null,

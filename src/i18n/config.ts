@@ -3,7 +3,7 @@
 // its message file, so that `Record<Locale, …>` below stays complete.
 export const LOCALES = ['en', 'zh-Hans'] as const
 export type Locale = (typeof LOCALES)[number]
-export const DEFAULT_LOCALE: Locale = 'en'
+export const DEFAULT_LOCALE = 'en' satisfies Locale
 
 /** Path prefix of each language, without a trailing slash. English has none, so its addresses do not change. */
 export const URL_PREFIX: Record<Locale, string> = { en: '', 'zh-Hans': '/zh' }
