@@ -58,7 +58,7 @@ function Gallery({ marks }: { marks: MarkFile[] }) {
   return (
     <ul className="grid gap-x-6 gap-y-10 sm:grid-cols-2">
       {marks.map(m => (
-        <li key={m.file}>
+        <li key={m.file} className="min-w-0">
           <div className="flex items-center justify-center rounded-[20px] p-6" style={{ background: /dark|white/.test(m.file) ? '#26251e' : 'var(--surface)', minHeight: 190 }}>
             {/* eslint-disable-next-line @next/next/no-img-element */}
             <img src={`/logos/${m.file}`} alt="" width={m.width} height={m.height} style={{ maxWidth: '100%', height: 'auto' }} />
