@@ -1,0 +1,37 @@
+import { PUBLICATION_TYPE_JA } from '@/i18n/openalex-ja'
+import type { text as en } from '../en/PublicationSearch'
+
+export const text: typeof en = {
+  presets: { '7d': '過去 7 日間', '30d': '過去 30 日間', '1y': '過去 12 か月', '5y': '過去 5 年間' },
+  down: {
+    timeout: 'OpenAlex から時間内に応答がありません',
+    unreachable: 'このブラウザーから OpenAlex に接続できません', other: 'OpenAlex を一時的に利用できません',
+  },
+  filters: '絞り込み', clearAll: 'すべて解除', published: '出版時期', anyTime: '全期間', fromYear: '開始年', toYear: '終了年', apply: '適用',
+  access: 'アクセス', oaOnly: 'オープンアクセスのみ', type: '文献の種別',
+  issnLimit: '掲載誌の ISSN で限定：', issnEnd: '。', remove: '解除',
+  source: '文献メタデータ：OpenAlex（CC0）。Crossref、DataCite および Zenodo と同時に検索し、OpenAlex にないレコードを結果に追加します。OpenAlex から応答がない場合は Crossref で代替します。',
+  label: '文献を検索', placeholder: '標題、抄録、著者、キーワードまたは DOI', submit: '検索', results: '結果',
+  filtersCount: '（{n}）', failed: '検索できませんでした', searching: '検索中…', publications: ' 件の文献',
+  abstracts: '抄録を表示', sort: '並べ替え', sorts: { relevance: '関連度順', newest: '新しい順', cited: '被引用数の多い順' },
+  export: '書き出し', thisPage: '{format}（このページ）',
+  saveSearch: 'この検索条件を保存', searchSaved: '検索条件をワークスペースに保存しました', searchSaveFailed: '保存できませんでした（ブラウザーのストレージを利用できません）',
+  unavailable: '検索を一時的に利用できません',
+  errRate: '現在、登録機関が混み合っています。数分待ってから再度検索してください。',
+  errTimeout: '登録機関から時間内に応答がありませんでした。接続を確認して、もう一度お試しください。',
+  errUnreachable: 'このブラウザーから登録機関に直接接続できませんでした。ネットワークのフィルター、VPN または拡張機能が遮断している可能性があります。',
+  errOther: 'OpenAlex、Crossref、DataCite および Zenodo のいずれからも応答がありませんでした（{message}）。通常は 1 分以内に解消します。',
+  again: '再検索', scholar: 'この語を Google Scholar で検索',
+  via: '{source} の結果です（{why}）。一部の抄録、オープンアクセス情報および種別による絞り込みが利用できない場合があります。',
+  from: '{source} の結果です。',
+  totalsAsOf: '合計は {date} 時点の OpenAlex の値です。',
+  retry: 'OpenAlex で再試行',
+  merged: '統合した提供元：{names}。複数の提供元にあるレコードは 1 件として数えます。',
+  waiting: '応答待ち：{names}…',
+  noAnswer: '時間内に応答がなかった提供元：{names}。',
+  and: ' および ', listSep: '、',
+  none: '一致する文献はありません', noneHint: '検索語を減らすか、絞り込みを解除してください。',
+  beyond: '{page} ページに結果はありません。', firstPage: '1 ページへ',
+  pagination: 'ページ送り', previous: '前へ', next: '次へ', page: '{page} / {pages} ページ',
+  types: PUBLICATION_TYPE_JA,
+}

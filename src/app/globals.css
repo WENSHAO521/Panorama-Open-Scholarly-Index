@@ -42,6 +42,15 @@
   --font-display: 'Gabarito', 'PingFang TC', 'Microsoft JhengHei', 'Noto Sans TC', 'Noto Sans CJK TC', system-ui, sans-serif;
 }
 
+/* Japanese: its own system faces. */
+:root:lang(ja) {
+  --font-body: 'Figtree', 'Hiragino Sans', 'Yu Gothic Medium', 'Yu Gothic', 'Meiryo', 'Noto Sans JP', 'Noto Sans CJK JP', system-ui, sans-serif;
+  --font-display: 'Gabarito', 'Hiragino Sans', 'Yu Gothic Medium', 'Yu Gothic', 'Meiryo', 'Noto Sans JP', 'Noto Sans CJK JP', system-ui, sans-serif;
+}
+
+/* Japanese headings break between phrases where the browser can find them. */
+:is(h1, h2, h3):lang(ja) { word-break: auto-phrase; }
+
 /* Korean: its own system faces, and lines that break between words, not inside them. */
 :root:lang(ko) {
   --font-body: 'Figtree', 'Apple SD Gothic Neo', 'Malgun Gothic', 'Noto Sans KR', 'Noto Sans CJK KR', system-ui, sans-serif;
@@ -81,7 +90,7 @@ body {
 /* Page titles in the display face at its regular weight: size and tight tracking carry them.
    Unlayered so it wins over a weight utility on the h1. Chinese and Korean are not tracked. */
 h1 { font-family: var(--font-display); font-weight: 400; letter-spacing: -0.03em; text-wrap: balance; }
-h1:is(:lang(zh), :lang(ko)), .font-display:is(:lang(zh), :lang(ko)) { font-weight: 500; letter-spacing: 0; }
+h1:is(:lang(zh), :lang(ko), :lang(ja)), .font-display:is(:lang(zh), :lang(ko), :lang(ja)) { font-weight: 500; letter-spacing: 0; }
 
 /* In the base layer so component classes (.link, .btn) can colour links. */
 @layer base {

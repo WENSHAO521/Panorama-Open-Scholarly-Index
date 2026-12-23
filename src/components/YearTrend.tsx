@@ -15,6 +15,7 @@ import { text as en } from '@/i18n/pages/en/YearTrend'
 import { text as zhHans } from '@/i18n/pages/zh-Hans/YearTrend'
 import { text as zhHant } from '@/i18n/pages/zh-Hant/YearTrend'
 import { text as ko } from '@/i18n/pages/ko/YearTrend'
+import { text as ja } from '@/i18n/pages/ja/YearTrend'
 
 type Row = [year: number, works: number, citations: number]
 
@@ -27,7 +28,7 @@ const SERIES = [
   { key: 2 as const, color: 'var(--posi-cat-2)' },
 ]
 
-const WORDS: Record<Locale, typeof en> = { en, 'zh-Hans': zhHans, 'zh-Hant': zhHant, ko }
+const WORDS: Record<Locale, typeof en> = { en, 'zh-Hans': zhHans, 'zh-Hant': zhHant, ko, ja }
 
 function niceMax(v: number): number {
   if (v <= 0) return 1

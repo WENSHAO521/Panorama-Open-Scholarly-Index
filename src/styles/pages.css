@@ -46,7 +46,7 @@
 /* The drawing stands on the search bar, clear of the bar's round end. */
 .band[data-float] .band__art { width: calc(100% - 40px); margin: 0 40px 36px 0; }
 .band h1, .opening h1 { max-width: 15em; font-size: clamp(38px, 4.4vw + 10px, 72px); line-height: 1.02; letter-spacing: -0.04em; overflow-wrap: break-word; }
-.band h1:is(:lang(zh), :lang(ko)), .opening h1:is(:lang(zh), :lang(ko)) { font-size: clamp(34px, 3.4vw + 10px, 58px); line-height: 1.2; letter-spacing: 0; }
+.band h1:is(:lang(zh), :lang(ko), :lang(ja)), .opening h1:is(:lang(zh), :lang(ko), :lang(ja)) { font-size: clamp(34px, 3.4vw + 10px, 58px); line-height: 1.2; letter-spacing: 0; }
 .band__lead { max-width: 60ch; margin-top: 20px; font-size: 18px; line-height: 1.55; color: var(--ink-2); }
 .band__actions { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 24px; }
 .band__art { display: block; align-self: end; width: 100%; height: auto; overflow: hidden; }
@@ -191,7 +191,7 @@ a.box { transition: transform 180ms var(--ease), background-color 180ms var(--ea
 /* ── Headings and figures ───────────────────────────────────── */
 .section-title { display: flex; flex-wrap: wrap; align-items: baseline; justify-content: space-between; gap: 4px 24px; margin-bottom: 24px; }
 .section-title h2, .h2 { font: 400 clamp(26px, 1.4vw + 18px, 38px)/1.12 var(--font-display); letter-spacing: -0.03em; color: var(--ink); scroll-margin-top: 112px; }
-.section-title h2:is(:lang(zh), :lang(ko)), .h2:is(:lang(zh), :lang(ko)) { line-height: 1.3; letter-spacing: 0; }
+.section-title h2:is(:lang(zh), :lang(ko), :lang(ja)), .h2:is(:lang(zh), :lang(ko), :lang(ja)) { line-height: 1.3; letter-spacing: 0; }
 .section-title > div { font-size: 15px; color: var(--muted); }
 .h3 { font: 400 22px/1.25 var(--font-display); letter-spacing: -0.02em; color: var(--ink); }
 
@@ -548,7 +548,7 @@ select.input-sm { padding-right: 34px; background-position: right 12px center; }
 .doc > * { max-width: 74ch; }
 .doc > :is(section, .box, .ledger-scroll, .bench) { max-width: none; }
 .doc h2 { font: 400 clamp(26px, 1.2vw + 16px, 34px)/1.15 var(--font-display); letter-spacing: -0.025em; color: var(--ink); scroll-margin-top: 112px; }
-.doc h2:is(:lang(zh), :lang(ko)) { line-height: 1.35; letter-spacing: 0; }
+.doc h2:is(:lang(zh), :lang(ko), :lang(ja)) { line-height: 1.35; letter-spacing: 0; }
 .doc > h2:not(:first-child) { max-width: none; margin-top: 64px; padding-top: 24px; border-top: 1px solid var(--line); }
 .doc > section { padding: 40px 0; border-top: 1px solid var(--line); }
 .doc > section:first-child { padding-top: 0; border-top: 0; }

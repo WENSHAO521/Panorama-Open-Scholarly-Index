@@ -6,8 +6,9 @@ import * as en from './en/CertificatesDoc'
 import * as zhHans from './zh-Hans/CertificatesDoc'
 import * as zhHant from './zh-Hant/CertificatesDoc'
 import * as ko from './ko/CertificatesDoc'
+import * as ja from './ja/CertificatesDoc'
 
-const PAGES: Record<Locale, typeof en> = { en, 'zh-Hans': zhHans, 'zh-Hant': zhHant, ko }
+const PAGES: Record<Locale, typeof en> = { en, 'zh-Hans': zhHans, 'zh-Hant': zhHant, ko, ja }
 
 export function certificatesDocMetadata(locale: Locale): Metadata {
   const m = PAGES[locale].meta

@@ -45,6 +45,7 @@ export const TRANSLATED_PATHS: Record<Locale, readonly string[] | null> = {
   'zh-Hans': [...PAGES, ...news('zh-Hans')],
   'zh-Hant': [...PAGES, ...news('zh-Hant')],
   ko: [...PAGES, ...news('ko')],
+  ja: [...PAGES, ...news('ja')],
 }
 
 const SECTIONS = ['/rankings/', '/journals/subject/']
@@ -59,6 +60,7 @@ export const TRANSLATED_SECTIONS: Record<Locale, readonly string[]> = {
   'zh-Hans': SECTIONS,
   'zh-Hant': SECTIONS,
   ko: SECTIONS,
+  ja: SECTIONS,
 }
 
 /**

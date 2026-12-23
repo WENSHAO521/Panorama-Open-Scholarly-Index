@@ -22,8 +22,9 @@ import { text as en } from '@/i18n/pages/en/PublicationSearch'
 import { text as zhHans } from '@/i18n/pages/zh-Hans/PublicationSearch'
 import { text as zhHant } from '@/i18n/pages/zh-Hant/PublicationSearch'
 import { text as ko } from '@/i18n/pages/ko/PublicationSearch'
+import { text as ja } from '@/i18n/pages/ja/PublicationSearch'
 
-const WORDS: Record<Locale, typeof en> = { en, 'zh-Hans': zhHans, 'zh-Hant': zhHant, ko }
+const WORDS: Record<Locale, typeof en> = { en, 'zh-Hans': zhHans, 'zh-Hant': zhHant, ko, ja }
 
 const PER_PAGE = 20
 const MAX_PAGE = 500 // OpenAlex basic paging stops at 10,000 results

@@ -6,8 +6,9 @@ import * as en from './en/Pqf'
 import * as zhHans from './zh-Hans/Pqf'
 import * as zhHant from './zh-Hant/Pqf'
 import * as ko from './ko/Pqf'
+import * as ja from './ja/Pqf'
 
-const PAGES: Record<Locale, typeof en> = { en, 'zh-Hans': zhHans, 'zh-Hant': zhHant, ko }
+const PAGES: Record<Locale, typeof en> = { en, 'zh-Hans': zhHans, 'zh-Hant': zhHant, ko, ja }
 
 export function pqfMetadata(locale: Locale): Metadata {
   const m = PAGES[locale].meta

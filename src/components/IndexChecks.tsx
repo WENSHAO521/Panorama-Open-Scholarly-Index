@@ -20,6 +20,7 @@ import { text as en } from '@/i18n/pages/en/IndexChecks'
 import { text as zhHans } from '@/i18n/pages/zh-Hans/IndexChecks'
 import { text as zhHant } from '@/i18n/pages/zh-Hant/IndexChecks'
 import { text as ko } from '@/i18n/pages/ko/IndexChecks'
+import { text as ja } from '@/i18n/pages/ja/IndexChecks'
 
 export const mjlHref = (issn: string) => `https://mjl.clarivate.com/search-results?issn=${encodeURIComponent(issn)}`
 export const SCOPUS_SOURCES = 'https://www.scopus.com/sources'
@@ -87,7 +88,7 @@ function status(e: ScopusEntry | null, locale: Locale): { text: string; tone: st
   return { text: w[k](detail), tone: TONE[k] }
 }
 
-const WORDS: Record<Locale, typeof en> = { en, 'zh-Hans': zhHans, 'zh-Hant': zhHant, ko }
+const WORDS: Record<Locale, typeof en> = { en, 'zh-Hans': zhHans, 'zh-Hant': zhHant, ko, ja }
 
 export function IndexChecks({ issns }: { issns: string[] }) {
   const locale = useLocale()

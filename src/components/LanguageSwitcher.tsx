@@ -9,7 +9,7 @@ import { useLocale, useMessages } from '@/i18n/LocaleProvider'
 import { LocalizedLink } from './LocalizedLink'
 
 // The current language's label in the bar; the menu shows the full names.
-const SHORT_NAME: Record<Locale, string> = { en: 'EN', 'zh-Hans': '简中', 'zh-Hant': '繁中', ko: '한국어' }
+const SHORT_NAME: Record<Locale, string> = { en: 'EN', 'zh-Hans': '简中', 'zh-Hant': '繁中', ko: '한국어', ja: '日本語' }
 
 /**
  * Language menu in the header bar: a link to every language, named in that language. A link goes to the same page

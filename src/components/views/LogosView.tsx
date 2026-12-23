@@ -12,10 +12,11 @@ import { text as en } from '@/i18n/pages/en/LogosView'
 import { text as zhHans } from '@/i18n/pages/zh-Hans/LogosView'
 import { text as zhHant } from '@/i18n/pages/zh-Hant/LogosView'
 import { text as ko } from '@/i18n/pages/ko/LogosView'
+import { text as ja } from '@/i18n/pages/ja/LogosView'
 
 // The page's words. The marks themselves, their alt text and the embed code stay in English (they appear on the
 // journals' own websites).
-const WORDS: Record<Locale, typeof en> = { en, 'zh-Hans': zhHans, 'zh-Hant': zhHant, ko }
+const WORDS: Record<Locale, typeof en> = { en, 'zh-Hans': zhHans, 'zh-Hant': zhHant, ko, ja }
 
 export function logosMetadata(locale: Locale): Metadata {
   const w = WORDS[locale]

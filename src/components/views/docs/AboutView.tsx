@@ -10,14 +10,16 @@ import { Page as En, type Data } from './en/About'
 import { Page as ZhHans } from './zh-Hans/About'
 import { Page as ZhHant } from './zh-Hant/About'
 import { Page as Ko } from './ko/About'
+import { Page as Ja } from './ja/About'
 import { text as en } from '@/i18n/pages/en/AboutView'
 import { text as zhHans } from '@/i18n/pages/zh-Hans/AboutView'
 import { text as zhHant } from '@/i18n/pages/zh-Hant/AboutView'
 import { text as ko } from '@/i18n/pages/ko/AboutView'
+import { text as ja } from '@/i18n/pages/ja/AboutView'
 
-const WORDS: Record<Locale, typeof en> = { en, 'zh-Hans': zhHans, 'zh-Hant': zhHant, ko }
+const WORDS: Record<Locale, typeof en> = { en, 'zh-Hans': zhHans, 'zh-Hant': zhHant, ko, ja }
 
-const BODY: Record<Locale, (d: Data) => React.ReactNode> = { en: En, 'zh-Hans': ZhHans, 'zh-Hant': ZhHant, ko: Ko }
+const BODY: Record<Locale, (d: Data) => React.ReactNode> = { en: En, 'zh-Hans': ZhHans, 'zh-Hant': ZhHant, ko: Ko, ja: Ja }
 
 export function aboutMetadata(locale: Locale): Metadata {
   const w = WORDS[locale]

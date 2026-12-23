@@ -13,8 +13,9 @@ import { text as en } from '@/i18n/pages/en/SubjectJournalsView'
 import { text as zhHans } from '@/i18n/pages/zh-Hans/SubjectJournalsView'
 import { text as zhHant } from '@/i18n/pages/zh-Hant/SubjectJournalsView'
 import { text as ko } from '@/i18n/pages/ko/SubjectJournalsView'
+import { text as ja } from '@/i18n/pages/ja/SubjectJournalsView'
 
-const WORDS: Record<Locale, typeof en> = { en, 'zh-Hans': zhHans, 'zh-Hant': zhHant, ko }
+const WORDS: Record<Locale, typeof en> = { en, 'zh-Hans': zhHans, 'zh-Hant': zhHant, ko, ja }
 
 /** The categories with journals, one page each. */
 export function subjectJournalsParams() {

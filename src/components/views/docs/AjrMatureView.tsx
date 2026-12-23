@@ -6,8 +6,9 @@ import * as en from './en/AjrMature'
 import * as zhHans from './zh-Hans/AjrMature'
 import * as zhHant from './zh-Hant/AjrMature'
 import * as ko from './ko/AjrMature'
+import * as ja from './ja/AjrMature'
 
-const PAGES: Record<Locale, typeof en> = { en, 'zh-Hans': zhHans, 'zh-Hant': zhHant, ko }
+const PAGES: Record<Locale, typeof en> = { en, 'zh-Hans': zhHans, 'zh-Hant': zhHant, ko, ja }
 
 export function ajrMatureMetadata(locale: Locale): Metadata {
   const m = PAGES[locale].meta
