@@ -6,7 +6,7 @@
 // conversation is taken from the page. The count per IP address is kept in the cache of the Cloudflare location that
 // answers, which needs no database; it is a fair-use limit, not an exact one.
 
-import { FREE_QUESTIONS, FREE_ROUNDS, type FreeRefusal } from './free.ts'
+import { FREE_QUESTIONS, FREE_ROUNDS, FREE_SIZE, type FreeRefusal } from './free.ts'
 import { systemPrompt } from './turn.ts'
 import { TOOLS } from './tools.ts'
 
@@ -15,8 +15,6 @@ import { TOOLS } from './tools.ts'
 export const FREE_MODEL = '@cf/google/gemma-4-26b-a4b-it'
 // A small model otherwise goes on announcing searches, or writes a review without references.
 const LAST = 'There are no more searches. Write the complete answer to my question now, from the records above only, in the language of my question. Put the reference, such as [R3], in every sentence that says something about the literature; leave out what no record supports.'
-// Room for a conversation at its limit (FULL_FREE in AssistantPanel.tsx, about 80,000 characters) and one more question's searches.
-const MAX_BODY = 160_000
 const MAX_MESSAGES = 60
 
 export interface CountStore {
@@ -72,6 +70,17 @@ async function countKey(ip: string, day: string): Promise<string> {
 const reply = (status: number, body: object) => Response.json(body, { status, headers: { 'cache-control': 'no-store' } })
 const refuse = (status: number, refusal: FreeRefusal) => reply(status, { refusal })
 
+/** Runs what concerns one key one after another, so that simultaneous requests do not read the same count. This holds within
+ *  one Worker instance; the cache offers nothing that would hold across instances. */
+const queue = new Map<string, Promise<unknown>>()
+function inTurn<T>(key: string, run: () => Promise<T>): Promise<T> {
+  const mine = (queue.get(key) ?? Promise.resolve()).then(run, run)
+  queue.set(key, mine)
+  const done = () => { if (queue.get(key) === mine) queue.delete(key) }
+  mine.then(done, done)
+  return mine
+}
+
 export async function answerFree(request: Request, env: FreeEnv, counts: CountStore, now = new Date()): Promise<Response> {
   // Pages of other sites may not spend this site's allocation.
   if (request.headers.get('origin') !== new URL(request.url).origin) return refuse(403, 'invalid')
@@ -79,16 +88,23 @@ export async function answerFree(request: Request, env: FreeEnv, counts: CountSt
   let body: { messages?: unknown; language?: unknown; last?: unknown }
   try { body = JSON.parse(text) } catch { return refuse(400, 'invalid') }
   const messages = readMessages(body?.messages)
-  if (!messages || text.length > MAX_BODY) return refuse(messages ? 413 : 400, 'invalid')
+  if (!messages) return refuse(400, 'invalid')
+  if (text.length > FREE_SIZE) return refuse(413, 'long')
 
   const day = now.toISOString().slice(0, 10)
   const key = await countKey(request.headers.get('cf-connecting-ip') ?? '', day)
-  const used = await counts.match(key).then(r => r?.json() as Promise<{ questions: number; requests: number }> | undefined) ?? { questions: 0, requests: 0 }
   const asks = messages.at(-1)!.role === 'user' ? 1 : 0
-  if (used.questions + asks > FREE_QUESTIONS || used.requests >= FREE_QUESTIONS * FREE_ROUNDS) return refuse(429, 'daily')
   const seconds = Math.ceil((Date.parse(`${day}T00:00:00Z`) + 86_400_000 - now.getTime()) / 1000)
-  const save = (questions: number) => counts.put(key, Response.json({ questions, requests: used.requests + 1 }, { headers: { 'cache-control': `public, max-age=${seconds}` } }))
-  await save(used.questions + asks)
+  /** Adds to the count unless that goes over the limit; returns the questions asked so far, or null. */
+  const count = (questions: number, requests: number) => inTurn(key, async () => {
+    const used = await counts.match(key).then(r => r?.json() as Promise<{ questions: number; requests: number }> | undefined) ?? { questions: 0, requests: 0 }
+    const next = { questions: Math.max(0, used.questions + questions), requests: used.requests + requests }
+    if (requests && (next.questions > FREE_QUESTIONS || next.requests > FREE_QUESTIONS * FREE_ROUNDS)) return null
+    await counts.put(key, Response.json(next, { headers: { 'cache-control': `public, max-age=${seconds}` } }))
+    return next.questions
+  })
+  const asked = await count(asks, 1)
+  if (asked === null) return refuse(429, 'daily')
 
   const last = body.last === true
   const language = isText(body.language) && /^[\p{L}\p{M} ]{1,30}$/u.test(body.language) ? body.language : 'English'
@@ -100,10 +116,10 @@ export async function answerFree(request: Request, env: FreeEnv, counts: CountSt
       max_completion_tokens: 4000,
       chat_template_kwargs: { enable_thinking: false },
     })
-    return reply(200, { completion, left: FREE_QUESTIONS - used.questions - asks })
+    return reply(200, { completion, left: FREE_QUESTIONS - asked })
   } catch (e) {
     // A question the service did not answer is not counted.
-    await save(used.questions)
+    if (asks) await count(-1, 0)
     const message = e instanceof Error ? e.message : String(e)
     console.error('assistant', message)
     return /3036|daily free allocation/.test(message) ? refuse(429, 'site') : refuse(503, 'busy')

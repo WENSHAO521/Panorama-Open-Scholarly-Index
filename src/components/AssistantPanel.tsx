@@ -9,7 +9,7 @@ import type Anthropic from '@anthropic-ai/sdk'
 import { ArrowUp, Article, Books, Check, Copy, DownloadSimple, GearSix, Lock, LockOpen, MagnifyingGlass, Plus, Stop, Warning, X } from '@phosphor-icons/react/dist/ssr'
 import { answerText, checkAnswer, doisIn, type Answer } from '@/lib/assistant/answer'
 import { connect, type Failure } from '@/lib/assistant/client'
-import { FREE_QUESTIONS, FREE_ROUNDS, FREE_SEARCHES } from '@/lib/assistant/free'
+import { FREE_QUESTIONS, FREE_ROUNDS, FREE_SEARCHES, FreeError } from '@/lib/assistant/free'
 import type { ReviewRequest } from '@/lib/assistant/open'
 import { cleanKey, clearSettings, FREE, loadSettings, PROVIDER_IDS, PROVIDERS, saveSettings, type ProviderId, type Settings } from '@/lib/assistant/providers'
 import { RecordBook, type Found } from '@/lib/assistant/records'
@@ -126,7 +126,10 @@ export function AssistantPanel({ open, onClose, review, onReviewTaken }: { open:
       const answer = r.text ? checkAnswer(r.text, new Set(records.byRef.keys()), records.dois) : undefined
       change({ running: false, answer, cited: answer?.refs.flatMap(x => records.byRef.get(x) ?? []) ?? [], problem: r.problem ?? (answer && !answer.paragraphs.length ? 'empty' : undefined) })
     } catch (e) {
-      change({ running: false, problem: ctrl.signal.aborted ? 'stopped' : explain?.(e) ?? 'network' })
+      // Too long to send: only a new conversation helps, as the note above the input says.
+      const long = e instanceof FreeError && e.refusal === 'long'
+      if (long) setFull(true)
+      change({ running: false, problem: long || ctrl.signal.aborted ? 'stopped' : explain?.(e) ?? 'network' })
     } finally {
       if (running.current === ctrl) running.current = null
     }

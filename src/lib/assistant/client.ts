@@ -12,7 +12,7 @@ export async function connect(s: Settings, language: string, onLeft: (questions:
   if (p.api === 'free') {
     return {
       create: freeClient(language, onLeft),
-      explain: e => (e instanceof ServiceError ? 'other' : !(e instanceof FreeError) ? 'network' : e.refusal === 'busy' ? 'limit' : e.refusal === 'invalid' ? 'other' : e.refusal),
+      explain: e => (e instanceof ServiceError ? 'other' : !(e instanceof FreeError) ? 'network' : e.refusal === 'busy' ? 'limit' : e.refusal === 'invalid' || e.refusal === 'long' ? 'other' : e.refusal),
     }
   }
   if (p.api === 'chat') {

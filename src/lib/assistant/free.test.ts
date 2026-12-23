@@ -34,6 +34,19 @@ test('an address has its questions a day, and steps of a question are not counte
   assert.equal((await ask(question, { now: new Date('2026-12-24T00:00:01Z') })).status, 200)
 })
 
+test('simultaneous requests are counted one by one', async () => {
+  const { ask } = setup()
+  const all = await Promise.all(Array.from({ length: 20 }, () => ask(question)))
+  assert.equal(all.filter(r => r.status === 200).length, FREE_QUESTIONS)
+})
+
+test('simultaneous failures give back only their own question', async () => {
+  let n = 0
+  const { ask } = setup(() => { if (n++ < 2) throw new Error('3040'); return answer })
+  await Promise.all([ask(question), ask(question), ask(question)])
+  assert.equal((await (await ask(question)).json()).left, FREE_QUESTIONS - 2)
+})
+
 test('steps without a question run out too', async () => {
   const { ask } = setup()
   for (let i = 0; i < FREE_QUESTIONS * FREE_ROUNDS; i++) assert.equal((await ask(step)).status, 200)
