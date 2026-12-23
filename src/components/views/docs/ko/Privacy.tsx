@@ -101,7 +101,17 @@ export function Page() {
             AI 검색 도우미는 선택 기능이며, 이용자가 본인의 AI 서비스 API 키를 입력하기 전에는 작동하지 않습니다. 키는 이용자의 브라우저에만 저장됩니다. 기본적으로 세션 저장소에 보관되어 탭을 닫으면 삭제되고, 저장을 선택한 경우에는 삭제할 때까지 로컬 저장소에 보관됩니다. 키는 POSI로 전송되지 않습니다.
           </p>
           <p>
-            질문하거나 검색 결과를 제출하면 브라우저가 키, 질문, 이전 대화 및 검색된 서지 기록(초록 포함)을 이용자가 선택한 서비스로 직접 전송합니다. 해당 서비스는 IP 주소도 받으며 독립된 제공자로서 이를 처리합니다. DeepSeek은 데이터를 중화인민공화국에 저장하며(<a href="https://cdn.deepseek.com/policies/en-US/deepseek-privacy-policy.html" target="_blank" rel="noopener noreferrer">DeepSeek 개인정보 처리방침</a>), Anthropic은 미국에 소재합니다(<a href="https://www.anthropic.com/legal/privacy" target="_blank" rel="noopener noreferrer">Anthropic 개인정보 처리방침</a>). POSI는 이러한 대화를 수신하거나 저장하지 않으며, 페이지를 새로 고치거나 사이트를 떠나면 대화는 사라집니다. 기밀 정보나 개인정보는 입력하지 마십시오.
+            질문하거나 검색 결과를 제출하면 브라우저가 키, 질문, 이전 대화 및 검색된 서지 기록(초록 포함)을 이용자가 선택한 서비스로 직접 전송합니다. 해당 서비스는 IP 주소도 받으며, 독립된 제공자로서 자체 개인정보 처리방침에 따라 이를 처리합니다.
+          </p>
+          <ul>
+            <li><a href="https://cdn.deepseek.com/policies/en-US/deepseek-privacy-policy.html" target="_blank" rel="noopener noreferrer">DeepSeek</a>: 데이터를 중화인민공화국에 저장</li>
+            <li><a href="https://www.anthropic.com/legal/privacy" target="_blank" rel="noopener noreferrer">Claude (Anthropic)</a>: 미국 소재</li>
+            <li><a href="https://openrouter.ai/privacy" target="_blank" rel="noopener noreferrer">OpenRouter</a>: 미국 소재. ChatGPT, Gemini, Qwen, GLM에 대한 요청을 OpenAI, Google 또는 해당 모델을 운영하는 회사에 전달</li>
+            <li><a href="https://platform.kimi.ai/docs/agreement/userprivacy" target="_blank" rel="noopener noreferrer">Kimi (kimi.ai, Moonshot AI)</a>: 이용자의 거주 국가 밖에 데이터를 저장할 수 있음</li>
+            <li><a href="https://platform.kimi.com/docs/agreement/userprivacy" target="_blank" rel="noopener noreferrer">Kimi (kimi.com, Moonshot AI)</a>: 데이터를 중화인민공화국에 저장</li>
+          </ul>
+          <p>
+            POSI는 이러한 대화를 수신하거나 저장하지 않으며, 페이지를 새로 고치거나 사이트를 떠나면 대화는 사라집니다. 기밀 정보나 개인정보는 입력하지 마십시오.
           </p>
         </section>
 

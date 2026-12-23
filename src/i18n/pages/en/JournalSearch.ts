@@ -9,5 +9,6 @@ export const text = {
   one: '1 journal',
   many: '{n} journals',
   works: '{n} works',
+  clearFilters: 'Clear filters',
   openAccess: 'Open access',
 }

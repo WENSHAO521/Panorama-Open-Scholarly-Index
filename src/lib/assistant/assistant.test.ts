@@ -4,6 +4,8 @@ import { readFileSync } from 'node:fs'
 import type Anthropic from '@anthropic-ai/sdk'
 import { accessOf, findAccess } from './access.ts'
 import { answerText, checkAnswer } from './answer.ts'
+import { chatClient } from './chat.ts'
+import { failureOf } from './failure.ts'
 import { cleanKey, PROVIDERS } from './providers.ts'
 import { parseCall, searchPath, type SearchQuery } from './tools.ts'
 import { runTurn, type Create } from './turn.ts'
@@ -15,7 +17,7 @@ const plain = (a: ReturnType<typeof checkAnswer>) => a.paragraphs.map(p => p.pie
 test('the deployed CSP permits the AI services and nothing wider', () => {
   const headers = readFileSync(new URL('../../../public/_headers', import.meta.url), 'utf8')
   const sources = (/connect-src\s+([^;]+);/.exec(headers)?.[1] ?? '').split(/\s+/)
-  for (const p of Object.values(PROVIDERS)) assert.ok(sources.includes(new URL(p.baseURL).origin), p.id)
+  for (const p of Object.values(PROVIDERS)) assert.ok(sources.includes(new URL(p.url).origin), p.id)
 })
 
 test('every language of the privacy policy names the AI services', () => {
@@ -60,6 +62,7 @@ test('tool input is checked before it is used', () => {
   assert.deepEqual(q, { kind: 'publications', q: 'open peer review', from: 2021, to: 2026, type: undefined, oa: true, sort: 'relevance', issn: undefined })
   assert.equal(searchPath(q!), '/publications/?q=open+peer+review&from=2021&to=2026&oa=1')
   assert.equal(searchPath(parseCall('search_journals', { query: 'education' })!), '/journals/?q=education')
+  assert.equal(searchPath(parseCall('search_journals', { query: 'education', quartile: 'Q1', open_access: true })!), '/journals/?q=education&oa=1&quartile=Q1')
 })
 
 test('a key must fit in a request header', () => {
@@ -129,4 +132,30 @@ test('the access route comes from the sources: Unpaywall is asked only when the 
   assert.equal(await findAccess(oa('unknown', true), '10.1234/a', signal), 'open')
   answer = { oa_status: 'hybrid', is_oa: true }
   assert.equal(await findAccess(oa('unknown', true), '10.1234/a', signal), 'hybrid')
+})
+
+test('a chat-format service gets its own reply back unchanged, and tool results as tool messages', async t => {
+  const sent: { messages: object[]; tools?: unknown[]; tool_choice?: string }[] = []
+  const first = { role: 'assistant', content: null, reasoning_details: [{ type: 'reasoning.encrypted', data: 'zz' }], tool_calls: [{ id: 'c1', type: 'function', function: { name: 'search_publications', arguments: '{"query":"x"}' } }] }
+  const answers = [
+    { choices: [{ finish_reason: 'stop', message: first }], usage: { prompt_tokens: 5, completion_tokens: 2 } },
+    { choices: [{ finish_reason: 'stop', message: { role: 'assistant', content: 'See [R1].' } }], usage: { prompt_tokens: 9, completion_tokens: 3 } },
+  ]
+  t.mock.method(globalThis, 'fetch', async (_: string, init: RequestInit) => { sent.push(JSON.parse(String(init.body))); return Response.json(answers[sent.length - 1]) })
+  const r = await runTurn({ create: chatClient(PROVIDERS.gemini, 'k'), search: async () => '[R1] A', model: 'm', system: 's', history: [], question: 'q', signal: new AbortController().signal })
+  assert.equal(r.text, 'See [R1].')
+  assert.equal(r.size, 12)
+  assert.deepEqual(sent[1].messages, [{ role: 'system', content: 's' }, { role: 'user', content: 'q' }, first, { role: 'tool', tool_call_id: 'c1', content: '[R1] A' }])
+  assert.equal(sent[0].tool_choice, 'auto')
+})
+
+test('failures are told apart by status, and an empty account by its message', async t => {
+  assert.equal(failureOf(401, 'Invalid Authentication'), 'key')
+  assert.equal(failureOf(429, 'exceeded_current_quota_error'), 'credit')
+  assert.equal(failureOf(429, 'rate limit'), 'limit')
+  assert.equal(failureOf(402, ''), 'credit')
+  assert.equal(failureOf(undefined, 'Connection error.'), 'network')
+  t.mock.method(globalThis, 'fetch', async () => Response.json({ error: { code: 429, message: 'busy' } }))
+  const body = { model: 'm', max_tokens: 1, system: 's', messages: [], tools: [] }
+  await assert.rejects(chatClient(PROVIDERS.chatgpt, 'k')(body, { signal: new AbortController().signal }), { status: 429 })
 })

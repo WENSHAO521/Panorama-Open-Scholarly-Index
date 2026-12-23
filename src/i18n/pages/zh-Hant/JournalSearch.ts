@@ -11,5 +11,6 @@ export const text: typeof en = {
   one: '1 種期刊',
   many: '{n} 種期刊',
   works: '{n} 篇文獻',
+  clearFilters: '清除篩選',
   openAccess: '開放取用',
 }

@@ -88,7 +88,17 @@ export function Page() {
             AI 検索アシスタントは任意の機能であり、利用者が自身の AI サービスの API キーを入力するまで動作しません。キーは利用者のブラウザー内にのみ保存されます。通常はセッションストレージに保存され、タブを閉じると削除されます。保存を選択した場合は、削除するまでローカルストレージに保存されます。キーが POSI に送信されることはありません。
           </p>
           <p>
-            質問または検索結果の送信時に、ブラウザーはキー、質問、それまでの会話および見つかった書誌レコード（抄録を含む）を、選択されたサービスに直接送信します。そのサービスは IP アドレスも受け取り、独立した提供者としてこれらを取り扱います。DeepSeek はデータを中華人民共和国で保存し（<a href="https://cdn.deepseek.com/policies/en-US/deepseek-privacy-policy.html" target="_blank" rel="noopener noreferrer">DeepSeek プライバシーポリシー</a>）、Anthropic は米国に所在します（<a href="https://www.anthropic.com/legal/privacy" target="_blank" rel="noopener noreferrer">Anthropic プライバシーポリシー</a>）。POSI がこれらの会話を受信または保存することはなく、再読み込みまたはサイトを離れると会話は消去されます。機密情報や個人情報は入力しないでください。
+            質問または検索結果の送信時に、ブラウザーはキー、質問、それまでの会話および見つかった書誌レコード（抄録を含む）を、選択されたサービスに直接送信します。そのサービスは IP アドレスも受け取り、独立した提供者として自らのプライバシーポリシーに従って取り扱います。
+          </p>
+          <ul>
+            <li><a href="https://cdn.deepseek.com/policies/en-US/deepseek-privacy-policy.html" target="_blank" rel="noopener noreferrer">DeepSeek</a>：データを中華人民共和国で保存</li>
+            <li><a href="https://www.anthropic.com/legal/privacy" target="_blank" rel="noopener noreferrer">Claude (Anthropic)</a>：米国に所在</li>
+            <li><a href="https://openrouter.ai/privacy" target="_blank" rel="noopener noreferrer">OpenRouter</a>：米国に所在。ChatGPT、Gemini、Qwen、GLM への要求を OpenAI、Google または当該モデルを運用する企業に転送</li>
+            <li><a href="https://platform.kimi.ai/docs/agreement/userprivacy" target="_blank" rel="noopener noreferrer">Kimi (kimi.ai, Moonshot AI)</a>：利用者の居住国以外でデータを保存する場合あり</li>
+            <li><a href="https://platform.kimi.com/docs/agreement/userprivacy" target="_blank" rel="noopener noreferrer">Kimi (kimi.com, Moonshot AI)</a>：データを中華人民共和国で保存</li>
+          </ul>
+          <p>
+            POSI がこれらの会話を受信または保存することはなく、再読み込みまたはサイトを離れると会話は消去されます。機密情報や個人情報は入力しないでください。
           </p>
         </section>
 

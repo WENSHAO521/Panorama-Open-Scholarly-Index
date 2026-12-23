@@ -16,7 +16,7 @@ export const ACCESS_TEXT: Record<Access, string> = {
   diamond: 'diamond open access (fully open journal, no author fee)',
   gold: 'gold open access (published in a fully open-access journal)',
   hybrid: 'hybrid open access (this article is open, its journal is a subscription journal)',
-  green: 'green open access (subscription article with a free copy in a repository)',
+  green: 'green open access (a free copy is in a repository; this does not say how the journal, if any, publishes it)',
   bronze: 'bronze (free to read at the publisher, no open licence)',
   closed: 'subscription (no free version on record)',
   open: 'open access, route not stated',

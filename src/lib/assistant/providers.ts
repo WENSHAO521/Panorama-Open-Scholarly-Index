@@ -1,31 +1,60 @@
 // The AI services the search assistant can use. The visitor brings the API key: requests go from the browser to the
-// service, never through POSI. Both speak the Anthropic Messages format, so one client serves them.
+// service, never through POSI. DeepSeek and Claude speak the Anthropic Messages format, the others OpenAI's chat format
+// (chat.ts). ChatGPT, Gemini, Qwen and GLM are reached through OpenRouter: OpenAI asks that its keys not be used in browsers,
+// Gemini's terms put conditions on the site offering it, Alibaba gives each workspace
+// an address of its own, and Z.ai's servers answer browsers only some of the time.
 // A service added here also needs its origin in connect-src (public/_headers) and a line in the privacy policy (3.7).
 
-export type ProviderId = 'deepseek' | 'claude'
+export type ProviderId = 'deepseek' | 'chatgpt' | 'gemini' | 'claude' | 'qwen' | 'kimi' | 'kimi-cn' | 'glm'
 
 export interface Provider {
   id: ProviderId
   name: string
+  /** the service the key belongs to */
+  service: string
+  /** who receives the questions */
   company: string
-  baseURL: string
+  api: 'messages' | 'chat'
+  /** `messages`: the client's base URL; `chat`: the address requests are sent to */
+  url: string
   model: string
+  /** chat only: how much the model reasons, in the service's own terms */
+  options?: Record<string, unknown>
   keysUrl: string
   privacyUrl: string
 }
 
+const OPENROUTER = {
+  service: 'OpenRouter', api: 'chat', url: 'https://openrouter.ai/api/v1/chat/completions', options: { reasoning: { effort: 'low' } },
+  keysUrl: 'https://openrouter.ai/settings/keys', privacyUrl: 'https://openrouter.ai/privacy',
+} as const
+const KIMI = { service: 'Kimi', company: 'Moonshot AI', api: 'chat', model: 'kimi-k3.1-pro', options: { reasoning_effort: 'low' } } as const
+
 export const PROVIDERS: Record<ProviderId, Provider> = {
   deepseek: {
-    id: 'deepseek', name: 'DeepSeek', company: 'DeepSeek',
-    baseURL: 'https://api.deepseek.com/anthropic', model: 'deepseek-flash',
+    id: 'deepseek', name: 'DeepSeek', service: 'DeepSeek', company: 'DeepSeek', api: 'messages',
+    url: 'https://api.deepseek.com/anthropic', model: 'deepseek-flash',
     keysUrl: 'https://platform.deepseek.com/api_keys',
     privacyUrl: 'https://cdn.deepseek.com/policies/en-US/deepseek-privacy-policy.html',
   },
+  chatgpt: { ...OPENROUTER, id: 'chatgpt', name: 'ChatGPT', company: 'OpenRouter / OpenAI', model: 'openai/gpt-6-luna' },
+  gemini: { ...OPENROUTER, id: 'gemini', name: 'Gemini', company: 'OpenRouter / Google', model: 'google/gemini-3.8-flash' },
   claude: {
-    id: 'claude', name: 'Claude', company: 'Anthropic',
-    baseURL: 'https://api.anthropic.com', model: 'claude-haiku-5-5',
+    id: 'claude', name: 'Claude', service: 'Claude', company: 'Anthropic', api: 'messages',
+    url: 'https://api.anthropic.com', model: 'claude-haiku-5-5',
     keysUrl: 'https://platform.claude.com/settings/keys',
     privacyUrl: 'https://www.anthropic.com/legal/privacy',
+  },
+  qwen: { ...OPENROUTER, id: 'qwen', name: 'Qwen', company: 'OpenRouter', model: 'qwen/qwen3.8-flash' },
+  glm: { ...OPENROUTER, id: 'glm', name: 'GLM', company: 'OpenRouter', model: 'z-ai/glm-5.3-flash' },
+  // Two platforms with separate accounts and keys.
+  kimi: {
+    ...KIMI, id: 'kimi', name: 'Kimi (kimi.ai)', url: 'https://api.moonshot.ai/v1/chat/completions',
+    keysUrl: 'https://platform.kimi.ai/console/api-keys', privacyUrl: 'https://platform.kimi.ai/docs/agreement/userprivacy',
+  },
+  'kimi-cn': {
+    ...KIMI, id: 'kimi-cn', name: 'Kimi (kimi.com)', url: 'https://api.moonshot.cn/v1/chat/completions',
+    keysUrl: 'https://platform.kimi.com/console/api-keys', privacyUrl: 'https://platform.kimi.com/docs/agreement/userprivacy',
   },
 }
 

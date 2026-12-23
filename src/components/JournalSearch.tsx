@@ -9,7 +9,7 @@ import { PosiGrades } from './PosiGrades'
 import { useEffect, useState, type FormEvent } from 'react'
 import { useRouter, useSearchParams } from 'next/navigation'
 import { MagnifyingGlass } from '@phosphor-icons/react/dist/ssr'
-import { searchJournals, type JournalHit } from '@/lib/journal-search'
+import { fits, searchJournals, type JournalHit } from '@/lib/journal-search'
 import { journalHref } from '@/lib/journal-profile'
 import { usePosiIssnMap, matchIssn } from '@/lib/use-posi-issn'
 import { Binding } from './Binding'
@@ -34,19 +34,23 @@ export function JournalSearch() {
   const w = WORDS[locale]
   const params = useSearchParams()
   const q = params.get('q') ?? ''
+  // Set by links that carry conditions (the AI search assistant); a new search starts without them.
+  const oa = params.get('oa') === '1'
+  const quartile = /^Q[1-4]$/.test(params.get('quartile') ?? '') ? params.get('quartile') : null
+  const key = `${q}|${oa}|${quartile}`
   const [draft, setDraft] = useState({ for: q, v: q })
   const value = draft.for === q ? draft.v : q
-  const [result, setResult] = useState<{ q: string; hits: JournalHit[]; total: number; error?: boolean } | null>(null)
+  const [result, setResult] = useState<{ key: string; hits: JournalHit[]; total: number; error?: boolean } | null>(null)
   const issnMap = usePosiIssnMap()
 
   useEffect(() => {
     if (!q.trim()) return
     const ctrl = new AbortController()
-    searchJournals(q, 50, ctrl.signal)
-      .then(r => setResult({ q, ...r }))
-      .catch(e => { if (e.name !== 'AbortError') setResult({ q, hits: [], total: 0, error: true }) })
+    searchJournals(q, Infinity, ctrl.signal)
+      .then(r => { const hits = r.hits.filter(h => fits(h, { oa, quartile })); setResult({ key, hits: hits.slice(0, 50), total: hits.length }) })
+      .catch(e => { if (e.name !== 'AbortError') setResult({ key, hits: [], total: 0, error: true }) })
     return () => ctrl.abort()
-  }, [q])
+  }, [q, oa, quartile, key])
 
   function submit(e: FormEvent) {
     e.preventDefault()
@@ -54,7 +58,7 @@ export function JournalSearch() {
     router.push(localizedHref(locale, v ? `/journals/?q=${encodeURIComponent(v)}` : '/journals/'), { scroll: false })
   }
 
-  const current = result?.q === q ? result : null
+  const current = result?.key === key ? result : null
 
   return (
     <div>
@@ -67,6 +71,12 @@ export function JournalSearch() {
 
       {q.trim() && (
         <section aria-label={w.results} className="mt-12">
+          {(oa || quartile) && (
+            <p className="mb-2 text-[15px]">
+              {[quartile && `C-${quartile}`, oa && w.openAccess].filter(Boolean).join(' · ')}{' '}
+              <Link href={localizedHref(locale, `/journals/?q=${encodeURIComponent(q)}`)} scroll={false} className="tlink">{w.clearFilters}</Link>
+            </p>
+          )}
           {!current && (
             <div className="entries" aria-busy="true">
               {Array.from({ length: 4 }).map((_, i) => (

@@ -84,6 +84,8 @@ export function AssistantPanel({ open, onClose, review, onReviewTaken }: { open:
 
   function restart() {
     running.current?.abort()
+    // Released here: a search that is still loading would otherwise hold back the next question.
+    running.current = null
     history.current = []
     book.current = null
     setTurns([])
@@ -207,6 +209,13 @@ function Setup({ t, locale, current, waiting, onSave, onCancel, onRemove }: {
   const [bad, setBad] = useState(false)
   const p = PROVIDERS[provider]
 
+  function choose(x: ProviderId) {
+    // Models of one service share its key.
+    if (PROVIDERS[x].keysUrl !== p.keysUrl) setKey(current && PROVIDERS[current.provider].keysUrl === PROVIDERS[x].keysUrl ? current.key : '')
+    setProvider(x)
+    setBad(false)
+  }
+
   function submit(e: FormEvent) {
     e.preventDefault()
     const clean = cleanKey(key)
@@ -220,19 +229,22 @@ function Setup({ t, locale, current, waiting, onSave, onCancel, onRemove }: {
       {waiting && <p className="ai__waiting">{t.waiting}</p>}
       <fieldset>
         <legend>{t.provider}</legend>
-        {PROVIDER_IDS.map(x => (
-          <label key={x} className="ai__choice">
-            <input type="radio" name={`${id}-p`} checked={provider === x} onChange={() => { setProvider(x); setKey(current?.provider === x ? current.key : ''); setBad(false) }} />
-            <span><b>{PROVIDERS[x].name}</b> {t.providerNote[x]}</span>
-          </label>
-        ))}
+        <div className="ai__services">
+          {PROVIDER_IDS.map(x => (
+            <label key={x}>
+              <input type="radio" name={`${id}-p`} checked={provider === x} onChange={() => choose(x)} />
+              <span>{PROVIDERS[x].name}</span>
+            </label>
+          ))}
+        </div>
+        <p className="ai__hint" aria-live="polite">{t.providerNote[provider === 'deepseek' || provider === 'claude' || provider === 'kimi' || provider === 'kimi-cn' ? provider : 'openrouter']}</p>
       </fieldset>
       <div>
-        <label htmlFor={`${id}-k`} className="ai__label">{fill(t.key, { name: p.name })}</label>
+        <label htmlFor={`${id}-k`} className="ai__label">{fill(t.key, { name: p.service })}</label>
         <input id={`${id}-k`} data-first="" type="password" className="input" value={key} autoComplete="off" spellCheck={false} placeholder="sk-…"
           aria-invalid={bad} aria-describedby={bad ? `${id}-e` : undefined} onChange={e => { setKey(e.target.value); setBad(false) }} />
         {bad && <p id={`${id}-e`} role="alert" className="ai__problem"><Warning aria-hidden /> {t.keyInvalid}</p>}
-        <p className="ai__hint"><a href={p.keysUrl} target="_blank" rel="noopener noreferrer" className="tlink">{fill(t.getKey, { name: p.name })}</a></p>
+        <p className="ai__hint"><a href={p.keysUrl} target="_blank" rel="noopener noreferrer" className="tlink">{fill(t.getKey, { name: p.service })}</a></p>
       </div>
       <label className="ai__choice">
         <input type="checkbox" checked={remember} onChange={e => setRemember(e.target.checked)} />
@@ -240,7 +252,7 @@ function Setup({ t, locale, current, waiting, onSave, onCancel, onRemove }: {
       </label>
       <ul className="ai__terms">
         <li>{t.keyNote}</li>
-        <li>{fill(t.dataNote, { company: p.company })} <a href={p.privacyUrl} target="_blank" rel="noopener noreferrer" className="tlink">{fill(t.providerPrivacy, { name: p.name })}</a></li>
+        <li>{fill(t.dataNote, { company: p.company })} <a href={p.privacyUrl} target="_blank" rel="noopener noreferrer" className="tlink">{fill(t.providerPrivacy, { name: p.service })}</a></li>
         <li><Link href={localizedHref(locale, '/privacy/#ai-assistant')} className="tlink">{t.privacy}</Link></li>
       </ul>
       <div className="ai__acts">

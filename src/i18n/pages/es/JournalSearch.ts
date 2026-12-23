@@ -11,5 +11,6 @@ export const text: typeof en = {
   one: '1 revista',
   many: '{n} revistas',
   works: '{n} obras',
+  clearFilters: 'Quitar filtros',
   openAccess: 'Acceso abierto',
 }

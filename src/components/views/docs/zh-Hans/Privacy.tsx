@@ -101,7 +101,17 @@ export function Page() {
             AI 检索助手为可选功能，在您输入自己的 AI 服务 API 密钥之前不会运行。密钥只存放在您的浏览器中：默认存于会话存储，关闭标签页即删除；如您选择记住，则存于本地存储，直至您移除。密钥从不发送给 POSI。
           </p>
           <p>
-            当您提问或提交检索结果时，您的浏览器会将密钥、问题、此前的对话以及检索到的书目记录（含摘要）直接发送至您选择的服务。该服务同时会收到您的 IP 地址，并作为独立服务提供方处理上述信息：DeepSeek，数据存储于中华人民共和国（<a href="https://cdn.deepseek.com/policies/en-US/deepseek-privacy-policy.html" target="_blank" rel="noopener noreferrer">DeepSeek 隐私政策</a>）；或 Anthropic，位于美国（<a href="https://www.anthropic.com/legal/privacy" target="_blank" rel="noopener noreferrer">Anthropic 隐私政策</a>）。POSI 不接收也不保存这些对话；重新加载或离开网站后，对话即消失。请勿输入机密或个人信息。
+            当您提问或提交检索结果时，您的浏览器会将密钥、问题、此前的对话以及检索到的书目记录（含摘要）直接发送至您选择的服务。该服务同时会收到您的 IP 地址，并作为独立服务提供方，按其自身的隐私政策处理上述信息：
+          </p>
+          <ul>
+            <li><a href="https://cdn.deepseek.com/policies/en-US/deepseek-privacy-policy.html" target="_blank" rel="noopener noreferrer">DeepSeek</a>：数据存储于中华人民共和国</li>
+            <li><a href="https://www.anthropic.com/legal/privacy" target="_blank" rel="noopener noreferrer">Claude (Anthropic)</a>：位于美国</li>
+            <li><a href="https://openrouter.ai/privacy" target="_blank" rel="noopener noreferrer">OpenRouter</a>：位于美国；将 ChatGPT、Gemini、Qwen 与 GLM 的请求转交 OpenAI、Google 或运行该模型的公司</li>
+            <li><a href="https://platform.kimi.ai/docs/agreement/userprivacy" target="_blank" rel="noopener noreferrer">Kimi (kimi.ai, Moonshot AI)</a>：数据可能存储于您所在国家/地区以外</li>
+            <li><a href="https://platform.kimi.com/docs/agreement/userprivacy" target="_blank" rel="noopener noreferrer">Kimi (kimi.com, Moonshot AI)</a>：数据存储于中华人民共和国</li>
+          </ul>
+          <p>
+            POSI 不接收也不保存这些对话；重新加载或离开网站后，对话即消失。请勿输入机密或个人信息。
           </p>
         </section>
 

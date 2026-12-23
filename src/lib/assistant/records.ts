@@ -2,7 +2,7 @@
 // model can point to. The page draws records from this book only, never from the model's text.
 
 import { abstractOf, doiOf, searchWorks, type Work } from '@/lib/openalex'
-import { searchJournals, type JournalHit } from '@/lib/journal-search'
+import { fits, searchJournals, type JournalHit } from '@/lib/journal-search'
 import { getJournalProfile, type JournalProfile } from '@/lib/journal-profile'
 import { ACCESS_TEXT, findAccess, type Access } from './access'
 import type { SearchQuery } from './tools'
@@ -41,10 +41,13 @@ export class RecordBook {
   }
 
   private async publications(s: Extract<SearchQuery, { kind: 'publications' }>, signal: AbortSignal): Promise<string> {
-    const page = await searchWorks({
+    const first = await searchWorks({
       q: s.q, page: 1, perPage: PER_SEARCH, sort: s.sort, oa: s.oa, issn: s.issn,
       from: s.from ? `${s.from}-01-01` : undefined, to: s.to ? `${s.to}-12-31` : undefined, type: s.type ? [s.type] : [],
     }, signal)
+    // The slower registries may hold the only match; `late` settles once each has answered or given up.
+    const page = await (first.late ?? first)
+    signal.throwIfAborted()
     if (!page.results.length) return 'No publications found.'
     const works = page.results.slice(0, PER_SEARCH)
     return `${page.count} publications match; the first ${works.length}:\n\n${await this.describe(works, signal)}`
@@ -79,7 +82,7 @@ export class RecordBook {
 
   private async journals(s: Extract<SearchQuery, { kind: 'journals' }>, signal: AbortSignal): Promise<string> {
     const { hits, total } = await searchJournals(s.q, Infinity, signal)
-    const fit = hits.filter(h => (!s.oa || h.oa) && (!s.quartile || h.quartile === s.quartile))
+    const fit = hits.filter(h => fits(h, s))
     if (!fit.length) return total ? `${total} journals have these title words, but none meets the other conditions.` : 'No journal has all these words in its title.'
     const lines = fit.slice(0, PER_SEARCH).map(journal => {
       const { ref } = this.add(`j:${journal.key}`, { kind: 'journal', journal })

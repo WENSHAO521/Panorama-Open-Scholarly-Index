@@ -94,7 +94,17 @@ export function Page() {
             El asistente de búsqueda con IA es opcional y no realiza ninguna acción hasta que el usuario introduce su propia clave de API de un servicio de IA. La clave se almacena únicamente en el navegador: en el almacenamiento de sesión, que se elimina al cerrar la pestaña, o en el almacenamiento local si se pide recordarla, hasta que se elimine. Nunca se envía a POSI.
           </p>
           <p>
-            Al formular una pregunta o aportar resultados de búsqueda, el navegador envía la clave, la pregunta, la conversación anterior y los registros bibliográficos encontrados, incluidos los resúmenes, directamente al servicio elegido, que también recibe la dirección IP y trata estos datos como proveedor independiente: DeepSeek, que almacena los datos en la República Popular China (<a href="https://cdn.deepseek.com/policies/en-US/deepseek-privacy-policy.html" target="_blank" rel="noopener noreferrer">política de privacidad</a>), o Anthropic, con sede en Estados Unidos (<a href="https://www.anthropic.com/legal/privacy" target="_blank" rel="noopener noreferrer">política de privacidad</a>). POSI no recibe ni almacena estas conversaciones, que desaparecen al recargar o abandonar el sitio. No debe introducirse información confidencial ni personal.
+            Al formular una pregunta o aportar resultados de búsqueda, el navegador envía la clave, la pregunta, la conversación anterior y los registros bibliográficos encontrados, incluidos los resúmenes, directamente al servicio elegido, que también recibe la dirección IP y trata estos datos como proveedor independiente, conforme a su propia política de privacidad:
+          </p>
+          <ul>
+            <li><a href="https://cdn.deepseek.com/policies/en-US/deepseek-privacy-policy.html" target="_blank" rel="noopener noreferrer">DeepSeek</a>: almacena los datos en la República Popular China</li>
+            <li><a href="https://www.anthropic.com/legal/privacy" target="_blank" rel="noopener noreferrer">Claude (Anthropic)</a>: con sede en Estados Unidos</li>
+            <li><a href="https://openrouter.ai/privacy" target="_blank" rel="noopener noreferrer">OpenRouter</a>: con sede en Estados Unidos; transmite las solicitudes para ChatGPT, Gemini, Qwen y GLM a OpenAI, Google o una empresa que ejecuta el modelo</li>
+            <li><a href="https://platform.kimi.ai/docs/agreement/userprivacy" target="_blank" rel="noopener noreferrer">Kimi (kimi.ai, Moonshot AI)</a>: puede almacenar los datos fuera del país del usuario</li>
+            <li><a href="https://platform.kimi.com/docs/agreement/userprivacy" target="_blank" rel="noopener noreferrer">Kimi (kimi.com, Moonshot AI)</a>: almacena los datos en la República Popular China</li>
+          </ul>
+          <p>
+            POSI no recibe ni almacena estas conversaciones, que desaparecen al recargar o abandonar el sitio. No debe introducirse información confidencial ni personal.
           </p>
         </section>
 

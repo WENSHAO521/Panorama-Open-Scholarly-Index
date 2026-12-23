@@ -76,7 +76,11 @@ export function parseCall(name: string, input: unknown): SearchQuery | null {
 /** The same search on the site's own page, so that a visitor can check it and see every result. */
 export function searchPath(s: SearchQuery): string {
   const p = new URLSearchParams({ q: s.q })
-  if (s.kind === 'journals') return `/journals/?${p}`
+  if (s.kind === 'journals') {
+    if (s.oa) p.set('oa', '1')
+    if (s.quartile) p.set('quartile', s.quartile)
+    return `/journals/?${p}`
+  }
   if (s.from) p.set('from', String(s.from))
   if (s.to) p.set('to', String(s.to))
   if (s.type) p.set('type', s.type)
