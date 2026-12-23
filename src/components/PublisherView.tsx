@@ -14,6 +14,9 @@ import { useLocale } from '@/i18n/LocaleProvider'
 import { localizedHref } from '@/i18n/alternates'
 import { fill, subjectName } from '@/i18n/format'
 import { countryNameIn } from '@/i18n/places'
+import { text as en } from '@/i18n/pages/en/PublisherView'
+import { text as zhHans } from '@/i18n/pages/zh-Hans/PublisherView'
+import type { Locale } from '@/i18n/config'
 
 const PAGE = 50
 type Sort = 'works' | 'title'
@@ -22,51 +25,7 @@ type Scope = 'all' | 'core' | 'oa' | 'doaj'
 const PSC_NAME: Record<string, string> = { multidisciplinary: 'Multidisciplinary', ...Object.fromEntries(psc.categories.map(c => [c.code, c.name])) }
 const pct = (a: number, b: number) => (b ? `${Math.round((a / b) * 100)}%` : '-')
 
-const en = {
-  publishers: 'Publishers', download: 'Download JSON',
-  lead1: 'indexed journal registered to this publisher name at Crossref or OpenAlex', leadN: 'indexed journals registered to this publisher name at Crossref or OpenAlex',
-  mainly: ', mainly in {countries}', end: '.', listSep: ', ',
-  stats: { indexed: 'Indexed journals', core: 'Core Collection', certified: 'certified by POSI', noneCertified: 'none certified', oa: 'Open access', oaNote: '{n} journals', doaj: 'In DOAJ', works: 'Works', worksNote: 'OpenAlex works or Crossref DOIs', countries: 'Countries' },
-  alsoAs: 'Also registered as ', and: ' and ', noMerge: '. POSI shows publisher names as registered and does not merge them.',
-  subjects: 'Subjects', notClassified: '{n} not yet classified', noSubjects: 'No subject profile yet for this publisher\u2019s journals.',
-  countries: 'Countries', noCountries: 'No country is registered for this publisher\u2019s journals.', more: 'and {n} more',
-  journals: 'Journals', filter: 'Filter journals', placeholder: 'Filter by title or ISSN', show: 'Show',
-  scope: { all: 'All journals', core: 'Core Collection only', oa: 'Open access only', doaj: 'In DOAJ only' },
-  sort: 'Sort', mostWorks: 'Most works', titleAz: 'Title A to Z', of: ' of {n} journals', loadingFull: ', loading the full list',
-  cols: { journal: 'Journal', issn: 'ISSN', subject: 'Subject', oa: 'Open access', works: 'Works' },
-  core: 'Core', unclassified: 'Not yet classified', yesDoaj: 'Yes, in DOAJ', yes: 'Yes', no: 'No', none: 'No journal matches that filter.',
-  pagination: 'Pagination', previous: 'Previous', next: 'Next', page: 'page {page} of {pages}',
-  variantBasis: 'Variants are grouped by normalised registered name (legal form and punctuation removed): a name match, not a verified identity.',
-  identifiers: 'Standard identifiers', identifiersNote: 'POSI records no verified identifier for this publisher. Candidates below are matched by name in the OpenAlex publishers registry (grounded in ROR and Wikidata) and are not merged into POSI records — check the match basis before using one.',
-  idLoading: 'Looking up identifier candidates…', idError: 'OpenAlex did not answer, so identifier candidates are unknown, not absent.',
-  idNone: 'No candidate publisher with a similar name in the OpenAlex registry.',
-  match: { 'exact-name': 'exact normalised-name match', 'alternate-name': 'matches a recorded alternate name', 'similar-name': 'similar name only' },
-  idWorks: '{n} works', idSources: '{n} sources',
-}
-const WORDS: Record<'en' | 'zh-Hans', typeof en> = {
-  en,
-  'zh-Hans': {
-    publishers: '出版商', download: '下载 JSON',
-    lead1: '种收录期刊在 Crossref 或 OpenAlex 以此出版商名称注册', leadN: '种收录期刊在 Crossref 或 OpenAlex 以此出版商名称注册',
-    mainly: '，主要分布在{countries}', end: '。', listSep: '、',
-    stats: { indexed: '收录期刊', core: '核心合集', certified: '经 POSI 认证', noneCertified: '暂无认证期刊', oa: '开放获取', oaNote: '{n} 种期刊', doaj: '已收录于 DOAJ', works: '发文量', worksNote: 'OpenAlex 作品或 Crossref DOI', countries: '国家/地区' },
-    alsoAs: '该出版商也以下列名称注册：', and: '、', noMerge: '。POSI 按注册名称展示出版商，不作合并。',
-    subjects: '学科', notClassified: '{n} 种尚未分类', noSubjects: '该出版商的期刊暂无学科信息。',
-    countries: '国家/地区', noCountries: '该出版商的期刊均未登记国家/地区。', more: '另有 {n} 个',
-    journals: '期刊', filter: '筛选期刊', placeholder: '按刊名或 ISSN 筛选', show: '显示',
-    scope: { all: '全部期刊', core: '仅核心合集', oa: '仅开放获取', doaj: '仅 DOAJ 收录' },
-    sort: '排序', mostWorks: '发文量最多', titleAz: '刊名 A–Z', of: ' / 共 {n} 种期刊', loadingFull: '，正在加载完整列表',
-    cols: { journal: '期刊', issn: 'ISSN', subject: '学科', oa: '开放获取', works: '发文量' },
-    core: '核心合集', unclassified: '尚未分类', yesDoaj: '是，已收录于 DOAJ', yes: '是', no: '否', none: '没有符合筛选条件的期刊。',
-    pagination: '分页', previous: '上一页', next: '下一页', page: '第 {page} 页，共 {pages} 页',
-    variantBasis: '变体按规范化注册名称分组（去除法律形式与标点），只是名称匹配，不是已核实的身份。',
-    identifiers: '标准标识符', identifiersNote: 'POSI 未记录该出版商的已核实标识符。以下候选按名称在 OpenAlex 出版商注册库（以 ROR 与 Wikidata 为据）中匹配，未合并进 POSI 记录——使用前请核对匹配依据。',
-    idLoading: '正在查找标识符候选…', idError: 'OpenAlex 未响应，标识符候选为未知，不等于不存在。',
-    idNone: 'OpenAlex 注册库中没有名称相近的候选出版商。',
-    match: { 'exact-name': '规范化名称完全匹配', 'alternate-name': '匹配其记录的别名', 'similar-name': '仅名称相近' },
-    idWorks: '{n} 篇作品', idSources: '{n} 个来源',
-  },
-}
+const WORDS: Record<Locale, typeof en> = { en, 'zh-Hans': zhHans }
 
 export function PublisherView({ p }: { p: PublisherDetail }) {
   const locale = useLocale()

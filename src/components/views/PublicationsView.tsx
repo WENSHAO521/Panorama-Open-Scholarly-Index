@@ -5,17 +5,10 @@ import { PublicationSearch } from '@/components/PublicationSearch'
 import { PageHeader } from '@/components/db'
 import type { Locale } from '@/i18n/config'
 import { localizedHref, pageAlternates } from '@/i18n/alternates'
+import { text as en } from '@/i18n/pages/en/PublicationsView'
+import { text as zhHans } from '@/i18n/pages/zh-Hans/PublicationsView'
 
-const WORDS: Record<Locale, { title: string; description: string }> = {
-  en: {
-    title: 'Publications',
-    description: 'Search scholarly publications by date, access and type, with links to journal records, rankings and certificates of indexing.',
-  },
-  'zh-Hans': {
-    title: '文献',
-    description: '按出版时间、获取方式和文献类型检索学术文献，并链接至期刊记录、排名与收录证书。',
-  },
-}
+const WORDS: Record<Locale, typeof en> = { en, 'zh-Hans': zhHans }
 
 export function publicationsMetadata(locale: Locale): Metadata {
   return { ...WORDS[locale], alternates: pageAlternates('/publications/', locale) }

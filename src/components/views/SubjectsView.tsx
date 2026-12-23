@@ -9,42 +9,12 @@ import { DOMAIN_COLOR } from '@/components/SubjectGrid'
 import type { Locale } from '@/i18n/config'
 import { localizedHref, pageAlternates } from '@/i18n/alternates'
 import { fill, subjectName } from '@/i18n/format'
+import { text as en } from '@/i18n/pages/en/SubjectsView'
+import { text as zhHans } from '@/i18n/pages/zh-Hans/SubjectsView'
 
 const CATS = psc.categories as { code: string; name: string; level: number; parent: string | null }[]
 
-const en = {
-  title: 'Subject categories',
-  description: 'The POSI Subject Classification (PSC): six domains and 42 categories, with the number of indexed and ranked journals in each.',
-  journals: 'Journals',
-  lead: 'The POSI Subject Classification (PSC) {version} groups journals into {domains} domains and {cats} categories, following the OECD Fields of Research and Development. Journals are ranked within these categories. How journals are assigned is described in the ',
-  methodology: 'methodology',
-  leadEnd: '.',
-  cols: { code: 'Code', category: 'Category', indexed: 'Indexed journals', ranked: 'Ranked', core: 'Core' },
-  rankings: 'Rankings',
-  other: 'Other groups',
-  multi: 'Multidisciplinary',
-  multiNote: 'General journals whose output spans several domains. Ranked across all journals, not by category.',
-  unclassified: 'Not yet classified',
-  unclassifiedNote: 'Journals without subject data, usually registered with Crossref only.',
-}
-const WORDS: Record<Locale, typeof en> = {
-  en,
-  'zh-Hans': {
-    title: '学科类别',
-    description: 'POSI 学科分类体系（PSC）：6 个学科大类、42 个学科类别，并列出各类别的收录期刊数与参与排名期刊数。',
-    journals: '期刊',
-    lead: 'POSI 学科分类体系（PSC）{version} 参照经济合作与发展组织（OECD）的研究与发展领域分类（FORD），将期刊划分为 {domains} 个学科大类和 {cats} 个学科类别。期刊在各自类别内参与排名。期刊的归类方法详见',
-    methodology: '评价方法',
-    leadEnd: '。',
-    cols: { code: '代码', category: '学科类别', indexed: '收录期刊', ranked: '参与排名', core: '核心合集' },
-    rankings: '排名',
-    other: '其他分组',
-    multi: '多学科',
-    multiNote: '刊载内容横跨多个学科大类的综合性期刊。此类期刊在全部期刊范围内排名，不按类别排名。',
-    unclassified: '尚未分类',
-    unclassifiedNote: '暂无学科信息的期刊，通常仅在 Crossref 注册。',
-  },
-}
+const WORDS: Record<Locale, typeof en> = { en, 'zh-Hans': zhHans }
 
 export function subjectsMetadata(locale: Locale): Metadata {
   const w = WORDS[locale]

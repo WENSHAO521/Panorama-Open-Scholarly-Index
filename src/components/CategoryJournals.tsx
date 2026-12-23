@@ -16,31 +16,14 @@ import { useLocale } from '@/i18n/LocaleProvider'
 import { localizedHref } from '@/i18n/alternates'
 import { fill } from '@/i18n/format'
 import { countryNameIn } from '@/i18n/places'
+import { text as en } from '@/i18n/pages/en/CategoryJournals'
+import { text as zhHans } from '@/i18n/pages/zh-Hans/CategoryJournals'
+import type { Locale } from '@/i18n/config'
 
 const PAGE = 50
 type Sort = 'title' | 'works'
 
-const en = {
-  byLetter: 'By first letter', filter: 'Filter journals', placeholder: 'Filter by title, publisher or ISSN',
-  oa: 'Open access', doaj: 'In DOAJ', coreOnly: 'Core only', sort: 'Sort', mostWorks: 'Most works', titleAz: 'Title A to Z',
-  count: ' journals', startingWith: ' starting with {letter}', digit: 'a digit or symbol', ofTotal: ' (of {total} in this category)',
-  loadFailed: 'The journal list could not be loaded.', loading: 'Loading journals',
-  cols: { journal: 'Journal', issn: 'ISSN', country: 'Country', works: 'Works', access: 'Access', status: 'Status' },
-  core: 'Core', indexed: 'Indexed', none: 'No journal matches these filters.',
-  pagination: 'Pagination', previous: 'Previous', next: 'Next', page: 'page {page} of {pages}',
-}
-const WORDS: Record<'en' | 'zh-Hans', typeof en> = {
-  en,
-  'zh-Hans': {
-    byLetter: '按首字母', filter: '筛选期刊', placeholder: '按刊名、出版商或 ISSN 筛选',
-    oa: '开放获取', doaj: '已收录于 DOAJ', coreOnly: '仅核心合集', sort: '排序', mostWorks: '发文量最多', titleAz: '刊名 A–Z',
-    count: ' 种期刊', startingWith: '（首字母 {letter}）', digit: '数字或符号', ofTotal: '，本类别共 {total} 种',
-    loadFailed: '期刊列表未能加载。', loading: '正在加载期刊',
-    cols: { journal: '期刊', issn: 'ISSN', country: '国家/地区', works: '发文量', access: '获取方式', status: '状态' },
-    core: '核心合集', indexed: '已收录', none: '没有符合筛选条件的期刊。',
-    pagination: '分页', previous: '上一页', next: '下一页', page: '第 {page} 页，共 {pages} 页',
-  },
-}
+const WORDS: Record<Locale, typeof en> = { en, 'zh-Hans': zhHans }
 
 function csv(rows: DirRecord[]) {
   const cell = csvCell

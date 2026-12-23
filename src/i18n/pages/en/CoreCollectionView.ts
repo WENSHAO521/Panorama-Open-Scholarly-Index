@@ -1,0 +1,25 @@
+import { PQF_DISCLAIMER, type PqfStatus } from '@/lib/evaluation/rules'
+
+export const text = {
+  title: 'Core Collection',
+  description: 'Journals certified for the POSI Core Collection after editorial evaluation under the POSI Quality Framework.',
+  journals: 'Journals',
+  apply: 'Apply for certification',
+  leadA: 'Journals that applied for certification and passed editorial evaluation under the POSI Quality Framework. Every other journal registered with Crossref or OpenAlex is indexed in the ',
+  directory: 'journal directory',
+  leadB: '. Admission criteria are set out in the ',
+  policy: 'editorial policy',
+  leadC: '.',
+  stats: { certified: 'Certified journals', ranked: 'With a Citation Ranking', rated: 'Rated by AJR', publishers: 'Publishers' },
+  cols: { journal: 'Journal', publisher: 'Publisher', issn: 'ISSN', subject: 'Subject', pqf: 'PQF', ajr: 'AJR', pnci: 'PNCI', quartile: 'Citation Quartile', zone: 'POSI Zone' },
+  sep: ', ',
+  unclassified: 'Not yet classified',
+  rating: '{model} · Rating {r}', observation: 'Observation', ajrMUnrated: 'AJR-M not yet rated', notRated: 'Not rated',
+  pqf: null as Record<PqfStatus, string> | null,
+  notAssessed: 'Not assessed',
+  noteA: `PQF shows the Core Collection eligibility status. ${PQF_DISCLAIMER} AJR is the lifecycle rating (A+ to D). Citation Quartile (C-Q1 to C-Q4) and POSI Zone come from the journal’s PNCI percentile within its PSC category`,
+  notePending: '; they are added here once the first ranking edition is published',
+  noteB: '. See ',
+  methodology: 'methodology',
+  noteC: '.',
+}

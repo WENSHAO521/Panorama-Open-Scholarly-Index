@@ -1,0 +1,25 @@
+import type { text as en } from '../en/CoreCollectionView'
+
+export const text: typeof en = {
+  title: '核心合集',
+  description: '依据 POSI 质量框架（PQF）经编辑评审、获准进入 POSI 核心合集的认证期刊。',
+  journals: '期刊',
+  apply: '申请认证',
+  leadA: '核心合集收录主动申请认证、并通过 POSI 质量框架编辑评审的期刊。在 Crossref 或 OpenAlex 注册的其他期刊均收录于',
+  directory: '期刊目录',
+  leadB: '。准入标准详见',
+  policy: '编辑政策',
+  leadC: '。',
+  stats: { certified: '认证期刊', ranked: '有引文排名', rated: '已获 AJR 评级', publishers: '出版商' },
+  cols: { journal: '期刊', publisher: '出版商', issn: 'ISSN', subject: '学科', pqf: 'PQF', ajr: 'AJR', pnci: 'PNCI', quartile: '引文分区', zone: 'POSI Zone' },
+  sep: '，',
+  unclassified: '尚未分类',
+  rating: '{model} · 评级 {r}', observation: '观察期', ajrMUnrated: 'AJR-M 尚未评级', notRated: '未评级',
+  pqf: { eligible: '符合条件', review_required: '需复核', insufficient_evidence: '证据不足', not_eligible: '不符合条件' },
+  notAssessed: '未评估',
+  noteA: 'PQF 列显示核心合集准入状态。PQF 是准入资格与质量框架评估，并非引文排名指标，不决定引文分区或 POSI Zone。AJR 为期刊生命周期评级（A+ 至 D）。引文分区（C-Q1 至 C-Q4）与 POSI Zone 依据期刊在其 PSC 类别内的 PNCI 百分位划定',
+  notePending: '，将在首个排名版本发布后列入本表',
+  noteB: '。详见',
+  methodology: '评价方法',
+  noteC: '。',
+}

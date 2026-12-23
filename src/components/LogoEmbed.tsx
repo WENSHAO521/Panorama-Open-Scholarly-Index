@@ -6,27 +6,15 @@
 import { useState } from 'react'
 import type { Locale } from '@/i18n/config'
 import { useLocale } from '@/i18n/LocaleProvider'
+import { text as en } from '@/i18n/pages/en/LogoEmbed'
+import { text as zhHans } from '@/i18n/pages/zh-Hans/LogoEmbed'
 
 const SITE = 'https://posi.panorama-sg.com'
 
 export interface MarkFile { file: string; label: string; width: number; height: number }
 
 // The form's words; the embed code itself (alt text, links) stays in English, as it appears on the journal's website.
-const en = {
-  yourJournal: 'Journal status', indexed: 'Indexed in POSI', core: 'In the Core Collection', issn: 'Journal ISSN',
-  badIssn: 'Enter an ISSN such as 1234-567X.', issnHelp: 'The mark links to the journal’s POSI profile.',
-  journal: 'Journal', coreHelp: 'Only journals currently certified are listed. The mark links to the journal’s POSI record.',
-  style: 'Style', code: 'Embed code', copied: 'Copied', copy: 'Copy code', first: 'Enter the journal’s ISSN first.',
-}
-const WORDS: Record<Locale, typeof en> = {
-  en,
-  'zh-Hans': {
-    yourJournal: '您的期刊', indexed: '已被 POSI 收录', core: '已入选核心合集', issn: '期刊 ISSN',
-    badIssn: '请输入格式如 1234-567X 的 ISSN。', issnHelp: '徽标将链接至您期刊的 POSI 页面。',
-    journal: '期刊', coreHelp: '仅列出当前处于认证有效期内的期刊。徽标将链接至该期刊的 POSI 记录。',
-    style: '样式', code: '嵌入代码', copied: '已复制', copy: '复制代码', first: '请先输入期刊的 ISSN。',
-  },
-}
+const WORDS: Record<Locale, typeof en> = { en, 'zh-Hans': zhHans }
 
 export function LogoEmbed({ core, indexedMarks, coreMarks }: {
   core: { code: string; title: string }[]

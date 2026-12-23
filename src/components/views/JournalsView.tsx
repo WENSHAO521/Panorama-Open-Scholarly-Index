@@ -9,30 +9,10 @@ import { SubjectGrid } from '@/components/SubjectGrid'
 import type { Locale } from '@/i18n/config'
 import { localizedHref, pageAlternates } from '@/i18n/alternates'
 import { fill } from '@/i18n/format'
+import { text as en } from '@/i18n/pages/en/JournalsView'
+import { text as zhHans } from '@/i18n/pages/zh-Hans/JournalsView'
 
-const en = {
-  title: 'Journals',
-  description: 'All journals indexed in the Panorama Open Scholarly Index, organised by subject category, with open access and DOAJ status and Core Collection membership indicated.',
-  lead: '{n} indexed journals, organised by subject category. Search by title, publisher or ISSN, or open a category to browse, filter and download its journals.',
-  stats: { indexed: 'Indexed journals', core: 'Core Collection', oa: 'Open access', subjects: 'Subject categories' },
-  bySubject: 'Browse by subject',
-  unclassifiedTitle: '{n} journals are not yet classified.',
-  unclassifiedBody: 'They are indexed and searchable like every other journal, but have no subject profile yet, usually because they are registered with Crossref and not yet described by OpenAlex. Search above, or browse them alphabetically.',
-  az: 'Browse A–Z',
-}
-const WORDS: Record<Locale, typeof en> = {
-  en,
-  'zh-Hans': {
-    title: '期刊',
-    description: 'Panorama Open Scholarly Index 收录的全部期刊，按学科类别组织，标注开放获取与 DOAJ 收录状态及核心合集期刊。',
-    lead: '共收录 {n} 种期刊，按学科类别组织。可按题名、出版商或 ISSN 检索，也可打开某一类别浏览、筛选和下载其期刊。',
-    stats: { indexed: '收录期刊', core: '核心合集', oa: '开放获取', subjects: '学科类别' },
-    bySubject: '按学科浏览',
-    unclassifiedTitle: '{n} 种期刊尚未分类。',
-    unclassifiedBody: '这些期刊与其他期刊一样已被收录且可检索，但暂无学科信息，通常是因为它们仅在 Crossref 注册、尚未被 OpenAlex 描述。可在上方检索，或按字母顺序浏览。',
-    az: '按字母浏览',
-  },
-}
+const WORDS: Record<Locale, typeof en> = { en, 'zh-Hans': zhHans }
 
 export function journalsMetadata(locale: Locale): Metadata {
   const w = WORDS[locale]

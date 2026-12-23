@@ -13,13 +13,14 @@ import { recordHref } from '@/lib/records'
 import { scholarWorkUrl } from '@/lib/scholar-link'
 import { PageHeader, CollectionTag, SectionTitle } from '@/components/db'
 import { SaveToWorkspaceButton } from '@/components/SaveToWorkspaceButton'
-import { PUBLICATION_TYPE_ZH } from '@/i18n/publication-types'
 import { FIELD_ZH, OA_STATUS_ZH } from '@/i18n/openalex-zh-Hans'
 import { LicenseValue } from '@/components/LicenseValue'
 import type { Locale } from '@/i18n/config'
 import { useLocale } from '@/i18n/LocaleProvider'
 import { localizedHref } from '@/i18n/alternates'
 import { fill } from '@/i18n/format'
+import { text as en } from '@/i18n/pages/en/WorkViewer'
+import { text as zhHans } from '@/i18n/pages/zh-Hans/WorkViewer'
 
 type State = { kind: 'loading' } | { kind: 'error'; notFound: boolean } | { kind: 'ok'; w: Work }
 const CITE_FORMATS = [
@@ -28,43 +29,7 @@ const CITE_FORMATS = [
 ] as const
 
 // The page's words. The citations themselves stay in English, as on the citation generator.
-const en = {
-  loading: 'Loading publication', notFoundTitle: 'Publication not found', errorTitle: 'Could not load this publication',
-  noId: 'The address does not name a publication.',
-  notFoundBody: 'No work found for "{id}" in OpenAlex, Crossref, DataCite or Zenodo.',
-  errorBody: 'None of OpenAlex, Crossref, DataCite or Zenodo answered. This usually clears within a minute; reload the page to try again.',
-  search: 'Search publications', breadcrumb: 'Breadcrumb', publications: 'Publications',
-  openAccess: 'Open access ({status})', retracted: 'Retracted', untitled: 'Untitled',
-  publisherPage: 'Publisher page', scholar: 'Find in Google Scholar', fullText: 'Full text', abstract: 'Abstract', noAbstract: 'No abstract is available for this publication.',
-  keywords: 'Keywords', cite: 'Cite', citeFormat: 'Citation format', footnote: 'Footnote', inText: 'In-text', shortNote: 'Short note',
-  copy: 'Copy', download: 'Download', moreStyles: 'MLA, Chicago and GB/T',
-  publishedIn: 'Published in', noSource: 'No source recorded', volume: 'Volume', issue: 'Issue', pages: 'Pages', license: 'Licence',
-  moreFromSource: 'More from this source', inPosi: 'In POSI', indexed: 'Indexed',
-  inCore: 'Published in a Core Collection journal.', inIndexed: 'Published in an indexed journal.', eligible: ' Eligible for an indexing certificate.',
-  issueCertificate: 'Issue a certificate', notJournal: 'Not a journal publication, so it is not certified.',
-  citations: 'Citations', references: 'References', topic: 'Topic: {topic}{field}. Data: OpenAlex, CC0.',
-  types: null as Record<string, string> | null,
-}
-const WORDS: Record<Locale, typeof en> = {
-  en,
-  'zh-Hans': {
-    loading: '正在加载文献', notFoundTitle: '未找到该文献', errorTitle: '无法加载该文献',
-    noId: '该网址未指定文献。',
-    notFoundBody: '在 OpenAlex、Crossref、DataCite 和 Zenodo 中均未找到“{id}”。',
-    errorBody: 'OpenAlex、Crossref、DataCite 和 Zenodo 均未响应。这通常会在一分钟内恢复，请刷新页面重试。',
-    search: '检索文献', breadcrumb: '面包屑导航', publications: '文献',
-    openAccess: '开放获取（{status}）', retracted: '已撤稿', untitled: '无题名',
-    publisherPage: '出版商页面', scholar: '在谷歌学术中查找', fullText: '全文', abstract: '摘要', noAbstract: '该文献暂无摘要。',
-    keywords: '关键词', cite: '引用', citeFormat: '引文格式', footnote: '脚注', inText: '文内引注', shortNote: '简注',
-    copy: '复制', download: '下载', moreStyles: 'MLA、Chicago 与 GB/T',
-    publishedIn: '发表于', noSource: '未记录来源', volume: '卷', issue: '期', pages: '页码', license: '许可协议',
-    moreFromSource: '该来源的更多文献', inPosi: 'POSI 收录情况', indexed: '已收录',
-    inCore: '发表于核心合集期刊。', inIndexed: '发表于收录期刊。', eligible: '可申请收录证书。',
-    issueCertificate: '开具证书', notJournal: '并非期刊文献，因此不予认证。',
-    citations: '被引次数', references: '参考文献', topic: '主题：{topic}{field}。数据来源：OpenAlex，CC0。',
-    types: PUBLICATION_TYPE_ZH,
-  },
-}
+const WORDS: Record<Locale, typeof en> = { en, 'zh-Hans': zhHans }
 type CiteFormat = typeof CITE_FORMATS[number]['id']
 // APA is the default; a visitor's last pick is remembered on their browser.
 const CITE_KEY = 'posi:work-cite-format'

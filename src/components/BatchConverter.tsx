@@ -12,32 +12,10 @@ import type { BatchItem } from '@/lib/cite-batch'
 import type { Locale } from '@/i18n/config'
 import { useLocale } from '@/i18n/LocaleProvider'
 import { fill } from '@/i18n/format'
+import { text as en } from '@/i18n/pages/en/BatchConverter'
+import { text as zhHans } from '@/i18n/pages/zh-Hans/BatchConverter'
 
-const en = {
-  sourceNote: {
-    doi: '', none: '',
-    search: 'Found by title search - check it is the right work',
-    input: 'Built from the input, not verified against Crossref',
-  } as Record<BatchItem['source'], string>,
-  failed: 'Conversion failed. Check the connection and try again.',
-  converting: 'Converting {done} / {total}…', converted: '{n} converted', notFound: ' · {n} not found',
-  outputFormat: 'Output format', sort: 'Sort A-Z', copyAll: 'Copy all', copied: 'Copied', download: 'Download',
-  shortNote: 'Short note', inText: 'In-text', byHand: 'Not found - convert these by hand',
-}
-const WORDS: Record<Locale, typeof en> = {
-  en,
-  'zh-Hans': {
-    sourceNote: {
-      doi: '', none: '',
-      search: '通过标题检索匹配，请核对是否为所需文献',
-      input: '依据您输入的内容生成，未经 Crossref 核验',
-    },
-    failed: '转换失败，请检查网络连接后重试。',
-    converting: '正在转换 {done} / {total}…', converted: '已转换 {n} 条', notFound: ' · {n} 条未找到',
-    outputFormat: '输出格式', sort: '按字母排序', copyAll: '全部复制', copied: '已复制', download: '下载',
-    shortNote: '简注', inText: '文内引用', byHand: '以下条目未找到，请手动转换',
-  },
-}
+const WORDS: Record<Locale, typeof en> = { en, 'zh-Hans': zhHans }
 
 /** Resolves the entries on mount and lists the converted references. Remount (new `key`) to run again. */
 export function BatchRun({ entries }: { entries: RefEntry[] }) {

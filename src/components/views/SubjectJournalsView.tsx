@@ -9,38 +9,10 @@ import { PageHeader, fmt } from '@/components/db'
 import type { Locale } from '@/i18n/config'
 import { localizedHref, pageAlternates } from '@/i18n/alternates'
 import { fill, subjectName } from '@/i18n/format'
+import { text as en } from '@/i18n/pages/en/SubjectJournalsView'
+import { text as zhHans } from '@/i18n/pages/zh-Hans/SubjectJournalsView'
 
-const en = {
-  metaTitle: '{name} journals',
-  metaDescription: 'Every journal indexed in POSI in {name}.',
-  journals: 'Journals',
-  multi: 'Multidisciplinary',
-  unclassified: 'Not yet classified',
-  rankings: 'Rankings in this category',
-  count: '{n} indexed journals',
-  core: ', {n} in the Core Collection',
-  end: '.',
-  unclassifiedNote: ' These journals have no subject profile yet, usually because they are registered with Crossref but not described by OpenAlex.',
-  multiNote: ' General journals whose output spans several fields, such as Science, Nature and The Lancet. They are not ranked within a single subject category.',
-  domain: ' {domain}.',
-}
-const WORDS: Record<Locale, typeof en> = {
-  en,
-  'zh-Hans': {
-    metaTitle: '{name}期刊',
-    metaDescription: 'POSI 收录的全部{name}期刊。',
-    journals: '期刊',
-    multi: '多学科',
-    unclassified: '尚未分类',
-    rankings: '本类别排名',
-    count: '收录期刊 {n} 种',
-    core: '，其中 {n} 种入选核心合集',
-    end: '。',
-    unclassifiedNote: '这些期刊尚无学科信息，通常是因为它们已在 Crossref 注册，但尚未被 OpenAlex 描述。',
-    multiNote: '刊载内容横跨多个领域的综合性期刊，例如 Science、Nature 和 The Lancet。此类期刊不在单一学科类别内排名。',
-    domain: '所属学科大类：{domain}。',
-  },
-}
+const WORDS: Record<Locale, typeof en> = { en, 'zh-Hans': zhHans }
 
 /** The categories with journals, one page each. */
 export function subjectJournalsParams() {

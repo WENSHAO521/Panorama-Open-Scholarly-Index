@@ -17,30 +17,11 @@ import type { Locale } from '@/i18n/config'
 import { useLocale } from '@/i18n/LocaleProvider'
 import { localizedHref } from '@/i18n/alternates'
 import { fill } from '@/i18n/format'
+import { text as en } from '@/i18n/pages/en/ZoneCertificateTool'
+import { text as zhHans } from '@/i18n/pages/zh-Hans/ZoneCertificateTool'
 
 // The tool's words. The certificate itself (ZoneCertificateDocument) stays in English in every language.
-const en = {
-  issn: 'Journal ISSN', issnHelpA: 'Any of the journal\'s ISSNs. Or open the journal\'s profile and select ', issnHelpB: 'Zone certificate', issnHelpC: '.',
-  issue: 'Issue certificate', loading: 'Loading', error: 'The journal could not be loaded. Check the connection and reload the page.',
-  noMatch: 'No indexed journal matches “{key}”.',
-  noZone: ' has no official POSI Zone in the current Citation Ranking edition, so no zone certificate can be issued. Zones come from the journal\'s PNCI percentile within its PSC category; an official zone needs an official ranking in a category of at least 50 ranked journals. ',
-  status: 'See the journal\'s ranking status', statusEnd: '.',
-  note: '', verify: 'Verify', preparing: 'Preparing PDF…', download: 'Download PDF',
-  pdfError: 'The PDF could not be created in this browser. Try again, or use another browser.',
-}
-const WORDS: Record<Locale, typeof en> = {
-  en,
-  'zh-Hans': {
-    issn: '期刊 ISSN', issnHelpA: '可输入该期刊的任一 ISSN；也可打开期刊页面，选择', issnHelpB: '“POSI Zone 证书”', issnHelpC: '。',
-    issue: '出具证书', loading: '加载中', error: '期刊信息加载失败，请检查网络连接后刷新页面。',
-    noMatch: '没有与“{key}”匹配的收录期刊。',
-    noZone: ' 在当前引文排名版本中没有正式的 POSI Zone，因此无法出具 Zone 证书。Zone 依据期刊在其 PSC 类别内的 PNCI 百分位划定；正式 Zone 要求期刊获得正式排名，且所在类别至少有 50 种参与排名的期刊。',
-    status: '查看该期刊的排名状态', statusEnd: '。',
-    note: '证书统一使用英文，以确保在任何场合出示时内容一致；扫码打开的验证页面可切换为中文。',
-    verify: '验证', preparing: '正在生成 PDF…', download: '下载 PDF',
-    pdfError: '当前浏览器无法生成 PDF，请重试或换用其他浏览器。',
-  },
-}
+const WORDS: Record<Locale, typeof en> = { en, 'zh-Hans': zhHans }
 
 type State = { key: string; profile: JournalProfile | null; cert: ZoneCertificateData | null; error?: boolean }
 

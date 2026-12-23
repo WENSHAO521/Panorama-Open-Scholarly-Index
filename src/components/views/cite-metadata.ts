@@ -2,17 +2,10 @@
 import type { Metadata } from 'next'
 import type { Locale } from '@/i18n/config'
 import { pageAlternates } from '@/i18n/alternates'
+import { text as en } from '@/i18n/pages/en/cite-metadata'
+import { text as zhHans } from '@/i18n/pages/zh-Hans/cite-metadata'
 
-const WORDS: Record<Locale, { title: string; description: string }> = {
-  en: {
-    title: 'Citation generator',
-    description: 'Generate PSG, APA, MLA, Chicago, GB/T 7714, BibTeX and RIS citations from a DOI, ISBN or web address.',
-  },
-  'zh-Hans': {
-    title: '引文生成器',
-    description: '根据 DOI、ISBN 或网址生成 PSG、APA、MLA、Chicago、GB/T 7714、BibTeX 与 RIS 格式的引文。',
-  },
-}
+const WORDS: Record<Locale, typeof en> = { en, 'zh-Hans': zhHans }
 
 export function citeMetadata(locale: Locale): Metadata {
   return { ...WORDS[locale], alternates: pageAlternates('/cite/', locale) }

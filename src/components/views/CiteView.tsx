@@ -26,98 +26,12 @@ import type { Locale } from '@/i18n/config'
 import { useLocale } from '@/i18n/LocaleProvider'
 import { localizedHref } from '@/i18n/alternates'
 import { fill } from '@/i18n/format'
+import { text as en } from '@/i18n/pages/en/CiteView'
+import { text as zhHans } from '@/i18n/pages/zh-Hans/CiteView'
 
 // The page's words in every language. Citations themselves stay in the style's own language (English), so only
 // the interface around them is translated.
-const en = {
-  title: 'Citation generator', services: 'Services',
-  lead: 'Enter a DOI, ISBN or web address, or fill in the details by hand. Citations are produced in PSG, APA, MLA and Chicago styles. Paste several lines to convert many at once: DOIs, titles, or references in APA, AMA, MLA, Chicago, IEEE, Harvard or GB/T style, or open a BibTeX / RIS file.',
-  psgFormat: 'PSG Format',
-  inputLabel: 'DOI, ISBN, URL, or article title',
-  inputPlaceholder: 'A DOI, ISBN, web address or article title.\nPaste one per line to convert many at once.',
-  loading: 'Loading…', generate: 'Generate', generateCitations: 'Generate Citations',
-  openFile: 'Open .bib / .ris / .txt / .json file',
-  hints: [
-    ['DOI', 'any Crossref DOI, e.g. 10.63802/afs.2024.008'],
-    ['ISBN', '10 or 13 digits, e.g. 9780374528379'],
-    ['URL', 'any web address, e.g. https://example.com/page'],
-    ['Title', 'article title, with author or journal where known'],
-    ['Many', 'one per line, any mix of the above, or a BibTeX / RIS / CSL JSON file (up to 1,000)'],
-  ],
-  copy: 'Copy', copied: 'Copied',
-  fmt: { psg: 'PSG Format', apa: 'APA 7th', mla: 'MLA 9th', chicago: 'Chicago 17th', footnote: 'Footnote (Chicago notes)' } as Record<string, string>,
-  inText: 'In-text', shortNote: 'Short note',
-  authors: 'Authors', add: 'Add', removeAuthor: 'Remove author', given: 'Given name(s)', family: 'Family name',
-  articleTitle: 'Article Title', articleTitlePh: 'Title of the article', journal: 'Journal Name', journalPh: 'Name of the journal',
-  year: 'Year', volume: 'Volume', issue: 'Issue', pages: 'Pages', doiOptional: 'DOI (optional)',
-  bookTitle: 'Book Title', bookTitlePh: 'Title of the book', subtitle: 'Subtitle', subtitlePh: 'Subtitle (if any)',
-  edition: 'Edition', editionPh: 'e.g. 2nd', publisher: 'Publisher', publisherPh: 'Publisher name',
-  place: 'Place of Publication', placePh: 'City, Country', isbnOptional: 'ISBN (optional)',
-  authorOrg: 'Author / Organization', authorOrgPh: '"Smith, John" or "WHO"', orgNotPerson: 'Organization (not a person)',
-  pageTitle: 'Page Title', pageTitlePh: 'Title of the webpage', siteName: 'Website / Publisher Name', siteNamePh: 'e.g. WHO',
-  monthDay: 'Month & Day (optional)', monthDayPh: 'June 25', accessDate: 'Access Date', accessDatePh: 'June 25, 2026',
-  errNothing: 'Nothing to convert - no entries found.',
-  errTooMany: 'At most {max} entries at a time (found {n}).',
-  errInput: 'Enter a DOI (10.xxx/…), ISBN (9780…), a URL, or an article title.',
-  errDoi: 'No article metadata found for this DOI in Crossref, Zenodo, DataCite or OpenAlex.',
-  errTitle: 'No articles found for this title. Try more words from the title, or enter the details manually below',
-  errIsbn: 'No book found for this ISBN. Enter details manually below',
-  errLookup: 'Lookup failed. Check the format and try again.',
-  tabArticle: 'Journal Article', tabBook: 'Book', tabWebsite: 'Website',
-  notFound: 'Not Found', selectArticle: 'Select the article to cite', selectForBatch: 'Select for batch conversion',
-  convertSelected: 'Convert {n} selected', convertNone: 'Convert selected', tickHint: 'Tick several to convert them together, or click one title for all citation styles.',
-  articleFound: 'Article Found', via: 'via {source}', more: ' +{n} more', vol: 'Vol. {v}', no: 'No. {v}',
-  bookFound: 'Book Found', webpageCitation: 'Webpage Citation', noDoi: 'No DOI found. Fill in details to generate citations in all formats.',
-  url: 'URL', authorOrOrg: 'Author or Organization', organization: 'Organization', pageTitlePh2: 'Title of the page',
-  websiteName: 'Website Name', websiteNamePh: 'Site name', webpage: 'Webpage', editDetails: 'Edit details',
-  hideManual: 'Hide manual entry', showManual: 'Enter details manually', untitled: 'Untitled',
-}
-const WORDS: Record<Locale, typeof en> = {
-  en,
-  'zh-Hans': {
-    title: '引文生成器', services: '服务',
-    lead: '输入 DOI、ISBN 或网址，也可手动填写文献信息，即可生成 PSG、APA、MLA 与 Chicago 格式的引文。如需批量转换，可粘贴多行内容：DOI、标题，或 APA、AMA、MLA、Chicago、IEEE、Harvard、GB/T 格式的参考文献，也可直接打开 BibTeX / RIS 文件。',
-    psgFormat: 'PSG 引文格式',
-    inputLabel: 'DOI、ISBN、网址或论文标题',
-    inputPlaceholder: '输入 DOI、ISBN、网址或论文标题。\n每行一条，可一次批量转换多条。',
-    loading: '加载中…', generate: '生成', generateCitations: '生成引文',
-    openFile: '打开 .bib / .ris / .txt / .json 文件',
-    hints: [
-      ['DOI', '任意 Crossref DOI，例如 10.63802/afs.2024.008'],
-      ['ISBN', '10 位或 13 位，例如 9780374528379'],
-      ['网址', '任意网页地址，例如 https://example.com/page'],
-      ['标题', '论文标题，如有作者或期刊名可一并输入'],
-      ['批量', '每行一条，可混合上述各类，或 BibTeX / RIS / CSL JSON 文件（最多 1,000 条）'],
-    ],
-    copy: '复制', copied: '已复制',
-    fmt: { psg: 'PSG 引文格式', apa: 'APA 第 7 版', mla: 'MLA 第 9 版', chicago: 'Chicago 第 17 版', footnote: '脚注（Chicago 注释体）' },
-    inText: '文内引用', shortNote: '简注',
-    authors: '作者', add: '添加', removeAuthor: '删除作者', given: '名', family: '姓',
-    articleTitle: '论文标题', articleTitlePh: '论文标题', journal: '期刊名称', journalPh: '期刊名称',
-    year: '年份', volume: '卷', issue: '期', pages: '页码', doiOptional: 'DOI（选填）',
-    bookTitle: '书名', bookTitlePh: '图书书名', subtitle: '副书名', subtitlePh: '副书名（如有）',
-    edition: '版次', editionPh: '例如 2nd', publisher: '出版者', publisherPh: '出版者名称',
-    place: '出版地', placePh: '城市, 国家', isbnOptional: 'ISBN（选填）',
-    authorOrg: '作者／机构', authorOrgPh: '"Smith, John" 或 "WHO"', orgNotPerson: '机构（非个人）',
-    pageTitle: '网页标题', pageTitlePh: '网页标题', siteName: '网站／发布者名称', siteNamePh: '例如 WHO',
-    monthDay: '月、日（选填）', monthDayPh: 'June 25', accessDate: '访问日期', accessDatePh: 'June 25, 2026',
-    errNothing: '没有可转换的内容：未识别到任何条目。',
-    errTooMany: '每次最多转换 {max} 条（当前 {n} 条）。',
-    errInput: '请输入 DOI（10.xxx/…）、ISBN（9780…）、网址或论文标题。',
-    errDoi: '在 Crossref、Zenodo、DataCite 与 OpenAlex 中均未找到该 DOI 的文献元数据。',
-    errTitle: '未找到与该标题匹配的文献。请输入更完整的标题，或在下方手动填写信息。',
-    errIsbn: '未找到该 ISBN 对应的图书，请在下方手动填写信息。',
-    errLookup: '查询失败，请检查输入格式后重试。',
-    tabArticle: '期刊论文', tabBook: '图书', tabWebsite: '网页',
-    notFound: '未找到', selectArticle: '请选择要引用的文献', selectForBatch: '选中以批量转换',
-    convertSelected: '转换所选 {n} 条', convertNone: '转换所选条目', tickHint: '勾选多条可一并转换；点击某一标题可查看该文献的全部引文格式。',
-    articleFound: '已找到文献', via: '来源：{source}', more: ' 等 {n} 人', vol: '第 {v} 卷', no: '第 {v} 期',
-    bookFound: '已找到图书', webpageCitation: '网页引文', noDoi: '未找到 DOI。请填写以下信息，以生成各种格式的引文。',
-    url: '网址', authorOrOrg: '作者或机构', organization: '机构', pageTitlePh2: '网页标题',
-    websiteName: '网站名称', websiteNamePh: '网站名称', webpage: '网页', editDetails: '修改信息',
-    hideManual: '收起手动填写', showManual: '手动填写文献信息', untitled: '未命名',
-  },
-}
+const WORDS: Record<Locale, typeof en> = { en, 'zh-Hans': zhHans }
 
 function useWords() { return WORDS[useLocale()] }
 

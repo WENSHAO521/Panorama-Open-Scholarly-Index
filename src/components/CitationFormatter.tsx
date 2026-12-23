@@ -9,8 +9,11 @@ import { footnoteArticle, footnoteDataset } from '@/lib/footnote'
 import { cleanTitle, initials, plausibleYear, spaceInitials, splitName, titleStop } from '@/lib/cite-text'
 import type { Locale } from '@/i18n/config'
 import { useLocale } from '@/i18n/LocaleProvider'
+import { text as en } from '@/i18n/pages/en/CitationFormatter'
+import { text as zhHans } from '@/i18n/pages/zh-Hans/CitationFormatter'
+import { type CitationFormat } from '@/i18n/pages/en/CitationFormatter'
 
-export type CitationFormat = 'psg' | 'apa' | 'mla' | 'chicago' | 'footnote' | 'gbt' | 'bibtex' | 'ris'
+export type { CitationFormat }
 
 export const FORMATS: { id: CitationFormat; label: string }[] = [
   { id: 'psg',     label: 'PSG Format' },
@@ -23,38 +26,8 @@ export const FORMATS: { id: CitationFormat; label: string }[] = [
   { id: 'ris',     label: 'RIS' },
 ]
 
-const FORMAT_NOTES: Record<CitationFormat, string> = {
-  psg:     'PSG Author-Date Citation Format - official citation standard of Panorama Scholarly Group',
-  apa:     'APA 7th Edition - Publication Manual of the American Psychological Association (7th ed.)',
-  mla:     'MLA 9th Edition - MLA Handbook (9th ed.), 2021',
-  chicago: 'Chicago 17th Edition Author-Date - The Chicago Manual of Style (17th ed.)',
-  footnote: 'Footnote - Chicago 17th Edition Notes-Bibliography: the full note the first time a work is cited, the short note after',
-  gbt:     'GB/T 7714-2015 - Chinese national standard for bibliographic references',
-  bibtex:  'BibTeX format - for use with LaTeX reference management',
-  ris:     'RIS format - compatible with Zotero, Mendeley, EndNote, and RefWorks',
-}
-
 // The interface around a citation in each language; the citation text itself follows its style and is not translated.
-const en = {
-  notes: FORMAT_NOTES,
-  footnote: 'Footnote', inText: 'In-text Citation', shortNote: 'Short note', copy: 'Copy', copied: 'Copied', copyTitle: 'Copy to clipboard',
-}
-export const CITATION_WORDS: Record<Locale, typeof en> = {
-  en,
-  'zh-Hans': {
-    notes: {
-      psg:     'PSG 著者-出版年引文格式：Panorama Scholarly Group 的官方引文标准',
-      apa:     'APA 第 7 版：《美国心理学会出版手册》（第 7 版）',
-      mla:     'MLA 第 9 版：《MLA 手册》（第 9 版），2021 年',
-      chicago: 'Chicago 第 17 版著者-出版年制：《芝加哥格式手册》（第 17 版）',
-      footnote: '脚注：Chicago 第 17 版注释-参考文献体系。首次引用时使用完整注释，再次引用时使用简注',
-      gbt:     'GB/T 7714-2015：中国国家标准《信息与文献 参考文献著录规则》',
-      bibtex:  'BibTeX 格式：用于 LaTeX 参考文献管理',
-      ris:     'RIS 格式：兼容 Zotero、Mendeley、EndNote 与 RefWorks',
-    },
-    footnote: '脚注', inText: '文内引用', shortNote: '简注', copy: '复制', copied: '已复制', copyTitle: '复制到剪贴板',
-  },
-}
+export const CITATION_WORDS: Record<Locale, typeof en> = { en, 'zh-Hans': zhHans }
 
 /** The label of a format's tab: the style's own name, except the footnote, which is translated. */
 export function formatLabel(f: { id: CitationFormat; label: string }, locale: Locale): string {

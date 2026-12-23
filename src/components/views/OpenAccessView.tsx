@@ -7,28 +7,10 @@ import { SubjectGrid } from '@/components/SubjectGrid'
 import type { Locale } from '@/i18n/config'
 import { localizedHref, pageAlternates } from '@/i18n/alternates'
 import { fill } from '@/i18n/format'
+import { text as en } from '@/i18n/pages/en/OpenAccessView'
+import { text as zhHans } from '@/i18n/pages/zh-Hans/OpenAccessView'
 
-const en = {
-  title: 'Open access journal directory',
-  description: 'Open access journals indexed in POSI, by subject category, with DOAJ listing marked.',
-  journals: 'Journals',
-  crumb: 'Open access',
-  lead: '{n} open access journals, {doaj} of them listed in DOAJ. Open a category to browse its open access journals; each journal page shows licensing and publication charges where recorded.',
-  source: 'Open access status comes from OpenAlex and DOAJ.',
-  all: 'All journals',
-}
-const WORDS: Record<Locale, typeof en> = {
-  en,
-  'zh-Hans': {
-    title: '开放获取期刊目录',
-    description: 'POSI 收录的开放获取期刊，按学科类别浏览，并标注 DOAJ 收录情况。',
-    journals: '期刊',
-    crumb: '开放获取',
-    lead: '共有开放获取期刊 {n} 种，其中 {doaj} 种被 DOAJ 收录。打开某一类别即可浏览其开放获取期刊；各期刊页面列出已记录的许可协议与出版费用（APC）。',
-    source: '开放获取状态来自 OpenAlex 与 DOAJ。',
-    all: '全部期刊',
-  },
-}
+const WORDS: Record<Locale, typeof en> = { en, 'zh-Hans': zhHans }
 
 export function openAccessMetadata(locale: Locale): Metadata {
   const w = WORDS[locale]

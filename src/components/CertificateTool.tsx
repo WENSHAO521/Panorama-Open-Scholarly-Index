@@ -11,50 +11,12 @@ import { Note } from './db'
 import type { Locale } from '@/i18n/config'
 import { useLocale } from '@/i18n/LocaleProvider'
 import { fill } from '@/i18n/format'
+import { text as en } from '@/i18n/pages/en/CertificateTool'
+import { text as zhHans } from '@/i18n/pages/zh-Hans/CertificateTool'
 
 // The tool's words. The certificate itself (CertificateDocument) stays in English in every language, so a certificate
 // reads the same wherever it is shown; its verification page is translated.
-const en = {
-  noDoi: 'Enter at least one DOI.', tooMany: 'One certificate covers at most {max} DOIs. {n} were entered.',
-  requester: 'Requester name', requesterHelp: 'Printed on the certificate. Not included in the verification link.',
-  affiliation: 'Affiliation', optional: 'optional', purpose: 'Purpose',
-  dois: 'DOIs', doisHint: 'one per line, up to {max}', doisHelp: 'DOI URLs are accepted. Duplicates are removed.',
-  checking: 'Checking', submit: 'Check and issue',
-  submitNote: 'Each DOI is checked against Crossref, DataCite, Zenodo, OpenAlex and the POSI index. Google Scholar has no API; each result links to a Google Scholar search to check by hand.',
-  results: 'Check results', indexedOf: '{n} of {total} indexed',
-  cols: { doi: 'DOI', publication: 'Publication', result: 'Result' }, noMetadata: 'No metadata',
-  status: null as Record<string, string> | null,
-  journalStatus: 'Journal status: {tier} · via {via}', core: 'Core Collection', indexed: 'Indexed',
-  none: 'None of these DOIs is an indexed journal publication, so no certificate can be issued. POSI indexes journal publications registered with Crossref or DataCite, or recorded in OpenAlex.',
-  certificate: 'Certificate', certificateNote: '', verify: 'Verify', preparing: 'Preparing PDF…', download: 'Download PDF',
-  pdfError: 'The PDF could not be created in this browser. Try again, or use another browser.',
-}
-const WORDS: Record<Locale, typeof en> = {
-  en,
-  'zh-Hans': {
-    noDoi: '请至少输入一个 DOI。', tooMany: '每份证书最多包含 {max} 个 DOI，您输入了 {n} 个。',
-    requester: '申请人姓名', requesterHelp: '将印在证书上，不包含在验证链接中。',
-    affiliation: '所属机构', optional: '选填', purpose: '用途',
-    dois: 'DOI', doisHint: '每行一个，最多 {max} 个', doisHelp: '可输入 DOI 链接，重复项会自动去除。',
-    checking: '正在核查', submit: '核查并出具证书',
-    submitNote: '每个 DOI 均会在 Crossref、DataCite、Zenodo、OpenAlex 与 POSI 索引中核查。Google Scholar 未提供 API，每条结果均附有 Google Scholar 检索链接，供人工核对。',
-    results: '核查结果', indexedOf: '{total} 篇中 {n} 篇已收录',
-    cols: { doi: 'DOI', publication: '文献', result: '结果' }, noMetadata: '无元数据',
-    status: {
-      indexed: '已被 POSI 收录',
-      not_journal: '非期刊文献（图书、数据集、预印本等）',
-      no_issn: '期刊论文，但注册记录未注明期刊 ISSN',
-      not_found: '在 Crossref、DataCite、Zenodo 与 OpenAlex 中均未找到该 DOI',
-      invalid: '不是有效的 DOI',
-      error: '注册机构未响应，请重试。',
-    },
-    journalStatus: '期刊状态：{tier} · 来源 {via}', core: '核心合集', indexed: '已收录',
-    none: '以上 DOI 均不是已收录的期刊文献，因此无法出具证书。POSI 收录在 Crossref 或 DataCite 注册、或被 OpenAlex 记录的期刊文献。',
-    certificate: '证书', certificateNote: '证书统一使用英文，以确保在任何场合出示时内容一致；扫码打开的验证页面可切换为中文。',
-    verify: '验证', preparing: '正在生成 PDF…', download: '下载 PDF',
-    pdfError: '当前浏览器无法生成 PDF，请重试或换用其他浏览器。',
-  },
-}
+const WORDS: Record<Locale, typeof en> = { en, 'zh-Hans': zhHans }
 
 type Phase = 'form' | 'checking' | 'done'
 

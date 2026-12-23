@@ -15,36 +15,10 @@ import { compareRows, MAX_COMPARE, parseCompareKeys } from '@/lib/journal-compar
 import type { Locale } from '@/i18n/config'
 import { useLocale } from '@/i18n/LocaleProvider'
 import { localizedHref } from '@/i18n/alternates'
+import { text as en } from '@/i18n/pages/en/JournalCompareView'
+import { text as zhHans } from '@/i18n/pages/zh-Hans/JournalCompareView'
 
-const en = {
-  title: 'Compare journals',
-  intro: 'Add up to four journals by ISSN. A dash means POSI does not record that value for the journal; it is not a zero. Check the metric year and ranking status rows before comparing scores: editions and statuses differ.',
-  add: 'Add by ISSN', addBtn: 'Add', remove: 'Remove', loading: 'Loading…',
-  notFound: 'Not found in the index', empty: 'No journals selected yet. Open a journal and choose Compare, or add an ISSN above.',
-  rows: {
-    publisher: 'Publisher', country: 'Country', subject: 'Subject category', oa: 'Open access', doaj: 'DOAJ',
-    years: 'Years active', works: 'Publications', citations: 'Citations', hIndex: 'h-index', apc: 'APC',
-    pqf: 'PQF', ajr: 'AJR rating', pci: 'PCI', pnci: 'PNCI', pcs: 'PCS', quartile: 'Citation Quartile',
-    zone: 'POSI Zone', rank: 'Citation rank in category', percentile: 'Citation percentile',
-    coverage: 'Citation coverage', metricYear: 'Metric year', snapshot: 'Ranking snapshot', rankingStatus: 'Ranking status',
-  } as Record<string, string>,
-}
-const WORDS: Record<Locale, typeof en> = {
-  en,
-  'zh-Hans': {
-    title: '期刊对比',
-    intro: '按 ISSN 最多添加四种期刊。破折号表示 POSI 未记录该期刊的此项数值，不等于零。比较分数前请先看指标年份与排名状态两行：不同年度与状态不可直接等同。',
-    add: '按 ISSN 添加', addBtn: '添加', remove: '移除', loading: '加载中…',
-    notFound: '索引中未找到', empty: '尚未选择期刊。可在期刊页选择「对比」，或在上方输入 ISSN 添加。',
-    rows: {
-      publisher: '出版商', country: '国家/地区', subject: '学科类别', oa: '开放获取', doaj: 'DOAJ',
-      years: '出版年份', works: '发文量', citations: '被引量', hIndex: 'h 指数', apc: 'APC',
-      pqf: 'PQF', ajr: 'AJR 评级', pci: 'PCI', pnci: 'PNCI', pcs: 'PCS', quartile: '引文四分位',
-      zone: 'POSI Zone', rank: '学科内引文排名', percentile: '引文百分位',
-      coverage: '引文覆盖率', metricYear: '指标年份', snapshot: '排名快照日期', rankingStatus: '排名状态',
-    },
-  },
-}
+const WORDS: Record<Locale, typeof en> = { en, 'zh-Hans': zhHans }
 
 export function JournalCompareView() {
   const locale = useLocale()
