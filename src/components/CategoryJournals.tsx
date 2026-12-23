@@ -19,6 +19,7 @@ import { countryNameIn } from '@/i18n/places'
 import { text as en } from '@/i18n/pages/en/CategoryJournals'
 import { text as zhHans } from '@/i18n/pages/zh-Hans/CategoryJournals'
 import type { Locale } from '@/i18n/config'
+import { COMMON } from '@/i18n/common'
 
 const PAGE = 50
 type Sort = 'title' | 'works'
@@ -139,7 +140,7 @@ export function CategoryJournals({ code, files, total }: { code: string; files: 
                 <td data-l={t.cols.issn} className="font-mono text-[14px] whitespace-nowrap">{r.i[0] ?? ''}</td>
                 <td data-l={t.cols.country} className="text-[14px]">{countryNameIn(locale, r.co) ?? ''}</td>
                 <td data-l={t.cols.works} className="num">{r.w != null ? fmt(r.w) : ''}</td>
-                <td data-l={t.cols.access} className="text-[14px]">{[r.oa ? t.oa : null, r.dj ? 'DOAJ' : null].filter(Boolean).join(locale === 'zh-Hans' ? '、' : ', ')}</td>
+                <td data-l={t.cols.access} className="text-[14px]">{[r.oa ? t.oa : null, r.dj ? 'DOAJ' : null].filter(Boolean).join(COMMON[locale].listSep)}</td>
                 <td data-l={t.cols.status}>
                   <span className={r.core ? 'tag tag--brand' : 'tag'}>
                     {r.core ? t.core : t.indexed}

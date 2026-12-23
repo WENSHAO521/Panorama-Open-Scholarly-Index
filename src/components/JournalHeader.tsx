@@ -3,6 +3,7 @@
 
 import Link from 'next/link'
 import type { Locale } from '@/i18n/config'
+import { COMMON } from '@/i18n/common'
 import { Binding } from './Binding'
 
 export function JournalHeader({ title, id, issn, publisher, note, ids, grades, crumbs, actions, locale = 'en' }: {
@@ -22,10 +23,10 @@ export function JournalHeader({ title, id, issn, publisher, note, ids, grades, c
     <header className="band volume" data-tone="blue">
       <Binding id={id} title={title} issn={issn} />
       <div className="band__text">
-        <nav aria-label={locale === 'zh-Hans' ? '面包屑导航' : 'Breadcrumb'} className="crumbs">
+        <nav aria-label={COMMON[locale].breadcrumb} className="crumbs">
           {crumbs.map(c => <Link key={c.href} href={c.href}>{c.label}</Link>)}
         </nav>
-        <h1 lang={locale === 'zh-Hans' ? 'en' : undefined}>{title}</h1>
+        <h1 lang={locale === 'en' ? undefined : 'en'}>{title}</h1>
         <p className="volume__pub">{publisher}</p>
         {note && <p className="volume__note">{note}</p>}
         <p className="volume__ids">{ids.map(x => <span key={x}>{x}</span>)}</p>

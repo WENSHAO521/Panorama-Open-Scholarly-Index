@@ -13,7 +13,7 @@ import { recordHref } from '@/lib/records'
 import { scholarWorkUrl } from '@/lib/scholar-link'
 import { PageHeader, CollectionTag, SectionTitle } from '@/components/db'
 import { SaveToWorkspaceButton } from '@/components/SaveToWorkspaceButton'
-import { FIELD_ZH, OA_STATUS_ZH } from '@/i18n/openalex-zh-Hans'
+import { COMMON } from '@/i18n/common'
 import { LicenseValue } from '@/components/LicenseValue'
 import type { Locale } from '@/i18n/config'
 import { useLocale } from '@/i18n/LocaleProvider'
@@ -120,7 +120,7 @@ export function WorkViewer() {
           <nav aria-label={t.breadcrumb} className="crumbs">
             <Link href={href('/')}>POSI</Link><Link href={href('/publications/')}>{t.publications}</Link><span>{shortId(w)}</span>
           </nav>
-          <h1 lang={locale === 'zh-Hans' ? w.language ?? undefined : undefined}>{w.title || t.untitled}</h1>
+          <h1 lang={locale === 'en' ? undefined : w.language ?? undefined}>{w.title || t.untitled}</h1>
           <ul className="paper__authors">
             {w.authorships.map((a, i) => (
               <li key={a.author.id + i}>
@@ -133,7 +133,7 @@ export function WorkViewer() {
           <p className="entry__meta mt-5">
             {w.type && <span>{t.types?.[w.type] ?? TYPE_LABEL[w.type] ?? w.type}</span>}
             {w.publication_date && <time dateTime={w.publication_date}>{w.publication_date}</time>}
-            {w.open_access?.is_oa && <span className="inline-flex items-center gap-1.5"><LockOpen className="h-4 w-4" /> {fill(t.openAccess, { status: (locale === 'zh-Hans' ? OA_STATUS_ZH[w.open_access.oa_status] : undefined) ?? w.open_access.oa_status })}</span>}
+            {w.open_access?.is_oa && <span className="inline-flex items-center gap-1.5"><LockOpen className="h-4 w-4" /> {fill(t.openAccess, { status: t.oaStatus[w.open_access.oa_status] ?? w.open_access.oa_status })}</span>}
             {w.is_retracted && <strong className="inline-flex items-center gap-1.5"><Warning className="h-4 w-4" /> {t.retracted}</strong>}
           </p>
           <div className="band__actions">
@@ -189,7 +189,7 @@ export function WorkViewer() {
             <pre className="code whitespace-pre-wrap break-words"><code>{citeText}</code></pre>
             {citeExtra?.text && (
               <p className="mt-2 text-[14px]" style={{ color: 'var(--muted)' }}>
-                {citeExtra.label}{locale === 'zh-Hans' ? '：' : ': '}<span className="font-mono" style={{ color: 'var(--ink-2)' }}>{citeExtra.text}</span>
+                {citeExtra.label}{COMMON[locale].colon}<span className="font-mono" style={{ color: 'var(--ink-2)' }}>{citeExtra.text}</span>
               </p>
             )}
             <div className="mt-3 flex flex-wrap items-center gap-2">
@@ -243,7 +243,7 @@ export function WorkViewer() {
             )}
             {w.primary_topic && (
               <p className="mt-4 leading-relaxed" style={{ color: 'var(--muted)' }}>
-                {fill(t.topic, { topic: w.primary_topic.display_name, field: w.primary_topic.field ? (locale === 'zh-Hans' ? `（${FIELD_ZH[w.primary_topic.field.display_name] ?? w.primary_topic.field.display_name}）` : ` (${w.primary_topic.field.display_name})`) : '' })}
+                {fill(t.topic, { topic: w.primary_topic.display_name, field: w.primary_topic.field ? COMMON[locale].paren(t.fields[w.primary_topic.field.display_name] ?? w.primary_topic.field.display_name) : '' })}
               </p>
             )}
           </section>

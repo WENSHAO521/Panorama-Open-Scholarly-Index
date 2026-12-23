@@ -15,6 +15,9 @@ import { SCOPUS_RANK, scopusKey, scopusShard, scopusSourceHref, type ScopusEntry
 import { dataUrl } from '@/lib/data-base'
 import type { Locale } from '@/i18n/config'
 import { useLocale } from '@/i18n/LocaleProvider'
+import { formatMonth } from '@/i18n/format'
+import { text as en } from '@/i18n/pages/en/IndexChecks'
+import { text as zhHans } from '@/i18n/pages/zh-Hans/IndexChecks'
 
 export const mjlHref = (issn: string) => `https://mjl.clarivate.com/search-results?issn=${encodeURIComponent(issn)}`
 export const SCOPUS_SOURCES = 'https://www.scopus.com/sources'
@@ -70,39 +73,19 @@ function useScopus(issns: string[]) {
   return state
 }
 
-const MONTHS = ['January', 'February', 'March', 'April', 'May', 'June', 'July', 'August', 'September', 'October', 'November', 'December']
-const listDate = (asOf: string | null, locale: Locale = 'en') => {
-  const m = asOf?.match(/^(\d{4})-(\d{2})/)
-  if (locale === 'zh-Hans') return m ? `${m[1]}年${Number(m[2])}月` : '最新版'
-  return m ? `${MONTHS[Number(m[2]) - 1]} ${m[1]}` : 'latest'
-}
+const listDate = (asOf: string | null, locale: Locale) => (asOf && /^\d{4}-\d{2}/.test(asOf) ? formatMonth(locale, `${asOf.slice(0, 7)}-01`) : WORDS[locale].latest)
 
-function status(e: ScopusEntry | null, locale: Locale = 'en'): { text: string; tone: string } {
-  const zh = locale === 'zh-Hans'
-  if (!e) return { text: zh ? 'Scopus 来源列表中未找到（该列表并未涵盖 Scopus 的全部刊物）' : 'Not found in the Scopus source list, which does not include every Scopus title', tone: 'var(--muted)' }
+const TONE = { a: 'var(--posi-success)', i: 'var(--ink-2)', x: 'var(--posi-caution)', c: 'var(--posi-brand)' }
+
+function status(e: ScopusEntry | null, locale: Locale): { text: string; tone: string } {
+  const w = WORDS[locale].scopus
+  if (!e) return { text: w.none, tone: 'var(--muted)' }
   const [, code, detail] = e
-  if (code === 'a') return { text: zh ? `Scopus 在收${detail ? `，收录始于 ${detail}` : ''}` : `Active in Scopus${detail ? `, covered since ${detail}` : ''}`, tone: 'var(--posi-success)' }
-  if (code === 'i') return { text: zh ? `Scopus 已停止更新${detail ? `，收录截至 ${detail}` : ''}` : `Inactive in Scopus${detail ? `, coverage ended ${detail}` : ''}`, tone: 'var(--ink-2)' }
-  if (code === 'x') return { text: zh ? `已被 Scopus 剔除${detail ? `（${detail}）` : ''}` : `Discontinued by Scopus${detail ? ` in ${detail}` : ''}`, tone: 'var(--posi-caution)' }
-  return { text: zh ? `已被 Scopus 接收，正在收录${detail ? `（接收于 ${detail}）` : ''}` : `Accepted by Scopus, being added${detail ? ` (accepted ${detail})` : ''}`, tone: 'var(--posi-brand)' }
+  const k = code === 'a' || code === 'i' || code === 'x' ? code : 'c'
+  return { text: w[k](detail), tone: TONE[k] }
 }
 
-const WORDS = {
-  en: {
-    title: 'Check other indexes', listName: 'Scopus source list', searchIssn: 'In Scopus, search ISSN', copyIssn: 'Copy ISSN', copied: 'Copied', copy: 'Copy',
-    inPubmed: (id: React.ReactNode) => <>In PubMed’s journal list, NLM ID {id}. Its NLM Catalog page states MEDLINE indexing.</>,
-    notPubmed: 'Not found in PubMed’s journal list',
-    note: 'Opens Clarivate’s Master Journal List, Scopus and the NLM Catalog. POSI is independent of all three; the Scopus and PubMed statuses are as stated in Elsevier’s and NLM’s published journal lists.',
-    sep: ', ',
-  },
-  'zh-Hans': {
-    title: '核查其他索引', listName: 'Scopus 来源列表', searchIssn: '在 Scopus 中检索 ISSN', copyIssn: '复制 ISSN', copied: '已复制', copy: '复制',
-    inPubmed: (id: React.ReactNode) => <>已列入 PubMed 期刊列表，NLM ID {id}。其 NLM Catalog 页面注明 MEDLINE 收录状态。</>,
-    notPubmed: 'PubMed 期刊列表中未找到',
-    note: '将打开 Clarivate 的 Master Journal List、Scopus 与 NLM Catalog。POSI 独立于这三者；Scopus 与 PubMed 的状态以 Elsevier 和 NLM 公布的期刊列表为准。',
-    sep: '，',
-  },
-} satisfies Record<Locale, unknown>
+const WORDS: Record<Locale, typeof en> = { en, 'zh-Hans': zhHans }
 
 export function IndexChecks({ issns }: { issns: string[] }) {
   const locale = useLocale()

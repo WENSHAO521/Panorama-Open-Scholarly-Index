@@ -22,6 +22,11 @@ export function localePath(locale: string, href: string, prefix: Record<string, 
   return /^\/(?!\/)/.test(href) ? `${prefix[locale]}${href}` : href
 }
 
+/** The language of an address: the one whose prefix it starts with, otherwise English. */
+export function localeOfPath(pathname: string): Locale {
+  return LOCALES.find(l => URL_PREFIX[l] && (pathname === URL_PREFIX[l] || pathname.startsWith(`${URL_PREFIX[l]}/`))) ?? DEFAULT_LOCALE
+}
+
 /** The path without a language prefix: "/zh/journals/" becomes "/journals/". */
 export function stripLocale(pathname: string, prefixes: Record<string, string> = URL_PREFIX): string {
   for (const prefix of Object.values(prefixes)) {

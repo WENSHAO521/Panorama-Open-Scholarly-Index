@@ -1,3 +1,4 @@
+import { FIELD_ZH, OA_STATUS_ZH } from '@/i18n/openalex-zh-Hans'
 import { PUBLICATION_TYPE_ZH } from '@/i18n/publication-types'
 import type { text as en } from '../en/WorkViewer'
 
@@ -17,4 +18,5 @@ export const text: typeof en = {
   issueCertificate: '开具证书', notJournal: '并非期刊文献，因此不予认证。',
   citations: '被引次数', references: '参考文献', topic: '主题：{topic}{field}。数据来源：OpenAlex，CC0。',
   types: PUBLICATION_TYPE_ZH,
+  oaStatus: OA_STATUS_ZH, fields: FIELD_ZH,
 }

@@ -11,6 +11,8 @@ import { useEffect, useRef, useState } from 'react'
 import { fmt } from './db'
 import type { Locale } from '@/i18n/config'
 import { useLocale } from '@/i18n/LocaleProvider'
+import { text as en } from '@/i18n/pages/en/YearTrend'
+import { text as zhHans } from '@/i18n/pages/zh-Hans/YearTrend'
 
 type Row = [year: number, works: number, citations: number]
 
@@ -23,22 +25,7 @@ const SERIES = [
   { key: 2 as const, color: 'var(--posi-cat-2)' },
 ]
 
-const WORDS = {
-  en: {
-    title: 'Publications and citations per year', series: { 1: 'Publications', 2: 'Citations' }, partial: ' (partial)',
-    values: (y: React.ReactNode, w: React.ReactNode, c: React.ReactNode) => <>{y}{' · '}{w} publications{' · '}{c} citations</>,
-    latest: (y: number, w: React.ReactNode, c: React.ReactNode) => <>{y}: {w} publications{' · '}{c} citations</>,
-    hoverShort: ' · hover or tap a year', hover: 'Hover or tap a year for values', to: (a: number, b: number) => `${a} to ${b}`, year: 'Year',
-    note: 'Both on one scale. Citations are counted in the year they were received.', inProgress: (y: number) => ` ${y} is in progress (dashed).`,
-  },
-  'zh-Hans': {
-    title: '逐年发文量与被引量', series: { 1: '发文量', 2: '被引量' }, partial: '（未满一年）',
-    values: (y: React.ReactNode, w: React.ReactNode, c: React.ReactNode) => <>{y}{' · '}发文 {w} 篇{' · '}被引 {c} 次</>,
-    latest: (y: number, w: React.ReactNode, c: React.ReactNode) => <>{y} 年：发文 {w} 篇{' · '}被引 {c} 次</>,
-    hoverShort: ' · 悬停或点按年份查看', hover: '悬停或点按年份查看数值', to: (a: number, b: number) => `${a}–${b} 年`, year: '年份',
-    note: '两者使用同一纵轴刻度。被引次数计入被引用的年份。', inProgress: (y: number) => ` ${y} 年尚未结束（虚线）。`,
-  },
-} satisfies Record<Locale, unknown>
+const WORDS: Record<Locale, typeof en> = { en, 'zh-Hans': zhHans }
 
 function niceMax(v: number): number {
   if (v <= 0) return 1

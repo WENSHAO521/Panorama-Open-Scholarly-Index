@@ -13,6 +13,7 @@ import { localizedHref } from '@/i18n/alternates'
 import { fill } from '@/i18n/format'
 import { text as en } from '@/i18n/pages/en/WorkItem'
 import { text as zhHans } from '@/i18n/pages/zh-Hans/WorkItem'
+import { COMMON } from '@/i18n/common'
 
 const WORDS: Record<Locale, typeof en> = { en, 'zh-Hans': zhHans }
 
@@ -52,7 +53,7 @@ export function WorkItem({ w, expand, posi }: { w: Work; expand: boolean; posi: 
               : <span style={{ color: 'var(--ink)' }}>{src.display_name}</span>}
             {src.host_organization_name && <>{t.sep}{src.host_organization_name}</>}
           </> : t.noSource}
-          {vol && <>{locale === 'en' ? '. ' : '。'}{vol}</>}
+          {vol && <>{COMMON[locale].stop}{vol}</>}
         </p>
         <p className="entry__meta mt-1">
           {w.type && <span>{t.types?.[w.type] ?? TYPE_LABEL[w.type] ?? w.type}</span>}

@@ -14,6 +14,7 @@ import { useLocale } from '@/i18n/LocaleProvider'
 import { fill } from '@/i18n/format'
 import { text as en } from '@/i18n/pages/en/BatchConverter'
 import { text as zhHans } from '@/i18n/pages/zh-Hans/BatchConverter'
+import { COMMON } from '@/i18n/common'
 
 const WORDS: Record<Locale, typeof en> = { en, 'zh-Hans': zhHans }
 
@@ -115,7 +116,7 @@ export function BatchRun({ entries }: { entries: RefEntry[] }) {
                 </p>
                 {intext && (
                   <p className="text-[14px] mt-1" style={{ color: 'var(--posi-muted)' }}>
-                    {fmt === 'footnote' ? w.shortNote : w.inText}{locale === 'zh-Hans' ? '：' : ': '}<span className="font-mono">{intext}</span>
+                    {fmt === 'footnote' ? w.shortNote : w.inText}{COMMON[locale].colon}<span className="font-mono">{intext}</span>
                   </p>
                 )}
                 {w.sourceNote[it.source] && (

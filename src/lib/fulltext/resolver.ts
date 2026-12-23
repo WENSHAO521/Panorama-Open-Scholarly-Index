@@ -1,6 +1,10 @@
 /** Resolve reported open-access locations without fetching or redistributing PDFs.
  *  An OA claim comes from the source metadata, not from a live availability check.
  */
+import type { Locale } from '../../i18n/config.ts'
+import { text as en } from '../../i18n/pages/en/Licence.ts'
+import { text as zhHans } from '../../i18n/pages/zh-Hans/Licence.ts'
+
 export interface FullTextLocation {
   is_oa?: boolean
   landing_page_url?: string | null
@@ -149,15 +153,7 @@ export function linkNames(link: FullTextLink): { places: string[]; reporters: st
 }
 
 /** Licence names that are not a Creative Commons code: OpenAlex keys and the wording of journal records. */
-const LICENSE_NAMES: Record<string, { en: string; 'zh-Hans': string }> = {
-  'publisher-specific-oa': { en: 'Publisher-specific open licence', 'zh-Hans': '出版商自定开放许可' },
-  'other-oa': { en: 'Other open licence', 'zh-Hans': '其他开放许可' },
-  'implied-oa': { en: 'Open access, no licence stated', 'zh-Hans': '默认开放获取（未注明许可）' },
-  'public-domain': { en: 'Public domain', 'zh-Hans': '公有领域' },
-  'public domain': { en: 'Public domain', 'zh-Hans': '公有领域' },
-  'open access': { en: 'Open Access', 'zh-Hans': '开放获取' },
-  "publisher's own license": { en: "Publisher's own licence", 'zh-Hans': '出版商自有许可' },
-}
+const LICENCE: Record<Locale, typeof en> = { en, 'zh-Hans': zhHans }
 
 const CC_URL = /^https?:\/\/(?:www\.)?creativecommons\.org\/licenses\/(by(?:-nc|-nd|-sa|-nc-sa|-nc-nd)?)\/(\d\.\d)(?:\/([a-z]{2,3}))?(?:\/|\/(?:deed|legalcode)[^/]*\/?)?$/i
 const CC0_URL = /^https?:\/\/(?:www\.)?creativecommons\.org\/publicdomain\/zero\/1\.0\b/i
@@ -168,7 +164,7 @@ const PDM_URL = /^https?:\/\/(?:www\.)?creativecommons\.org\/publicdomain\/mark\
  * ("cc-by-nc-nd-4.0", "CC-BY-NC-ND-4.0", ".../licenses/by-nc-nd/4.0/") become "CC BY-NC-ND 4.0"; OpenAlex keys
  * such as "other-oa" get a name; any other licence URL is named by its site. Unrecognised text is shown as given.
  */
-export function licenseLabel(license: string, locale: 'en' | 'zh-Hans' = 'en'): string {
+export function licenseLabel(license: string, locale: Locale = 'en'): string {
   const v = license.trim()
   const cc = /^cc[-\s]?(by(?:[-\s](?:nc|nd|sa))*|0|zero)(?:[-\s](\d\.\d))?$/i.exec(v)
   if (cc) {
@@ -178,13 +174,13 @@ export function licenseLabel(license: string, locale: 'en' | 'zh-Hans' = 'en'): 
   const url = CC_URL.exec(v)
   if (url) return `CC ${url[1].toUpperCase()} ${url[2]}${url[3] ? ` ${url[3].toUpperCase()}` : ''}`
   if (CC0_URL.test(v)) return 'CC0 1.0'
-  if (PDM_URL.test(v)) return locale === 'en' ? 'Public Domain Mark' : '公有领域标识'
-  const named = LICENSE_NAMES[v.toLowerCase()]
-  if (named) return named[locale]
+  if (PDM_URL.test(v)) return LICENCE[locale].publicDomainMark
+  const named = LICENCE[locale].names[v.toLowerCase()]
+  if (named) return named
   if (/^https?:\/\//i.test(v)) {
     try {
       const host = new URL(v).hostname.replace(/^www\./, '')
-      return locale === 'en' ? `Licence terms (${host})` : `许可条款（${host}）`
+      return LICENCE[locale].terms(host)
     } catch { /* not a URL after all */ }
   }
   return v

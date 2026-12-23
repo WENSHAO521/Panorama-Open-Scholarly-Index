@@ -5,6 +5,9 @@
 
 import { useEffect, useState } from 'react'
 import { useLocale } from '@/i18n/LocaleProvider'
+import { text as en } from '@/i18n/pages/en/SnapshotPanel'
+import { text as zhHans } from '@/i18n/pages/zh-Hans/SnapshotPanel'
+import type { Locale } from '@/i18n/config'
 
 const BASE = 'https://data.posi.panorama-sg.com'
 
@@ -15,40 +18,7 @@ interface Loaded { current: Current; manifest: Manifest; sums: { hash: string; p
 const VERSION_KEYS = ['lifecycle_version', 'psc_crosswalk_version', 'ajr_e_version', 'ajr_m_version', 'rank_version', 'evidence_version', 'pcs_version', 'pci_version', 'pcs_q_version']
 const COUNT_KEYS = ['journal_count', 'core_collection_count', 'benchmark_curated_count', 'benchmark_publisher_catalog_count', 'pcs_computed_count', 'pci_computed_count', 'early_stage_rated_count', 'citation_q_ranked_count']
 
-function label(k: string) {
-  return k.replace(/_count$/, '').replace(/_version$/, '').replace(/_/g, ' ').replace(/\b(ajr|pcs|pci|psc|q)\b/gi, m => m.toUpperCase()).replace(/^./, c => c.toUpperCase())
-}
-
-// Simplified Chinese labels of the manifest's versions and counts; English labels are derived from the key.
-const ZH_LABEL: Record<string, string> = {
-  lifecycle: '生命周期', psc_crosswalk: 'PSC 对照表', ajr_e: 'AJR-E', ajr_m: 'AJR-M', rank: '排名', evidence: '证据',
-  pcs: 'PCS', pci: 'PCI', pcs_q: 'PCS-Q', journal: '期刊', core_collection: '核心合集', benchmark_curated: 'Benchmark 精选',
-  benchmark_publisher_catalog: 'Benchmark 出版商目录', pcs_computed: '已计算 PCS', pci_computed: '已计算 PCI',
-  early_stage_rated: 'Early-Stage 已评级', citation_q_ranked: '已获引文分区',
-}
-
-const WORDS = {
-  en: {
-    failed: 'Snapshot information could not be loaded. Please try again shortly.', loading: 'Loading snapshot manifest',
-    release: 'Current release', snapshot: 'Current snapshot',
-    official: (s: React.ReactNode) => <>Official release, published as snapshot {s}.</>,
-    since: (r: React.ReactNode) => <>Data updated since release {r}; this snapshot is not itself a release.</>,
-    pre: 'Pre-release data snapshot. No POSI-R release has been produced yet.',
-    cutoff: (c: React.ReactNode) => <>Data cutoff {c}.</>,
-    dataVersion: 'Data version', engineVersion: 'Engine version', file: 'File', open: 'Open',
-    label: (k: string) => label(k)
-  },
-  'zh-Hans': {
-    failed: '暂时无法加载快照信息，请稍后再试。', loading: '正在加载快照清单',
-    release: '当前发布版本', snapshot: '当前快照',
-    official: (s: React.ReactNode) => <>正式发布版本，以快照 {s} 发布。</>,
-    since: (r: React.ReactNode) => <>数据已在发布版本 {r} 之后更新；本快照本身不是发布版本。</>,
-    pre: '预发布数据快照，尚未产生 POSI-R 发布版本。',
-    cutoff: (c: React.ReactNode) => <>数据截止日期 {c}。</>,
-    dataVersion: '数据版本', engineVersion: '引擎版本', file: '文件', open: '打开',
-    label: (k: string) => ZH_LABEL[k.replace(/_count$/, '').replace(/_version$/, '')] ?? label(k)
-  },
-}
+const WORDS: Record<Locale, typeof en> = { en, 'zh-Hans': zhHans }
 
 export function SnapshotPanel() {
   const w = WORDS[useLocale()]

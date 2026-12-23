@@ -18,6 +18,7 @@ import { getMessages, type Messages } from '@/i18n'
 import type { Locale } from '@/i18n/config'
 import { localizedHref } from '@/i18n/alternates'
 import { fill, subjectName } from '@/i18n/format'
+import { placeName as placeNameIn } from '@/i18n/place-name'
 
 // World map: one hue (the brand blue), stronger = more journals, on a log scale.
 // A sequential scale for a continuous measure; the legend lists every bin.
@@ -154,7 +155,7 @@ function Bars({ rows, t }: { rows: { label: string; value: number; href?: string
 export function IndexGlance({ locale, records, cats, publishers }: { locale: Locale; records: DirRecord[]; cats: DirCategory[]; publishers: PublisherRow[] }) {
   const t = getMessages(locale).glance
   const href = (p: string) => localizedHref(locale, p)
-  const placeName = (code: string) => { const p = LISTED_PLACES.get(code)!; return locale === 'zh-Hans' ? p.zh : p.name }
+  const placeName = (code: string) => placeNameIn(locale, LISTED_PLACES.get(code)!)
   const shown = cats.filter(c => c.code !== 'unclassified' && c.count > 0)
     .map(c => ({ ...c, name: subjectName(locale, c.code, c.name), domainName: subjectName(locale, c.domain, c.domainName) }))
   const classified = shown.reduce((s, c) => s + c.count, 0)

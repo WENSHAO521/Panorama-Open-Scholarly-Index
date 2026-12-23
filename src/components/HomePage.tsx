@@ -21,6 +21,7 @@ import { getMessages, type Messages } from '@/i18n'
 import type { Locale } from '@/i18n/config'
 import { localizedHref, pageAlternates } from '@/i18n/alternates'
 import { fill, formatDate, formatMonth, subjectName } from '@/i18n/format'
+import { COMMON } from '@/i18n/common'
 
 // The home page, shared by the root of every language (src/app/(en)/page.tsx, src/app/[lang]/page.tsx).
 // One section per screen on a desktop. The pictures are drawn in HTML and SVG from real records; the rules are in
@@ -311,7 +312,7 @@ function PsgLogo() {
 function NewsAndPartners({ locale, h }: { locale: Locale; h: Home }) {
   const href = (p: string) => localizedHref(locale, p)
   const atri = getPublishers().find(p => /^Asia Technology Research Institute$/i.test(p.name))
-  const gap = locale === 'en' ? ' ' : ''
+  const gap = COMMON[locale].space
   return (
     <section className="section news" id="news" aria-labelledby="news-h">
       <div className="wrap">
@@ -399,7 +400,7 @@ export function HomePage({ locale }: { locale: Locale }) {
         <div className="wrap">
           <div className="hm-head">
             <h2 id="records-h">{h.records.title}</h2>
-            <p>{h.records.body}{RANKING_AVAILABLE ? '' : `${locale === 'en' ? ' ' : ''}${h.records.rankingPending}`} <a href={href('/methodology/')} className="hm-link">{h.records.method}</a></p>
+            <p>{h.records.body}{RANKING_AVAILABLE ? '' : `${COMMON[locale].space}${h.records.rankingPending}`} <a href={href('/methodology/')} className="hm-link">{h.records.method}</a></p>
           </div>
           <RecordWindow locale={locale} m={h.records} pool={pool} total={getCoreCollection().length} />
         </div>

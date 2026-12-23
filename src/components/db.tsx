@@ -3,13 +3,14 @@
 
 import Link from 'next/link'
 import { COLLECTIONS, VERIFICATION, FRESHNESS, type Collection, type Verification, type Freshness } from '@/lib/records'
-import { BASIS, type Basis } from '@/lib/schema'
+import type { Basis } from '@/lib/schema'
 import { PageArt, type ArtKind } from './PageArt'
 import type { Locale } from '@/i18n/config'
-import { BASIS_ZH, FRESHNESS_ZH, VERIFICATION_ZH } from '@/i18n/records-zh-Hans'
+import { COMMON } from '@/i18n/common'
+import { RECORD_TERMS } from '@/i18n/records'
 
 export function VerificationPill({ v, withLabel = true, locale = 'en' }: { v: Verification; withLabel?: boolean; locale?: Locale }) {
-  const m = locale === 'zh-Hans' ? { ...VERIFICATION[v], ...VERIFICATION_ZH[v] } : VERIFICATION[v]
+  const m = { ...VERIFICATION[v], ...RECORD_TERMS[locale].verification[v] }
   return (
     <span className="tag" title={m.rule}>
       <span aria-hidden className="tag-dot" style={{ background: m.color }} />
@@ -26,13 +27,13 @@ export function CollectionTag({ k, locale = 'en' }: { k: Collection; locale?: Lo
       className={core ? 'tag tag--brand' : 'tag'}
       title={COLLECTIONS[k].description}
     >
-      {locale === 'zh-Hans' ? (core ? '核心合集' : '已收录') : core ? 'Core' : 'Indexed'}
+      {core ? COMMON[locale].core : COMMON[locale].indexed}
     </span>
   )
 }
 
 export function FreshnessTag({ f, locale = 'en' }: { f: Freshness; locale?: Locale }) {
-  const m = locale === 'zh-Hans' ? { ...FRESHNESS[f], ...FRESHNESS_ZH[f] } : FRESHNESS[f]
+  const m = { ...FRESHNESS[f], ...RECORD_TERMS[locale].freshness[f] }
   return (
     <span className="tag" title={m.rule}>
       <span aria-hidden className="tag-dot" style={{ background: m.color }} />
@@ -45,9 +46,9 @@ export function BasisTag({ b, locale = 'en' }: { b: Basis; locale?: Locale }) {
   return (
     <span
       className="tag"
-      title={locale === 'zh-Hans' ? BASIS_ZH[b].description : BASIS[b].description}
+      title={RECORD_TERMS[locale].basis[b].description}
     >
-      {locale === 'zh-Hans' ? BASIS_ZH[b].label : BASIS[b].label}
+      {RECORD_TERMS[locale].basis[b].label}
     </span>
   )
 }
@@ -73,7 +74,7 @@ export function PageHeader({
     <header className={tone ? 'band' : 'opening'} data-tone={tone} data-float={float || undefined}>
       <div className="band__text">
         {crumbs && (
-          <nav aria-label={locale === 'zh-Hans' ? '面包屑导航' : 'Breadcrumb'} className="crumbs">
+          <nav aria-label={COMMON[locale].breadcrumb} className="crumbs">
             {crumbs.map((c, i) => c.href ? <Link key={i} href={c.href}>{c.label}</Link> : <span key={i}>{c.label}</span>)}
           </nav>
         )}
@@ -89,7 +90,7 @@ export function PageHeader({
 // Numbered in-page contents for long documentation pages; ids match the page's h2 anchors.
 export function OnThisPage({ items, locale = 'en' }: { items: [id: string, label: string][]; locale?: Locale }) {
   return (
-    <nav aria-label={locale === 'zh-Hans' ? '本页目录' : 'On this page'} className="contents-list">
+    <nav aria-label={COMMON[locale].onThisPage} className="contents-list">
       <ol>{items.map(([id, label]) => <li key={id}><a href={`#${id}`}>{label}</a></li>)}</ol>
     </nav>
   )
