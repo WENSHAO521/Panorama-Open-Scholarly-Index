@@ -7,8 +7,9 @@ import type { Locale } from '@/i18n/config'
 import { localizedHref, pageAlternates } from '@/i18n/alternates'
 import { text as en } from '@/i18n/pages/en/PublicationsView'
 import { text as zhHans } from '@/i18n/pages/zh-Hans/PublicationsView'
+import { text as ko } from '@/i18n/pages/ko/PublicationsView'
 
-const WORDS: Record<Locale, typeof en> = { en, 'zh-Hans': zhHans }
+const WORDS: Record<Locale, typeof en> = { en, 'zh-Hans': zhHans, ko }
 
 export function publicationsMetadata(locale: Locale): Metadata {
   return { ...WORDS[locale], alternates: pageAlternates('/publications/', locale) }

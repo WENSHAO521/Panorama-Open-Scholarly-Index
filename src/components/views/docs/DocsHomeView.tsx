@@ -4,8 +4,9 @@ import type { Metadata } from 'next'
 import type { Locale } from '@/i18n/config'
 import * as en from './en/DocsHome'
 import * as zhHans from './zh-Hans/DocsHome'
+import * as ko from './ko/DocsHome'
 
-const PAGES: Record<Locale, typeof en> = { en, 'zh-Hans': zhHans }
+const PAGES: Record<Locale, typeof en> = { en, 'zh-Hans': zhHans, ko }
 
 export function docsHomeMetadata(locale: Locale): Metadata {
   const m = PAGES[locale].meta

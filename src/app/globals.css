@@ -36,6 +36,14 @@
   --font-display: 'Gabarito', 'PingFang SC', 'Hiragino Sans GB', 'Microsoft YaHei', 'Noto Sans SC', 'Noto Sans CJK SC', system-ui, sans-serif;
 }
 
+/* Korean: its own system faces, and lines that break between words, not inside them. */
+:root:lang(ko) {
+  --font-body: 'Figtree', 'Apple SD Gothic Neo', 'Malgun Gothic', 'Noto Sans KR', 'Noto Sans CJK KR', system-ui, sans-serif;
+  --font-display: 'Gabarito', 'Apple SD Gothic Neo', 'Malgun Gothic', 'Noto Sans KR', 'Noto Sans CJK KR', system-ui, sans-serif;
+  word-break: keep-all;
+  overflow-wrap: break-word;
+}
+
 html { background: var(--posi-canvas); }
 /* The page's scrollbar is drawn on the page's own ground and shows only when it is used (ScrollbarReveal); without
    scripts, or where the visitor asks for more contrast, it always shows. */
@@ -65,9 +73,9 @@ body {
 .figure { font-weight: 500; letter-spacing: -0.01em; color: var(--ink); }
 
 /* Page titles in the display face at its regular weight: size and tight tracking carry them.
-   Unlayered so it wins over a weight utility on the h1. Chinese is not tracked. */
+   Unlayered so it wins over a weight utility on the h1. Chinese and Korean are not tracked. */
 h1 { font-family: var(--font-display); font-weight: 400; letter-spacing: -0.03em; text-wrap: balance; }
-h1:lang(zh), .font-display:lang(zh) { font-weight: 500; letter-spacing: 0; }
+h1:is(:lang(zh), :lang(ko)), .font-display:is(:lang(zh), :lang(ko)) { font-weight: 500; letter-spacing: 0; }
 
 /* In the base layer so component classes (.link, .btn) can colour links. */
 @layer base {

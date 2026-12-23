@@ -31,6 +31,7 @@ import { COMMON } from '@/i18n/common'
 import { RECORD_TERMS, fieldLabel } from '@/i18n/records'
 import { text as en } from '@/i18n/pages/en/RecordView'
 import { text as zhHans } from '@/i18n/pages/zh-Hans/RecordView'
+import { text as ko } from '@/i18n/pages/ko/RecordView'
 
 export interface RecordMetrics {
   /** POSI-EVAL-1.0 evaluation; built from the record alone when absent */
@@ -44,7 +45,7 @@ export interface RecordMetrics {
 }
 
 // Field labels, states and bases come from i18n/records.
-const WORDS: Record<Locale, typeof en> = { en, 'zh-Hans': zhHans }
+const WORDS: Record<Locale, typeof en> = { en, 'zh-Hans': zhHans, ko }
 
 // scholarly-corpus-builder small-sample rule: n < 5 illustrative, 5-19 limited.
 function sampleLabel(n: number | null | undefined, w: typeof en = en): { label: string; tone: string } | null {

@@ -4,8 +4,9 @@ import type { Locale } from '@/i18n/config'
 import { pageAlternates } from '@/i18n/alternates'
 import * as en from './en/Methodology'
 import * as zhHans from './zh-Hans/Methodology'
+import * as ko from './ko/Methodology'
 
-const PAGES: Record<Locale, typeof en> = { en, 'zh-Hans': zhHans }
+const PAGES: Record<Locale, typeof en> = { en, 'zh-Hans': zhHans, ko }
 
 export function methodologyMetadata(locale: Locale): Metadata {
   const m = PAGES[locale].meta

@@ -1,10 +1,11 @@
 // The name of a licence as readers see it, in the interface language.
 import type { Locale } from '../../i18n/config.ts'
 import { text as en } from '../../i18n/pages/en/Licence.ts'
+import { text as ko } from '../../i18n/pages/ko/Licence.ts'
 import { text as zhHans } from '../../i18n/pages/zh-Hans/Licence.ts'
 
 /** Licence names that are not a Creative Commons code: OpenAlex keys and the wording of journal records. */
-const LICENCE: Record<Locale, typeof en> = { en, 'zh-Hans': zhHans }
+const LICENCE: Record<Locale, typeof en> = { en, 'zh-Hans': zhHans, ko }
 
 const CC_URL = /^https?:\/\/(?:www\.)?creativecommons\.org\/licenses\/(by(?:-nc|-nd|-sa|-nc-sa|-nc-nd)?)\/(\d\.\d)(?:\/([a-z]{2,3}))?(?:\/|\/(?:deed|legalcode)[^/]*\/?)?$/i
 const CC0_URL = /^https?:\/\/(?:www\.)?creativecommons\.org\/publicdomain\/zero\/1\.0\b/i

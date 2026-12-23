@@ -18,9 +18,10 @@ import { fill } from '@/i18n/format'
 import { fmt } from '../db'
 import { text as en } from '@/i18n/pages/en/InstitutionsView'
 import { text as zhHans } from '@/i18n/pages/zh-Hans/InstitutionsView'
+import { text as ko } from '@/i18n/pages/ko/InstitutionsView'
 import type { Locale } from '@/i18n/config'
 
-const WORDS: Record<Locale, typeof en> = { en, 'zh-Hans': zhHans }
+const WORDS: Record<Locale, typeof en> = { en, 'zh-Hans': zhHans, ko }
 
 type State =
   | { kind: 'idle' }

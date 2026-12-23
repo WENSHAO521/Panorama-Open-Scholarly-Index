@@ -20,9 +20,10 @@ import { localizedHref } from '@/i18n/alternates'
 import { fill } from '@/i18n/format'
 import { text as en } from '@/i18n/pages/en/WorkspaceView'
 import { text as zhHans } from '@/i18n/pages/zh-Hans/WorkspaceView'
+import { text as ko } from '@/i18n/pages/ko/WorkspaceView'
 import type { Locale } from '@/i18n/config'
 
-const WORDS: Record<Locale, typeof en> = { en, 'zh-Hans': zhHans }
+const WORDS: Record<Locale, typeof en> = { en, 'zh-Hans': zhHans, ko }
 
 export function WorkspaceView() {
   const locale = useLocale()

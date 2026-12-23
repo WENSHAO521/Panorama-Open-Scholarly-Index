@@ -15,11 +15,13 @@ import { localizedHref } from '@/i18n/alternates'
 import { fill, formatMonth, subjectName } from '@/i18n/format'
 import { text as en } from '@/i18n/pages/en/RankingViews'
 import { text as zhHans } from '@/i18n/pages/zh-Hans/RankingViews'
+import { text as ko } from '@/i18n/pages/ko/RankingViews'
 import { text as categoryEn } from '@/i18n/pages/en/CategoryRanking'
 import { text as categoryZhHans } from '@/i18n/pages/zh-Hans/CategoryRanking'
+import { text as categoryKo } from '@/i18n/pages/ko/CategoryRanking'
 
 // The overview's words.
-const WORDS: Record<Locale, typeof en> = { en, 'zh-Hans': zhHans }
+const WORDS: Record<Locale, typeof en> = { en, 'zh-Hans': zhHans, ko }
 
 const snapshotOf = (locale: Locale, d: string | null | undefined) => (locale !== 'en' && d && /^\d{4}-\d{2}-\d{2}$/.test(d) ? formatMonth(locale, d) : fmtSnapshot(d))
 
@@ -137,7 +139,7 @@ export function RankingsOverview({ e, byYear = false, locale = 'en' }: { e: Edit
 }
 
 // A category page's words, for any edition.
-const CAT_WORDS: Record<Locale, typeof categoryEn> = { en: categoryEn, 'zh-Hans': categoryZhHans }
+const CAT_WORDS: Record<Locale, typeof categoryEn> = { en: categoryEn, 'zh-Hans': categoryZhHans, ko: categoryKo }
 
 export function CategoryRankingView({ e, code, byYear = false, locale = 'en' }: { e: Edition; code: string; byYear?: boolean; locale?: Locale }) {
   const w = CAT_WORDS[locale]

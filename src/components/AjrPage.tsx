@@ -3,8 +3,9 @@
 import type { Locale } from '@/i18n/config'
 import { AjrCommon as En } from './views/docs/en/AjrCommon'
 import { AjrCommon as ZhHans } from './views/docs/zh-Hans/AjrCommon'
+import { AjrCommon as Ko } from './views/docs/ko/AjrCommon'
 
-const COMMON: Record<Locale, () => React.ReactNode> = { en: En, 'zh-Hans': ZhHans }
+const COMMON: Record<Locale, () => React.ReactNode> = { en: En, 'zh-Hans': ZhHans, ko: Ko }
 
 export function AjrCommon({ locale = 'en' }: { locale?: Locale }) {
   const Body = COMMON[locale]

@@ -18,32 +18,45 @@ export interface LocaleTable {
 }
 
 /**
- * The pages translated so far. A path is added here in the same change that adds its page under the language's
- * shared routes (src/app/[lang]/…), so the switcher, hreflang and the sitemap pick it up together.
+ * The pages translated into every published language: a new language is released with all of them. A path is added
+ * here in the same change that adds its page under the languages' shared routes (src/app/[lang]/…), so the switcher,
+ * hreflang and the sitemap pick it up together. A language that has to start with fewer pages gets a list of its own
+ * in TRANSLATED_PATHS.
  */
+const PAGES: readonly string[] = [
+  '/', '/journals/', '/journals/open-access/', '/journals/compare/', '/subjects/', '/publishers/', '/institutions/', '/workspace/', '/status/', '/rankings/', '/core-collection/', '/publications/', '/certificate/', '/certificate/zone/', '/certificate/verify/', '/certificate/zone/verify/', '/cite/', '/datasets/', '/certification/', '/logos/', '/about/', '/methodology/', '/psg-format/', '/privacy/', '/editorial-policy/', '/terms/', '/docs/provenance/', '/docs/certificates/', '/docs/schema/', '/docs/data/', '/docs/', '/ratings/early-stage/', '/ratings/mature/', '/ratings/', '/responsible-use/', '/grades/', '/pqf/', '/pci/', '/coi/', '/contact/',
+  // Journal pages: the profile and the Discovered record viewer (one page each, chosen by the query string), and
+  // the static record pages of the Core Collection journals. The other records with a static English page (about
+  // 1,000) are shown in the other languages by the record viewer (see localizedHref): static copies would pass the
+  // file limit.
+  '/journal/', '/record/', ...CORE_JOURNAL_CODES.map(c => `/journal/${c}/`),
+  // The publisher viewer, which shows every publisher (the 500 static English publisher pages have no copies in other
+  // languages, see VIEWERS), the publication page and the News list.
+  '/publisher/', '/work/', '/announcements/',
+]
+
+// The News items that carry a version in the language (the others are English only). The list is written by
+// `npm run news-index`; it holds no news text, because this module is part of the browser bundle.
+const news = (locale: keyof typeof NEWS_LANGUAGES) => NEWS_LANGUAGES[locale].map(slug => `/announcements/${slug}/`)
+
+/** The pages that exist in each language; `null` means every page. */
 export const TRANSLATED_PATHS: Record<Locale, readonly string[] | null> = {
   en: null,
-  'zh-Hans': ['/', '/journals/', '/journals/open-access/', '/journals/compare/', '/subjects/', '/publishers/', '/institutions/', '/workspace/', '/status/', '/rankings/', '/core-collection/', '/publications/', '/certificate/', '/certificate/zone/', '/certificate/verify/', '/certificate/zone/verify/', '/cite/', '/datasets/', '/certification/', '/logos/', '/about/', '/methodology/', '/psg-format/', '/privacy/', '/editorial-policy/', '/terms/', '/docs/provenance/', '/docs/certificates/', '/docs/schema/', '/docs/data/', '/docs/', '/ratings/early-stage/', '/ratings/mature/', '/ratings/', '/responsible-use/', '/grades/', '/pqf/', '/pci/', '/coi/', '/contact/',
-    // Journal pages: the profile and the Discovered record viewer (one page each, chosen by the query string), and
-    // the static record pages of the Core Collection journals. The other records with a static English page (about
-    // 1,000) are shown in Chinese by the record viewer (see localizedHref): static copies would pass the file limit.
-    '/journal/', '/record/', ...CORE_JOURNAL_CODES.map(c => `/journal/${c}/`),
-    // The publisher viewer, which shows every publisher in Chinese (the 500 static English publisher pages have no
-    // Chinese copies, see VIEWERS), and the publication page.
-    '/publisher/', '/work/',
-    // The News list, and the News items that carry a Chinese version (the others are English only). The list is
-    // written by `npm run news-index`; it holds no news text, because this module is part of the browser bundle.
-    '/announcements/', ...NEWS_LANGUAGES['zh-Hans'].map(slug => `/announcements/${slug}/`)],
+  'zh-Hans': [...PAGES, ...news('zh-Hans')],
+  ko: [...PAGES, ...news('ko')],
 }
 
+const SECTIONS = ['/rankings/', '/journals/subject/']
+
 /**
- * Sections whose pages are all translated: their Chinese routes take the same parameters as the English ones, so a
- * page under them exists in both languages. The Citation Ranking (categories, editions and each edition's
- * categories) and the journal list of each subject category.
+ * Sections whose pages are all translated: their routes in the other languages take the same parameters as the
+ * English ones, so a page under them exists in every language. The Citation Ranking (categories, editions and each
+ * edition's categories) and the journal list of each subject category.
  */
 export const TRANSLATED_SECTIONS: Record<Locale, readonly string[]> = {
   en: [],
-  'zh-Hans': ['/rankings/', '/journals/subject/'],
+  'zh-Hans': SECTIONS,
+  ko: SECTIONS,
 }
 
 /**

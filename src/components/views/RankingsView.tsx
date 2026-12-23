@@ -7,8 +7,9 @@ import type { Locale } from '@/i18n/config'
 import { pageAlternates } from '@/i18n/alternates'
 import { text as en } from '@/i18n/pages/en/RankingsView'
 import { text as zhHans } from '@/i18n/pages/zh-Hans/RankingsView'
+import { text as ko } from '@/i18n/pages/ko/RankingsView'
 
-const META: Record<Locale, typeof en> = { en, 'zh-Hans': zhHans }
+const META: Record<Locale, typeof en> = { en, 'zh-Hans': zhHans, ko }
 
 export function rankingsMetadata(locale: Locale): Metadata {
   return { ...META[locale], alternates: pageAlternates('/rankings/', locale) }

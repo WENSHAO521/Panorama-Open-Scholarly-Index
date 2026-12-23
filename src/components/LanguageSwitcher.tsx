@@ -1,20 +1,21 @@
 'use client'
 
+import { useEffect, useRef } from 'react'
 import { usePathname, useRouter } from 'next/navigation'
 import { Translate } from '@phosphor-icons/react/dist/ssr'
-import { DEFAULT_LOCALE, HTML_LANG, LANGUAGE_NAME, LOCALES, stripLocale, type Locale } from '@/i18n/config'
+import { HTML_LANG, LANGUAGE_NAME, LOCALES, stripLocale, type Locale } from '@/i18n/config'
 import { availableLocales, localizedHref, viewerHref } from '@/i18n/alternates'
 import { useLocale, useMessages } from '@/i18n/LocaleProvider'
 import { LocalizedLink } from './LocalizedLink'
 
-// The label in the bar; the full name is the link's accessible name and tooltip.
-const SHORT_NAME: Record<Locale, string> = { en: 'EN', 'zh-Hans': '中文' }
+// The current language's label in the bar; the menu shows the full names.
+const SHORT_NAME: Record<Locale, string> = { en: 'EN', 'zh-Hans': '中文', ko: '한국어' }
 
 /**
- * Language switch in the header bar: one link to the other language, named in that language. It goes to the same page
+ * Language menu in the header bar: a link to every language, named in that language. A link goes to the same page
  * in that language when the page is translated, or to the viewer that shows it in that language (a publisher or journal
  * record page, see viewerHref), otherwise to that language's home page (see TRANSLATED_PATHS), so a reader can always
- * reach the other interface from wherever they are. On the same page the query string goes along,
+ * reach every interface from wherever they are. On the same page the query string goes along,
  * since pages such as the journal profile (/journal/?issn=…) are chosen by it.
  */
 export function LanguageSwitcher() {
@@ -23,28 +24,52 @@ export function LanguageSwitcher() {
   const router = useRouter()
   const path = stripLocale(usePathname() || '/')
   const here = availableLocales(path) as Locale[] // the registry only lists the languages in config
-  // With two languages, the other one; English from any other language.
-  const other = locale === DEFAULT_LOCALE ? LOCALES.find(l => l !== DEFAULT_LOCALE) : DEFAULT_LOCALE
-  if (!other) return null
-  const target = here.includes(other) ? path : viewerHref(other, path) ?? '/'
+  const ref = useRef<HTMLDetailsElement>(null)
+  const close = () => { if (ref.current) ref.current.open = false }
+
+  // A press outside the menu closes it.
+  useEffect(() => {
+    const onDown = (e: PointerEvent) => { if (!ref.current?.contains(e.target as Node)) close() }
+    document.addEventListener('pointerdown', onDown)
+    return () => document.removeEventListener('pointerdown', onDown)
+  }, [])
+
   return (
-    <LocalizedLink
-      href={target}
-      locale={other}
-      lang={HTML_LANG[other]}
-      hrefLang={HTML_LANG[other]}
-      aria-label={`${header.language}: ${LANGUAGE_NAME[other]}`}
-      title={LANGUAGE_NAME[other]}
-      className="chrome-btn"
-      onClick={e => {
-        const { search, hash } = window.location
-        if (target !== path || !(search || hash) || e.metaKey || e.ctrlKey || e.shiftKey || e.button !== 0) return
-        e.preventDefault()
-        router.push(`${localizedHref(other, target)}${search}${hash}`)
-      }}
+    <details
+      ref={ref}
+      className="relative"
+      onKeyDown={e => { if (e.key === 'Escape' && ref.current?.open) { close(); ref.current.querySelector('summary')?.focus() } }}
+      onBlur={e => { if (e.relatedTarget && !e.currentTarget.contains(e.relatedTarget as Node)) close() }}
     >
-      <Translate aria-hidden="true" />
-      <span>{SHORT_NAME[other]}</span>
-    </LocalizedLink>
+      <summary className="chrome-btn list-none cursor-pointer" aria-label={`${header.language}: ${LANGUAGE_NAME[locale]}`} title={header.language}>
+        <Translate aria-hidden="true" />
+        <span>{SHORT_NAME[locale]}</span>
+      </summary>
+      <ul className="menu absolute right-0 mt-2 z-20 w-44">
+        {LOCALES.map(l => {
+          const target = here.includes(l) ? path : viewerHref(l, path) ?? '/'
+          return (
+            <li key={l}>
+              <LocalizedLink
+                href={target}
+                locale={l}
+                lang={HTML_LANG[l]}
+                hrefLang={HTML_LANG[l]}
+                aria-current={l === locale ? 'true' : undefined}
+                onClick={e => {
+                  close()
+                  const { search, hash } = window.location
+                  if (target !== path || !(search || hash) || e.metaKey || e.ctrlKey || e.shiftKey || e.button !== 0) return
+                  e.preventDefault()
+                  router.push(`${localizedHref(l, target)}${search}${hash}`)
+                }}
+              >
+                {LANGUAGE_NAME[l]}
+              </LocalizedLink>
+            </li>
+          )
+        })}
+      </ul>
+    </details>
   )
 }

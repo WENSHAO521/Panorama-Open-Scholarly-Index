@@ -7,6 +7,7 @@ import { useEffect, useState } from 'react'
 import { useLocale } from '@/i18n/LocaleProvider'
 import { text as en } from '@/i18n/pages/en/SnapshotPanel'
 import { text as zhHans } from '@/i18n/pages/zh-Hans/SnapshotPanel'
+import { text as ko } from '@/i18n/pages/ko/SnapshotPanel'
 import type { Locale } from '@/i18n/config'
 
 const BASE = 'https://data.posi.panorama-sg.com'
@@ -18,7 +19,7 @@ interface Loaded { current: Current; manifest: Manifest; sums: { hash: string; p
 const VERSION_KEYS = ['lifecycle_version', 'psc_crosswalk_version', 'ajr_e_version', 'ajr_m_version', 'rank_version', 'evidence_version', 'pcs_version', 'pci_version', 'pcs_q_version']
 const COUNT_KEYS = ['journal_count', 'core_collection_count', 'benchmark_curated_count', 'benchmark_publisher_catalog_count', 'pcs_computed_count', 'pci_computed_count', 'early_stage_rated_count', 'citation_q_ranked_count']
 
-const WORDS: Record<Locale, typeof en> = { en, 'zh-Hans': zhHans }
+const WORDS: Record<Locale, typeof en> = { en, 'zh-Hans': zhHans, ko }
 
 export function SnapshotPanel() {
   const w = WORDS[useLocale()]

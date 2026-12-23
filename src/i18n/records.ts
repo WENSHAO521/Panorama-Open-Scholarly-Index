@@ -3,6 +3,7 @@
 import { COLLECTIONS, FRESHNESS, VERIFICATION, type Collection, type Freshness, type Verification } from '@/lib/records'
 import { BASIS, FIELD_BY_KEY, type Basis } from '@/lib/schema'
 import type { Locale } from './config'
+import { RECORDS_KO } from './records-ko'
 import { BASIS_ZH, COLLECTIONS_ZH, FIELD_LABEL_ZH, FRESHNESS_ZH, VERIFICATION_ZH, fieldSourceZh } from './records-zh-Hans'
 
 export interface RecordTerms {
@@ -19,6 +20,7 @@ export interface RecordTerms {
 export const RECORD_TERMS: Record<Locale, RecordTerms> = {
   en: { collections: COLLECTIONS, verification: VERIFICATION, freshness: FRESHNESS, basis: BASIS, fields: {}, source: s => s },
   'zh-Hans': { collections: COLLECTIONS_ZH, verification: VERIFICATION_ZH, freshness: FRESHNESS_ZH, basis: BASIS_ZH, fields: FIELD_LABEL_ZH, source: fieldSourceZh },
+  ko: RECORDS_KO,
 }
 
 export const fieldLabel = (locale: Locale, key: string): string => RECORD_TERMS[locale].fields[key] ?? FIELD_BY_KEY[key]?.label ?? key

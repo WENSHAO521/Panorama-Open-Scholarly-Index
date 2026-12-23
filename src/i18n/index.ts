@@ -1,10 +1,11 @@
 import { en } from './messages/en.ts'
 import { zhHans } from './messages/zh-Hans.ts'
+import { ko } from './messages/ko.ts'
 import type { Locale } from './config.ts'
 
 export type Messages = typeof en
 
-const MESSAGES: Record<Locale, Messages> = { en, 'zh-Hans': zhHans }
+const MESSAGES: Record<Locale, Messages> = { en, 'zh-Hans': zhHans, ko }
 
 export function getMessages(locale: Locale): Messages {
   return MESSAGES[locale]

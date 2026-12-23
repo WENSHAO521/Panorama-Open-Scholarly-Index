@@ -1,0 +1,37 @@
+import { PUBLICATION_TYPE_KO } from '@/i18n/openalex-ko'
+import type { text as en } from '../en/PublicationSearch'
+
+export const text: typeof en = {
+  presets: { '7d': '최근 7일', '30d': '최근 30일', '1y': '최근 12개월', '5y': '최근 5년' },
+  down: {
+    timeout: 'OpenAlex가 시간 내에 응답하지 않음',
+    unreachable: '이 브라우저에서 OpenAlex에 연결할 수 없음', other: 'OpenAlex를 일시적으로 이용할 수 없음',
+  },
+  filters: '필터', clearAll: '모두 지우기', published: '출판 시기', anyTime: '전체 기간', fromYear: '시작 연도', toYear: '종료 연도', apply: '적용',
+  access: '접근', oaOnly: '오픈 액세스만', type: '문헌 유형',
+  issnLimit: '출처 ISSN으로 제한: ', issnEnd: '.', remove: '삭제',
+  source: '문헌 메타데이터: OpenAlex(CC0). Crossref, DataCite 및 Zenodo와 함께 검색하며, OpenAlex에 없는 레코드를 결과에 추가합니다. OpenAlex가 응답하지 않으면 Crossref를 대신 사용합니다.',
+  label: '문헌 검색', placeholder: '제목, 초록, 저자, 키워드 또는 DOI', submit: '검색', results: '결과',
+  filtersCount: '({n})', failed: '검색 실패', searching: '검색 중…', publications: '건의 문헌',
+  abstracts: '초록 표시', sort: '정렬', sorts: { relevance: '관련도순', newest: '최신순', cited: '인용 많은 순' },
+  export: '내보내기', thisPage: '{format}(현재 페이지)',
+  saveSearch: '이 검색 저장', searchSaved: '작업 공간에 검색이 저장됨', searchSaveFailed: '저장하지 못함(브라우저 저장소를 사용할 수 없음)',
+  unavailable: '검색을 일시적으로 이용할 수 없음',
+  errRate: '현재 등록기관의 이용량이 많습니다. 몇 분 뒤에 다시 검색하십시오.',
+  errTimeout: '등록기관이 시간 내에 응답하지 않았습니다. 연결 상태를 확인한 뒤 다시 시도하십시오.',
+  errUnreachable: '이 브라우저에서 등록기관에 직접 연결할 수 없습니다. 네트워크 필터, VPN 또는 확장 프로그램이 차단하고 있을 수 있습니다.',
+  errOther: 'OpenAlex, Crossref, DataCite 및 Zenodo가 모두 응답하지 않았습니다({message}). 대개 1분 이내에 해결됩니다.',
+  again: '다시 검색', scholar: 'Google Scholar에서 이 단어 검색',
+  via: '{source}의 결과입니다({why}). 일부 초록, 오픈 액세스 정보 및 유형 필터가 누락될 수 있습니다.',
+  from: '{source}의 결과입니다.',
+  totalsAsOf: ' 합계는 {date} 기준 OpenAlex 수치입니다.',
+  retry: 'OpenAlex로 다시 시도',
+  merged: '병합한 출처: {names}. 둘 이상의 출처에 있는 레코드는 한 번만 셉니다.',
+  waiting: ' 응답 대기 중: {names}…',
+  noAnswer: ' 시간 내에 응답하지 않은 출처: {names}.',
+  and: ' 및 ', listSep: ', ',
+  none: '일치하는 문헌이 없음', noneHint: '검색어를 줄이거나 필터를 해제하십시오.',
+  beyond: '{page}페이지에는 결과가 없습니다.', firstPage: '1페이지로 이동',
+  pagination: '페이지 이동', previous: '이전', next: '다음', page: '{page} / {pages}페이지',
+  types: PUBLICATION_TYPE_KO,
+}
