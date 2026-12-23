@@ -32,9 +32,9 @@ function allowed(sentence: string, refs: ReadonlySet<string>, dois: ReadonlySet<
  *  visitor asked about, lower case. */
 export function checkAnswer(reply: string, refs: ReadonlySet<string>, dois: ReadonlySet<string>): Answer {
   const text = reply
-    // [R2-R4] stands for each record in between.
-    .replace(/R(\d+)\s*[-–—~]\s*R(\d+)(?=[^[\]［］【】]*[\]］】])/g, (all, a: string, b: string) =>
-      (+b > +a && +b - +a < 50 ? Array.from({ length: +b - +a + 1 }, (_, i) => `R${+a + i}`).join(', ') : all))
+    // [R2-R4] stands for each record in between. One that makes no sense becomes R0, which no record has.
+    .replace(/R(\d+)\s*[-–—~]\s*R(\d+)(?=[^[\]［］【】]*[\]］】])/g, (_, a: string, b: string) =>
+      (+b > +a && +b - +a < 50 ? Array.from({ length: +b - +a + 1 }, (_, i) => `R${+a + i}`).join(', ') : 'R0'))
     .replace(/[[［【]\s*(R\d+(?:\s*[,，、;]\s*R\d+)*)\s*[\]］】]/g, (_, list: string) => list.split(/\s*[,，、;]\s*/).map(r => `[${r}]`).join(''))
     .replace(/\*\*|__|`/g, '')
     .replace(/^\s*[*•]\s+/gm, '- ')

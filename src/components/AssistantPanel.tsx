@@ -152,7 +152,7 @@ export function AssistantPanel({ open, onClose, review, onReviewTaken }: { open:
   function applySettings(s: Settings) {
     saveSettings(s)
     // A conversation belongs to the service and the account that hold it.
-    if (settings && (settings.provider !== s.provider || (settings.key !== s.key && history.current.length))) restart()
+    if (settings && (settings.provider !== s.provider || (settings.key !== s.key && (history.current.length || running.current)))) restart()
     setSettings(s)
     setEditing(false)
   }
@@ -169,7 +169,8 @@ export function AssistantPanel({ open, onClose, review, onReviewTaken }: { open:
       </div>
 
       {setup ? (
-        <Setup t={t} locale={locale} current={settings} waiting={!!review} onSave={applySettings} onCancel={settings ? () => setEditing(false) : undefined}
+        // Remounted when the key is removed, so that it does not stay in the field.
+        <Setup key={settings ? 'held' : 'none'} t={t} locale={locale} current={settings} waiting={!!review} onSave={applySettings} onCancel={settings ? () => setEditing(false) : undefined}
           onRemove={() => { clearSettings(); restart(); setSettings(null); setEditing(false) }} />
       ) : (
         <>

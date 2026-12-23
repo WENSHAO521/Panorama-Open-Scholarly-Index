@@ -168,5 +168,5 @@ test('a DOI with brackets is recognised, whatever punctuation follows it, and a 
   assert.equal(checkAnswer('See 10.1016/S0140-6736(20)30183-55.', new Set(), lancet).dropped, 1)
   const refs = new Set(['R1', 'R2', 'R3'])
   assert.deepEqual(checkAnswer('All agree [R1-R3].', refs, new Set()).refs, ['R1', 'R2', 'R3'])
-  assert.equal(checkAnswer('All agree [R1–R4].', refs, new Set()).dropped, 1)
+  for (const s of ['All agree [R1–R4].', 'All agree [R1-R99].', 'All agree [R3-R1].']) assert.equal(checkAnswer(s, refs, new Set()).dropped, 1)
 })
