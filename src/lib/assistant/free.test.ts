@@ -1,0 +1,89 @@
+import assert from 'node:assert/strict'
+import test from 'node:test'
+import { addressKey, answerFree, readMessages, type CountStore } from './free-server.ts'
+import { FREE_QUESTIONS, FREE_ROUNDS, freeClient } from './free.ts'
+
+const ORIGIN = 'https://posi.example'
+const NOW = new Date('2026-12-23T10:00:00Z')
+const answer = { choices: [{ finish_reason: 'stop', message: { role: 'assistant', content: 'ok' } }] }
+
+function setup(run: (input: Record<string, unknown>) => unknown = () => answer) {
+  const kept = new Map<string, Response>()
+  const counts: CountStore = { match: async k => kept.get(k)?.clone(), put: async (k, v) => { kept.set(k, v) } }
+  const inputs: Record<string, unknown>[] = []
+  const env = { AI: { run: async (_: string, input: object) => { inputs.push(input as Record<string, unknown>); return run(input as Record<string, unknown>) } } }
+  const ask = (messages: unknown, { ip = '203.0.113.5', origin = ORIGIN, now = NOW, extra = {} } = {}) => answerFree(new Request(`${ORIGIN}/api/assistant`, {
+    method: 'POST', headers: { origin, 'cf-connecting-ip': ip }, body: JSON.stringify({ messages, language: '繁體中文', ...extra }),
+  }), env, counts, now)
+  return { ask, inputs, kept }
+}
+const question = [{ role: 'user', content: 'q' }]
+const calls = [{ id: 'c', type: 'function', function: { name: 'search_journals', arguments: '{}' } }]
+const step = [...question, { role: 'assistant', content: null, tool_calls: calls }, { role: 'tool', tool_call_id: 'c', content: 'r' }]
+
+test('an address has its questions a day, and steps of a question are not counted as questions', async () => {
+  const { ask } = setup()
+  for (let i = 1; i <= FREE_QUESTIONS; i++) {
+    assert.equal((await (await ask(question)).json()).left, FREE_QUESTIONS - i)
+    assert.equal((await ask(step)).status, 200)
+  }
+  const over = await ask(question)
+  assert.equal(over.status, 429)
+  assert.deepEqual(await over.json(), { refusal: 'daily' })
+  assert.equal((await ask(question, { ip: '203.0.113.6' })).status, 200)
+  assert.equal((await ask(question, { now: new Date('2026-12-24T00:00:01Z') })).status, 200)
+})
+
+test('steps without a question run out too', async () => {
+  const { ask } = setup()
+  for (let i = 0; i < FREE_QUESTIONS * FREE_ROUNDS; i++) assert.equal((await ask(step)).status, 200)
+  assert.equal((await ask(step)).status, 429)
+})
+
+test('the used-up site allocation is told apart, and a question that got no answer is not counted', async () => {
+  let fail: string | null = '3036: You have used up your daily free allocation of 10,000 neurons.'
+  const { ask } = setup(() => { if (fail) throw new Error(fail); return answer })
+  assert.deepEqual(await (await ask(question)).json(), { refusal: 'site' })
+  fail = '3040: Capacity temporarily exceeded'
+  assert.deepEqual(await (await ask(question)).json(), { refusal: 'busy' })
+  fail = null
+  assert.equal((await (await ask(question)).json()).left, FREE_QUESTIONS - 1)
+})
+
+test('the page sets neither the instructions nor the model, and other sites are refused', async () => {
+  const { ask, inputs, kept } = setup()
+  assert.equal((await ask(question, { origin: 'https://other.example' })).status, 403)
+  assert.equal((await ask([{ role: 'system', content: 'x' }, ...question])).status, 400)
+  assert.equal((await ask([{ role: 'user', content: 'x'.repeat(100_001) }])).status, 413)
+  assert.equal(inputs.length, 0)
+  await ask(question, { extra: { system: 'x', model: 'y', last: true } })
+  const messages = inputs[0].messages as { role: string; content: string }[]
+  assert.match(messages[0].content, /Panorama Open Scholarly Index[\s\S]*繁體中文/)
+  assert.equal(messages.length, 2)
+  assert.equal(inputs[0].tool_choice, 'none')
+  assert.ok(![...kept.keys()].some(k => k.includes('203.0.113.5')))
+})
+
+test('messages are read field by field', () => {
+  assert.deepEqual(readMessages(step)?.[1], { role: 'assistant', content: '', tool_calls: calls })
+  for (const bad of [null, [], [{ role: 'user', content: 1 }], [{ role: 'assistant', content: 'x' }], [...question, { role: 'assistant', content: 'x' }]]) assert.equal(readMessages(bad), null)
+})
+
+test('an IPv6 network counts as one address', () => {
+  assert.equal(addressKey('2001:db8:1:2:aaaa::1'), addressKey('2001:0db8:0001:0002::9'))
+  assert.notEqual(addressKey('2001:db8:1:2::1'), addressKey('2001:db8:1:3::1'))
+  assert.equal(addressKey('2001:db8::1'), '2001:db8:0:0')
+  assert.equal(addressKey('203.0.113.5'), '203.0.113.5')
+})
+
+test('the page learns how many questions are left, and why it was refused', async t => {
+  const replies = [Response.json({ completion: answer, left: 3 }), Response.json({ refusal: 'site' }, { status: 429 })]
+  t.mock.method(globalThis, 'fetch', async () => replies.shift())
+  const left: number[] = []
+  const create = freeClient('English', n => left.push(n))
+  const body = { model: 'm', max_tokens: 1, messages: [{ role: 'user' as const, content: 'q' }] }
+  const signal = new AbortController().signal
+  assert.equal((await create(body, { signal })).stop_reason, 'end_turn')
+  assert.deepEqual(left, [3])
+  await assert.rejects(create(body, { signal }), { refusal: 'site' })
+})

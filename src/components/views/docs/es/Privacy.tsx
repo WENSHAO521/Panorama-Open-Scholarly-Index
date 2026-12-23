@@ -91,10 +91,16 @@ export function Page() {
 
           <h3 id="ai-assistant">3.7 Asistente de búsqueda con IA</h3>
           <p>
-            El asistente de búsqueda con IA es opcional y no realiza ninguna acción hasta que el usuario introduce su propia clave de API de un servicio de IA. La clave se almacena únicamente en el navegador: en el almacenamiento de sesión, que se elimina al cerrar la pestaña, o en el almacenamiento local si se pide recordarla, hasta que se elimine. Nunca se envía a POSI.
+            El asistente de búsqueda con IA es opcional y no realiza ninguna acción hasta que se le formula una pregunta. Puede utilizarse gratuitamente dentro de un límite diario o con una clave de API propia de un servicio de IA.
           </p>
           <p>
-            Al formular una pregunta o aportar resultados de búsqueda, el navegador envía la clave, la pregunta, la conversación anterior y los registros bibliográficos encontrados, incluidos los resúmenes, directamente al servicio elegido, que también recibe la dirección IP y trata estos datos como proveedor independiente, conforme a su propia política de privacidad:
+            Uso gratuito: la pregunta, la conversación anterior y los registros bibliográficos encontrados, incluidos los resúmenes, pasan por el servidor de POSI en Cloudflare hasta un modelo de IA que opera Cloudflare (Workers AI). POSI no los almacena y <a href="https://developers.cloudflare.com/workers-ai/platform/data-usage/" target="_blank" rel="noopener noreferrer">Cloudflare no los utiliza para entrenar modelos de IA</a>. Para aplicar el límite diario, el número de preguntas se conserva en Cloudflare hasta las 00:00 UTC con un código derivado de la dirección IP y la fecha.
+          </p>
+          <p>
+            Con clave propia: la clave se almacena únicamente en el navegador: en el almacenamiento de sesión, que se elimina al cerrar la pestaña, o en el almacenamiento local si se pide recordarla, hasta que se elimine. Nunca se envía a POSI.
+          </p>
+          <p>
+            Con clave propia, al formular una pregunta o aportar resultados de búsqueda, el navegador envía la clave, la pregunta, la conversación anterior y los registros bibliográficos encontrados, incluidos los resúmenes, directamente al servicio elegido, que también recibe la dirección IP y trata estos datos como proveedor independiente, conforme a su propia política de privacidad:
           </p>
           <ul>
             <li><a href="https://cdn.deepseek.com/policies/en-US/deepseek-privacy-policy.html" target="_blank" rel="noopener noreferrer">DeepSeek</a>: almacena los datos en la República Popular China</li>
@@ -104,14 +110,14 @@ export function Page() {
             <li><a href="https://platform.kimi.com/docs/agreement/userprivacy" target="_blank" rel="noopener noreferrer">Kimi (kimi.com, Moonshot AI)</a>: almacena los datos en la República Popular China</li>
           </ul>
           <p>
-            POSI no recibe ni almacena estas conversaciones, que desaparecen al recargar o abandonar el sitio. No debe introducirse información confidencial ni personal.
+            POSI no almacena ninguna de estas conversaciones, que desaparecen al recargar o abandonar el sitio. No debe introducirse información confidencial ni personal.
           </p>
         </section>
 
         <section aria-labelledby="basis">
           <h2 id="basis">4. Base jurídica</h2>
           <p>
-            Cuando se aplica el RGPD, nos basamos en nuestro interés legítimo en explotar, proteger y mejorar un índice académico público (secciones 3.1, 3.2 y 3.6) y en la adopción de las medidas que el usuario solicita al escribirnos (sección 3.5). El almacenamiento en el dispositivo (sección 3.3) se limita a lo estrictamente necesario para la función utilizada. Los datos personales se recogen únicamente para estos fines y no se utilizan para ningún otro.
+            Cuando se aplica el RGPD, nos basamos en nuestro interés legítimo en explotar, proteger y mejorar un índice académico público (secciones 3.1, 3.2, 3.6 y 3.7) y en la adopción de las medidas que el usuario solicita al escribirnos (sección 3.5). El almacenamiento en el dispositivo (sección 3.3) se limita a lo estrictamente necesario para la función utilizada. Los datos personales se recogen únicamente para estos fines y no se utilizan para ningún otro.
           </p>
         </section>
 

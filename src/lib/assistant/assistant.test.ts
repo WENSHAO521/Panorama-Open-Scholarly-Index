@@ -17,14 +17,14 @@ const plain = (a: ReturnType<typeof checkAnswer>) => a.paragraphs.map(p => p.pie
 test('the deployed CSP permits the AI services and nothing wider', () => {
   const headers = readFileSync(new URL('../../../public/_headers', import.meta.url), 'utf8')
   const sources = (/connect-src\s+([^;]+);/.exec(headers)?.[1] ?? '').split(/\s+/)
-  for (const p of Object.values(PROVIDERS)) assert.ok(sources.includes(new URL(p.url).origin), p.id)
+  for (const p of Object.values(PROVIDERS)) if (p.id !== 'free') assert.ok(sources.includes(new URL(p.url).origin), p.id)
 })
 
 test('every language of the privacy policy names the AI services', () => {
   for (const l of ['en', 'zh-Hans', 'zh-Hant', 'ko', 'ja', 'es', 'fr']) {
     const page = readFileSync(new URL(`../../components/views/docs/${l}/Privacy.tsx`, import.meta.url), 'utf8')
     assert.match(page, /id="ai-assistant"/, l)
-    for (const p of Object.values(PROVIDERS)) assert.ok(page.includes(p.privacyUrl), `${l}: ${p.id}`)
+    for (const p of Object.values(PROVIDERS)) assert.ok(page.includes(p.id === 'free' ? 'workers-ai/platform/data-usage' : p.privacyUrl), `${l}: ${p.id}`)
   }
 })
 

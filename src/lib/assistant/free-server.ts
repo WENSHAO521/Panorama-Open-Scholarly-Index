@@ -6,19 +6,13 @@
 // conversation is taken from the page. The count per IP address is kept in the cache of the Cloudflare location that
 // answers, which needs no database; it is a fair-use limit, not an exact one.
 
+import { FREE_QUESTIONS, FREE_ROUNDS, type FreeRefusal } from './free.ts'
 import { systemPrompt } from './turn.ts'
 import { TOOLS } from './tools.ts'
 
 export const FREE_MODEL = '@cf/zai-org/glm-4.7-flash'
-/** Questions an IP address has per day. */
-export const FREE_QUESTIONS = 5
-/** Model requests per question: two rounds of searches, then the answer. */
-export const FREE_ROUNDS = 3
 const MAX_BODY = 100_000
 const MAX_MESSAGES = 60
-
-/** `daily`: this address has used its questions; `site`: the whole site has; `busy`: try again shortly. */
-export type FreeRefusal = 'daily' | 'site' | 'busy' | 'invalid'
 
 export interface CountStore {
   match(key: string): Promise<Response | undefined>

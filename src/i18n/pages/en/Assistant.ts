@@ -1,9 +1,14 @@
 export const text = {
   title: 'AI search assistant',
   close: 'Close', newChat: 'New conversation', settings: 'AI service and key',
-  setupIntro: 'The assistant searches publications and journals on POSI and organises the results into a literature review. It works with the visitor’s own API key; POSI provides no key. Every other function of the site works without one.',
+  setupIntro: 'The assistant searches publications and journals on POSI and organises the results into a literature review. A few questions a day are free. With an API key of one’s own there is no daily limit from POSI, and stronger models can be used.',
   waiting: 'The review of the selected results starts once the key is saved.',
   provider: 'AI service',
+  free: 'Free',
+  freeNote: 'No key needed: {n} questions a day per IP address, until the site’s shared daily allowance is used. Run by a small model on Cloudflare.',
+  freeIntro: 'Free use: {n} questions a day per IP address, no key needed. Questions pass through POSI’s server to an AI model run by Cloudflare. Do not enter confidential or personal information.',
+  freeLeft: 'Free questions left today: {n}.',
+  ownKey: 'Use an own API key',
   providerNote: {
     deepseek: 'Low cost; available in most regions.',
     openrouter: 'Used through OpenRouter: one OpenRouter key works for ChatGPT, Gemini, Qwen and GLM.',
@@ -28,6 +33,8 @@ export const text = {
   unsearched: 'No search was made for this answer.',
   full: 'This conversation has become long.',
   problems: {
+    daily: 'The free questions for this IP address are used up for today. They start again at {time}.',
+    site: 'The site’s free questions are used up for today. They start again at {time}.',
     key: 'The AI service did not accept the key. Check it in the settings.', credit: 'The account of this key has no credit left.', limit: 'The AI service is limiting requests. Try again in a minute.',
     denied: 'The AI service refused the request. The key may lack permission, or the service may not serve this region.',
     network: 'The AI service could not be reached. Check the connection; the service may also be unavailable in this region.', refused: 'The AI service declined this question. Try other words.',

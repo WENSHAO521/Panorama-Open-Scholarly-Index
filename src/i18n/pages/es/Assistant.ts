@@ -3,9 +3,14 @@ import type { text as en } from '../en/Assistant'
 export const text: typeof en = {
   title: 'Asistente de búsqueda con IA',
   close: 'Cerrar', newChat: 'Nueva conversación', settings: 'Servicio de IA y clave',
-  setupIntro: 'El asistente busca publicaciones y revistas en POSI y organiza los resultados en una revisión bibliográfica. Funciona con la clave de API del propio usuario; POSI no proporciona ninguna. Las demás funciones del sitio no requieren clave.',
+  setupIntro: 'El asistente busca publicaciones y revistas en POSI y organiza los resultados en una revisión bibliográfica. Cada día se ofrecen algunas preguntas gratuitas. Con una clave de API propia no se aplica el límite diario de POSI y pueden utilizarse modelos más potentes.',
   waiting: 'La revisión de los resultados seleccionados comenzará al guardar la clave.',
   provider: 'Servicio de IA',
+  free: 'Gratuito',
+  freeNote: 'No requiere clave: {n} preguntas al día por dirección IP, hasta agotar la cuota diaria compartida del sitio. Responde un modelo pequeño alojado en Cloudflare.',
+  freeIntro: 'Uso gratuito: {n} preguntas al día por dirección IP, sin clave. Las preguntas pasan por el servidor de POSI hasta un modelo de IA operado por Cloudflare. No introduzca información confidencial ni personal.',
+  freeLeft: 'Preguntas gratuitas restantes hoy: {n}.',
+  ownKey: 'Utilizar una clave de API propia',
   providerNote: {
     deepseek: 'Bajo coste; disponible en la mayoría de las regiones.',
     openrouter: 'Se utiliza a través de OpenRouter: una sola clave de OpenRouter sirve para ChatGPT, Gemini, Qwen y GLM.',
@@ -30,6 +35,8 @@ export const text: typeof en = {
   unsearched: 'Esta respuesta se dio sin realizar ninguna búsqueda.',
   full: 'Esta conversación es ya demasiado larga.',
   problems: {
+    daily: 'Se han agotado las preguntas gratuitas de hoy para esta dirección IP. Se restablecen a las {time}.',
+    site: 'Se han agotado las preguntas gratuitas de hoy para todo el sitio. Se restablecen a las {time}.',
     key: 'El servicio de IA no ha aceptado la clave. Compruébela en los ajustes.', credit: 'La cuenta de esta clave no tiene saldo.', limit: 'El servicio de IA está limitando las solicitudes. Inténtelo de nuevo en un minuto.',
     denied: 'El servicio de IA ha denegado la solicitud. Es posible que la clave no tenga permiso o que el servicio no esté disponible en esta región.',
     network: 'No se ha podido conectar con el servicio de IA. Compruebe la conexión; es posible que el servicio no esté disponible en esta región.', refused: 'El servicio de IA ha rechazado esta pregunta. Pruebe con otras palabras.',

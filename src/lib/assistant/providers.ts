@@ -1,11 +1,14 @@
-// The AI services the search assistant can use. The visitor brings the API key: requests go from the browser to the
+// The AI services the search assistant can use. `free` needs no key and runs through POSI (free.ts), a few questions a day.
+// For every other one the visitor brings the API key: requests go from the browser to the
 // service, never through POSI. DeepSeek and Claude speak the Anthropic Messages format, the others OpenAI's chat format
 // (chat.ts). ChatGPT, Gemini, Qwen and GLM are reached through OpenRouter: OpenAI asks that its keys not be used in browsers,
 // Gemini's terms put conditions on the site offering it, Alibaba gives each workspace
 // an address of its own, and Z.ai's servers answer browsers only some of the time.
 // A service added here also needs its origin in connect-src (public/_headers) and a line in the privacy policy (3.7).
 
-export type ProviderId = 'deepseek' | 'chatgpt' | 'gemini' | 'claude' | 'qwen' | 'kimi' | 'kimi-cn' | 'glm'
+import { FREE_URL } from './free.ts'
+
+export type ProviderId = 'free' | 'deepseek' | 'chatgpt' | 'gemini' | 'claude' | 'qwen' | 'kimi' | 'kimi-cn' | 'glm'
 
 export interface Provider {
   id: ProviderId
@@ -14,7 +17,7 @@ export interface Provider {
   service: string
   /** who receives the questions */
   company: string
-  api: 'messages' | 'chat'
+  api: 'free' | 'messages' | 'chat'
   /** `messages`: the client's base URL; `chat`: the address requests are sent to */
   url: string
   model: string
@@ -31,6 +34,11 @@ const OPENROUTER = {
 const KIMI = { service: 'Kimi', company: 'Moonshot AI', api: 'chat', model: 'kimi-k3.1-pro', options: { reasoning_effort: 'low' } } as const
 
 export const PROVIDERS: Record<ProviderId, Provider> = {
+  // The model is set on the server (free-server.ts).
+  free: {
+    id: 'free', name: 'GLM-4.7-Flash', service: 'Cloudflare', company: 'Cloudflare', api: 'free', url: FREE_URL, model: 'glm-4.7-flash',
+    keysUrl: '', privacyUrl: 'https://www.cloudflare.com/privacypolicy/',
+  },
   deepseek: {
     id: 'deepseek', name: 'DeepSeek', service: 'DeepSeek', company: 'DeepSeek', api: 'messages',
     url: 'https://api.deepseek.com/anthropic', model: 'deepseek-flash',
@@ -62,6 +70,9 @@ export const PROVIDER_IDS = Object.keys(PROVIDERS) as ProviderId[]
 
 export interface Settings { provider: ProviderId; key: string; remember: boolean }
 
+/** Without a key of their own, visitors use the free questions. */
+export const FREE: Settings = { provider: 'free', key: '', remember: false }
+
 const STORE = 'posi-assistant'
 
 /** A key travels in a request header, so only visible ASCII can be part of it. */
@@ -79,15 +90,16 @@ function parse(raw: string | null, remember: boolean): Settings | null {
 }
 
 /** The key is kept for the tab (session storage) unless the visitor asked for it to be remembered on the device. */
-export function loadSettings(): Settings | null {
+export function loadSettings(): Settings {
   try {
-    return parse(sessionStorage.getItem(STORE), false) ?? parse(localStorage.getItem(STORE), true)
-  } catch { return null }
+    return parse(sessionStorage.getItem(STORE), false) ?? parse(localStorage.getItem(STORE), true) ?? FREE
+  } catch { return FREE }
 }
 
 /** Storage may be unavailable; the key then lasts as long as the page. */
 export function saveSettings(s: Settings): void {
   clearSettings()
+  if (s.provider === 'free') return
   try {
     (s.remember ? localStorage : sessionStorage).setItem(STORE, JSON.stringify({ provider: s.provider, key: s.key }))
   } catch { /* kept in memory only */ }

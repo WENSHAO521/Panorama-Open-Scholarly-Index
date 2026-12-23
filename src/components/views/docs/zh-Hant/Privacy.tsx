@@ -98,10 +98,16 @@ export function Page() {
 
           <h3 id="ai-assistant">3.7 AI 檢索助手</h3>
           <p>
-            AI 檢索助手為選用功能，在您輸入自己的 AI 服務 API 金鑰之前不會運作。金鑰只存放在您的瀏覽器中：預設存於工作階段儲存空間，關閉分頁即刪除；如您選擇記住，則存於本機儲存空間，直至您移除。金鑰從不傳送給 POSI。
+            AI 檢索助手為選用功能，在您提問之前不會運作。您可在每日限額內免費使用，也可使用自己的 AI 服務 API 金鑰。
           </p>
           <p>
-            當您提問或提交檢索結果時，您的瀏覽器會將金鑰、問題、先前的對話以及檢索到的書目記錄（含摘要）直接傳送至您選擇的服務。該服務同時會收到您的 IP 位址，並作為獨立服務提供方，按其自身的隱私權政策處理上述資訊：
+            免費使用：您的問題、先前的對話以及檢索到的書目記錄（含摘要）會經 POSI 在 Cloudflare 的伺服器，傳送至 Cloudflare 執行的 AI 模型（Workers AI）。POSI 不儲存這些內容，<a href="https://developers.cloudflare.com/workers-ai/platform/data-usage/" target="_blank" rel="noopener noreferrer">Cloudflare 也不會將其用於訓練 AI 模型</a>。為執行每日限額，提問次數會以由您的 IP 位址與日期產生的代碼為標識，在 Cloudflare 保存至世界協調時間 0 時。
+          </p>
+          <p>
+            使用自己的金鑰：金鑰只存放在您的瀏覽器中：預設存於工作階段儲存空間，關閉分頁即刪除；如您選擇記住，則存於本機儲存空間，直至您移除。金鑰從不傳送給 POSI。
+          </p>
+          <p>
+            使用自己的金鑰時，當您提問或提交檢索結果時，您的瀏覽器會將金鑰、問題、先前的對話以及檢索到的書目記錄（含摘要）直接傳送至您選擇的服務。該服務同時會收到您的 IP 位址，並作為獨立服務提供方，按其自身的隱私權政策處理上述資訊：
           </p>
           <ul>
             <li><a href="https://cdn.deepseek.com/policies/en-US/deepseek-privacy-policy.html" target="_blank" rel="noopener noreferrer">DeepSeek</a>：資料儲存於中華人民共和國</li>
@@ -111,14 +117,14 @@ export function Page() {
             <li><a href="https://platform.kimi.com/docs/agreement/userprivacy" target="_blank" rel="noopener noreferrer">Kimi (kimi.com, Moonshot AI)</a>：資料儲存於中華人民共和國</li>
           </ul>
           <p>
-            POSI 不接收也不儲存這些對話；重新載入或離開網站後，對話即消失。請勿輸入機密或個人資訊。
+            POSI 不儲存上述任何對話；重新載入或離開網站後，對話即消失。請勿輸入機密或個人資訊。
           </p>
         </section>
 
         <section aria-labelledby="basis">
           <h2 id="basis">4. 法律依據</h2>
           <p>
-            在適用 GDPR 的情況下，我們依據的是營運、保護和改進公開學術索引的正當利益（第 3.1、3.2 和 3.6 節），以及在您寫信給我們時按您的要求採取相應步驟（第 3.5 節）。在您裝置上的儲存（第 3.3 節）僅限於您所使用功能絕對必要的範圍。個人資料僅為上述目的收集，不作其他用途。
+            在適用 GDPR 的情況下，我們依據的是營運、保護和改進公開學術索引的正當利益（第 3.1、3.2、3.6 和 3.7 節），以及在您寫信給我們時按您的要求採取相應步驟（第 3.5 節）。在您裝置上的儲存（第 3.3 節）僅限於您所使用功能絕對必要的範圍。個人資料僅為上述目的收集，不作其他用途。
           </p>
         </section>
 
