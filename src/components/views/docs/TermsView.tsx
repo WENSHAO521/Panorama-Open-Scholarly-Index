@@ -6,10 +6,11 @@ import * as en from './en/Terms'
 import * as zhHans from './zh-Hans/Terms'
 import * as zhHant from './zh-Hant/Terms'
 import * as ko from './ko/Terms'
+import * as fr from './fr/Terms'
 import * as es from './es/Terms'
 import * as ja from './ja/Terms'
 
-const PAGES: Record<Locale, typeof en> = { en, 'zh-Hans': zhHans, 'zh-Hant': zhHant, ko, es, ja }
+const PAGES: Record<Locale, typeof en> = { en, 'zh-Hans': zhHans, 'zh-Hant': zhHant, ko, fr, es, ja }
 
 export function termsMetadata(locale: Locale): Metadata {
   const m = PAGES[locale].meta

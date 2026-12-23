@@ -19,6 +19,7 @@ import { text as en } from '@/i18n/pages/en/PublisherView'
 import { text as zhHans } from '@/i18n/pages/zh-Hans/PublisherView'
 import { text as zhHant } from '@/i18n/pages/zh-Hant/PublisherView'
 import { text as ko } from '@/i18n/pages/ko/PublisherView'
+import { text as fr } from '@/i18n/pages/fr/PublisherView'
 import { text as es } from '@/i18n/pages/es/PublisherView'
 import { text as ja } from '@/i18n/pages/ja/PublisherView'
 import type { Locale } from '@/i18n/config'
@@ -30,7 +31,7 @@ type Scope = 'all' | 'core' | 'oa' | 'doaj'
 const PSC_NAME: Record<string, string> = { multidisciplinary: 'Multidisciplinary', ...Object.fromEntries(psc.categories.map(c => [c.code, c.name])) }
 const pct = (locale: Locale, a: number, b: number) => (b ? formatPercent(locale, (a / b) * 100) : '-')
 
-const WORDS: Record<Locale, typeof en> = { en, 'zh-Hans': zhHans, 'zh-Hant': zhHant, ko, es, ja }
+const WORDS: Record<Locale, typeof en> = { en, 'zh-Hans': zhHans, 'zh-Hant': zhHant, ko, fr, es, ja }
 
 export function PublisherView({ p }: { p: PublisherDetail }) {
   const locale = useLocale()

@@ -2,13 +2,14 @@
 import type { Locale } from '../../i18n/config.ts'
 import { text as en } from '../../i18n/pages/en/Licence.ts'
 import { text as ko } from '../../i18n/pages/ko/Licence.ts'
+import { text as fr } from '../../i18n/pages/fr/Licence.ts'
 import { text as es } from '../../i18n/pages/es/Licence.ts'
 import { text as ja } from '../../i18n/pages/ja/Licence.ts'
 import { text as zhHans } from '../../i18n/pages/zh-Hans/Licence.ts'
 import { text as zhHant } from '../../i18n/pages/zh-Hant/Licence.ts'
 
 /** Licence names that are not a Creative Commons code: OpenAlex keys and the wording of journal records. */
-const LICENCE: Record<Locale, typeof en> = { en, 'zh-Hans': zhHans, 'zh-Hant': zhHant, ko, es, ja }
+const LICENCE: Record<Locale, typeof en> = { en, 'zh-Hans': zhHans, 'zh-Hant': zhHant, ko, fr, es, ja }
 
 const CC_URL = /^https?:\/\/(?:www\.)?creativecommons\.org\/licenses\/(by(?:-nc|-nd|-sa|-nc-sa|-nc-nd)?)\/(\d\.\d)(?:\/([a-z]{2,3}))?(?:\/|\/(?:deed|legalcode)[^/]*\/?)?$/i
 const CC0_URL = /^https?:\/\/(?:www\.)?creativecommons\.org\/publicdomain\/zero\/1\.0\b/i

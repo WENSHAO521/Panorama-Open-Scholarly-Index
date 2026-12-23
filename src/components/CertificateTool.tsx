@@ -15,12 +15,13 @@ import { text as en } from '@/i18n/pages/en/CertificateTool'
 import { text as zhHans } from '@/i18n/pages/zh-Hans/CertificateTool'
 import { text as zhHant } from '@/i18n/pages/zh-Hant/CertificateTool'
 import { text as ko } from '@/i18n/pages/ko/CertificateTool'
+import { text as fr } from '@/i18n/pages/fr/CertificateTool'
 import { text as es } from '@/i18n/pages/es/CertificateTool'
 import { text as ja } from '@/i18n/pages/ja/CertificateTool'
 
 // The tool's words. The certificate itself (CertificateDocument) stays in English in every language, so a certificate
 // reads the same wherever it is shown; its verification page is translated.
-const WORDS: Record<Locale, typeof en> = { en, 'zh-Hans': zhHans, 'zh-Hant': zhHant, ko, es, ja }
+const WORDS: Record<Locale, typeof en> = { en, 'zh-Hans': zhHans, 'zh-Hant': zhHant, ko, fr, es, ja }
 
 type Phase = 'form' | 'checking' | 'done'
 

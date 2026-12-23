@@ -33,6 +33,7 @@ import { text as en } from '@/i18n/pages/en/RecordView'
 import { text as zhHans } from '@/i18n/pages/zh-Hans/RecordView'
 import { text as zhHant } from '@/i18n/pages/zh-Hant/RecordView'
 import { text as ko } from '@/i18n/pages/ko/RecordView'
+import { text as fr } from '@/i18n/pages/fr/RecordView'
 import { text as es } from '@/i18n/pages/es/RecordView'
 import { text as ja } from '@/i18n/pages/ja/RecordView'
 
@@ -48,7 +49,7 @@ export interface RecordMetrics {
 }
 
 // Field labels, states and bases come from i18n/records.
-const WORDS: Record<Locale, typeof en> = { en, 'zh-Hans': zhHans, 'zh-Hant': zhHant, ko, es, ja }
+const WORDS: Record<Locale, typeof en> = { en, 'zh-Hans': zhHans, 'zh-Hant': zhHant, ko, fr, es, ja }
 
 // scholarly-corpus-builder small-sample rule: n < 5 illustrative, 5-19 limited.
 function sampleLabel(n: number | null | undefined, w: typeof en = en): { label: string; tone: string } | null {

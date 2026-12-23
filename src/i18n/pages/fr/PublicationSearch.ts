@@ -1,0 +1,37 @@
+import { PUBLICATION_TYPE_FR } from '@/i18n/openalex-fr'
+import type { text as en } from '../en/PublicationSearch'
+
+export const text: typeof en = {
+  presets: { '7d': '7 derniers jours', '30d': '30 derniers jours', '1y': '12 derniers mois', '5y': '5 dernières années' },
+  down: {
+    timeout: 'OpenAlex n’a pas répondu à temps',
+    unreachable: 'OpenAlex n’a pas pu être joint depuis ce navigateur', other: 'OpenAlex est temporairement indisponible',
+  },
+  filters: 'Filtres', clearAll: 'Tout effacer', published: 'Date de publication', anyTime: 'Toutes les dates', fromYear: 'À partir de l’année', toYear: 'Jusqu’à l’année', apply: 'Appliquer',
+  access: 'Accès', oaOnly: 'Libre accès uniquement', type: 'Type de publication',
+  issnLimit: 'Limité à l’ISSN de source ', issnEnd: '.', remove: 'Retirer',
+  source: 'Métadonnées des publications : OpenAlex (CC0), interrogé en même temps que Crossref, DataCite et Zenodo ; les notices de ces registres absentes d’OpenAlex sont ajoutées aux résultats. Si OpenAlex ne répond pas, Crossref prend le relais.',
+  label: 'Rechercher des publications', placeholder: 'Titre, résumé, auteur, mot-clé ou DOI', submit: 'Rechercher', results: 'Résultats',
+  filtersCount: ' ({n})', failed: 'La recherche a échoué', searching: 'Recherche…', publications: ' publications',
+  abstracts: 'Afficher les résumés', sort: 'Trier', sorts: { relevance: 'Pertinence', newest: 'Plus récentes', cited: 'Plus citées' },
+  export: 'Exporter', thisPage: '{format} (cette page)',
+  saveSearch: 'Enregistrer cette recherche', searchSaved: 'Recherche enregistrée dans l’espace de recherche', searchSaveFailed: 'Enregistrement impossible (stockage du navigateur indisponible)',
+  unavailable: 'La recherche est temporairement indisponible',
+  errRate: 'Les registres sont actuellement saturés. Patientez quelques minutes avant de relancer la recherche.',
+  errTimeout: 'Les registres n’ont pas répondu à temps. Vérifiez la connexion et réessayez.',
+  errUnreachable: 'Les registres n’ont pas pu être joints directement depuis ce navigateur. Un filtre réseau, un VPN ou une extension les bloque peut-être.',
+  errOther: 'Aucun des registres OpenAlex, Crossref, DataCite et Zenodo n’a répondu ({message}). La situation se rétablit généralement en moins d’une minute.',
+  again: 'Relancer la recherche', scholar: 'Rechercher ces mots dans Google Scholar',
+  via: 'Résultats de {source} ({why}). Certains résumés, données de libre accès et filtres par type peuvent manquer.',
+  from: 'Résultats de {source}.',
+  totalsAsOf: ' Les totaux sont ceux d’OpenAlex au {date}.',
+  retry: 'Réessayer avec OpenAlex',
+  merged: 'Résultats fusionnés de {names} ; une notice présente dans plusieurs registres n’est comptée qu’une fois.',
+  waiting: ' En attente de {names}…',
+  noAnswer: ' Pas de réponse à temps de {names}.',
+  and: ' et ', listSep: ', ',
+  none: 'Aucune publication correspondante', noneHint: 'Essayez avec moins de mots ou retirez un filtre.',
+  beyond: 'Aucun résultat à la page {page}.', firstPage: 'Aller à la page 1',
+  pagination: 'Pagination', previous: 'Précédent', next: 'Suivant', page: 'page {page} sur {pages}',
+  types: PUBLICATION_TYPE_FR,
+}

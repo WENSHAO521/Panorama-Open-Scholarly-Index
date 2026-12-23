@@ -12,10 +12,11 @@ import * as en from '@/i18n/pages/en/Evaluation'
 import * as zhHans from '@/i18n/pages/zh-Hans/Evaluation'
 import * as zhHant from '@/i18n/pages/zh-Hant/Evaluation'
 import * as ko from '@/i18n/pages/ko/Evaluation'
+import * as fr from '@/i18n/pages/fr/Evaluation'
 import * as es from '@/i18n/pages/es/Evaluation'
 import * as ja from '@/i18n/pages/ja/Evaluation'
 
-const WORDS: Record<Locale, typeof en> = { en, 'zh-Hans': zhHans, 'zh-Hant': zhHant, ko, es, ja }
+const WORDS: Record<Locale, typeof en> = { en, 'zh-Hans': zhHans, 'zh-Hant': zhHant, ko, fr, es, ja }
 
 /** The label of a ranking status in the language. */
 export function rankingStatusLabel(status: CitationRankingStatus, locale: Locale = 'en'): string {

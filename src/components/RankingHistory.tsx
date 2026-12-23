@@ -15,10 +15,11 @@ import { text as en } from '@/i18n/pages/en/RankingHistory'
 import { text as zhHans } from '@/i18n/pages/zh-Hans/RankingHistory'
 import { text as zhHant } from '@/i18n/pages/zh-Hant/RankingHistory'
 import { text as ko } from '@/i18n/pages/ko/RankingHistory'
+import { text as fr } from '@/i18n/pages/fr/RankingHistory'
 import { text as es } from '@/i18n/pages/es/RankingHistory'
 import { text as ja } from '@/i18n/pages/ja/RankingHistory'
 
-const WORDS: Record<Locale, typeof en> = { en, 'zh-Hans': zhHans, 'zh-Hant': zhHant, ko, es, ja }
+const WORDS: Record<Locale, typeof en> = { en, 'zh-Hans': zhHans, 'zh-Hant': zhHant, ko, fr, es, ja }
 
 export interface RankingHistoryRow {
   year: number

@@ -10,6 +10,7 @@ import { text as en } from '@/i18n/pages/en/SnapshotPanel'
 import { text as zhHans } from '@/i18n/pages/zh-Hans/SnapshotPanel'
 import { text as zhHant } from '@/i18n/pages/zh-Hant/SnapshotPanel'
 import { text as ko } from '@/i18n/pages/ko/SnapshotPanel'
+import { text as fr } from '@/i18n/pages/fr/SnapshotPanel'
 import { text as es } from '@/i18n/pages/es/SnapshotPanel'
 import { text as ja } from '@/i18n/pages/ja/SnapshotPanel'
 import type { Locale } from '@/i18n/config'
@@ -23,7 +24,7 @@ interface Loaded { current: Current; manifest: Manifest; sums: { hash: string; p
 const VERSION_KEYS = ['lifecycle_version', 'psc_crosswalk_version', 'ajr_e_version', 'ajr_m_version', 'rank_version', 'evidence_version', 'pcs_version', 'pci_version', 'pcs_q_version']
 const COUNT_KEYS = ['journal_count', 'core_collection_count', 'benchmark_curated_count', 'benchmark_publisher_catalog_count', 'pcs_computed_count', 'pci_computed_count', 'early_stage_rated_count', 'citation_q_ranked_count']
 
-const WORDS: Record<Locale, typeof en> = { en, 'zh-Hans': zhHans, 'zh-Hant': zhHant, ko, es, ja }
+const WORDS: Record<Locale, typeof en> = { en, 'zh-Hans': zhHans, 'zh-Hant': zhHant, ko, fr, es, ja }
 
 export function SnapshotPanel() {
   const locale = useLocale()

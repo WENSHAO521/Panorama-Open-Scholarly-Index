@@ -13,11 +13,12 @@ import { text as en } from '@/i18n/pages/en/JournalsView'
 import { text as zhHans } from '@/i18n/pages/zh-Hans/JournalsView'
 import { text as zhHant } from '@/i18n/pages/zh-Hant/JournalsView'
 import { text as ko } from '@/i18n/pages/ko/JournalsView'
+import { text as fr } from '@/i18n/pages/fr/JournalsView'
 import { text as es } from '@/i18n/pages/es/JournalsView'
 import { text as ja } from '@/i18n/pages/ja/JournalsView'
 import { COMMON } from '@/i18n/common'
 
-const WORDS: Record<Locale, typeof en> = { en, 'zh-Hans': zhHans, 'zh-Hant': zhHant, ko, es, ja }
+const WORDS: Record<Locale, typeof en> = { en, 'zh-Hans': zhHans, 'zh-Hant': zhHant, ko, fr, es, ja }
 
 export function journalsMetadata(locale: Locale): Metadata {
   const w = WORDS[locale]

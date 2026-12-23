@@ -15,6 +15,7 @@ import { text as en } from '@/i18n/pages/en/YearTrend'
 import { text as zhHans } from '@/i18n/pages/zh-Hans/YearTrend'
 import { text as zhHant } from '@/i18n/pages/zh-Hant/YearTrend'
 import { text as ko } from '@/i18n/pages/ko/YearTrend'
+import { text as fr } from '@/i18n/pages/fr/YearTrend'
 import { text as es } from '@/i18n/pages/es/YearTrend'
 import { text as ja } from '@/i18n/pages/ja/YearTrend'
 
@@ -29,7 +30,7 @@ const SERIES = [
   { key: 2 as const, color: 'var(--posi-cat-2)' },
 ]
 
-const WORDS: Record<Locale, typeof en> = { en, 'zh-Hans': zhHans, 'zh-Hant': zhHant, ko, es, ja }
+const WORDS: Record<Locale, typeof en> = { en, 'zh-Hans': zhHans, 'zh-Hant': zhHant, ko, fr, es, ja }
 
 function niceMax(v: number): number {
   if (v <= 0) return 1

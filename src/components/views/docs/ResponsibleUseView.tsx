@@ -6,10 +6,11 @@ import * as en from './en/ResponsibleUse'
 import * as zhHans from './zh-Hans/ResponsibleUse'
 import * as zhHant from './zh-Hant/ResponsibleUse'
 import * as ko from './ko/ResponsibleUse'
+import * as fr from './fr/ResponsibleUse'
 import * as es from './es/ResponsibleUse'
 import * as ja from './ja/ResponsibleUse'
 
-const PAGES: Record<Locale, typeof en> = { en, 'zh-Hans': zhHans, 'zh-Hant': zhHant, ko, es, ja }
+const PAGES: Record<Locale, typeof en> = { en, 'zh-Hans': zhHans, 'zh-Hant': zhHant, ko, fr, es, ja }
 
 export function responsibleUseMetadata(locale: Locale): Metadata {
   const m = PAGES[locale].meta

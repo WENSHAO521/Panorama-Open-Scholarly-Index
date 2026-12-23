@@ -5,10 +5,11 @@ import { text as en } from '@/i18n/pages/en/AjrRatingScale'
 import { text as zhHans } from '@/i18n/pages/zh-Hans/AjrRatingScale'
 import { text as zhHant } from '@/i18n/pages/zh-Hant/AjrRatingScale'
 import { text as ko } from '@/i18n/pages/ko/AjrRatingScale'
+import { text as fr } from '@/i18n/pages/fr/AjrRatingScale'
 import { text as es } from '@/i18n/pages/es/AjrRatingScale'
 import { text as ja } from '@/i18n/pages/ja/AjrRatingScale'
 
-const WORDS: Record<Locale, typeof en> = { en, 'zh-Hans': zhHans, 'zh-Hant': zhHant, ko, es, ja }
+const WORDS: Record<Locale, typeof en> = { en, 'zh-Hans': zhHans, 'zh-Hant': zhHant, ko, fr, es, ja }
 
 export function AjrRatingScale({ locale = 'en' }: { locale?: Locale }) {
   const w = WORDS[locale]
