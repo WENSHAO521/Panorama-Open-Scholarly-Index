@@ -13,6 +13,7 @@ every page; none of the earlier components or class names remain.
 | `src/styles/chrome.css` | header, menus, footer, skip link |
 | `src/styles/pages.css` | every inner page |
 | `src/styles/home.css` | the home page |
+| `src/styles/assistant.css` | the AI search assistant: its button and panel, on every page |
 
 ## Header, menus and footer
 - One header and one footer for every page, the home page included, on one ground (`--posi-surface`), a step lighter

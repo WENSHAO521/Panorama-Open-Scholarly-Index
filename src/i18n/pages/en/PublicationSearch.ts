@@ -10,6 +10,7 @@ export const text = {
   source: 'Publication metadata: OpenAlex (CC0), searched together with Crossref, DataCite and Zenodo; their records that OpenAlex does not hold are added to the results. If OpenAlex does not answer, Crossref takes its place.',
   label: 'Search publications', placeholder: 'Title, abstract, author, keyword or DOI', submit: 'Search', results: 'Results',
   filtersCount: ' ({n})', failed: 'Search failed', searching: 'Searching…', publications: ' publications',
+  aiReview: 'Review with AI',
   abstracts: 'Show abstracts', sort: 'Sort', sorts: { relevance: 'Most relevant', newest: 'Newest first', cited: 'Most cited' },
   export: 'Export', thisPage: '{format} (this page)',
   saveSearch: 'Save this search', searchSaved: 'Search saved to workspace', searchSaveFailed: 'Could not save (browser storage unavailable)',

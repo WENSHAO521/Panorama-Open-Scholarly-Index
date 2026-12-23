@@ -5,13 +5,14 @@
 
 import { useEffect, useMemo, useState, type FormEvent } from 'react'
 import { useRouter, useSearchParams } from 'next/navigation'
-import { CaretLeft, CaretRight, DownloadSimple, MagnifyingGlass, Funnel, X } from '@phosphor-icons/react/dist/ssr'
+import { CaretLeft, CaretRight, DownloadSimple, MagnifyingGlass, Funnel, Sparkle, X } from '@phosphor-icons/react/dist/ssr'
 import { openalexTotals } from '@/lib/openalex-totals'
 import { searchWorks, typeFacets, openalexBlockedUntil, toBibtexList, toRis, toCsvRows, toCslJson, download, TYPE_LABEL, type WorkQuery, type WorkPage, type SortKey, type Facet, type JournalTotal, journalWorksTotal, RegistryError } from '@/lib/openalex'
 import type { ProviderErrorKind } from '@/lib/scholarly-api/errors'
 import { Note, fmt } from './db'
 import { usePosiIssnMap, matchIssn } from '@/lib/use-posi-issn'
 import { WorkItem } from './WorkItem'
+import { openAssistant } from '@/lib/assistant/open'
 import { scholarSearchUrl } from '@/lib/scholar-link'
 import { recordHistory, saveSearch } from '@/lib/workspace'
 import type { Locale } from '@/i18n/config'
@@ -300,6 +301,9 @@ export function PublicationSearch() {
               </select>
               <button type="button" className="btn btn-sm" disabled={!sp.toString() || searchSaved} onClick={onSaveSearch}>
                 {searchSaved ? t.searchSaved : searchSaveFailed ? t.searchSaveFailed : t.saveSearch}
+              </button>
+              <button type="button" className="btn btn-sm" disabled={!results.length} onClick={() => openAssistant({ q: q.trim(), works: results })}>
+                <Sparkle className="h-4 w-4" /> {t.aiReview}
               </button>
               <details className="relative" onKeyDown={e => { if (e.key === 'Escape') (e.currentTarget as HTMLDetailsElement).open = false }}>
                 <summary className="btn btn-sm list-none cursor-pointer"><DownloadSimple className="h-4 w-4" /> {t.export}</summary>

@@ -11,5 +11,6 @@ export const text: typeof en = {
   one: '학술지 1종',
   many: '학술지 {n}종',
   works: '문헌 {n}건',
+  clearFilters: '필터 지우기',
   openAccess: '오픈 액세스',
 }

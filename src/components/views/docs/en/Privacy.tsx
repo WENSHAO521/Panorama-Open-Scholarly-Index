@@ -13,7 +13,7 @@ export function Page() {
       <PageHeader title="Privacy policy" crumbs={[{ label: 'POSI', href: '/' }, { label: 'Legal' }, { label: 'Privacy policy' }]}>
         <p className="max-w-[68ch]">
           This policy explains what personal data is processed when you use posi.panorama-sg.com (&ldquo;POSI&rdquo;),
-          why, for how long, who else receives it, and the rights you have. Last updated 23 October 2026.
+          why, for how long, who else receives it, and the rights you have. Last updated 23 December 2026.
         </p>
       </PageHeader>
 
@@ -113,6 +113,24 @@ export function Page() {
             it, contact the publisher or the registry; see <Link href="/docs/data/#corrections">data sources and access</Link>.
             You may also write to us and we will point you to the right source.
           </p>
+
+          <h3 id="ai-assistant">3.7 AI search assistant</h3>
+          <p>
+            The AI search assistant is optional and does nothing until you enter your own API key for an AI service. The key is stored only in your browser: in session storage, deleted when you close the tab, or in local storage if you ask for it to be remembered, until you remove it. It is never sent to POSI.
+          </p>
+          <p>
+            When you ask a question or hand over search results, your browser sends the key, your question, the earlier part of the conversation and the bibliographic records found, abstracts included, directly to the service you chose, which also receives your IP address and handles all of this as an independent provider under its own privacy policy:
+          </p>
+          <ul>
+            <li><a href="https://cdn.deepseek.com/policies/en-US/deepseek-privacy-policy.html" target="_blank" rel="noopener noreferrer">DeepSeek</a>: stores data in the People&rsquo;s Republic of China</li>
+            <li><a href="https://www.anthropic.com/legal/privacy" target="_blank" rel="noopener noreferrer">Claude (Anthropic)</a>: based in the United States</li>
+            <li><a href="https://openrouter.ai/privacy" target="_blank" rel="noopener noreferrer">OpenRouter</a>: based in the United States; passes requests for ChatGPT, Gemini, Qwen and GLM on to OpenAI, Google or a company that runs the model</li>
+            <li><a href="https://platform.kimi.ai/docs/agreement/userprivacy" target="_blank" rel="noopener noreferrer">Kimi (kimi.ai, Moonshot AI)</a>: may store data outside your country</li>
+            <li><a href="https://platform.kimi.com/docs/agreement/userprivacy" target="_blank" rel="noopener noreferrer">Kimi (kimi.com, Moonshot AI)</a>: stores data in the People&rsquo;s Republic of China</li>
+          </ul>
+          <p>
+            POSI neither receives nor stores these conversations; they disappear when you reload or leave the site. Do not enter confidential or personal information.
+          </p>
         </section>
 
         <section aria-labelledby="basis">
@@ -141,7 +159,8 @@ export function Page() {
             Cloudflare, Inc. acts as our service provider for hosting, security and visit statistics, under its data
             processing terms. Our email provider stores the messages you send us. We disclose personal data
             otherwise only where the law requires it. The registries in section 3.4 receive requests from your
-            browser directly, as independent providers.
+            browser directly, as independent providers; so does the service you choose if you use the AI search
+            assistant (section 3.7).
           </p>
         </section>
 

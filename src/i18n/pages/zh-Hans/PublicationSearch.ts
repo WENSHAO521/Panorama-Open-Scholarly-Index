@@ -13,6 +13,7 @@ export const text: typeof en = {
   source: '文献元数据：OpenAlex（CC0），与 Crossref、DataCite、Zenodo 同步检索，OpenAlex 未收录的记录并入结果。OpenAlex 无响应时由 Crossref 代替。',
   label: '检索文献', placeholder: '题名、摘要、作者、关键词或 DOI', submit: '检索', results: '检索结果',
   filtersCount: '（{n}）', failed: '检索失败', searching: '正在检索…', publications: ' 篇文献',
+  aiReview: 'AI 整理综述',
   abstracts: '显示摘要', sort: '排序', sorts: { relevance: '相关度优先', newest: '最新优先', cited: '被引最多' },
   export: '导出', thisPage: '{format}（本页）',
   saveSearch: '保存此检索', searchSaved: '检索已保存到工作区', searchSaveFailed: '无法保存（浏览器存储不可用）',

@@ -13,6 +13,7 @@ export const text: typeof en = {
   source: '文獻後設資料：OpenAlex（CC0），與 Crossref、DataCite、Zenodo 同步檢索，OpenAlex 未收錄的記錄併入結果。OpenAlex 無回應時由 Crossref 代替。',
   label: '檢索文獻', placeholder: '題名、摘要、作者、關鍵詞或 DOI', submit: '檢索', results: '檢索結果',
   filtersCount: '（{n}）', failed: '檢索失敗', searching: '正在檢索…', publications: ' 篇文獻',
+  aiReview: 'AI 整理綜述',
   abstracts: '顯示摘要', sort: '排序', sorts: { relevance: '相關度優先', newest: '最新優先', cited: '被引最多' },
   export: '匯出', thisPage: '{format}（本頁）',
   saveSearch: '儲存此檢索', searchSaved: '檢索已儲存到工作區', searchSaveFailed: '無法儲存（瀏覽器儲存空間不可用）',

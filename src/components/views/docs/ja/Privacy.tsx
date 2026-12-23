@@ -15,7 +15,7 @@ export function Page() {
     <div>
       <PageHeader locale="ja" title="プライバシーポリシー" crumbs={[{ label: 'POSI', href: L('/') }, { label: '法的事項' }, { label: 'プライバシーポリシー' }]}>
         <p className="max-w-[68ch]">
-          本ポリシーは、posi.panorama-sg.com（「POSI」）の利用時に処理される個人データの種類、目的、保存期間、提供先および利用者の権利を説明します。最終更新日：2026 年 10 月 23 日。
+          本ポリシーは、posi.panorama-sg.com（「POSI」）の利用時に処理される個人データの種類、目的、保存期間、提供先および利用者の権利を説明します。最終更新日：2026 年 12 月 23 日。
         </p>
       </PageHeader>
 
@@ -82,6 +82,24 @@ export function Page() {
           <p>
             文献とともに表示される著者名、ORCID iD および所属は、出版社が Crossref と OpenAlex を通じて公開したメタデータによるものです。POSI は学術記録を示すためにこれを表示します。訂正するには、出版社または登録機関にご連絡ください。<Link href={L('/docs/data/#corrections')}>データの出典と利用</Link>もご覧ください。当社にご連絡いただければ、適切な提供元をご案内します。
           </p>
+
+          <h3 id="ai-assistant">3.7 AI 検索アシスタント</h3>
+          <p>
+            AI 検索アシスタントは任意の機能であり、利用者が自身の AI サービスの API キーを入力するまで動作しません。キーは利用者のブラウザー内にのみ保存されます。通常はセッションストレージに保存され、タブを閉じると削除されます。保存を選択した場合は、削除するまでローカルストレージに保存されます。キーが POSI に送信されることはありません。
+          </p>
+          <p>
+            質問または検索結果の送信時に、ブラウザーはキー、質問、それまでの会話および見つかった書誌レコード（抄録を含む）を、選択されたサービスに直接送信します。そのサービスは IP アドレスも受け取り、独立した提供者として自らのプライバシーポリシーに従って取り扱います。
+          </p>
+          <ul>
+            <li><a href="https://cdn.deepseek.com/policies/en-US/deepseek-privacy-policy.html" target="_blank" rel="noopener noreferrer">DeepSeek</a>：データを中華人民共和国で保存</li>
+            <li><a href="https://www.anthropic.com/legal/privacy" target="_blank" rel="noopener noreferrer">Claude (Anthropic)</a>：米国に所在</li>
+            <li><a href="https://openrouter.ai/privacy" target="_blank" rel="noopener noreferrer">OpenRouter</a>：米国に所在。ChatGPT、Gemini、Qwen、GLM への要求を OpenAI、Google または当該モデルを運用する企業に転送</li>
+            <li><a href="https://platform.kimi.ai/docs/agreement/userprivacy" target="_blank" rel="noopener noreferrer">Kimi (kimi.ai, Moonshot AI)</a>：利用者の居住国以外でデータを保存する場合あり</li>
+            <li><a href="https://platform.kimi.com/docs/agreement/userprivacy" target="_blank" rel="noopener noreferrer">Kimi (kimi.com, Moonshot AI)</a>：データを中華人民共和国で保存</li>
+          </ul>
+          <p>
+            POSI がこれらの会話を受信または保存することはなく、再読み込みまたはサイトを離れると会話は消去されます。機密情報や個人情報は入力しないでください。
+          </p>
         </section>
 
         <section aria-labelledby="basis">
@@ -104,7 +122,7 @@ export function Page() {
         <section aria-labelledby="recipients">
           <h2 id="recipients">6. 提供先</h2>
           <p>
-            Cloudflare, Inc. は、そのデータ処理条件に基づき、ホスティング、セキュリティおよびアクセス統計のサービス提供者として業務を行います。利用者が送信したメールは、当社のメールサービス提供者が保存します。これら以外に当社が個人データを開示するのは、法令により求められる場合に限ります。3.4 に記載した登録機関は、独立した提供者として、ブラウザーから直接要求を受け取ります。
+            Cloudflare, Inc. は、そのデータ処理条件に基づき、ホスティング、セキュリティおよびアクセス統計のサービス提供者として業務を行います。利用者が送信したメールは、当社のメールサービス提供者が保存します。これら以外に当社が個人データを開示するのは、法令により求められる場合に限ります。3.4 に記載した登録機関は、独立した提供者として、ブラウザーから直接要求を受け取ります。AI 検索アシスタントを利用する場合は、選択されたサービス（3.7）も同様です。
           </p>
         </section>
 

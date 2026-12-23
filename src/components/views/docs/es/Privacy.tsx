@@ -15,7 +15,7 @@ export function Page() {
     <div>
       <PageHeader locale="es" title="Política de privacidad" crumbs={[{ label: 'POSI', href: L('/') }, { label: 'Información legal' }, { label: 'Política de privacidad' }]}>
         <p className="max-w-[68ch]">
-          Esta política explica qué datos personales se tratan al utilizar posi.panorama-sg.com («POSI»), con qué finalidad, durante cuánto tiempo, quién más los recibe y qué derechos asisten al usuario. Última actualización: 23 de octubre de 2026.
+          Esta política explica qué datos personales se tratan al utilizar posi.panorama-sg.com («POSI»), con qué finalidad, durante cuánto tiempo, quién más los recibe y qué derechos asisten al usuario. Última actualización: 23 de diciembre de 2026.
         </p>
       </PageHeader>
 
@@ -88,6 +88,24 @@ export function Page() {
           <p>
             Los nombres de autores, los ORCID iD y las afiliaciones que se muestran con las publicaciones proceden de metadatos que las editoriales han hecho públicos a través de Crossref y OpenAlex. POSI los muestra para describir el registro académico. Para corregirlos, debe contactarse con la editorial o el registro; consulte <Link href={L('/docs/data/#corrections')}>fuentes de datos y acceso</Link>. También es posible escribirnos para que indiquemos la fuente adecuada.
           </p>
+
+          <h3 id="ai-assistant">3.7 Asistente de búsqueda con IA</h3>
+          <p>
+            El asistente de búsqueda con IA es opcional y no realiza ninguna acción hasta que el usuario introduce su propia clave de API de un servicio de IA. La clave se almacena únicamente en el navegador: en el almacenamiento de sesión, que se elimina al cerrar la pestaña, o en el almacenamiento local si se pide recordarla, hasta que se elimine. Nunca se envía a POSI.
+          </p>
+          <p>
+            Al formular una pregunta o aportar resultados de búsqueda, el navegador envía la clave, la pregunta, la conversación anterior y los registros bibliográficos encontrados, incluidos los resúmenes, directamente al servicio elegido, que también recibe la dirección IP y trata estos datos como proveedor independiente, conforme a su propia política de privacidad:
+          </p>
+          <ul>
+            <li><a href="https://cdn.deepseek.com/policies/en-US/deepseek-privacy-policy.html" target="_blank" rel="noopener noreferrer">DeepSeek</a>: almacena los datos en la República Popular China</li>
+            <li><a href="https://www.anthropic.com/legal/privacy" target="_blank" rel="noopener noreferrer">Claude (Anthropic)</a>: con sede en Estados Unidos</li>
+            <li><a href="https://openrouter.ai/privacy" target="_blank" rel="noopener noreferrer">OpenRouter</a>: con sede en Estados Unidos; transmite las solicitudes para ChatGPT, Gemini, Qwen y GLM a OpenAI, Google o una empresa que ejecuta el modelo</li>
+            <li><a href="https://platform.kimi.ai/docs/agreement/userprivacy" target="_blank" rel="noopener noreferrer">Kimi (kimi.ai, Moonshot AI)</a>: puede almacenar los datos fuera del país del usuario</li>
+            <li><a href="https://platform.kimi.com/docs/agreement/userprivacy" target="_blank" rel="noopener noreferrer">Kimi (kimi.com, Moonshot AI)</a>: almacena los datos en la República Popular China</li>
+          </ul>
+          <p>
+            POSI no recibe ni almacena estas conversaciones, que desaparecen al recargar o abandonar el sitio. No debe introducirse información confidencial ni personal.
+          </p>
         </section>
 
         <section aria-labelledby="basis">
@@ -110,7 +128,7 @@ export function Page() {
         <section aria-labelledby="recipients">
           <h2 id="recipients">6. Destinatarios</h2>
           <p>
-            Cloudflare, Inc. actúa como nuestro proveedor de servicios de alojamiento, seguridad y estadísticas de visitas, conforme a sus condiciones de tratamiento de datos. Nuestro proveedor de correo electrónico almacena los mensajes que se nos envían. Por lo demás, solo comunicamos datos personales cuando la ley lo exige. Los registros de la sección 3.4 reciben las solicitudes directamente del navegador, como proveedores independientes.
+            Cloudflare, Inc. actúa como nuestro proveedor de servicios de alojamiento, seguridad y estadísticas de visitas, conforme a sus condiciones de tratamiento de datos. Nuestro proveedor de correo electrónico almacena los mensajes que se nos envían. Por lo demás, solo comunicamos datos personales cuando la ley lo exige. Los registros de la sección 3.4 reciben las solicitudes directamente del navegador, como proveedores independientes; lo mismo ocurre con el servicio elegido al utilizar el asistente de búsqueda con IA (sección 3.7).
           </p>
         </section>
 

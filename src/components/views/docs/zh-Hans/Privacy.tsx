@@ -15,7 +15,7 @@ export function Page() {
     <div>
       <PageHeader locale="zh-Hans" title="隐私政策" crumbs={[{ label: 'POSI', href: L('/') }, { label: '法律信息' }, { label: '隐私政策' }]}>
         <p className="max-w-[68ch]">
-          本政策说明您使用 posi.panorama-sg.com（“POSI”）时会处理哪些个人数据、处理的原因与期限、还有谁会接收这些数据，以及您享有的权利。最后更新于 2026 年 10 月 23 日。
+          本政策说明您使用 posi.panorama-sg.com（“POSI”）时会处理哪些个人数据、处理的原因与期限、还有谁会接收这些数据，以及您享有的权利。最后更新于 2026 年 12 月 23 日。
         </p>
       </PageHeader>
 
@@ -95,6 +95,24 @@ export function Page() {
           <p>
             与文献一同显示的作者姓名、ORCID iD 与所属机构，来自出版商通过 Crossref 与 OpenAlex 公开的元数据。POSI 显示这些信息以描述学术记录。如需更正，请联系出版商或注册机构，详见<Link href={L('/docs/data/#corrections')}>数据来源与获取</Link>。您也可以写信给我们，我们会告诉您应联系的来源。
           </p>
+
+          <h3 id="ai-assistant">3.7 AI 检索助手</h3>
+          <p>
+            AI 检索助手为可选功能，在您输入自己的 AI 服务 API 密钥之前不会运行。密钥只存放在您的浏览器中：默认存于会话存储，关闭标签页即删除；如您选择记住，则存于本地存储，直至您移除。密钥从不发送给 POSI。
+          </p>
+          <p>
+            当您提问或提交检索结果时，您的浏览器会将密钥、问题、此前的对话以及检索到的书目记录（含摘要）直接发送至您选择的服务。该服务同时会收到您的 IP 地址，并作为独立服务提供方，按其自身的隐私政策处理上述信息：
+          </p>
+          <ul>
+            <li><a href="https://cdn.deepseek.com/policies/en-US/deepseek-privacy-policy.html" target="_blank" rel="noopener noreferrer">DeepSeek</a>：数据存储于中华人民共和国</li>
+            <li><a href="https://www.anthropic.com/legal/privacy" target="_blank" rel="noopener noreferrer">Claude (Anthropic)</a>：位于美国</li>
+            <li><a href="https://openrouter.ai/privacy" target="_blank" rel="noopener noreferrer">OpenRouter</a>：位于美国；将 ChatGPT、Gemini、Qwen 与 GLM 的请求转交 OpenAI、Google 或运行该模型的公司</li>
+            <li><a href="https://platform.kimi.ai/docs/agreement/userprivacy" target="_blank" rel="noopener noreferrer">Kimi (kimi.ai, Moonshot AI)</a>：数据可能存储于您所在国家/地区以外</li>
+            <li><a href="https://platform.kimi.com/docs/agreement/userprivacy" target="_blank" rel="noopener noreferrer">Kimi (kimi.com, Moonshot AI)</a>：数据存储于中华人民共和国</li>
+          </ul>
+          <p>
+            POSI 不接收也不保存这些对话；重新加载或离开网站后，对话即消失。请勿输入机密或个人信息。
+          </p>
         </section>
 
         <section aria-labelledby="basis">
@@ -117,7 +135,7 @@ export function Page() {
         <section aria-labelledby="recipients">
           <h2 id="recipients">6. 数据接收方</h2>
           <p>
-            Cloudflare, Inc. 依据其数据处理条款，作为我们的服务提供商提供托管、安全与访问统计服务。我们的电子邮件服务商保存您发送给我们的邮件。除此之外，我们仅在法律要求时披露个人数据。第 3.4 节所列的注册机构作为独立服务提供方，直接接收来自您浏览器的请求。
+            Cloudflare, Inc. 依据其数据处理条款，作为我们的服务提供商提供托管、安全与访问统计服务。我们的电子邮件服务商保存您发送给我们的邮件。除此之外，我们仅在法律要求时披露个人数据。第 3.4 节所列的注册机构作为独立服务提供方，直接接收来自您浏览器的请求；如您使用 AI 检索助手，您所选择的服务（第 3.7 节）亦然。
           </p>
         </section>
 

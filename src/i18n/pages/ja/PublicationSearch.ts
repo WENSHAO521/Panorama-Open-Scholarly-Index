@@ -13,6 +13,7 @@ export const text: typeof en = {
   source: '文献メタデータ：OpenAlex（CC0）。Crossref、DataCite および Zenodo と同時に検索し、OpenAlex にないレコードを結果に追加します。OpenAlex から応答がない場合は Crossref で代替します。',
   label: '文献を検索', placeholder: '標題、抄録、著者、キーワードまたは DOI', submit: '検索', results: '結果',
   filtersCount: '（{n}）', failed: '検索できませんでした', searching: '検索中…', publications: ' 件の文献',
+  aiReview: 'AI で文献整理',
   abstracts: '抄録を表示', sort: '並べ替え', sorts: { relevance: '関連度順', newest: '新しい順', cited: '被引用数の多い順' },
   export: '書き出し', thisPage: '{format}（このページ）',
   saveSearch: 'この検索条件を保存', searchSaved: '検索条件をワークスペースに保存しました', searchSaveFailed: '保存できませんでした（ブラウザーのストレージを利用できません）',

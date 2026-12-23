@@ -15,7 +15,7 @@ export function Page() {
     <div>
       <PageHeader locale="zh-Hant" title="隱私權政策" crumbs={[{ label: 'POSI', href: L('/') }, { label: '法律資訊' }, { label: '隱私權政策' }]}>
         <p className="max-w-[68ch]">
-          本政策說明您使用 posi.panorama-sg.com（「POSI」）時會處理哪些個人資料、處理的原因與期限、還有誰會接收這些資料，以及您享有的權利。最後更新於 2026 年 10 月 23 日。
+          本政策說明您使用 posi.panorama-sg.com（「POSI」）時會處理哪些個人資料、處理的原因與期限、還有誰會接收這些資料，以及您享有的權利。最後更新於 2026 年 12 月 23 日。
         </p>
       </PageHeader>
 
@@ -95,6 +95,24 @@ export function Page() {
           <p>
             與文獻一同顯示的作者姓名、ORCID iD 與所屬機構，來自出版商透過 Crossref 與 OpenAlex 公開的後設資料。POSI 顯示這些資訊以描述學術記錄。如需更正，請聯絡出版商或登記機構，詳見<Link href={L('/docs/data/#corrections')}>資料來源與取得</Link>。您也可以寫信給我們，我們會告訴您應聯絡的來源。
           </p>
+
+          <h3 id="ai-assistant">3.7 AI 檢索助手</h3>
+          <p>
+            AI 檢索助手為選用功能，在您輸入自己的 AI 服務 API 金鑰之前不會運作。金鑰只存放在您的瀏覽器中：預設存於工作階段儲存空間，關閉分頁即刪除；如您選擇記住，則存於本機儲存空間，直至您移除。金鑰從不傳送給 POSI。
+          </p>
+          <p>
+            當您提問或提交檢索結果時，您的瀏覽器會將金鑰、問題、先前的對話以及檢索到的書目記錄（含摘要）直接傳送至您選擇的服務。該服務同時會收到您的 IP 位址，並作為獨立服務提供方，按其自身的隱私權政策處理上述資訊：
+          </p>
+          <ul>
+            <li><a href="https://cdn.deepseek.com/policies/en-US/deepseek-privacy-policy.html" target="_blank" rel="noopener noreferrer">DeepSeek</a>：資料儲存於中華人民共和國</li>
+            <li><a href="https://www.anthropic.com/legal/privacy" target="_blank" rel="noopener noreferrer">Claude (Anthropic)</a>：位於美國</li>
+            <li><a href="https://openrouter.ai/privacy" target="_blank" rel="noopener noreferrer">OpenRouter</a>：位於美國；將 ChatGPT、Gemini、Qwen 與 GLM 的請求轉交 OpenAI、Google 或執行該模型的公司</li>
+            <li><a href="https://platform.kimi.ai/docs/agreement/userprivacy" target="_blank" rel="noopener noreferrer">Kimi (kimi.ai, Moonshot AI)</a>：資料可能儲存於您所在國家/地區以外</li>
+            <li><a href="https://platform.kimi.com/docs/agreement/userprivacy" target="_blank" rel="noopener noreferrer">Kimi (kimi.com, Moonshot AI)</a>：資料儲存於中華人民共和國</li>
+          </ul>
+          <p>
+            POSI 不接收也不儲存這些對話；重新載入或離開網站後，對話即消失。請勿輸入機密或個人資訊。
+          </p>
         </section>
 
         <section aria-labelledby="basis">
@@ -117,7 +135,7 @@ export function Page() {
         <section aria-labelledby="recipients">
           <h2 id="recipients">6. 資料接收方</h2>
           <p>
-            Cloudflare, Inc. 依據其資料處理條款，作為我們的服務供應商提供託管、安全與造訪統計服務。我們的電子郵件服務商儲存您傳送給我們的郵件。除此之外，我們僅在法律要求時披露個人資料。第 3.4 節所列的登記機構作為獨立服務提供方，直接接收來自您瀏覽器的請求。
+            Cloudflare, Inc. 依據其資料處理條款，作為我們的服務供應商提供託管、安全與造訪統計服務。我們的電子郵件服務商儲存您傳送給我們的郵件。除此之外，我們僅在法律要求時披露個人資料。第 3.4 節所列的登記機構作為獨立服務提供方，直接接收來自您瀏覽器的請求；如您使用 AI 檢索助手，您所選擇的服務（第 3.7 節）亦然。
           </p>
         </section>
 

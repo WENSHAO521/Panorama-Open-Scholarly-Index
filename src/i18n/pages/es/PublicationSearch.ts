@@ -13,6 +13,7 @@ export const text: typeof en = {
   source: 'Metadatos de publicaciones: OpenAlex (CC0), consultado junto con Crossref, DataCite y Zenodo; los registros de estos que no constan en OpenAlex se añaden a los resultados. Si OpenAlex no responde, Crossref ocupa su lugar.',
   label: 'Buscar publicaciones', placeholder: 'Título, resumen, autor, palabra clave o DOI', submit: 'Buscar', results: 'Resultados',
   filtersCount: ' ({n})', failed: 'La búsqueda ha fallado', searching: 'Buscando…', publications: ' publicaciones',
+  aiReview: 'Sintetizar con IA',
   abstracts: 'Mostrar resúmenes', sort: 'Ordenar', sorts: { relevance: 'Más relevantes', newest: 'Más recientes', cited: 'Más citadas' },
   export: 'Exportar', thisPage: '{format} (esta página)',
   saveSearch: 'Guardar esta búsqueda', searchSaved: 'Búsqueda guardada en el espacio de investigación', searchSaveFailed: 'No se pudo guardar (almacenamiento del navegador no disponible)',

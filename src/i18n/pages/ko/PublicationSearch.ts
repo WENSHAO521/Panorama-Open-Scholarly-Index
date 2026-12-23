@@ -13,6 +13,7 @@ export const text: typeof en = {
   source: '문헌 메타데이터: OpenAlex(CC0). Crossref, DataCite 및 Zenodo와 함께 검색하며, OpenAlex에 없는 레코드를 결과에 추가합니다. OpenAlex가 응답하지 않으면 Crossref를 대신 사용합니다.',
   label: '문헌 검색', placeholder: '제목, 초록, 저자, 키워드 또는 DOI', submit: '검색', results: '결과',
   filtersCount: '({n})', failed: '검색 실패', searching: '검색 중…', publications: '건의 문헌',
+  aiReview: 'AI로 문헌 정리',
   abstracts: '초록 표시', sort: '정렬', sorts: { relevance: '관련도순', newest: '최신순', cited: '인용 많은 순' },
   export: '내보내기', thisPage: '{format}(현재 페이지)',
   saveSearch: '이 검색 저장', searchSaved: '작업 공간에 검색이 저장됨', searchSaveFailed: '저장하지 못함(브라우저 저장소를 사용할 수 없음)',

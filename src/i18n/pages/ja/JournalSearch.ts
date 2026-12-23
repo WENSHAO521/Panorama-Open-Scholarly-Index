@@ -11,5 +11,6 @@ export const text: typeof en = {
   one: '1 誌',
   many: '{n} 誌',
   works: '著作物 {n} 件',
+  clearFilters: '絞り込みを解除',
   openAccess: 'オープンアクセス',
 }

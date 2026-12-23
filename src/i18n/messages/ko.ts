@@ -10,6 +10,7 @@ import type { Messages } from '../index.ts'
 export const ko: Messages = {
   common: { skipToContent: '본문으로 건너뛰기', documentation: '문서' },
   header: {
+    assistant: 'AI 검색 도우미',
     orgName: 'Panorama Scholarly Group Ltd.',
     brand: 'Panorama Open Scholarly Index',
     brandShort: 'POSI',

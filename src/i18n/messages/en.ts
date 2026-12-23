@@ -4,6 +4,7 @@
 export const en = {
   common: { skipToContent: 'Skip to content', documentation: 'Documentation' },
   header: {
+    assistant: 'AI search assistant',
     orgName: 'Panorama Scholarly Group Ltd.',
     brand: 'Panorama Open Scholarly Index',
     brandShort: 'POSI',

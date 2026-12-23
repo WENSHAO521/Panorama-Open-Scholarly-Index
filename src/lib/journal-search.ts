@@ -61,6 +61,12 @@ async function loadPrefix(name: string, word: string): Promise<Entry[]> {
     .sort((a, b) => b[3] - a[3])
 }
 
+/** The conditions a journal search can carry besides its words. */
+export interface JournalFilter { oa?: boolean; quartile?: string | null }
+export function fits(h: JournalHit, f: JournalFilter): boolean {
+  return (!f.oa || h.oa) && (!f.quartile || h.quartile === f.quartile)
+}
+
 export async function searchJournals(q: string, limit = 50, signal?: AbortSignal): Promise<{ hits: JournalHit[]; total: number }> {
   const query = q.trim()
   if (!query) return { hits: [], total: 0 }
