@@ -1,5 +1,5 @@
 import type { Locale } from '@/i18n/config'
-import { licenseLabel } from '@/lib/fulltext/resolver'
+import { licenseLabel } from '@/lib/fulltext/licence'
 
 /** A licence written the usual way ("CC BY-NC-ND 4.0"); a licence given as a URL links to its terms. */
 export function LicenseValue({ value, locale }: { value: string; locale: Locale }) {

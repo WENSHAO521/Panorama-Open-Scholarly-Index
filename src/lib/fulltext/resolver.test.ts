@@ -1,6 +1,7 @@
 import { test } from 'node:test'
 import assert from 'node:assert/strict'
-import { resolveFullText, safeFullTextUrl, normalizeFullTextLicense, normalizeFullTextVersion, combineFullTextLink, licenseLabel, linkNames } from './resolver.ts'
+import { resolveFullText, safeFullTextUrl, normalizeFullTextLicense, normalizeFullTextVersion, combineFullTextLink, linkNames } from './resolver.ts'
+import { licenseLabel } from './licence.ts'
 
 test('uses best open-access PDF and landing page with version and licence', () => {
   const links = resolveFullText({
