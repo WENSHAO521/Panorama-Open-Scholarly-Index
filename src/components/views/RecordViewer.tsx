@@ -19,10 +19,11 @@ import { text as en } from '@/i18n/pages/en/RecordViewer'
 import { text as zhHans } from '@/i18n/pages/zh-Hans/RecordViewer'
 import { text as zhHant } from '@/i18n/pages/zh-Hant/RecordViewer'
 import { text as ko } from '@/i18n/pages/ko/RecordViewer'
+import { text as es } from '@/i18n/pages/es/RecordViewer'
 import { text as ja } from '@/i18n/pages/ja/RecordViewer'
 import type { Locale } from '@/i18n/config'
 
-const WORDS: Record<Locale, typeof en> = { en, 'zh-Hans': zhHans, 'zh-Hant': zhHant, ko, ja }
+const WORDS: Record<Locale, typeof en> = { en, 'zh-Hans': zhHans, 'zh-Hant': zhHant, ko, es, ja }
 
 // A record's full file (/data/journal/<code>.json), published for every record that also has a static English page.
 interface FullRecord { record: Journal; evaluation: JournalEvaluation; indicators: { pcs: PcsEntry | null; pci: PciEntry | null } }

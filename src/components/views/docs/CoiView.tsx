@@ -6,9 +6,10 @@ import * as en from './en/Coi'
 import * as zhHans from './zh-Hans/Coi'
 import * as zhHant from './zh-Hant/Coi'
 import * as ko from './ko/Coi'
+import * as es from './es/Coi'
 import * as ja from './ja/Coi'
 
-const PAGES: Record<Locale, typeof en> = { en, 'zh-Hans': zhHans, 'zh-Hant': zhHant, ko, ja }
+const PAGES: Record<Locale, typeof en> = { en, 'zh-Hans': zhHans, 'zh-Hant': zhHant, ko, es, ja }
 
 export function coiMetadata(locale: Locale): Metadata {
   const m = PAGES[locale].meta

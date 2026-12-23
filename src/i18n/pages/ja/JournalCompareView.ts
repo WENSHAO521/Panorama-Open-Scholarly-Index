@@ -12,4 +12,9 @@ export const text: typeof en = {
     zone: 'POSI Zone', rank: '分野内引用順位', percentile: '引用パーセンタイル',
     coverage: '引用データの網羅率', metricYear: '指標の年', snapshot: 'ランキングのスナップショット', rankingStatus: 'ランキング状態',
   },
+  values: {
+    OA: 'オープンアクセス', 'Not OA': 'オープンアクセスではない', Listed: '収録', 'Not listed': '未収録', None: 'なし',
+    official: '公式', provisional: '暫定', insufficient_items: 'データ不足', insufficient_category: '分野の規模不足',
+    incomplete_coverage: '引用データの網羅性不足', observation: '観察期間', not_available: '順位未定', not_assigned: '未割り当て',
+  },
 }

@@ -18,6 +18,7 @@ import { getMessages, type Messages } from '@/i18n'
 import type { Locale } from '@/i18n/config'
 import { localizedHref } from '@/i18n/alternates'
 import { fill, subjectName } from '@/i18n/format'
+import { formatPercent } from '@/i18n/number'
 import { placeName as placeNameIn } from '@/i18n/place-name'
 
 // World map: one hue (the brand blue), stronger = more journals, on a log scale.
@@ -84,7 +85,7 @@ function layout(cats: DirCategory[], w: number, h: number): Cell[] {
   )
 }
 
-function Treemap({ cells, w, h, className, t, href }: { cells: Cell[]; w: number; h: number; className: string; t: Glance; href: (p: string) => string }) {
+function Treemap({ cells, w, h, className, t, href, locale }: { locale: Locale; cells: Cell[]; w: number; h: number; className: string; t: Glance; href: (p: string) => string }) {
   return (
     <div className={`treemap ${className}`} data-ui="treemap">
       {/* The chart is drawn; the links with their labels lie over it. */}
@@ -114,8 +115,8 @@ function Treemap({ cells, w, h, className, t, href }: { cells: Cell[]; w: number
           <a
             key={c.code}
             href={href(c.code === c.domain ? `/subjects/#${c.code === 'P0' ? 'other' : `d-${c.code}`}` : `/journals/subject/${c.code}/`)}
-            title={fill(c.code === c.domain ? t.cellLabel : t.cellTitle, { name: c.name, domain: c.domainName, n: fmt(c.count) })}
-            aria-label={fill(t.cellLabel, { name: c.name, n: fmt(c.count) })}
+            title={fill(c.code === c.domain ? t.cellLabel : t.cellTitle, { name: c.name, domain: c.domainName, n: fmt(c.count, locale) })}
+            aria-label={fill(t.cellLabel, { name: c.name, n: fmt(c.count, locale) })}
             className="glance-cell"
             style={{
               left: `${(c.r.x / w) * 100}%`, top: `${(c.r.y / h) * 100}%`,
@@ -126,7 +127,7 @@ function Treemap({ cells, w, h, className, t, href }: { cells: Cell[]; w: number
             {fitsName && (
               <span className="glance-cell__text">
                 <b>{c.name}</b>
-                <span>{fmt(c.count)}</span>
+                <span>{fmt(c.count, locale)}</span>
               </span>
             )}
             {fitsSmall && <span className="glance-cell__text glance-cell__text--sm"><b>{c.name}</b></span>}
@@ -137,14 +138,14 @@ function Treemap({ cells, w, h, className, t, href }: { cells: Cell[]; w: number
   )
 }
 
-function Bars({ rows, t }: { rows: { label: string; value: number; href?: string }[]; t: Glance }) {
+function Bars({ rows, t, locale }: { locale: Locale; rows: { label: string; value: number; href?: string }[]; t: Glance }) {
   const max = Math.max(...rows.map(r => r.value), 1)
   return (
     <ol className="bars">
       {rows.map(r => (
-        <li key={r.label} title={fill(t.barTitle, { label: r.label, n: fmt(r.value) })}>
+        <li key={r.label} title={fill(t.barTitle, { label: r.label, n: fmt(r.value, locale) })}>
           {r.href ? <a href={r.href}>{r.label}</a> : <span>{r.label}</span>}
-          <b>{fmt(r.value)}</b>
+          <b>{fmt(r.value, locale)}</b>
           <i style={{ ['--v' as string]: `${Math.max(1.5, (r.value / max) * 100)}%` }} />
         </li>
       ))}
@@ -193,11 +194,11 @@ export function IndexGlance({ locale, records, cats, publishers }: { locale: Loc
         <div className="group">
           <div className="hm-head">
             <h2 id="glance">{t.title}</h2>
-            <p>{fill(t.intro, { n: fmt(classified) })} <a href={href('/subjects/')} className="hm-link">{t.allSubjects}</a></p>
+            <p>{fill(t.intro, { n: fmt(classified, locale) })} <a href={href('/subjects/')} className="hm-link">{t.allSubjects}</a></p>
           </div>
-          <Treemap cells={wide} w={1280} h={500} className="treemap--wide" t={t} href={href} />
-          <Treemap cells={mid} w={672} h={640} className="treemap--mid" t={t} href={href} />
-          <Treemap cells={tall} w={280} h={420} className="treemap--tall" t={t} href={href} />
+          <Treemap locale={locale} cells={wide} w={1280} h={500} className="treemap--wide" t={t} href={href} />
+          <Treemap locale={locale} cells={mid} w={672} h={640} className="treemap--mid" t={t} href={href} />
+          <Treemap locale={locale} cells={tall} w={280} h={420} className="treemap--tall" t={t} href={href} />
           <ul className="glance__key" aria-label={t.domains}>
             {domains.map(([d, name]) => <li key={d}><i style={{ background: DOMAIN_COLOR[d] ?? DOMAIN_COLOR.P0 }} />{name}</li>)}
           </ul>
@@ -206,24 +207,24 @@ export function IndexGlance({ locale, records, cats, publishers }: { locale: Loc
         <div className="group glance__second">
           <div className="glance__map">
             <h3>{t.mapTitle}</h3>
-            <p>{fill(t.mapCoverage, { n: fmt(byCode.size), total: fmt(LISTED_PLACES.size) })}</p>
+            <p>{fill(t.mapCoverage, { n: fmt(byCode.size, locale), total: fmt(LISTED_PLACES.size, locale) })}</p>
             <WorldMap counts={byCode} t={t} placeName={placeName} />
             <ul className="glance__key glance__key--map" aria-label={t.mapLegend}>
               {MAP_BINS.map(b => <li key={b.min}><i style={{ background: `color-mix(in srgb, var(--posi-brand) ${b.mix}%, var(--surface))` }} />{b.label}</li>)}
               <li><i style={{ background: 'var(--posi-hover)', boxShadow: 'inset 0 0 0 1px var(--line)' }} />{t.mapNone}</li>
               <li><svg aria-hidden width="10" height="10" viewBox="0 0 10 10"><circle cx="5" cy="5" r="3.6" className="map-dot-key" /></svg>{t.mapSmall}</li>
             </ul>
-            <ol className="countries">{topCountries.map(([c, n]) => <li key={c}>{c}<b>{fmt(n)}</b></li>)}</ol>
+            <ol className="countries">{topCountries.map(([c, n]) => <li key={c}>{c}<b>{fmt(n, locale)}</b></li>)}</ol>
           </div>
           <div className="glance__side">
             <div>
             <h3>{t.largestPublishers}</h3>
             <p><a href={href('/publishers/')} className="hm-link">{t.allPublishers}</a></p>
-            <Bars rows={topPublishers} t={t} />
+            <Bars locale={locale} rows={topPublishers} t={t} />
             </div>
             <div>
             <h3>{t.openAccess}</h3>
-            <p>{pctOa(oa)}% {doaj ? fill(t.oaShare, { doaj: pctOa(doaj) }) : t.oaShareOnly} <a href={href('/journals/open-access/')} className="hm-link">{t.browse}</a></p>
+            <p>{formatPercent(locale, pctOa(oa))} {doaj ? fill(t.oaShare, { doaj: pctOa(doaj) }) : t.oaShareOnly} <a href={href('/journals/open-access/')} className="hm-link">{t.browse}</a></p>
             <div className="oa-bar" role="img" aria-label={doaj ? fill(t.oaBar, { doaj: pctOa(doaj), other: Math.max(0, pctOa(oa) - pctOa(doaj)), closed: pctOa(known - oa) }) : fill(t.oaBarOnly, { oa: pctOa(oa), closed: pctOa(known - oa) })}>
               {doaj > 0 && <span style={{ width: `${pctOa(doaj)}%`, background: 'var(--posi-brand)' }} />}
               <span style={{ width: `${Math.max(0, pctOa(oa) - pctOa(doaj))}%`, background: doaj ? 'var(--posi-brand-line)' : 'var(--posi-brand)' }} />

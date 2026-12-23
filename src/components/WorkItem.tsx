@@ -5,7 +5,7 @@ import { resolveFullText } from '@/lib/fulltext/resolver'
 import { LockOpen, Warning } from '@phosphor-icons/react/dist/ssr'
 import { type Work, abstractOf, doiOf, pages, shortId, TYPE_LABEL } from '@/lib/openalex'
 import { recordHref, type IndexRecord } from '@/lib/records'
-import { CollectionTag } from './db'
+import { CollectionTag, fmt } from './db'
 import { SaveToWorkspaceButton } from './SaveToWorkspaceButton'
 import type { Locale } from '@/i18n/config'
 import { useLocale } from '@/i18n/LocaleProvider'
@@ -15,10 +15,11 @@ import { text as en } from '@/i18n/pages/en/WorkItem'
 import { text as zhHans } from '@/i18n/pages/zh-Hans/WorkItem'
 import { text as zhHant } from '@/i18n/pages/zh-Hant/WorkItem'
 import { text as ko } from '@/i18n/pages/ko/WorkItem'
+import { text as es } from '@/i18n/pages/es/WorkItem'
 import { text as ja } from '@/i18n/pages/ja/WorkItem'
 import { COMMON } from '@/i18n/common'
 
-const WORDS: Record<Locale, typeof en> = { en, 'zh-Hans': zhHans, 'zh-Hant': zhHant, ko, ja }
+const WORDS: Record<Locale, typeof en> = { en, 'zh-Hans': zhHans, 'zh-Hant': zhHant, ko, es, ja }
 
 function Authors({ w, max = 6, t }: { w: Work; max?: number; t: typeof en }) {
   const names = w.authorships.map(a => a.author.display_name)
@@ -75,7 +76,7 @@ export function WorkItem({ w, expand, posi }: { w: Work; expand: boolean; posi: 
         </div>
       </div>
       <p className="entry__figure" title={w.registry ? fill(t.registryCitations, { source: w.registry }) : t.citationsTitle}>
-        {w.cited_by_count.toLocaleString('en-US')}<small>{t.citations.trim()}</small>
+        {fmt(w.cited_by_count, locale)}<small>{t.citations.trim()}</small>
       </p>
     </li>
   )

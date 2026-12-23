@@ -13,10 +13,11 @@ import { text as en } from '@/i18n/pages/en/JournalsView'
 import { text as zhHans } from '@/i18n/pages/zh-Hans/JournalsView'
 import { text as zhHant } from '@/i18n/pages/zh-Hant/JournalsView'
 import { text as ko } from '@/i18n/pages/ko/JournalsView'
+import { text as es } from '@/i18n/pages/es/JournalsView'
 import { text as ja } from '@/i18n/pages/ja/JournalsView'
 import { COMMON } from '@/i18n/common'
 
-const WORDS: Record<Locale, typeof en> = { en, 'zh-Hans': zhHans, 'zh-Hant': zhHant, ko, ja }
+const WORDS: Record<Locale, typeof en> = { en, 'zh-Hans': zhHans, 'zh-Hant': zhHant, ko, es, ja }
 
 export function journalsMetadata(locale: Locale): Metadata {
   const w = WORDS[locale]
@@ -36,7 +37,7 @@ export function JournalsView({ locale }: { locale: Locale }) {
   return (
     <div className="wrap">
       <PageHeader tone="sand" art="shelf" float locale={locale} title={w.title} crumbs={[{ label: 'POSI', href: href('/') }, { label: w.title }]}>
-        <p>{fill(w.lead, { n: fmt(records.length) })}</p>
+        <p>{fill(w.lead, { n: fmt(records.length, locale) })}</p>
       </PageHeader>
 
       <Suspense fallback={null}>
@@ -45,10 +46,10 @@ export function JournalsView({ locale }: { locale: Locale }) {
 
       <div className="mt-14">
         <Figures items={[
-          { label: w.stats.indexed, value: fmt(records.length) },
-          { label: w.stats.core, value: fmt(core), href: href('/core-collection/') },
-          { label: w.stats.oa, value: fmt(oa), href: href('/journals/open-access/') },
-          { label: w.stats.subjects, value: fmt(classified.length), href: href('/subjects/') },
+          { label: w.stats.indexed, value: fmt(records.length, locale) },
+          { label: w.stats.core, value: fmt(core, locale), href: href('/core-collection/') },
+          { label: w.stats.oa, value: fmt(oa, locale), href: href('/journals/open-access/') },
+          { label: w.stats.subjects, value: fmt(classified.length, locale), href: href('/subjects/') },
         ]} />
       </div>
 
@@ -58,7 +59,7 @@ export function JournalsView({ locale }: { locale: Locale }) {
         {unclassified && unclassified.count > 0 && (
           <div className="callout mt-10 flex flex-col sm:flex-row sm:items-center gap-3 sm:gap-6">
             <p className="flex-1">
-              <span className="font-medium" style={{ color: 'var(--ink)' }}>{fill(w.unclassifiedTitle, { n: fmt(unclassified.count) })}</span>{COMMON[locale].space}
+              <span className="font-medium" style={{ color: 'var(--ink)' }}>{fill(w.unclassifiedTitle, { n: fmt(unclassified.count, locale) })}</span>{COMMON[locale].space}
               {w.unclassifiedBody}
             </p>
             <Link href={href('/journals/subject/unclassified/')} className="btn shrink-0">{w.az}</Link>

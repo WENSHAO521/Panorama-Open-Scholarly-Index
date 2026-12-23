@@ -9,9 +9,10 @@ import { text as en } from '@/i18n/pages/en/RankingsView'
 import { text as zhHans } from '@/i18n/pages/zh-Hans/RankingsView'
 import { text as zhHant } from '@/i18n/pages/zh-Hant/RankingsView'
 import { text as ko } from '@/i18n/pages/ko/RankingsView'
+import { text as es } from '@/i18n/pages/es/RankingsView'
 import { text as ja } from '@/i18n/pages/ja/RankingsView'
 
-const META: Record<Locale, typeof en> = { en, 'zh-Hans': zhHans, 'zh-Hant': zhHant, ko, ja }
+const META: Record<Locale, typeof en> = { en, 'zh-Hans': zhHans, 'zh-Hant': zhHant, ko, es, ja }
 
 export function rankingsMetadata(locale: Locale): Metadata {
   return { ...META[locale], alternates: pageAlternates('/rankings/', locale) }

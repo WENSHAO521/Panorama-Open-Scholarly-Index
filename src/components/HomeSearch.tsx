@@ -7,6 +7,7 @@ import { getTotalWorks, getTotalJournals } from '@/lib/openalex'
 import { OPENALEX_TOTALS } from '@/lib/openalex-totals'
 import { useLocale, useMessages } from '@/i18n/LocaleProvider'
 import { localizedHref } from '@/i18n/alternates'
+import { formatNumber } from '@/i18n/number'
 
 const SCOPES = ['sources', 'publications', 'publishers'] as const
 type Scope = typeof SCOPES[number]
@@ -53,6 +54,7 @@ export function HomeSearch() {
 
 /** Live total of works in OpenAlex; shows the round figure until it arrives, or if it never does. */
 export function LiveWorksCount() {
+  const locale = useLocale()
   const { search: t } = useMessages()
   const [n, setN] = useState<number | null>(null)
   useEffect(() => {
@@ -61,11 +63,12 @@ export function LiveWorksCount() {
     return () => c.abort()
   }, [])
   const snap = OPENALEX_TOTALS.works
-  return n === null || n === -1 ? (n === -1 && snap ? <>{snap.toLocaleString('en-US')}</> : <>{t.worksFallback}</>) : <>{n.toLocaleString('en-US')}</>
+  return n === null || n === -1 ? (n === -1 && snap ? <>{formatNumber(locale, snap)}</> : <>{t.worksFallback}</>) : <>{formatNumber(locale, n)}</>
 }
 
 /** Live total of journals in OpenAlex (every one is indexed by POSI). */
 export function LiveJournalsCount() {
+  const locale = useLocale()
   const { search: t } = useMessages()
   const [n, setN] = useState<number | null>(null)
   useEffect(() => {
@@ -75,5 +78,5 @@ export function LiveJournalsCount() {
   }, [])
   return n === null
     ? <span className="inline-block h-6 w-24 align-middle rounded-[var(--radius)] animate-pulse" style={{ background: 'var(--posi-surface-sunken)' }} aria-label={t.loading} />
-    : <>{n.toLocaleString('en-US')}</>
+    : <>{formatNumber(locale, n)}</>
 }

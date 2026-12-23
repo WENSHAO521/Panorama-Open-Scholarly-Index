@@ -55,5 +55,16 @@
       "変更されない内容。翻訳は表示のみを変更します。PQF、AJR、引用指標、順位および Zone に影響はなく、評価方法にも変更はありません。",
       "訂正。翻訳の誤り、不明確な用語および他の言語に関するご要望は、お問い合わせページからお送りください。"
     ]
+  },
+  "es": {
+    "title": "POSI ya está disponible en coreano",
+    "summary": "Desde el 23 de diciembre de 2026, la interfaz de POSI está disponible en coreano en /ko/. Se indica qué se ha traducido y qué permanece en inglés de forma deliberada.",
+    "body": [
+      "Novedad. Desde el 23 de diciembre de 2026, la interfaz de POSI está disponible en coreano en posi.panorama-sg.com/ko/. El menú de idiomas de la cabecera permite cambiar entre inglés, chino simplificado y coreano en las páginas que existen en cada idioma. Las direcciones existentes no cambian.",
+      "Contenido traducido. La navegación y la búsqueda, el directorio de revistas, los perfiles y registros de revistas, la Clasificación por citas, la Colección Principal, la búsqueda y las páginas de publicaciones, las páginas de certificados, citas y datos, y la documentación, incluidas la política editorial y la metodología.",
+      "Contenido que permanece en inglés. Los términos y códigos de evaluación (PQF, AJR, PNCI, PCS, C-Q1 a C-Q4, POSI Zone), los identificadores POSI-J, los ISSN y los nombres de revistas y editoriales son iguales en todos los idiomas. Los certificados, los archivos de datos descargables, las citas generadas y la mayoría de las noticias se ofrecen en inglés. Si una página en coreano difiere del original en inglés, prevalece la página en inglés; esto se aplica en particular a las condiciones de uso y a la política de privacidad.",
+      "Lo que no cambia. La traducción solo modifica la presentación. No afecta al PQF, al AJR, a los indicadores de citas, a las posiciones ni a las Zones, y la metodología no varía.",
+      "Correcciones. Los errores de traducción, los términos poco claros y las peticiones de otros idiomas pueden comunicarse a través de la página de contacto."
+    ]
   }
 }

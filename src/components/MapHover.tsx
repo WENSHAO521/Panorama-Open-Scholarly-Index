@@ -8,6 +8,7 @@
 import { useEffect, useRef, useState } from 'react'
 import { ArrowCounterClockwise, Minus, Plus } from '@phosphor-icons/react/dist/ssr'
 import { fmt } from './db'
+import { useLocale } from '@/i18n/LocaleProvider'
 
 /** The map's interface text, from the page's language; `journals` has an `{n}` placeholder. */
 export interface MapLabels { zoom: string; zoomIn: string; zoomOut: string; zoomReset: string; journals: string; none: string }
@@ -17,6 +18,7 @@ const MAX_ZOOM = 8
 interface View { z: number; cx: number; cy: number }
 
 export function MapHover({ labels, children }: { labels: MapLabels; children: React.ReactNode }) {
+  const locale = useLocale()
   const box = useRef<HTMLDivElement>(null)
   const base = useRef<{ x: number; y: number; w: number; h: number } | null>(null)
   const drag = useRef<{ x: number; y: number; view: View; moved: boolean } | null>(null)
@@ -119,7 +121,7 @@ export function MapHover({ labels, children }: { labels: MapLabels; children: Re
           }}
         >
           <span className="font-medium">{tip.name}</span>
-          <span className="ml-2 font-mono tnum">{tip.n ? labels.journals.replace('{n}', fmt(tip.n)) : labels.none}</span>
+          <span className="ml-2 font-mono tnum">{tip.n ? labels.journals.replace('{n}', fmt(tip.n, locale)) : labels.none}</span>
         </div>
       )}
     </div>

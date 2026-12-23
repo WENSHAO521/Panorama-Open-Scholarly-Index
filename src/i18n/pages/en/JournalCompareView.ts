@@ -10,4 +10,10 @@ export const text = {
     zone: 'POSI Zone', rank: 'Citation rank in category', percentile: 'Citation percentile',
     coverage: 'Citation coverage', metricYear: 'Metric year', snapshot: 'Ranking snapshot', rankingStatus: 'Ranking status',
   } as Record<string, string>,
+  /** Recorded values that are words; the keys are the codes compareRows returns. */
+  values: {
+    OA: 'OA', 'Not OA': 'Not OA', Listed: 'Listed', 'Not listed': 'Not listed', None: 'None',
+    official: 'official', provisional: 'provisional', insufficient_items: 'insufficient data', insufficient_category: 'category too small',
+    incomplete_coverage: 'incomplete citation coverage', observation: 'under observation', not_available: 'not yet ranked', not_assigned: 'not assigned',
+  } as Record<string, string>,
 }

@@ -13,11 +13,12 @@ import { text as en } from '@/i18n/pages/en/SubjectsView'
 import { text as zhHans } from '@/i18n/pages/zh-Hans/SubjectsView'
 import { text as zhHant } from '@/i18n/pages/zh-Hant/SubjectsView'
 import { text as ko } from '@/i18n/pages/ko/SubjectsView'
+import { text as es } from '@/i18n/pages/es/SubjectsView'
 import { text as ja } from '@/i18n/pages/ja/SubjectsView'
 
 const CATS = psc.categories as { code: string; name: string; level: number; parent: string | null }[]
 
-const WORDS: Record<Locale, typeof en> = { en, 'zh-Hans': zhHans, 'zh-Hant': zhHant, ko, ja }
+const WORDS: Record<Locale, typeof en> = { en, 'zh-Hans': zhHans, 'zh-Hant': zhHant, ko, es, ja }
 
 export function subjectsMetadata(locale: Locale): Metadata {
   const w = WORDS[locale]
@@ -60,11 +61,11 @@ export function SubjectsView({ locale }: { locale: Locale }) {
                         {n?.count
                           ? <Link href={href(`/journals/subject/${c.code}/`)} className="hover:underline underline-offset-4">{name}</Link>
                           : <span style={{ color: 'var(--muted)' }}>{name}</span>}
-                        {!!n?.count && <b>{fmt(n.count)}</b>}
+                        {!!n?.count && <b>{fmt(n.count, locale)}</b>}
                         <small>
                           <span className="font-mono">{c.code}</span>
-                          {!!n?.core && <> · {w.cols.core} {fmt(n.core)}</>}
-                          {r > 0 && <> · <Link href={href(`/rankings/${c.code}/`)} className="tlink">{w.cols.ranked} {fmt(r)}</Link></>}
+                          {!!n?.core && <> · {w.cols.core} {fmt(n.core, locale)}</>}
+                          {r > 0 && <> · <Link href={href(`/rankings/${c.code}/`)} className="tlink">{w.cols.ranked} {fmt(r, locale)}</Link></>}
                         </small>
                         {!!n?.count && <u style={{ ['--v' as string]: `${(n.count / max) * 100}%` }} />}
                       </div>
@@ -80,7 +81,7 @@ export function SubjectsView({ locale }: { locale: Locale }) {
           <h2 id="other"><i aria-hidden /><span>{w.other}</span></h2>
           <ul>
             {([[multi, 'multidisciplinary', w.multi, w.multiNote], [unclassified, 'unclassified', w.unclassified, w.unclassifiedNote]] as const).map(([c, code, name, note]) => c && (
-              <li key={code}><div><Link href={href(`/journals/subject/${code}/`)} className="hover:underline underline-offset-4">{name}</Link><b>{fmt(c.count)}</b><small>{note}</small></div></li>
+              <li key={code}><div><Link href={href(`/journals/subject/${code}/`)} className="hover:underline underline-offset-4">{name}</Link><b>{fmt(c.count, locale)}</b><small>{note}</small></div></li>
             ))}
           </ul>
         </section>

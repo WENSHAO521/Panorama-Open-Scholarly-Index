@@ -17,6 +17,7 @@ import { text as en } from '@/i18n/pages/en/RankingTable'
 import { text as zhHans } from '@/i18n/pages/zh-Hans/RankingTable'
 import { text as zhHant } from '@/i18n/pages/zh-Hant/RankingTable'
 import { text as ko } from '@/i18n/pages/ko/RankingTable'
+import { text as es } from '@/i18n/pages/es/RankingTable'
 import { text as ja } from '@/i18n/pages/ja/RankingTable'
 
 export { QuartileBadge, ZoneBadge }
@@ -37,7 +38,7 @@ function csv(rows: RankedJournal[]) {
   ].map(cell).join(','))].join('\n')
 }
 
-const WORDS: Record<Locale, typeof en> = { en, 'zh-Hans': zhHans, 'zh-Hant': zhHant, ko, ja }
+const WORDS: Record<Locale, typeof en> = { en, 'zh-Hans': zhHans, 'zh-Hant': zhHant, ko, es, ja }
 
 /**
  * Citation Ranking table. Rows are ordered by PNCI, highest first; ranks are
@@ -95,7 +96,7 @@ export function RankingTable({ rows, fileName, categories }: { rows: RankedJourn
       <div className="grid grid-cols-[minmax(0,1fr)] gap-4">
         <div className="toolbar">
           <div role="tablist" aria-label={w.collection} className="tabs">
-            {([['all', fill(w.all, { n: fmt(rows.length) })], ['core', fill(w.core, { n: fmt(coreCount) })], ['indexed', fill(w.indexed, { n: fmt(rows.length - coreCount) })]] as const).map(([k, label]) => (
+            {([['all', fill(w.all, { n: fmt(rows.length, locale) })], ['core', fill(w.core, { n: fmt(coreCount, locale) })], ['indexed', fill(w.indexed, { n: fmt(rows.length - coreCount, locale) })]] as const).map(([k, label]) => (
               <button key={k} type="button" role="tab" aria-selected={collection === k} onClick={() => setCollection(k)}>{label}</button>
             ))}
           </div>

@@ -19,9 +19,10 @@ import { text as en } from '@/i18n/pages/en/DatasetsView'
 import { text as zhHans } from '@/i18n/pages/zh-Hans/DatasetsView'
 import { text as zhHant } from '@/i18n/pages/zh-Hant/DatasetsView'
 import { text as ko } from '@/i18n/pages/ko/DatasetsView'
+import { text as es } from '@/i18n/pages/es/DatasetsView'
 import { text as ja } from '@/i18n/pages/ja/DatasetsView'
 
-const WORDS: Record<Locale, typeof en> = { en, 'zh-Hans': zhHans, 'zh-Hant': zhHant, ko, ja }
+const WORDS: Record<Locale, typeof en> = { en, 'zh-Hans': zhHans, 'zh-Hant': zhHant, ko, es, ja }
 
 export function datasetsMetadata(locale: Locale): Metadata {
   const w = WORDS[locale]
@@ -37,7 +38,7 @@ interface DataFile { path: string; alt?: string; rows: number | null; bytes: num
 /** Short name shown for a file: its path under the data or rankings folder. */
 const fileName = (url: string) => url.replace(`${RANKING_DOWNLOADS}/`, 'rankings/').replace(`${DATA_BASE}/`, '')
 
-function FileTable({ files, w }: { files: DataFile[]; w: typeof en }) {
+function FileTable({ files, w, locale }: { locale: Locale; files: DataFile[]; w: typeof en }) {
   return (
     <div className="ledger-scroll">
       <table className="ledger ledger--stack ledger--three min-w-[720px]">
@@ -49,7 +50,7 @@ function FileTable({ files, w }: { files: DataFile[]; w: typeof en }) {
                 {f.path.includes('{') ? fileName(f.path) : <a className="tlink" href={f.path}>{fileName(f.path)}</a>}
               </td>
               <td data-full className="text-[15px]" style={{ color: 'var(--ink-2)' }}>{f.what}</td>
-              <td data-l={w.th.records} className="num">{f.rows === null ? '' : fmt(f.rows)}</td>
+              <td data-l={w.th.records} className="num">{f.rows === null ? '' : fmt(f.rows, locale)}</td>
               <td data-l={w.th.size} className="num" style={{ color: 'var(--muted)' }}>{f.bytes ? kb(f.bytes) : ''}</td>
               <td data-l={w.th.formats} className="text-[14px] whitespace-nowrap">
                 {f.path.endsWith('.csv') ? 'CSV' : 'JSON'}{f.alt && <>, <a className="tlink" href={f.alt}>CSV</a></>}
@@ -97,7 +98,7 @@ export function DatasetsView({ locale }: { locale: Locale }) {
     { path: dataUrl('journals/{category}.json'), rows: directory.length, bytes: JSON.stringify(directory).length, what: f.directory },
     { path: dataUrl('meta/publishers.json'), rows: publishers.length, bytes: JSON.stringify(publishers).length, what: f.publishers },
     { path: `${DATA_BASE}/publishers/{00-${(PUBLISHER_SHARD_COUNT - 1).toString(16)}}.json`, rows: publishers.length, bytes: null, what: fill(f.publisherShards, { n: PUBLISHER_SHARD_COUNT }) },
-    { path: `${RANKING_DOWNLOADS}/citation-${year}.json`, alt: `${RANKING_DOWNLOADS}/citation-${year}.csv`, rows: all.length, bytes: null, what: fill(f.ranking, { year, ranked: ranked.length.toLocaleString('en-US') }) },
+    { path: `${RANKING_DOWNLOADS}/citation-${year}.json`, alt: `${RANKING_DOWNLOADS}/citation-${year}.csv`, rows: all.length, bytes: null, what: fill(f.ranking, { year, ranked: fmt(ranked.length, locale) }) },
     { path: `${RANKING_DOWNLOADS}/citation-${year}-all.csv`, rows: all.length, bytes: null, what: f.rankingAll },
     { path: `${RANKING_DOWNLOADS}/citation-${year}-{category}.json`, rows: all.length, bytes: null, what: f.rankingCategory },
   ]
@@ -124,10 +125,10 @@ export function DatasetsView({ locale }: { locale: Locale }) {
           <SectionTitle id="global-files">{w.global}</SectionTitle>
           <p className="text-[15px] mb-6 max-w-[70ch]" style={{ color: 'var(--muted)' }}>
             {source === 'global'
-              ? fill(w.globalLead, { journals: fmt(directory.length), publishers: fmt(publishers.length) })
+              ? fill(w.globalLead, { journals: fmt(directory.length, locale), publishers: fmt(publishers.length, locale) })
               : w.globalMissing}
           </p>
-          <FileTable files={global} w={w} />
+          <FileTable locale={locale} files={global} w={w} />
         </section>
 
         <section aria-labelledby="site-files">
@@ -135,7 +136,7 @@ export function DatasetsView({ locale }: { locale: Locale }) {
           <p className="text-[15px] mb-6 max-w-[70ch]" style={{ color: 'var(--muted)' }}>
             {w.curatedLeadA}<Link href={localizedHref(locale, '/docs/schema/')} className="tlink">{w.schemaLink}</Link>{w.curatedLeadB}
           </p>
-          <FileTable files={curated} w={w} />
+          <FileTable locale={locale} files={curated} w={w} />
         </section>
 
         <section aria-labelledby="canonical">

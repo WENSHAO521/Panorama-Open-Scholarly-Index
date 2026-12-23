@@ -10,13 +10,15 @@ import type { Locale } from '@/i18n/config'
 import { useLocale } from '@/i18n/LocaleProvider'
 import { localizedHref } from '@/i18n/alternates'
 import { fill } from '@/i18n/format'
+import { formatPercent } from '@/i18n/number'
 import { text as en } from '@/i18n/pages/en/PublisherBrowser'
 import { text as zhHans } from '@/i18n/pages/zh-Hans/PublisherBrowser'
 import { text as zhHant } from '@/i18n/pages/zh-Hant/PublisherBrowser'
 import { text as ko } from '@/i18n/pages/ko/PublisherBrowser'
+import { text as es } from '@/i18n/pages/es/PublisherBrowser'
 import { text as ja } from '@/i18n/pages/ja/PublisherBrowser'
 
-const WORDS: Record<Locale, typeof en> = { en, 'zh-Hans': zhHans, 'zh-Hant': zhHant, ko, ja }
+const WORDS: Record<Locale, typeof en> = { en, 'zh-Hans': zhHans, 'zh-Hant': zhHant, ko, es, ja }
 
 const PAGE = 50
 type Sort = 'journals' | 'name' | 'works' | 'oa'
@@ -67,7 +69,7 @@ export function PublisherBrowser({ top }: { top: PublisherRow[] }) {
       </div>
 
       <p className="result-count mt-10 mb-4" aria-live="polite">
-        <b>{fmt(filtered.length)}</b>{' '}{w.count}
+        <b>{fmt(filtered.length, locale)}</b>{' '}{w.count}
         {!full && <span style={{ color: 'var(--posi-faint)' }}>{w.loading}</span>}
       </p>
 
@@ -89,11 +91,11 @@ export function PublisherBrowser({ top }: { top: PublisherRow[] }) {
                 <td className="max-w-[360px]">
                   <Link href={localizedHref(locale, publisherHref(r))} prefetch={false} className="name">{r.name}</Link>
                 </td>
-                <td data-l={w.cols.journals} className="num">{fmt(r.n)}</td>
-                <td data-l={w.cols.core} className="num" style={{ color: r.core ? 'var(--ink)' : 'var(--posi-faint)' }}>{fmt(r.core)}</td>
-                <td data-l={w.cols.oa} className="num">{Math.round((r.oa / r.n) * 100)}%</td>
-                <td data-l={w.cols.doaj} className="num" style={{ color: r.doaj ? 'var(--ink)' : 'var(--posi-faint)' }}>{fmt(r.doaj)}</td>
-                <td data-l={w.cols.works} className="num" style={{ color: 'var(--muted)' }}>{fmt(r.works)}</td>
+                <td data-l={w.cols.journals} className="num">{fmt(r.n, locale)}</td>
+                <td data-l={w.cols.core} className="num" style={{ color: r.core ? 'var(--ink)' : 'var(--posi-faint)' }}>{fmt(r.core, locale)}</td>
+                <td data-l={w.cols.oa} className="num">{formatPercent(locale, (r.oa / r.n) * 100)}</td>
+                <td data-l={w.cols.doaj} className="num" style={{ color: r.doaj ? 'var(--ink)' : 'var(--posi-faint)' }}>{fmt(r.doaj, locale)}</td>
+                <td data-l={w.cols.works} className="num" style={{ color: 'var(--muted)' }}>{fmt(r.works, locale)}</td>
               </tr>
             ))}
             {!shown.length && (
@@ -106,7 +108,7 @@ export function PublisherBrowser({ top }: { top: PublisherRow[] }) {
       {pages > 1 && (
         <nav aria-label={w.pagination} className="pager">
           <button type="button" className="btn btn-sm" disabled={page === 1} onClick={() => setPage(p => p - 1)}>{w.previous}</button>
-          <span>{fill(w.page, { page, pages: fmt(pages) })}</span>
+          <span>{fill(w.page, { page, pages: fmt(pages, locale) })}</span>
           <button type="button" className="btn btn-sm" disabled={page === pages} onClick={() => setPage(p => p + 1)}>{w.next}</button>
         </nav>
       )}

@@ -17,10 +17,11 @@ import { text as en } from '@/i18n/pages/en/StatusView'
 import { text as zhHans } from '@/i18n/pages/zh-Hans/StatusView'
 import { text as zhHant } from '@/i18n/pages/zh-Hant/StatusView'
 import { text as ko } from '@/i18n/pages/ko/StatusView'
+import { text as es } from '@/i18n/pages/es/StatusView'
 import { text as ja } from '@/i18n/pages/ja/StatusView'
 import type { Locale } from '@/i18n/config'
 
-const WORDS: Record<Locale, typeof en> = { en, 'zh-Hans': zhHans, 'zh-Hant': zhHant, ko, ja }
+const WORDS: Record<Locale, typeof en> = { en, 'zh-Hans': zhHans, 'zh-Hant': zhHant, ko, es, ja }
 
 export function StatusView() {
   const locale = useLocale()

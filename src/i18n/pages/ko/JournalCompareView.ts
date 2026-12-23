@@ -12,4 +12,9 @@ export const text: typeof en = {
     zone: 'POSI Zone', rank: '분야 내 인용 순위', percentile: '인용 백분위',
     coverage: '인용 데이터 범위', metricYear: '지표 연도', snapshot: '순위 스냅샷', rankingStatus: '순위 상태',
   },
+  values: {
+    OA: '오픈 액세스', 'Not OA': '오픈 액세스 아님', Listed: '등재', 'Not listed': '미등재', None: '없음',
+    official: '공식', provisional: '잠정', insufficient_items: '데이터 부족', insufficient_category: '분야 규모 미달',
+    incomplete_coverage: '인용 데이터 범위 불완전', observation: '관찰 기간', not_available: '아직 순위 없음', not_assigned: '미배정',
+  },
 }

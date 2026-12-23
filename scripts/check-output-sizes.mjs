@@ -13,7 +13,7 @@
  *     browser (BROWSER_DIRS below): 1.5 MiB, warning only, so a page never waits on a
  *                                   large download (JSON compresses ~5-8x
  *                                   in transit)
- *   - file count:                   18,000 (Pages allows 20,000)
+ *   - deployed files (not data/):   18,000 (Pages allows 20,000)
  *
  * Data grows with every sync, so budgets are checked on every build rather
  * than once. SIZE_CHECK_WARN_ONLY=1 reports without failing.
@@ -25,6 +25,7 @@ const OUT = 'out'
 const MiB = 1024 * 1024
 const MAX_FILE = 20 * MiB
 const MAX_BROWSER_FILE = 1.5 * MiB
+// Files in the Cloudflare Pages deploy. out/data is not part of it (scripts/drop-served-data.mjs), so it is not counted.
 const MAX_FILES = 18_000
 // Folders under out/data whose files the site's pages fetch in the browser.
 const BROWSER_DIRS = ['data/j', 'data/jt', 'data/journals', 'data/records', 'data/scopus', 'data/pubmed', 'data/meta', 'data/publishers']
@@ -43,10 +44,11 @@ for (const [path, size] of files) {
   if (size > MAX_FILE) problems.push(`${path} is ${fmt(size)} (limit ${fmt(MAX_FILE)} for any file)`)
   else if (browser && size > MAX_BROWSER_FILE) warnings.push(`${path} is ${fmt(size)} (budget ${fmt(MAX_BROWSER_FILE)} for data loaded by pages)`)
 }
-if (files.length > MAX_FILES) problems.push(`${files.length} files (limit ${MAX_FILES}; Cloudflare Pages allows 20,000)`)
+const deployed = files.filter(([p]) => !p.startsWith('data/')).length
+if (deployed > MAX_FILES) problems.push(`${deployed} files outside data/ (limit ${MAX_FILES}; Cloudflare Pages allows 20,000 per deploy)`)
 
 const largest = [...files].sort((a, b) => b[1] - a[1]).slice(0, 3).map(([p, s]) => `${p} ${fmt(s)}`).join(', ')
-console.log(`check-output-sizes: ${files.length} files; largest: ${largest}`)
+console.log(`check-output-sizes: ${files.length} files, ${deployed} of them deployed; largest: ${largest}`)
 for (const w of warnings) console.warn(`check-output-sizes: warning: ${w}`)
 if (problems.length) {
   for (const p of problems) console.error(`check-output-sizes: ${p}`)

@@ -11,9 +11,10 @@ import { text as en } from '@/i18n/pages/en/OpenAccessView'
 import { text as zhHans } from '@/i18n/pages/zh-Hans/OpenAccessView'
 import { text as zhHant } from '@/i18n/pages/zh-Hant/OpenAccessView'
 import { text as ko } from '@/i18n/pages/ko/OpenAccessView'
+import { text as es } from '@/i18n/pages/es/OpenAccessView'
 import { text as ja } from '@/i18n/pages/ja/OpenAccessView'
 
-const WORDS: Record<Locale, typeof en> = { en, 'zh-Hans': zhHans, 'zh-Hant': zhHant, ko, ja }
+const WORDS: Record<Locale, typeof en> = { en, 'zh-Hans': zhHans, 'zh-Hant': zhHant, ko, es, ja }
 
 export function openAccessMetadata(locale: Locale): Metadata {
   const w = WORDS[locale]
@@ -29,7 +30,7 @@ export function OpenAccessView({ locale }: { locale: Locale }) {
   return (
     <div className="wrap">
       <PageHeader tone="sand" art="open" locale={locale} title={w.title} crumbs={[{ label: 'POSI', href: href('/') }, { label: w.journals, href: href('/journals/') }, { label: w.crumb }]}>
-        <p>{fill(w.lead, { n: fmt(oa.length), doaj: fmt(doaj) })}</p>
+        <p>{fill(w.lead, { n: fmt(oa.length, locale), doaj: fmt(doaj, locale) })}</p>
       </PageHeader>
       <SubjectGrid cats={getDirectoryCategories()} count={c => c.oa} query="?oa=1" locale={locale} level="h2" />
       <p className="mt-8 text-[15px]" style={{ color: 'var(--muted)' }}>

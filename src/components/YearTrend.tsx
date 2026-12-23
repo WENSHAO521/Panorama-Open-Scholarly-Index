@@ -15,6 +15,7 @@ import { text as en } from '@/i18n/pages/en/YearTrend'
 import { text as zhHans } from '@/i18n/pages/zh-Hans/YearTrend'
 import { text as zhHant } from '@/i18n/pages/zh-Hant/YearTrend'
 import { text as ko } from '@/i18n/pages/ko/YearTrend'
+import { text as es } from '@/i18n/pages/es/YearTrend'
 import { text as ja } from '@/i18n/pages/ja/YearTrend'
 
 type Row = [year: number, works: number, citations: number]
@@ -28,7 +29,7 @@ const SERIES = [
   { key: 2 as const, color: 'var(--posi-cat-2)' },
 ]
 
-const WORDS: Record<Locale, typeof en> = { en, 'zh-Hans': zhHans, 'zh-Hant': zhHant, ko, ja }
+const WORDS: Record<Locale, typeof en> = { en, 'zh-Hans': zhHans, 'zh-Hant': zhHant, ko, es, ja }
 
 function niceMax(v: number): number {
   if (v <= 0) return 1
@@ -83,7 +84,8 @@ function useWidth<T extends HTMLElement>() {
 }
 
 export function YearTrend({ rows, title: titleProp }: { rows: Row[]; title?: string }) {
-  const w = WORDS[useLocale()]
+  const locale = useLocale()
+  const w = WORDS[locale]
   const title = titleProp ?? w.title
   const recent = rows.slice(-10)
   const years = recent.map(r => r[0])
@@ -131,12 +133,12 @@ export function YearTrend({ rows, title: titleProp }: { rows: Row[]; title?: str
           {h
             ? w.values(
                 <span className="font-medium" style={{ color: 'var(--ink)' }}>{h[0]}{partialFrom != null && hover! >= partialFrom ? w.partial : ''}</span>,
-                <span className="font-mono tnum" style={{ color: 'var(--ink)' }}>{fmt(h[1])}</span>,
-                <span className="font-mono tnum" style={{ color: 'var(--ink)' }}>{fmt(h[2])}</span>)
+                <span className="font-mono tnum" style={{ color: 'var(--ink)' }}>{fmt(h[1], locale)}</span>,
+                <span className="font-mono tnum" style={{ color: 'var(--ink)' }}>{fmt(h[2], locale)}</span>)
             : lastFull >= 0
               ? <>{w.latest(years[lastFull],
-                    <span className="font-mono tnum" style={{ color: 'var(--ink)' }}>{fmt(recent[lastFull][1])}</span>,
-                    <span className="font-mono tnum" style={{ color: 'var(--ink)' }}>{fmt(recent[lastFull][2])}</span>)}
+                    <span className="font-mono tnum" style={{ color: 'var(--ink)' }}>{fmt(recent[lastFull][1], locale)}</span>,
+                    <span className="font-mono tnum" style={{ color: 'var(--ink)' }}>{fmt(recent[lastFull][2], locale)}</span>)}
                   <span style={{ color: 'var(--posi-faint)' }}>{w.hoverShort}</span></>
               : <span style={{ color: 'var(--posi-faint)' }}>{w.hover}</span>}
         </p>
