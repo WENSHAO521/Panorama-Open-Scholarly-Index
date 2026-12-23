@@ -9,6 +9,11 @@
 export interface StatusCheckDef {
   id: 'data-layer' | 'openalex' | 'crossref' | 'europepmc' | 'semantic-scholar' | 'ror'
   url: string
+  /**
+   * The service's anonymous users share one request limit, and its 429 has no CORS header: the browser sees a network
+   * failure, so 'unreachable' may only mean the limit is used up.
+   */
+  sharedLimit?: true
 }
 
 export const STATUS_CHECKS: StatusCheckDef[] = [
@@ -16,7 +21,7 @@ export const STATUS_CHECKS: StatusCheckDef[] = [
   { id: 'openalex', url: 'https://api.openalex.org/works?per-page=1&select=id' },
   { id: 'crossref', url: 'https://api.crossref.org/works?rows=0&select=DOI' },
   { id: 'europepmc', url: 'https://www.ebi.ac.uk/europepmc/webservices/rest/search?query=EXT_ID:1&format=json&pageSize=1' },
-  { id: 'semantic-scholar', url: 'https://api.semanticscholar.org/graph/v1/paper/search?query=test&limit=1&fields=title' },
+  { id: 'semantic-scholar', url: 'https://api.semanticscholar.org/graph/v1/paper/search?query=test&limit=1&fields=title', sharedLimit: true },
   { id: 'ror', url: 'https://api.ror.org/v2/organizations?page=1' },
 ]
 
