@@ -9,10 +9,11 @@ import { text as en } from '@/i18n/pages/en/PublicationsView'
 import { text as zhHans } from '@/i18n/pages/zh-Hans/PublicationsView'
 import { text as zhHant } from '@/i18n/pages/zh-Hant/PublicationsView'
 import { text as ko } from '@/i18n/pages/ko/PublicationsView'
+import { text as fr } from '@/i18n/pages/fr/PublicationsView'
 import { text as es } from '@/i18n/pages/es/PublicationsView'
 import { text as ja } from '@/i18n/pages/ja/PublicationsView'
 
-const WORDS: Record<Locale, typeof en> = { en, 'zh-Hans': zhHans, 'zh-Hant': zhHant, ko, es, ja }
+const WORDS: Record<Locale, typeof en> = { en, 'zh-Hans': zhHans, 'zh-Hant': zhHant, ko, fr, es, ja }
 
 export function publicationsMetadata(locale: Locale): Metadata {
   return { ...WORDS[locale], alternates: pageAlternates('/publications/', locale) }

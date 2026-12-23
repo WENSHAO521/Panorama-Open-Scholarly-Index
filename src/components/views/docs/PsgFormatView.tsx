@@ -6,10 +6,11 @@ import * as en from './en/PsgFormat'
 import * as zhHans from './zh-Hans/PsgFormat'
 import * as zhHant from './zh-Hant/PsgFormat'
 import * as ko from './ko/PsgFormat'
+import * as fr from './fr/PsgFormat'
 import * as es from './es/PsgFormat'
 import * as ja from './ja/PsgFormat'
 
-const PAGES: Record<Locale, typeof en> = { en, 'zh-Hans': zhHans, 'zh-Hant': zhHant, ko, es, ja }
+const PAGES: Record<Locale, typeof en> = { en, 'zh-Hans': zhHans, 'zh-Hant': zhHant, ko, fr, es, ja }
 
 export function psgFormatMetadata(locale: Locale): Metadata {
   const m = PAGES[locale].meta

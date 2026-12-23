@@ -1,20 +1,29 @@
 {
   "zh-Hans": [
+    "four-more-languages",
     "korean-interface",
     "service-updates-2026-12-23",
     "simplified-chinese-interface",
     "website-interface-upgrade-2026-12"
   ],
   "zh-Hant": [
+    "four-more-languages",
     "korean-interface"
   ],
   "ko": [
+    "four-more-languages",
     "korean-interface"
   ],
   "ja": [
+    "four-more-languages",
     "korean-interface"
   ],
   "es": [
+    "four-more-languages",
+    "korean-interface"
+  ],
+  "fr": [
+    "four-more-languages",
     "korean-interface"
   ]
 }

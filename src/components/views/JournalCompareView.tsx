@@ -22,10 +22,11 @@ import { text as en } from '@/i18n/pages/en/JournalCompareView'
 import { text as zhHans } from '@/i18n/pages/zh-Hans/JournalCompareView'
 import { text as zhHant } from '@/i18n/pages/zh-Hant/JournalCompareView'
 import { text as ko } from '@/i18n/pages/ko/JournalCompareView'
+import { text as fr } from '@/i18n/pages/fr/JournalCompareView'
 import { text as es } from '@/i18n/pages/es/JournalCompareView'
 import { text as ja } from '@/i18n/pages/ja/JournalCompareView'
 
-const WORDS: Record<Locale, typeof en> = { en, 'zh-Hans': zhHans, 'zh-Hant': zhHant, ko, es, ja }
+const WORDS: Record<Locale, typeof en> = { en, 'zh-Hans': zhHans, 'zh-Hant': zhHant, ko, fr, es, ja }
 
 const PSC_NAME: Record<string, string> = Object.fromEntries(psc.categories.map(c => [c.code, c.name]))
 

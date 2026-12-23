@@ -66,5 +66,16 @@
       "Lo que no cambia. La traducción solo modifica la presentación. No afecta al PQF, al AJR, a los indicadores de citas, a las posiciones ni a las Zones, y la metodología no varía.",
       "Correcciones. Los errores de traducción, los términos poco claros y las peticiones de otros idiomas pueden comunicarse a través de la página de contacto."
     ]
+  },
+  "fr": {
+    "title": "POSI est désormais disponible en coréen",
+    "summary": "Depuis le 23 décembre 2026, l’interface de POSI est disponible en coréen à l’adresse /ko/. Cette annonce précise ce qui est traduit et ce qui reste volontairement en anglais.",
+    "body": [
+      "Nouveauté. Depuis le 23 décembre 2026, l’interface de POSI est disponible en coréen à l’adresse posi.panorama-sg.com/ko/. Le menu des langues, dans l’en-tête, permet de passer de l’anglais au chinois simplifié et au coréen sur toute page qui existe dans ces langues. Les adresses existantes ne changent pas.",
+      "Contenu traduit. La navigation et la recherche, le répertoire des revues, les profils et notices de revues, le Classement par citations, la Collection principale, la recherche et les pages de publications, les pages de certificats, de citations et de données, ainsi que la documentation, y compris la politique éditoriale et la méthodologie.",
+      "Contenu qui reste en anglais. Les termes et codes d’évaluation (PQF, AJR, PNCI, PCS, C-Q1 à C-Q4, POSI Zone), les identifiants POSI-J, les ISSN et les noms de revues et d’éditeurs sont identiques dans toutes les langues. Les certificats, les fichiers de données téléchargeables, les citations générées et la plupart des actualités restent en anglais. Si une page en coréen diffère de l’original anglais, la page anglaise fait foi ; cela vaut en particulier pour les conditions d’utilisation et la politique de confidentialité.",
+      "Ce qui ne change pas. La traduction ne modifie que la présentation. Elle n’a aucun effet sur le PQF, l’AJR, les indicateurs de citations, les rangs ou les Zones, et la méthodologie est inchangée.",
+      "Corrections. Les erreurs de traduction, les termes peu clairs et les demandes d’autres langues peuvent être signalés par l’intermédiaire de la page de contact."
+    ]
   }
 }

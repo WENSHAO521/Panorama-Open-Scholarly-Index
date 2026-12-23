@@ -3,7 +3,7 @@
 import type { Locale } from './config.ts'
 
 // Spanish and French read a comma as the decimal sign, so their groups are parted by a narrow no-break space.
-const SPACE_GROUPED: readonly Locale[] = ['es']
+const SPACE_GROUPED: readonly Locale[] = ['es', 'fr']
 
 export function formatNumber(locale: Locale, n: number): string {
   const s = n.toLocaleString('en-US')

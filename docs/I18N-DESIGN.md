@@ -128,3 +128,4 @@ export const stripLocale = (pathname: string) => …                            
 - **2026-12-23,繁体中文**:`zh-Hant` 上线于 `/zh-hant/`。译文由简体中文转换后按台湾学术用词校订(例如 open access 为「開放取用」、peer review 为「同儕審查」、metadata 为「後設資料」),之后与简体中文分别维护:改动 `zh-Hans` 的文字时同步修改 `zh-Hant`。
 - **2026-12-23,日语**:`ja` 上线于 `/ja/`。用语:学術誌、文献、コアコレクション、主題分野、引用ランキング、引用四分位、収録証明書、暫定。标题以 `word-break: auto-phrase` 按词组换行(浏览器支持时)。
 - **2026-12-23,西班牙语**:`es` 上线于 `/es/`。用语:revista、publicación、Colección Principal、categoría temática、Clasificación por citas、cuartil de citas、certificado de indexación、provisional、metodología;百分号前留空格(5 %)。
+- **2026-12-23,法语**:`fr` 上线于 `/fr/`。用语:revue、publication、notice、Collection principale、libre accès、catégorie thématique、Classement par citations、quartile de citations、certificat d’indexation、provisoire、méthodologie;撇号用 ’,`: ; ? ! % »` 之前和 `«` 之后用不换行空格(U+00A0)。西班牙语和法语的千位分隔用窄空格(`src/i18n/number.ts`),分值保留小数点。

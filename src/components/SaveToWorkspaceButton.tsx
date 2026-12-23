@@ -12,10 +12,11 @@ import { text as en } from '@/i18n/pages/en/SaveToWorkspaceButton'
 import { text as zhHans } from '@/i18n/pages/zh-Hans/SaveToWorkspaceButton'
 import { text as zhHant } from '@/i18n/pages/zh-Hant/SaveToWorkspaceButton'
 import { text as ko } from '@/i18n/pages/ko/SaveToWorkspaceButton'
+import { text as fr } from '@/i18n/pages/fr/SaveToWorkspaceButton'
 import { text as es } from '@/i18n/pages/es/SaveToWorkspaceButton'
 import { text as ja } from '@/i18n/pages/ja/SaveToWorkspaceButton'
 
-const WORDS: Record<Locale, typeof en> = { en, 'zh-Hans': zhHans, 'zh-Hant': zhHant, ko, es, ja }
+const WORDS: Record<Locale, typeof en> = { en, 'zh-Hans': zhHans, 'zh-Hant': zhHant, ko, fr, es, ja }
 
 type State = 'unknown' | 'unsaved' | 'saving' | 'saved' | 'failed'
 

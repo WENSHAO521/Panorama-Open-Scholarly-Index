@@ -10,10 +10,11 @@ import { text as en } from '@/i18n/pages/en/ranking-pages'
 import { text as zhHans } from '@/i18n/pages/zh-Hans/ranking-pages'
 import { text as zhHant } from '@/i18n/pages/zh-Hant/ranking-pages'
 import { text as ko } from '@/i18n/pages/ko/ranking-pages'
+import { text as fr } from '@/i18n/pages/fr/ranking-pages'
 import { text as es } from '@/i18n/pages/es/ranking-pages'
 import { text as ja } from '@/i18n/pages/ja/ranking-pages'
 
-const WORDS: Record<Locale, typeof en> = { en, 'zh-Hans': zhHans, 'zh-Hant': zhHant, ko, es, ja }
+const WORDS: Record<Locale, typeof en> = { en, 'zh-Hans': zhHans, 'zh-Hant': zhHant, ko, fr, es, ja }
 
 // Every PSC category and "all", ranked or not, so no category URL ever 404s.
 export function categoryParams() {

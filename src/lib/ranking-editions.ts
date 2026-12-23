@@ -9,7 +9,7 @@
 import { existsSync, readFileSync } from 'fs'
 import { join } from 'path'
 import {
-  getRankings, categoriesFrom, journalMeta, coreJournalIds, categoryName,
+  getRankings, categoriesFrom, rowsOfCategory, journalMeta, coreJournalIds, categoryName,
   RANKING_SNAPSHOT, RANKING_VERSION, PNCI_VERSION, EVALUATION_EDITION_VERSION, RANKING_THRESHOLDS,
   type Category, type RankedJournal,
 } from './rankings'
@@ -131,12 +131,12 @@ export function editionCategories(e: Edition): Category[] {
 }
 
 export function editionCategoryRanking(e: Edition, code: string): RankedJournal[] {
-  return e.ranked.filter(r => r.cat === code).sort((a, b) => a.rank! - b.rank! || (b.pnci ?? 0) - (a.pnci ?? 0))
+  return [...rowsOfCategory(e.ranked, code)].sort((a, b) => a.rank! - b.rank! || (b.pnci ?? 0) - (a.pnci ?? 0))
 }
 
 /** Journals of a category with citation data but no category rank. */
 export function editionCategoryUnranked(e: Edition, code: string): RankedJournal[] {
-  return e.all.filter(r => r.cat === code && r.rank == null)
+  return rowsOfCategory(e.all, code).filter(r => r.rank == null)
 }
 
 export interface HistoryRow {

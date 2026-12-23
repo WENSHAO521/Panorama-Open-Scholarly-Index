@@ -190,24 +190,49 @@ export function getCategories(): Category[] {
   return categoriesFrom(getRankings().ranked)
 }
 
+// An edition's rows are fixed for the whole build and every ranking page in every language asks for the same counts and
+// lists, so both are worked out once per list of rows. Callers must not change what they are given.
+const categoryCache = new WeakMap<RankedJournal[], Category[]>()
+const rowsCache = new WeakMap<RankedJournal[], Map<string | null, RankedJournal[]>>()
+
+/** The rows of one category, in the order of `rows`. */
+export function rowsOfCategory(rows: RankedJournal[], code: string): readonly RankedJournal[] {
+  let groups = rowsCache.get(rows)
+  if (!groups) {
+    groups = new Map()
+    for (const r of rows) {
+      const g = groups.get(r.cat)
+      if (g) g.push(r)
+      else groups.set(r.cat, [r])
+    }
+    rowsCache.set(rows, groups)
+  }
+  return groups.get(code) ?? []
+}
+
 /** The PSC level-2 categories with their counts among `ranked` (any edition). */
 export function categoriesFrom(ranked: RankedJournal[]): Category[] {
-  return PSC.filter(c => c.level === 2).map(c => {
-    const rows = ranked.filter(r => r.cat === c.code)
-    return {
-      code: c.code, name: c.name, domain: c.parent!, domainName: PSC_NAME[c.parent!] ?? c.parent!,
-      ranked: rows.length, official: rows.filter(r => r.status === 'official').length, core: rows.filter(r => r.core).length,
-    }
-  })
+  let cats = categoryCache.get(ranked)
+  if (!cats) {
+    cats = PSC.filter(c => c.level === 2).map(c => {
+      const rows = rowsOfCategory(ranked, c.code)
+      return {
+        code: c.code, name: c.name, domain: c.parent!, domainName: PSC_NAME[c.parent!] ?? c.parent!,
+        ranked: rows.length, official: rows.filter(r => r.status === 'official').length, core: rows.filter(r => r.core).length,
+      }
+    })
+    categoryCache.set(ranked, cats)
+  }
+  return [...cats]
 }
 
 export function getCategoryRanking(code: string): RankedJournal[] {
-  return getRankings().ranked.filter(r => r.cat === code).sort((a, b) => a.rank! - b.rank! || (b.pnci ?? 0) - (a.pnci ?? 0))
+  return [...rowsOfCategory(getRankings().ranked, code)].sort((a, b) => a.rank! - b.rank! || (b.pnci ?? 0) - (a.pnci ?? 0))
 }
 
 /** Journals of a category with PNCI but no category rank (category below 20, too few items, low coverage). */
 export function getCategoryUnranked(code: string): RankedJournal[] {
-  return getRankings().all.filter(r => r.cat === code && r.rank == null)
+  return rowsOfCategory(getRankings().all, code).filter(r => r.rank == null)
 }
 
 export function getJournalRanking(posiId: string | null | undefined): RankedJournal | null {

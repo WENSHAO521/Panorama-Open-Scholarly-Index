@@ -1,0 +1,81 @@
+{
+  "date": "2026-12-23",
+  "order": 2,
+  "en": {
+    "title": "POSI adds Traditional Chinese, Japanese, Spanish and French",
+    "summary": "The POSI interface is now available in seven languages. Traditional Chinese, Japanese, Spanish and French join English, Simplified Chinese and Korean.",
+    "body": [
+      "What is new. From 23 December 2026, the POSI interface is available in Traditional Chinese (posi.panorama-sg.com/zh-hant/), Japanese (posi.panorama-sg.com/ja/), Spanish (posi.panorama-sg.com/es/) and French (posi.panorama-sg.com/fr/), in addition to English, Simplified Chinese and Korean. The language menu in the header opens the same page in another language. The address of every existing page is unchanged.",
+      "What is translated. All seven languages cover the same pages: the journal directory and journal pages, the Citation Ranking, the Core Collection, publication search, the certificate, citation and data pages, and the documentation.",
+      "What stays in English. Evaluation terms and codes, identifiers, journal and publisher names, the certificates themselves, the data files, generated citations and most News items. Where a translated page and its English original differ, the English page is authoritative.",
+      "What does not change. Translation changes presentation only. No score, indicator, ranking or Zone is affected, and the evaluation methodology is not altered.",
+      "Corrections. Errors in a translation, unclear terms and requests for another language can be sent through the contact page."
+    ]
+  },
+  "zh-Hans": {
+    "title": "POSI 新增繁体中文、日语、西班牙语和法语界面",
+    "summary": "POSI 网站现提供七种语言的界面：在英文、简体中文和韩语之外，新增繁体中文、日语、西班牙语和法语。",
+    "body": [
+      "新增内容。自 2026 年 12 月 23 日起，POSI 网站在英文、简体中文和韩语之外，提供繁体中文（posi.panorama-sg.com/zh-hant/）、日语（posi.panorama-sg.com/ja/）、西班牙语（posi.panorama-sg.com/es/）和法语（posi.panorama-sg.com/fr/）界面。页眉中的语言菜单可打开同一页面的其他语言版本。所有现有页面的地址保持不变。",
+      "已翻译的内容。七种语言涵盖相同的页面：期刊目录与期刊页面、引文排名、核心合集、文献检索、证书、引文与数据页面，以及各项文档。",
+      "保留英文的部分。评价术语与代码、标识符、期刊和出版商名称、收录证书本身、数据文件、生成的引文以及大部分新闻。译文页面与英文原文不一致时，以英文页面为准。",
+      "不变的内容。翻译只改变呈现方式，不影响任何分数、指标、排名或 Zone，也不改变评价方法。",
+      "意见与更正。译文错误、术语不清之处以及增加其他语言的建议，可通过联系页面提交。"
+    ]
+  },
+  "zh-Hant": {
+    "title": "POSI 新增繁體中文、日語、西班牙語和法語介面",
+    "summary": "POSI 網站現提供七種語言的介面：在英文、簡體中文和韓語之外，新增繁體中文、日語、西班牙語和法語。",
+    "body": [
+      "新增內容。自 2026 年 12 月 23 日起，POSI 網站在英文、簡體中文和韓語之外，提供繁體中文（posi.panorama-sg.com/zh-hant/）、日語（posi.panorama-sg.com/ja/）、西班牙語（posi.panorama-sg.com/es/）和法語（posi.panorama-sg.com/fr/）介面。頁眉中的語言選單可開啟同一頁面的其他語言版本。所有現有頁面的地址保持不變。",
+      "已翻譯的內容。七種語言涵蓋相同的頁面：期刊目錄與期刊頁面、引文排名、核心合集、文獻檢索、證書、引文與資料頁面，以及各項文件。",
+      "保留英文的部分。評價術語與代碼、識別碼、期刊和出版商名稱、收錄證書本身、資料檔案、生成的引文以及大部分新聞。譯文頁面與英文原文不一致時，以英文頁面為準。",
+      "不變的內容。翻譯只改變呈現方式，不影響任何分數、指標、排名或 Zone，也不改變評價方法。",
+      "意見與更正。譯文錯誤、術語不清之處以及增加其他語言的建議，可透過聯絡頁面提交。"
+    ]
+  },
+  "ko": {
+    "title": "POSI, 중국어 번체·일본어·스페인어·프랑스어 인터페이스 추가",
+    "summary": "POSI 인터페이스를 이제 7개 언어로 제공합니다. 영어, 중국어 간체, 한국어에 더해 중국어 번체, 일본어, 스페인어, 프랑스어가 추가되었습니다.",
+    "body": [
+      "새로운 내용. 2026년 12월 23일부터 영어, 중국어 간체, 한국어에 더해 중국어 번체(posi.panorama-sg.com/zh-hant/), 일본어(posi.panorama-sg.com/ja/), 스페인어(posi.panorama-sg.com/es/), 프랑스어(posi.panorama-sg.com/fr/) 인터페이스를 제공합니다. 상단의 언어 메뉴에서 같은 페이지를 다른 언어로 열 수 있습니다. 기존 페이지의 주소는 바뀌지 않습니다.",
+      "번역된 내용. 7개 언어 모두 같은 페이지를 제공합니다. 학술지 디렉터리와 학술지 페이지, 인용 순위, 핵심 컬렉션, 문헌 검색, 증명서·인용·데이터 페이지 및 문서가 포함됩니다.",
+      "영어로 유지하는 내용. 평가 용어와 코드, 식별자, 학술지명 및 출판사명, 증명서 자체, 데이터 파일, 생성된 인용 및 대부분의 소식입니다. 번역된 페이지와 영어 원문이 다를 경우 영어 페이지가 우선합니다.",
+      "바뀌지 않는 내용. 번역은 표시 방식만 바꿉니다. 점수, 지표, 순위 또는 Zone에는 영향을 주지 않으며 평가 방법론도 변경되지 않습니다.",
+      "정정. 번역 오류, 불명확한 용어 및 다른 언어에 대한 요청은 문의 페이지를 통해 보낼 수 있습니다."
+    ]
+  },
+  "ja": {
+    "title": "POSI に繁体字中国語・日本語・スペイン語・フランス語のインターフェースを追加",
+    "summary": "POSI のインターフェースを 7 言語で提供します。英語、簡体字中国語、韓国語に加え、繁体字中国語、日本語、スペイン語、フランス語を追加しました。",
+    "body": [
+      "新しい内容。2026 年 12 月 23 日より、英語、簡体字中国語、韓国語に加え、繁体字中国語（posi.panorama-sg.com/zh-hant/）、日本語（posi.panorama-sg.com/ja/）、スペイン語（posi.panorama-sg.com/es/）、フランス語（posi.panorama-sg.com/fr/）のインターフェースを提供します。ヘッダーの言語メニューから、同じページを別の言語で開けます。既存のページのアドレスに変更はありません。",
+      "翻訳した内容。7 言語とも同じページを対象とします。学術誌ディレクトリと学術誌のページ、引用ランキング、コアコレクション、文献検索、証明書・引用・データの各ページ、およびドキュメントです。",
+      "英語のままとする内容。評価の用語とコード、識別子、誌名および出版社名、証明書、データファイル、作成した引用および大部分のお知らせです。翻訳ページと英語の原文が異なる場合は、英語のページが優先します。",
+      "変更されない内容。翻訳は表示のみを変更します。スコア、指標、順位および Zone に影響はなく、評価方法にも変更はありません。",
+      "訂正。翻訳の誤り、不明確な用語および他の言語に関するご要望は、お問い合わせページからお送りください。"
+    ]
+  },
+  "es": {
+    "title": "POSI incorpora chino tradicional, japonés, español y francés",
+    "summary": "La interfaz de POSI está disponible ahora en siete idiomas: el chino tradicional, el japonés, el español y el francés se suman al inglés, el chino simplificado y el coreano.",
+    "body": [
+      "Novedad. Desde el 23 de diciembre de 2026, la interfaz de POSI está disponible en chino tradicional (posi.panorama-sg.com/zh-hant/), japonés (posi.panorama-sg.com/ja/), español (posi.panorama-sg.com/es/) y francés (posi.panorama-sg.com/fr/), además de en inglés, chino simplificado y coreano. El menú de idiomas de la cabecera abre la misma página en otro idioma. Las direcciones existentes no cambian.",
+      "Contenido traducido. Los siete idiomas abarcan las mismas páginas: el directorio y las páginas de revistas, la Clasificación por citas, la Colección Principal, la búsqueda de publicaciones, las páginas de certificados, citas y datos, y la documentación.",
+      "Contenido que permanece en inglés. Los términos y códigos de evaluación, los identificadores, los nombres de revistas y editoriales, los certificados, los archivos de datos, las citas generadas y la mayoría de las noticias. Si una página traducida difiere del original en inglés, prevalece la página en inglés.",
+      "Lo que no cambia. La traducción solo modifica la presentación. No afecta a ninguna puntuación, indicador, posición ni Zone, y la metodología no varía.",
+      "Correcciones. Los errores de traducción, los términos poco claros y las peticiones de otros idiomas pueden comunicarse a través de la página de contacto."
+    ]
+  },
+  "fr": {
+    "title": "POSI ajoute le chinois traditionnel, le japonais, l’espagnol et le français",
+    "summary": "L’interface de POSI est désormais disponible en sept langues : le chinois traditionnel, le japonais, l’espagnol et le français s’ajoutent à l’anglais, au chinois simplifié et au coréen.",
+    "body": [
+      "Nouveauté. Depuis le 23 décembre 2026, l’interface de POSI est disponible en chinois traditionnel (posi.panorama-sg.com/zh-hant/), en japonais (posi.panorama-sg.com/ja/), en espagnol (posi.panorama-sg.com/es/) et en français (posi.panorama-sg.com/fr/), en plus de l’anglais, du chinois simplifié et du coréen. Le menu des langues, dans l’en-tête, ouvre la même page dans une autre langue. Les adresses existantes ne changent pas.",
+      "Contenu traduit. Les sept langues couvrent les mêmes pages : le répertoire et les pages de revues, le Classement par citations, la Collection principale, la recherche de publications, les pages de certificats, de citations et de données, ainsi que la documentation.",
+      "Contenu qui reste en anglais. Les termes et codes d’évaluation, les identifiants, les noms de revues et d’éditeurs, les certificats, les fichiers de données, les citations générées et la plupart des actualités. Si une page traduite diffère de l’original anglais, la page anglaise fait foi.",
+      "Ce qui ne change pas. La traduction ne modifie que la présentation. Elle n’a d’effet sur aucun score, indicateur, rang ou Zone, et la méthodologie est inchangée.",
+      "Corrections. Les erreurs de traduction, les termes peu clairs et les demandes d’autres langues peuvent être signalés par l’intermédiaire de la page de contact."
+    ]
+  }
+}

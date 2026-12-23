@@ -19,10 +19,11 @@ import { text as en } from '@/i18n/pages/en/DatasetsView'
 import { text as zhHans } from '@/i18n/pages/zh-Hans/DatasetsView'
 import { text as zhHant } from '@/i18n/pages/zh-Hant/DatasetsView'
 import { text as ko } from '@/i18n/pages/ko/DatasetsView'
+import { text as fr } from '@/i18n/pages/fr/DatasetsView'
 import { text as es } from '@/i18n/pages/es/DatasetsView'
 import { text as ja } from '@/i18n/pages/ja/DatasetsView'
 
-const WORDS: Record<Locale, typeof en> = { en, 'zh-Hans': zhHans, 'zh-Hant': zhHant, ko, es, ja }
+const WORDS: Record<Locale, typeof en> = { en, 'zh-Hans': zhHans, 'zh-Hant': zhHant, ko, fr, es, ja }
 
 export function datasetsMetadata(locale: Locale): Metadata {
   const w = WORDS[locale]

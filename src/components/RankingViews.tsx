@@ -17,17 +17,19 @@ import { text as en } from '@/i18n/pages/en/RankingViews'
 import { text as zhHans } from '@/i18n/pages/zh-Hans/RankingViews'
 import { text as zhHant } from '@/i18n/pages/zh-Hant/RankingViews'
 import { text as ko } from '@/i18n/pages/ko/RankingViews'
+import { text as fr } from '@/i18n/pages/fr/RankingViews'
 import { text as es } from '@/i18n/pages/es/RankingViews'
 import { text as ja } from '@/i18n/pages/ja/RankingViews'
 import { text as categoryEn } from '@/i18n/pages/en/CategoryRanking'
 import { text as categoryZhHans } from '@/i18n/pages/zh-Hans/CategoryRanking'
 import { text as categoryZhHant } from '@/i18n/pages/zh-Hant/CategoryRanking'
 import { text as categoryKo } from '@/i18n/pages/ko/CategoryRanking'
+import { text as categoryFr } from '@/i18n/pages/fr/CategoryRanking'
 import { text as categoryEs } from '@/i18n/pages/es/CategoryRanking'
 import { text as categoryJa } from '@/i18n/pages/ja/CategoryRanking'
 
 // The overview's words.
-const WORDS: Record<Locale, typeof en> = { en, 'zh-Hans': zhHans, 'zh-Hant': zhHant, ko, es, ja }
+const WORDS: Record<Locale, typeof en> = { en, 'zh-Hans': zhHans, 'zh-Hant': zhHant, ko, fr, es, ja }
 
 const snapshotOf = (locale: Locale, d: string | null | undefined) => (locale !== 'en' && d && /^\d{4}-\d{2}-\d{2}$/.test(d) ? formatMonth(locale, d) : fmtSnapshot(d))
 
@@ -145,7 +147,7 @@ export function RankingsOverview({ e, byYear = false, locale = 'en' }: { e: Edit
 }
 
 // A category page's words, for any edition.
-const CAT_WORDS: Record<Locale, typeof categoryEn> = { en: categoryEn, 'zh-Hans': categoryZhHans, 'zh-Hant': categoryZhHant, ko: categoryKo, es: categoryEs, ja: categoryJa }
+const CAT_WORDS: Record<Locale, typeof categoryEn> = { en: categoryEn, 'zh-Hans': categoryZhHans, 'zh-Hant': categoryZhHant, ko: categoryKo, fr: categoryFr, es: categoryEs, ja: categoryJa }
 
 export function CategoryRankingView({ e, code, byYear = false, locale = 'en' }: { e: Edition; code: string; byYear?: boolean; locale?: Locale }) {
   const w = CAT_WORDS[locale]

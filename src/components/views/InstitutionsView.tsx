@@ -20,11 +20,12 @@ import { text as en } from '@/i18n/pages/en/InstitutionsView'
 import { text as zhHans } from '@/i18n/pages/zh-Hans/InstitutionsView'
 import { text as zhHant } from '@/i18n/pages/zh-Hant/InstitutionsView'
 import { text as ko } from '@/i18n/pages/ko/InstitutionsView'
+import { text as fr } from '@/i18n/pages/fr/InstitutionsView'
 import { text as es } from '@/i18n/pages/es/InstitutionsView'
 import { text as ja } from '@/i18n/pages/ja/InstitutionsView'
 import type { Locale } from '@/i18n/config'
 
-const WORDS: Record<Locale, typeof en> = { en, 'zh-Hans': zhHans, 'zh-Hant': zhHant, ko, es, ja }
+const WORDS: Record<Locale, typeof en> = { en, 'zh-Hans': zhHans, 'zh-Hant': zhHant, ko, fr, es, ja }
 
 type State =
   | { kind: 'idle' }
