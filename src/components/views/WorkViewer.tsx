@@ -13,8 +13,8 @@ import { recordHref } from '@/lib/records'
 import { PageHeader, CollectionTag, SectionTitle } from '@/components/db'
 import { SaveToWorkspaceButton } from '@/components/SaveToWorkspaceButton'
 import { PUBLICATION_TYPE_ZH } from '@/i18n/publication-types'
-import { FIELD_ZH, LICENSE_ZH, OA_STATUS_ZH } from '@/i18n/openalex-zh-Hans'
-import { licenseLabel } from '@/lib/fulltext/resolver'
+import { FIELD_ZH, OA_STATUS_ZH } from '@/i18n/openalex-zh-Hans'
+import { LicenseValue } from '@/components/LicenseValue'
 import type { Locale } from '@/i18n/config'
 import { useLocale } from '@/i18n/LocaleProvider'
 import { localizedHref } from '@/i18n/alternates'
@@ -37,7 +37,7 @@ const en = {
   publisherPage: 'Publisher page', fullText: 'Full text', abstract: 'Abstract', noAbstract: 'No abstract is available for this publication.',
   keywords: 'Keywords', cite: 'Cite', citeFormat: 'Citation format', footnote: 'Footnote', inText: 'In-text', shortNote: 'Short note',
   copy: 'Copy', download: 'Download', moreStyles: 'MLA, Chicago and GB/T',
-  publishedIn: 'Published in', noSource: 'No source recorded', volume: 'Volume', issue: 'Issue', pages: 'Pages', license: 'License',
+  publishedIn: 'Published in', noSource: 'No source recorded', volume: 'Volume', issue: 'Issue', pages: 'Pages', license: 'Licence',
   moreFromSource: 'More from this source', inPosi: 'In POSI', indexed: 'Indexed',
   inCore: 'Published in a Core Collection journal.', inIndexed: 'Published in an indexed journal.', eligible: ' Eligible for an indexing certificate.',
   issueCertificate: 'Issue a certificate', notJournal: 'Not a journal publication, so it is not certified.',
@@ -88,16 +88,6 @@ function workToArticle(w: Work): Article {
       orcid: a.author.orcid, openalex_author_id: null, country: null,
     })),
   }
-}
-
-// OpenAlex gives either a short key ("cc-by") or a licence URL; show a short label, link the URL.
-function LicenseValue({ value, locale }: { value: string; locale: Locale }) {
-  const cc = value.match(/creativecommons\.org\/(?:licenses|publicdomain)\/([a-z-]+)\/([\d.]+)/i)
-  const kind = cc?.[1].toLowerCase()
-  const label = !cc ? (locale === 'zh-Hans' ? LICENSE_ZH[value] : undefined) ?? licenseLabel(value) : kind === 'zero' ? 'CC0' : `CC ${kind!.toUpperCase()} ${cc[2]}`
-  return /^https?:\/\//.test(value)
-    ? <a href={value} target="_blank" rel="noopener noreferrer" className="tlink">{label}</a>
-    : <>{label}</>
 }
 
 function Skeleton({ label }: { label: string }) {

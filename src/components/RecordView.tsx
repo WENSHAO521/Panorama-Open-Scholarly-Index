@@ -9,6 +9,7 @@
 import Link from 'next/link'
 import { Certificate, DownloadSimple, Globe } from '@phosphor-icons/react/dist/ssr'
 import type { Journal } from '@/lib/types'
+import { LicenseValue } from '@/components/LicenseValue'
 import type { PcsEntry } from '@/lib/pcs'
 import type { PciEntry } from '@/lib/pci'
 import type { CitationStatsEntry } from '@/lib/citation-stats'
@@ -299,7 +300,7 @@ export function RecordView({ journal: j, metrics = {}, jsonHref, links, locale =
                   { k: 'language', value: j.language },
                   { k: 'website_url', value: j.website_url && <a href={j.website_url} className="tlink break-all" target="_blank" rel="noopener noreferrer">{j.website_url.replace(/^https?:\/\//, '')}</a> },
                   { k: 'frequency', value: j.frequency },
-                  { k: 'license', value: j.license },
+                  { k: 'license', value: j.license && <LicenseValue value={j.license} locale={locale} /> },
                   { k: 'peer_review_type', value: j.peer_review_type },
                   { k: 'apc', wide: true, value: j.apc && (
                     <span className="block">

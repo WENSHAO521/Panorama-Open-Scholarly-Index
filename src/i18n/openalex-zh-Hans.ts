@@ -6,12 +6,6 @@ export const OA_STATUS_ZH: Record<string, string> = {
   gold: '金色', hybrid: '混合', green: '绿色', bronze: '青铜', diamond: '钻石', unknown: '类型未知',
 }
 
-/** OpenAlex licence keys that are not a Creative Commons licence. */
-export const LICENSE_ZH: Record<string, string> = {
-  'publisher-specific-oa': '出版商自定开放许可', 'other-oa': '其他开放许可', 'implied-oa': '默认开放获取（未注明许可）',
-  'public-domain': '公有领域',
-}
-
 /** The 26 OpenAlex fields, by their English name. */
 export const FIELD_ZH: Record<string, string> = {
   'Agricultural and Biological Sciences': '农业与生物科学',
