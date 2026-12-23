@@ -2,3 +2,13 @@ name = "panorama-open-scholarly-index"
 compatibility_date = "2024-09-23"
 compatibility_flags = ["nodejs_compat"]
 pages_build_output_dir = "out"
+
+# Workers AI, for the free use of the AI search assistant (functions/api/assistant.ts)
+[ai]
+binding = "AI"
+
+[env.preview.ai]
+binding = "AI"
+
+[env.preview.vars]
+FREE_QUESTIONS = "40"
