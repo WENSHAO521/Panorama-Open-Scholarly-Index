@@ -36,7 +36,7 @@ const KIMI = { service: 'Kimi', company: 'Moonshot AI', api: 'chat', model: 'kim
 export const PROVIDERS: Record<ProviderId, Provider> = {
   // The model is set on the server (free-server.ts).
   free: {
-    id: 'free', name: 'GLM-4.7-Flash', service: 'Cloudflare', company: 'Cloudflare', api: 'free', url: FREE_URL, model: 'glm-4.7-flash',
+    id: 'free', name: 'Gemma 4', service: 'Cloudflare', company: 'Cloudflare', api: 'free', url: FREE_URL, model: 'gemma-4-26b-a4b-it',
     keysUrl: '', privacyUrl: 'https://www.cloudflare.com/privacypolicy/',
   },
   deepseek: {

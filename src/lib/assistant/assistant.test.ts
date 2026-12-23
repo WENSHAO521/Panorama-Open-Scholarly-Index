@@ -29,8 +29,8 @@ test('every language of the privacy policy names the AI services', () => {
 })
 
 test('known references become links, grouped ones too', () => {
-  const a = checkAnswer('**Two** studies fit [R1, R2]. The second is newer. [R2]', refs, dois)
-  assert.deepEqual(plain(a), ['Two studies fit <R1><R2>. The second is newer <R2>.'])
+  const a = checkAnswer('**Two** *peer* studies fit [R1, R2]. The second is newer. [R2]', refs, dois)
+  assert.deepEqual(plain(a), ['Two peer studies fit <R1><R2>. The second is newer <R2>.'])
   assert.deepEqual(a.refs, ['R1', 'R2'])
   assert.equal(a.dropped, 0)
 })

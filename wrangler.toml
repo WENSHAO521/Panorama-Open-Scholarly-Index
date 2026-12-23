@@ -6,10 +6,3 @@ pages_build_output_dir = "out"
 # Workers AI, for the free use of the AI search assistant (functions/api/assistant.ts)
 [ai]
 binding = "AI"
-
-[env.preview.ai]
-binding = "AI"
-
-[env.preview.vars]
-FREE_QUESTIONS = "40"
-FREE_MODELS = "@cf/zai-org/glm-4.7-flash,@cf/zai-org/glm-5.3-flash,@cf/google/gemma-4-26b-a4b-it,@cf/openai/gpt-oss-120b,@cf/qwen/qwen3-30b-a3b-fp8"

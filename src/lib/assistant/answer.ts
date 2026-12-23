@@ -37,6 +37,7 @@ export function checkAnswer(reply: string, refs: ReadonlySet<string>, dois: Read
       (+b > +a && +b - +a < 50 ? Array.from({ length: +b - +a + 1 }, (_, i) => `R${+a + i}`).join(', ') : 'R0'))
     .replace(/[[［【]\s*(R\d+(?:\s*[,，、;]\s*R\d+)*)\s*[\]］】]/g, (_, list: string) => list.split(/\s*[,，、;]\s*/).map(r => `[${r}]`).join(''))
     .replace(/\*\*|__|`/g, '')
+    .replace(/(?<![\w*])\*(?=\S)([^*\n]+?)(?<=\S)\*(?![\w*])/g, '$1')
     .replace(/^\s*[*•]\s+/gm, '- ')
   const seen: string[] = []
   let dropped = 0

@@ -10,7 +10,9 @@ import { FREE_QUESTIONS, FREE_ROUNDS, type FreeRefusal } from './free.ts'
 import { systemPrompt } from './turn.ts'
 import { TOOLS } from './tools.ts'
 
-export const FREE_MODEL = '@cf/zai-org/glm-4.7-flash'
+// Compared on 2026-12-23 with the same questions: GLM-4.7-Flash wrote reviews without references, and gpt-oss-120b used
+// about four times the allocation and sometimes answered in the wrong language.
+export const FREE_MODEL = '@cf/google/gemma-4-26b-a4b-it'
 // A small model otherwise goes on announcing searches, or writes a review without references.
 const LAST = 'There are no more searches. Write the complete answer to my question now, from the records above only, in the language of my question. Put the reference, such as [R3], in every sentence that says something about the literature; leave out what no record supports.'
 const MAX_BODY = 100_000
@@ -22,10 +24,6 @@ export interface CountStore {
 }
 export interface FreeEnv {
   AI: { run(model: string, input: object): Promise<unknown> }
-  /** set for preview deployments only, to leave room for testing */
-  FREE_QUESTIONS?: string
-  /** set for preview deployments only: models a request may choose, separated by commas */
-  FREE_MODELS?: string
 }
 
 interface ToolCall { id: string; type: 'function'; function: { name: string; arguments: string } }
@@ -77,7 +75,7 @@ export async function answerFree(request: Request, env: FreeEnv, counts: CountSt
   // Pages of other sites may not spend this site's allocation.
   if (request.headers.get('origin') !== new URL(request.url).origin) return refuse(403, 'invalid')
   const text = await request.text()
-  let body: { messages?: unknown; language?: unknown; last?: unknown; model?: unknown }
+  let body: { messages?: unknown; language?: unknown; last?: unknown }
   try { body = JSON.parse(text) } catch { return refuse(400, 'invalid') }
   const messages = readMessages(body?.messages)
   if (!messages || text.length > MAX_BODY) return refuse(messages ? 413 : 400, 'invalid')
@@ -85,25 +83,23 @@ export async function answerFree(request: Request, env: FreeEnv, counts: CountSt
   const day = now.toISOString().slice(0, 10)
   const key = await countKey(request.headers.get('cf-connecting-ip') ?? '', day)
   const used = await counts.match(key).then(r => r?.json() as Promise<{ questions: number; requests: number }> | undefined) ?? { questions: 0, requests: 0 }
-  const limit = Number(env.FREE_QUESTIONS) || FREE_QUESTIONS
   const asks = messages.at(-1)!.role === 'user' ? 1 : 0
-  if (used.questions + asks > limit || used.requests >= limit * FREE_ROUNDS) return refuse(429, 'daily')
+  if (used.questions + asks > FREE_QUESTIONS || used.requests >= FREE_QUESTIONS * FREE_ROUNDS) return refuse(429, 'daily')
   const seconds = Math.ceil((Date.parse(`${day}T00:00:00Z`) + 86_400_000 - now.getTime()) / 1000)
   const save = (questions: number) => counts.put(key, Response.json({ questions, requests: used.requests + 1 }, { headers: { 'cache-control': `public, max-age=${seconds}` } }))
   await save(used.questions + asks)
 
   const last = body.last === true
-  const model = env.FREE_MODELS?.split(',').find(m => m === body.model) ?? FREE_MODEL
   const language = isText(body.language) && /^[\p{L}\p{M} ]{1,30}$/u.test(body.language) ? body.language : 'English'
   try {
-    const completion = await env.AI.run(model, {
+    const completion = await env.AI.run(FREE_MODEL, {
       messages: [{ role: 'system', content: systemPrompt(language, now.getUTCFullYear()) }, ...messages, ...(last ? [{ role: 'user', content: LAST }] : [])],
       tools: TOOLS.map(t => ({ type: 'function', function: { name: t.name, description: t.description, parameters: t.input_schema } })),
       tool_choice: last ? 'none' : 'auto',
       max_completion_tokens: 4000,
       chat_template_kwargs: { enable_thinking: false },
     })
-    return reply(200, { completion, left: limit - used.questions - asks })
+    return reply(200, { completion, left: FREE_QUESTIONS - used.questions - asks })
   } catch (e) {
     // A question the service did not answer is not counted.
     await save(used.questions)
