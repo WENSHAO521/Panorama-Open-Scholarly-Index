@@ -58,6 +58,8 @@ test('tool input is checked before it is used', () => {
   assert.equal(parseCall('search_publications', { query: '  ' }), null)
   assert.equal(parseCall('search_publications', null), null)
   assert.equal(parseCall('delete_everything', { query: 'x' }), null)
+  assert.deepEqual(parseCall('search_journals', { query: 'Q1 education' }), { kind: 'journals', q: 'education', oa: false, quartile: 'Q1' })
+  assert.equal(parseCall('search_journals', { query: 'Q1' }), null)
   const q = parseCall('search_publications', { query: 'open  peer review', from_year: 2026, to_year: 2021, type: 'nonsense', open_access: true, journal_issn: 'x' })
   assert.deepEqual(q, { kind: 'publications', q: 'open peer review', from: 2021, to: 2026, type: undefined, oa: true, sort: 'relevance', issn: undefined })
   assert.equal(searchPath(q!), '/publications/?q=open+peer+review&from=2021&to=2026&oa=1')

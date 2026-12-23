@@ -65,7 +65,12 @@ export function parseCall(name: string, input: unknown): SearchQuery | null {
   const i = (input && typeof input === 'object' ? input : {}) as Record<string, unknown>
   const q = typeof i.query === 'string' ? i.query.replace(/\s+/g, ' ').trim().slice(0, 300) : ''
   if (!q) return null
-  if (name === 'search_journals') return { kind: 'journals', q, oa: i.open_access === true, quartile: oneOf(QUARTILES, i.quartile) }
+  if (name === 'search_journals') {
+    // "Q1 education": no title holds the quartile, so it is taken as the filter it was meant to be.
+    const words = q.replace(/\b(?:C-)?Q[1-4]\b/gi, ' ').replace(/\s+/g, ' ').trim()
+    const quartile = oneOf(QUARTILES, i.quartile) ?? oneOf(QUARTILES, /\bQ[1-4]\b/i.exec(q)?.[0].toUpperCase())
+    return words ? { kind: 'journals', q: words, oa: i.open_access === true, quartile } : null
+  }
   if (name !== 'search_publications') return null
   let from = year(i.from_year), to = year(i.to_year)
   if (from && to && from > to) [from, to] = [to, from]

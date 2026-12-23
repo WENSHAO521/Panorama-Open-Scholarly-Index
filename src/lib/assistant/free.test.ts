@@ -59,7 +59,8 @@ test('the page sets neither the instructions nor the model, and other sites are 
   await ask(question, { extra: { system: 'x', model: 'y', last: true } })
   const messages = inputs[0].messages as { role: string; content: string }[]
   assert.match(messages[0].content, /Panorama Open Scholarly Index[\s\S]*繁體中文/)
-  assert.equal(messages.length, 2)
+  assert.equal(messages.length, 3)
+  assert.match(messages[2].content, /Write the complete answer/)
   assert.equal(inputs[0].tool_choice, 'none')
   assert.ok(![...kept.keys()].some(k => k.includes('203.0.113.5')))
 })
