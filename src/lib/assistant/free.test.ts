@@ -42,9 +42,19 @@ test('simultaneous requests are counted one by one', async () => {
 
 test('simultaneous failures give back only their own question', async () => {
   let n = 0
-  const { ask } = setup(() => { if (n++ < 2) throw new Error('3040'); return answer })
-  await Promise.all([ask(question), ask(question), ask(question)])
+  const { ask } = setup(i => { if (n++ < 6 && (i.messages as { content: string }[]).at(-1)!.content === 'bad') throw new Error('3040'); return answer })
+  const bad = [{ role: 'user', content: 'bad' }]
+  assert.deepEqual((await Promise.all([ask(bad), ask(bad), ask(question)])).map(r => r.status), [503, 503, 200])
   assert.equal((await (await ask(question)).json()).left, FREE_QUESTIONS - 2)
+})
+
+test('a momentary failure is tried again, and a question that fails at a later step is given back', async () => {
+  let fail = 1
+  const { ask } = setup(() => { if (fail-- > 0) throw new Error('3040'); return answer })
+  assert.equal((await (await ask(question)).json()).left, FREE_QUESTIONS - 1)
+  fail = 2
+  assert.equal((await ask(step)).status, 503)
+  assert.equal((await (await ask(question)).json()).left, FREE_QUESTIONS - 1)
 })
 
 test('steps without a question run out too', async () => {

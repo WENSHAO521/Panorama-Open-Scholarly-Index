@@ -122,20 +122,22 @@ export async function answerFree(request: Request, env: FreeEnv, counts: CountSt
 
   const last = body.last === true
   const language = isText(body.language) && /^[\p{L}\p{M} ]{1,30}$/u.test(body.language) ? body.language : 'English'
+  const input = {
+    messages: [{ role: 'system', content: systemPrompt(language, now.getUTCFullYear()) }, ...messages, ...(last ? [{ role: 'user', content: LAST }] : [])],
+    tools: FREE_TOOLS,
+    tool_choice: last ? 'none' : 'auto',
+    max_completion_tokens: 4000,
+    chat_template_kwargs: { enable_thinking: false },
+  }
+  const usedUp = (e: unknown) => /3036|daily free allocation/.test(String(e))
   try {
-    const completion = await env.AI.run(FREE_MODEL, {
-      messages: [{ role: 'system', content: systemPrompt(language, now.getUTCFullYear()) }, ...messages, ...(last ? [{ role: 'user', content: LAST }] : [])],
-      tools: FREE_TOOLS,
-      tool_choice: last ? 'none' : 'auto',
-      max_completion_tokens: 4000,
-      chat_template_kwargs: { enable_thinking: false },
-    })
+    // The service is now and then out of capacity for a moment, so a failed request is tried once more.
+    const completion = await env.AI.run(FREE_MODEL, input).catch(e => { if (usedUp(e)) throw e; return env.AI.run(FREE_MODEL, input) })
     return reply(200, { completion, left: FREE_QUESTIONS - asked })
   } catch (e) {
-    // A question the service did not answer is not counted.
-    if (asks) await count(-1, 0)
-    const message = e instanceof Error ? e.message : String(e)
-    console.error('assistant', message)
-    return /3036|daily free allocation/.test(message) ? refuse(429, 'site') : refuse(503, 'busy')
+    // A question the service did not answer is not counted, whichever step failed.
+    await count(-1, 0)
+    console.error('assistant', String(e))
+    return usedUp(e) ? refuse(429, 'site') : refuse(503, 'busy')
   }
 }
