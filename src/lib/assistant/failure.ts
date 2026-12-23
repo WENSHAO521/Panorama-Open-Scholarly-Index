@@ -1,4 +1,5 @@
-export type Failure = 'key' | 'denied' | 'credit' | 'limit' | 'network' | 'other'
+/** `daily`, `site`: the free questions of this address, or of the whole site, are used up. */
+export type Failure = 'daily' | 'site' | 'key' | 'denied' | 'credit' | 'limit' | 'network' | 'other'
 
 /** What went wrong, from the service's answer. An empty account has no status of its own at most services, only a message. */
 export function failureOf(status: number | undefined, message: string): Failure {

@@ -98,10 +98,16 @@ export function Page() {
 
           <h3 id="ai-assistant">3.7 AI 检索助手</h3>
           <p>
-            AI 检索助手为可选功能，在您输入自己的 AI 服务 API 密钥之前不会运行。密钥只存放在您的浏览器中：默认存于会话存储，关闭标签页即删除；如您选择记住，则存于本地存储，直至您移除。密钥从不发送给 POSI。
+            AI 检索助手为可选功能，在您提问之前不会运行。您可在每日限额内免费使用，也可使用自己的 AI 服务 API 密钥。
           </p>
           <p>
-            当您提问或提交检索结果时，您的浏览器会将密钥、问题、此前的对话以及检索到的书目记录（含摘要）直接发送至您选择的服务。该服务同时会收到您的 IP 地址，并作为独立服务提供方，按其自身的隐私政策处理上述信息：
+            免费使用：您的问题、此前的对话以及检索到的书目记录（含摘要）会经 POSI 在 Cloudflare 的服务器，传送至 Cloudflare 运行的 AI 模型（Workers AI）。POSI 不保存这些内容，<a href="https://developers.cloudflare.com/workers-ai/platform/data-usage/" target="_blank" rel="noopener noreferrer">Cloudflare 也不会将其用于训练 AI 模型</a>。为执行每日限额，提问次数会以由您的 IP 地址与日期生成的代码为标识，在 Cloudflare 保存至协调世界时 0 时。
+          </p>
+          <p>
+            使用自己的密钥：密钥只存放在您的浏览器中：默认存于会话存储，关闭标签页即删除；如您选择记住，则存于本地存储，直至您移除。密钥从不发送给 POSI。
+          </p>
+          <p>
+            使用自己的密钥时，当您提问或提交检索结果时，您的浏览器会将密钥、问题、此前的对话以及检索到的书目记录（含摘要）直接发送至您选择的服务。该服务同时会收到您的 IP 地址，并作为独立服务提供方，按其自身的隐私政策处理上述信息：
           </p>
           <ul>
             <li><a href="https://cdn.deepseek.com/policies/en-US/deepseek-privacy-policy.html" target="_blank" rel="noopener noreferrer">DeepSeek</a>：数据存储于中华人民共和国</li>
@@ -111,14 +117,14 @@ export function Page() {
             <li><a href="https://platform.kimi.com/docs/agreement/userprivacy" target="_blank" rel="noopener noreferrer">Kimi (kimi.com, Moonshot AI)</a>：数据存储于中华人民共和国</li>
           </ul>
           <p>
-            POSI 不接收也不保存这些对话；重新加载或离开网站后，对话即消失。请勿输入机密或个人信息。
+            POSI 不保存上述任何对话；重新加载或离开网站后，对话即消失。请勿输入机密或个人信息。
           </p>
         </section>
 
         <section aria-labelledby="basis">
           <h2 id="basis">4. 法律依据</h2>
           <p>
-            在适用 GDPR 的情况下，我们依据的是运营、保护和改进公开学术索引的正当利益（第 3.1、3.2 和 3.6 节），以及在您写信给我们时按您的要求采取相应步骤（第 3.5 节）。在您设备上的存储（第 3.3 节）仅限于您所使用功能严格必要的范围。个人数据仅为上述目的收集，不作其他用途。
+            在适用 GDPR 的情况下，我们依据的是运营、保护和改进公开学术索引的正当利益（第 3.1、3.2、3.6 和 3.7 节），以及在您写信给我们时按您的要求采取相应步骤（第 3.5 节）。在您设备上的存储（第 3.3 节）仅限于您所使用功能严格必要的范围。个人数据仅为上述目的收集，不作其他用途。
           </p>
         </section>
 

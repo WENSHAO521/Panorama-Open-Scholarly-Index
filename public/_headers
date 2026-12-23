@@ -34,7 +34,7 @@
 
 # Browser network allow-list. Publication search runs in the visitor's
 # browser and talks to these hosts directly (the last five are the AI services of
-# the search assistant, called with the visitor's own key); anything else (including any
+# the search assistant, called with the visitor's own key; its free use goes to 'self'); anything else (including any
 # analytics or proxy host) is refused by the browser. Scripts and styles are
 # not restricted here: the static export relies on inline bootstrap scripts.
 # Add a host to connect-src only after reading its terms and checking CORS.

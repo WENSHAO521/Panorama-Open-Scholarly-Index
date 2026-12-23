@@ -3,9 +3,14 @@ import type { text as en } from '../en/Assistant'
 export const text: typeof en = {
   title: 'AI 檢索助手',
   close: '關閉', newChat: '新對話', settings: 'AI 服務與金鑰',
-  setupIntro: '助手可在 POSI 檢索文獻與期刊，並將結果整理為文獻綜述。使用時需要訪客自己的 API 金鑰，POSI 不提供金鑰。網站的其他功能均無需金鑰。',
+  setupIntro: '助手可在 POSI 檢索文獻與期刊，並將結果整理為文獻綜述。每天可免費提問數次；使用自己的 API 金鑰則不受 POSI 的每日次數限制，並可選用更強的模型。',
   waiting: '儲存金鑰後，即開始整理所選結果。',
   provider: 'AI 服務',
+  free: '免費',
+  freeNote: '無需金鑰：每個 IP 位址每天 {n} 次提問，全站當日共用額度用完即止。由 Cloudflare 上的小型模型作答。',
+  freeIntro: '免費使用：每個 IP 位址每天可提問 {n} 次，無需金鑰。提問內容經 POSI 伺服器傳送至 Cloudflare 執行的 AI 模型。請勿輸入機密或個人資訊。',
+  freeLeft: '今日剩餘免費提問：{n} 次。',
+  ownKey: '使用自己的 API 金鑰',
   providerNote: {
     deepseek: '費用低，多數地區可用。',
     openrouter: '經由 OpenRouter 使用：一個 OpenRouter 金鑰即可使用 ChatGPT、Gemini、Qwen（通義千問）與 GLM（智譜）。',
@@ -30,6 +35,8 @@ export const text: typeof en = {
   unsearched: '此回答未經檢索。',
   full: '此對話已過長。',
   problems: {
+    daily: '此 IP 位址今日的免費次數已用完，將於 {time} 重置。',
+    site: '全站今日的免費額度已用完，將於 {time} 重置。',
     key: 'AI 服務未接受此金鑰，請在設定中檢查。', credit: '此金鑰的帳戶餘額不足。', limit: 'AI 服務正在限制請求頻率，請稍後一分鐘再試。',
     denied: 'AI 服務拒絕了此請求。金鑰可能沒有相應權限，或該服務不支援所在地區。',
     network: '無法連線至 AI 服務。請檢查網路；該服務也可能不支援所在地區。', refused: 'AI 服務拒絕回答此問題，請換一種表述。',

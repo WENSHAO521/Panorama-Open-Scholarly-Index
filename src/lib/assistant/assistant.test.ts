@@ -17,20 +17,20 @@ const plain = (a: ReturnType<typeof checkAnswer>) => a.paragraphs.map(p => p.pie
 test('the deployed CSP permits the AI services and nothing wider', () => {
   const headers = readFileSync(new URL('../../../public/_headers', import.meta.url), 'utf8')
   const sources = (/connect-src\s+([^;]+);/.exec(headers)?.[1] ?? '').split(/\s+/)
-  for (const p of Object.values(PROVIDERS)) assert.ok(sources.includes(new URL(p.url).origin), p.id)
+  for (const p of Object.values(PROVIDERS)) if (p.id !== 'free') assert.ok(sources.includes(new URL(p.url).origin), p.id)
 })
 
 test('every language of the privacy policy names the AI services', () => {
   for (const l of ['en', 'zh-Hans', 'zh-Hant', 'ko', 'ja', 'es', 'fr']) {
     const page = readFileSync(new URL(`../../components/views/docs/${l}/Privacy.tsx`, import.meta.url), 'utf8')
     assert.match(page, /id="ai-assistant"/, l)
-    for (const p of Object.values(PROVIDERS)) assert.ok(page.includes(p.privacyUrl), `${l}: ${p.id}`)
+    for (const p of Object.values(PROVIDERS)) assert.ok(page.includes(p.id === 'free' ? 'workers-ai/platform/data-usage' : p.privacyUrl), `${l}: ${p.id}`)
   }
 })
 
 test('known references become links, grouped ones too', () => {
-  const a = checkAnswer('**Two** studies fit [R1, R2]. The second is newer. [R2]', refs, dois)
-  assert.deepEqual(plain(a), ['Two studies fit <R1><R2>. The second is newer <R2>.'])
+  const a = checkAnswer('**Two** *peer* studies fit [R1, R2]. The second is newer. [R2]', refs, dois)
+  assert.deepEqual(plain(a), ['Two peer studies fit <R1><R2>. The second is newer <R2>.'])
   assert.deepEqual(a.refs, ['R1', 'R2'])
   assert.equal(a.dropped, 0)
 })
@@ -58,6 +58,8 @@ test('tool input is checked before it is used', () => {
   assert.equal(parseCall('search_publications', { query: '  ' }), null)
   assert.equal(parseCall('search_publications', null), null)
   assert.equal(parseCall('delete_everything', { query: 'x' }), null)
+  assert.deepEqual(parseCall('search_journals', { query: 'Q1 education' }), { kind: 'journals', q: 'education', oa: false, quartile: 'Q1' })
+  assert.equal(parseCall('search_journals', { query: 'Q1' }), null)
   const q = parseCall('search_publications', { query: 'open  peer review', from_year: 2026, to_year: 2021, type: 'nonsense', open_access: true, journal_issn: 'x' })
   assert.deepEqual(q, { kind: 'publications', q: 'open peer review', from: 2021, to: 2026, type: undefined, oa: true, sort: 'relevance', issn: undefined })
   assert.equal(searchPath(q!), '/publications/?q=open+peer+review&from=2021&to=2026&oa=1')
@@ -92,6 +94,18 @@ test('a turn answers all parallel calls in one message and keeps the whole reply
   assert.deepEqual((r.messages[3].content as unknown[])[0], thinking)
   assert.deepEqual((r.messages[4].content as Anthropic.ToolResultBlockParam[]).map(x => x.tool_use_id), ['a', 'b'])
   assert.equal(t.history.length, 2)
+})
+
+test('the number of searches can be limited', async () => {
+  const bodies: Anthropic.MessageCreateParamsNonStreaming[] = []
+  const create: Create = async body => {
+    bodies.push(structuredClone(body))
+    return body.tool_choice?.type === 'none' ? reply('end_turn', [{ type: 'text', text: 'Done.' }]) : reply('tool_use', ['a', 'b', 'c'].map(x => call(x, x)))
+  }
+  const r = await runTurn({ create, search: async () => '[R1] A', model: 'm', system: 's', history: [], question: 'q', signal: new AbortController().signal, maxSearches: 2 })
+  assert.equal(r.text, 'Done.')
+  assert.equal(r.searches.length, 2)
+  assert.equal(bodies.length, 2)
 })
 
 test('a failed search is reported to the model, not thrown', async () => {

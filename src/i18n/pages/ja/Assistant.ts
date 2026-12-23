@@ -3,9 +3,14 @@ import type { text as en } from '../en/Assistant'
 export const text: typeof en = {
   title: 'AI 検索アシスタント',
   close: '閉じる', newChat: '新しい会話', settings: 'AI サービスとキー',
-  setupIntro: 'POSI で文献と学術誌を検索し、その結果を文献レビューにまとめます。利用者自身の API キーが必要です。POSI はキーを提供しません。サイトの他の機能はすべてキーなしで利用できます。',
+  setupIntro: 'POSI で文献と学術誌を検索し、その結果を文献レビューにまとめます。1 日に数回まで無料で質問できます。自身の API キーを使用すると、POSI による 1 日の回数制限がなく、より高性能なモデルを利用できます。',
   waiting: 'キーを保存すると、選択した結果の整理を開始します。',
   provider: 'AI サービス',
+  free: '無料',
+  freeNote: 'キー不要。IP アドレスごとに 1 日 {n} 回まで質問でき、サイト全体で共有する 1 日の上限に達すると終了します。Cloudflare 上の小型モデルが回答します。',
+  freeIntro: '無料利用：IP アドレスごとに 1 日 {n} 回まで、キーなしで質問できます。質問は POSI のサーバーを経由し、Cloudflare が運用する AI モデルに送信されます。機密情報や個人情報は入力しないでください。',
+  freeLeft: '本日の無料質問の残り：{n} 回。',
+  ownKey: '自身の API キーを使用',
   providerNote: {
     deepseek: '低料金。ほとんどの地域で利用できます。',
     openrouter: 'OpenRouter 経由で利用します。OpenRouter のキー 1 つで ChatGPT、Gemini、Qwen、GLM を利用できます。',
@@ -30,6 +35,8 @@ export const text: typeof en = {
   unsearched: 'この回答では検索を行っていません。',
   full: '会話が長くなりました。',
   problems: {
+    daily: 'この IP アドレスの本日の無料回数を使い切りました。{time} に再開します。',
+    site: 'サイト全体の本日の無料枠を使い切りました。{time} に再開します。',
     key: 'AI サービスがキーを受け付けませんでした。設定を確認してください。', credit: 'このキーのアカウントの残高が不足しています。', limit: 'AI サービスが要求を制限しています。1 分後にもう一度お試しください。',
     denied: 'AI サービスが要求を拒否しました。キーに権限がないか、お使いの地域に対応していない可能性があります。',
     network: 'AI サービスに接続できません。ネットワークを確認してください。お使いの地域に対応していない可能性もあります。', refused: 'AI サービスがこの質問への回答を控えました。別の表現でお試しください。',

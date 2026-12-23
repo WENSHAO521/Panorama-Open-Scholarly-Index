@@ -91,10 +91,16 @@ export function Page() {
 
           <h3 id="ai-assistant">3.7 Assistant de recherche IA</h3>
           <p>
-            L’assistant de recherche IA est facultatif et reste inactif tant que l’utilisateur n’a pas saisi sa propre clé d’API pour un service d’IA. La clé est stockée uniquement dans le navigateur : dans le stockage de session, supprimé à la fermeture de l’onglet, ou dans le stockage local si l’utilisateur demande sa mémorisation, jusqu’à sa suppression. Elle n’est jamais transmise à POSI.
+            L’assistant de recherche IA est facultatif et reste inactif tant qu’aucune question ne lui est posée. Il peut être utilisé gratuitement dans une limite quotidienne, ou avec sa propre clé d’API pour un service d’IA.
           </p>
           <p>
-            Lorsqu’une question est posée ou que des résultats de recherche sont fournis, le navigateur envoie la clé, la question, le début de la conversation et les notices bibliographiques trouvées, résumés compris, directement au service choisi, qui reçoit aussi l’adresse IP et traite ces données en tant que prestataire indépendant, selon sa propre politique de confidentialité :
+            Utilisation gratuite : la question, le début de la conversation et les notices bibliographiques trouvées, résumés compris, transitent par le serveur de POSI chez Cloudflare vers un modèle d’IA exploité par Cloudflare (Workers AI). POSI ne les conserve pas et <a href="https://developers.cloudflare.com/workers-ai/platform/data-usage/" target="_blank" rel="noopener noreferrer">Cloudflare ne les utilise pas pour entraîner des modèles d’IA</a>. Pour appliquer la limite quotidienne, le nombre de questions est conservé chez Cloudflare jusqu’à 00 h 00 UTC sous un code dérivé de l’adresse IP et de la date.
+          </p>
+          <p>
+            Avec sa propre clé : la clé est stockée uniquement dans le navigateur : dans le stockage de session, supprimé à la fermeture de l’onglet, ou dans le stockage local si l’utilisateur demande sa mémorisation, jusqu’à sa suppression. Elle n’est jamais transmise à POSI.
+          </p>
+          <p>
+            Avec sa propre clé, lorsqu’une question est posée ou que des résultats de recherche sont fournis, le navigateur envoie la clé, la question, le début de la conversation et les notices bibliographiques trouvées, résumés compris, directement au service choisi, qui reçoit aussi l’adresse IP et traite ces données en tant que prestataire indépendant, selon sa propre politique de confidentialité :
           </p>
           <ul>
             <li><a href="https://cdn.deepseek.com/policies/en-US/deepseek-privacy-policy.html" target="_blank" rel="noopener noreferrer">DeepSeek</a> : stocke les données en République populaire de Chine</li>
@@ -104,14 +110,14 @@ export function Page() {
             <li><a href="https://platform.kimi.com/docs/agreement/userprivacy" target="_blank" rel="noopener noreferrer">Kimi (kimi.com, Moonshot AI)</a> : stocke les données en République populaire de Chine</li>
           </ul>
           <p>
-            POSI ne reçoit ni ne conserve ces conversations, qui disparaissent au rechargement de la page ou à la sortie du site. Aucune information confidentielle ou personnelle ne doit être saisie.
+            POSI ne conserve aucune de ces conversations, qui disparaissent au rechargement de la page ou à la sortie du site. Aucune information confidentielle ou personnelle ne doit être saisie.
           </p>
         </section>
 
         <section aria-labelledby="basis">
           <h2 id="basis">4. Base juridique</h2>
           <p>
-            Lorsque le RGPD s’applique, nous nous fondons sur notre intérêt légitime à exploiter, protéger et améliorer un index scientifique public (sections 3.1, 3.2 et 3.6) et sur l’exécution des mesures que l’utilisateur demande en nous écrivant (section 3.5). Le stockage sur l’appareil (section 3.3) se limite à ce qui est strictement nécessaire à la fonction utilisée. Les données personnelles sont collectées uniquement à ces fins et ne sont utilisées pour aucune autre.
+            Lorsque le RGPD s’applique, nous nous fondons sur notre intérêt légitime à exploiter, protéger et améliorer un index scientifique public (sections 3.1, 3.2, 3.6 et 3.7) et sur l’exécution des mesures que l’utilisateur demande en nous écrivant (section 3.5). Le stockage sur l’appareil (section 3.3) se limite à ce qui est strictement nécessaire à la fonction utilisée. Les données personnelles sont collectées uniquement à ces fins et ne sont utilisées pour aucune autre.
           </p>
         </section>
 

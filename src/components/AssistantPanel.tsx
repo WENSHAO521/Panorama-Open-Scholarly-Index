@@ -9,8 +9,9 @@ import type Anthropic from '@anthropic-ai/sdk'
 import { ArrowUp, Article, Books, Check, Copy, DownloadSimple, GearSix, Lock, LockOpen, MagnifyingGlass, Plus, Stop, Warning, X } from '@phosphor-icons/react/dist/ssr'
 import { answerText, checkAnswer, doisIn, type Answer } from '@/lib/assistant/answer'
 import { connect, type Failure } from '@/lib/assistant/client'
+import { FREE_QUESTIONS, FREE_ROUNDS, FREE_SEARCHES, FreeError } from '@/lib/assistant/free'
 import type { ReviewRequest } from '@/lib/assistant/open'
-import { cleanKey, clearSettings, loadSettings, PROVIDER_IDS, PROVIDERS, saveSettings, type ProviderId, type Settings } from '@/lib/assistant/providers'
+import { cleanKey, clearSettings, FREE, loadSettings, PROVIDER_IDS, PROVIDERS, saveSettings, type ProviderId, type Settings } from '@/lib/assistant/providers'
 import { RecordBook, type Found } from '@/lib/assistant/records'
 import { searchPath, type SearchQuery } from '@/lib/assistant/tools'
 import { runTurn, systemPrompt } from '@/lib/assistant/turn'
@@ -21,7 +22,7 @@ import { workToArticle } from '@/lib/work-article'
 import { generateCitationText } from './CitationFormatter'
 import { PosiGrades } from './PosiGrades'
 import { fmt } from './db'
-import { LANGUAGE_NAME, type Locale } from '@/i18n/config'
+import { HTML_LANG, LANGUAGE_NAME, type Locale } from '@/i18n/config'
 import { useLocale } from '@/i18n/LocaleProvider'
 import { localizedHref } from '@/i18n/alternates'
 import { fill } from '@/i18n/format'
@@ -38,6 +39,8 @@ type Words = typeof en
 
 /** Past this many tokens a conversation costs more with every question, so a new one is asked for. */
 const FULL = 80_000
+/** Free questions share one daily allocation, so these conversations are kept short. */
+const FULL_FREE = 20_000
 
 const TASKS = [
   { id: 'find', Icon: MagnifyingGlass }, { id: 'review', Icon: Article }, { id: 'access', Icon: LockOpen }, { id: 'journals', Icon: Books },
@@ -62,8 +65,9 @@ export function AssistantPanel({ open, onClose, review, onReviewTaken }: { open:
   const t = WORDS[locale]
   const titleId = useId()
   // The panel is only ever rendered in the browser (Assistant.tsx), so storage can be read at once.
-  const [settings, setSettings] = useState<Settings | null>(loadSettings)
+  const [settings, setSettings] = useState<Settings>(loadSettings)
   const [editing, setEditing] = useState(false)
+  const [left, setLeft] = useState<number | null>(null)
   const [turns, setTurns] = useState<Turn[]>([])
   const [draft, setDraft] = useState('')
   const [full, setFull] = useState(false)
@@ -74,11 +78,10 @@ export function AssistantPanel({ open, onClose, review, onReviewTaken }: { open:
   const box = useRef<HTMLDivElement>(null)
   const log = useRef<HTMLDivElement>(null)
   const busy = turns.at(-1)?.running ?? false
-  const setup = !settings || editing
 
   useEffect(() => () => running.current?.abort(), [])
   // The field to type in takes the focus when the panel, or another view of it, opens.
-  useEffect(() => { if (open) box.current?.querySelector<HTMLElement>('[data-first]')?.focus() }, [open, setup])
+  useEffect(() => { if (open) box.current?.querySelector<HTMLElement>('[data-first]')?.focus() }, [open, editing])
   // A new question is brought into view; its answer then grows below it without moving the page under the reader.
   useEffect(() => { log.current?.querySelector(':scope > :last-child')?.scrollIntoView({ block: 'start' }) }, [turns.length])
 
@@ -107,7 +110,7 @@ export function AssistantPanel({ open, onClose, review, onReviewTaken }: { open:
     setTurns(all => [...all, { id, question, given: given?.length ?? 0, running: true, searches: [], cited: [] }])
     let explain: ((e: unknown) => Failure) | undefined
     try {
-      const api = await connect(s)
+      const api = await connect(s, LANGUAGE_NAME[locale], setLeft)
       explain = api.explain
       const content = given
         ? `${question}\n\nThe visitor hands over these ${given.length} records from the site's search results. Use only these; do not search.\n\n${await records.describe(given, ctrl.signal)}`
@@ -115,25 +118,28 @@ export function AssistantPanel({ open, onClose, review, onReviewTaken }: { open:
       const r = await runTurn({
         create: api.create, search: (q, signal) => records.search(q, signal), model: PROVIDERS[s.provider].model,
         system: systemPrompt(LANGUAGE_NAME[locale], new Date().getFullYear()), history: history.current, question: content, signal: ctrl.signal,
-        onSearch: q => change(x => ({ searches: [...x.searches, q] })),
+        onSearch: q => change(x => ({ searches: [...x.searches, q] })), ...(s.provider === 'free' && { rounds: FREE_ROUNDS, maxSearches: FREE_SEARCHES }),
       })
       ctrl.signal.throwIfAborted()
       history.current = r.messages
-      if (r.size > FULL) setFull(true)
+      if (r.size > (s.provider === 'free' ? FULL_FREE : FULL)) setFull(true)
       const answer = r.text ? checkAnswer(r.text, new Set(records.byRef.keys()), records.dois) : undefined
       change({ running: false, answer, cited: answer?.refs.flatMap(x => records.byRef.get(x) ?? []) ?? [], problem: r.problem ?? (answer && !answer.paragraphs.length ? 'empty' : undefined) })
     } catch (e) {
-      change({ running: false, problem: ctrl.signal.aborted ? 'stopped' : explain?.(e) ?? 'network' })
+      // Too long to send: only a new conversation helps, as the note above the input says.
+      const long = e instanceof FreeError && e.refusal === 'long'
+      if (long) setFull(true)
+      change({ running: false, problem: long || ctrl.signal.aborted ? 'stopped' : explain?.(e) ?? 'network' })
     } finally {
       if (running.current === ctrl) running.current = null
     }
   }
 
-  // Records handed over by a page start a review of their own, once there is a key to use.
+  // Records handed over by a page start a review of their own.
   const start = useRef(ask)
   useEffect(() => { start.current = ask })
   useEffect(() => {
-    if (!review || !settings || editing) return
+    if (!review || editing) return
     onReviewTaken()
     // Replaces whatever was running; the earlier conversation stays on screen above it.
     running.current?.abort()
@@ -144,7 +150,7 @@ export function AssistantPanel({ open, onClose, review, onReviewTaken }: { open:
   function submit(e?: FormEvent) {
     e?.preventDefault()
     const q = draft.trim()
-    if (!q || busy || full || !settings) return
+    if (!q || busy || full) return
     setDraft('')
     void ask(q, settings)
   }
@@ -152,7 +158,7 @@ export function AssistantPanel({ open, onClose, review, onReviewTaken }: { open:
   function applySettings(s: Settings) {
     saveSettings(s)
     // A conversation belongs to the service and the account that hold it.
-    if (settings && (settings.provider !== s.provider || (settings.key !== s.key && (history.current.length || running.current)))) restart()
+    if (settings.provider !== s.provider || (settings.key !== s.key && (history.current.length || running.current))) restart()
     setSettings(s)
     setEditing(false)
   }
@@ -161,23 +167,25 @@ export function AssistantPanel({ open, onClose, review, onReviewTaken }: { open:
     <div ref={box} className="ai no-print" role="dialog" aria-labelledby={titleId} hidden={!open} onKeyDown={e => { if (e.key === 'Escape' && !e.nativeEvent.isComposing) onClose() }}>
       <div className="ai__head">
         <h2 id={titleId}>{t.title}</h2>
-        {settings && !editing && <>
+        {!editing && <>
           {turns.length > 0 && <button type="button" className="ai__icon" aria-label={t.newChat} title={t.newChat} onClick={restart}><Plus aria-hidden /></button>}
           <button type="button" className="ai__icon" aria-label={t.settings} title={t.settings} onClick={() => setEditing(true)}><GearSix aria-hidden /></button>
         </>}
         <button type="button" className="ai__icon" aria-label={t.close} title={t.close} onClick={onClose}><X aria-hidden /></button>
       </div>
 
-      {setup ? (
-        // Remounted when the key is removed, so that it does not stay in the field.
-        <Setup key={settings ? 'held' : 'none'} t={t} locale={locale} current={settings} waiting={!!review} onSave={applySettings} onCancel={settings ? () => setEditing(false) : undefined}
-          onRemove={() => { clearSettings(); restart(); setSettings(null); setEditing(false) }} />
+      {editing ? (
+        <Setup t={t} locale={locale} current={settings} waiting={!!review} onSave={applySettings} onCancel={() => setEditing(false)}
+          onRemove={() => { clearSettings(); restart(); setSettings(FREE); setEditing(false) }} />
       ) : (
         <>
           <div ref={log} className="ai__log" role="log" aria-busy={busy}>
             {!turns.length && (
               <div className="ai__intro">
                 <p>{t.intro}</p>
+                {settings.provider === 'free' && (
+                  <p>{fill(t.freeIntro, { n: FREE_QUESTIONS })} <Link href={localizedHref(locale, '/privacy/#ai-assistant')} className="tlink">{t.privacy}</Link></p>
+                )}
                 <ul>{TASKS.map(({ id, Icon }) => (
                   <li key={id}><button type="button" onClick={() => { void ask(t.examples[id][1], settings) }}>
                     <Icon aria-hidden /><span><b>{t.examples[id][0]}</b>{t.examples[id][1]}</span>
@@ -185,7 +193,7 @@ export function AssistantPanel({ open, onClose, review, onReviewTaken }: { open:
                 ))}</ul>
               </div>
             )}
-            {turns.map(x => <TurnView key={x.id} x={x} t={t} locale={locale} onFollow={() => { if (window.matchMedia('(max-width: 639px)').matches) onClose() }} />)}
+            {turns.map(x => <TurnView key={x.id} x={x} t={t} locale={locale} onOwnKey={() => setEditing(true)} onFollow={() => { if (window.matchMedia('(max-width: 639px)').matches) onClose() }} />)}
           </div>
           {full && <p className="ai__full">{t.full} <button type="button" className="tlink" onClick={restart}>{t.newChat}</button></p>}
           <form className="ai__form" onSubmit={submit}>
@@ -197,7 +205,7 @@ export function AssistantPanel({ open, onClose, review, onReviewTaken }: { open:
               ? <button type="button" className="ai__send" aria-label={t.stop} title={t.stop} onClick={() => running.current?.abort()}><Stop weight="fill" aria-hidden /></button>
               : <button type="submit" className="ai__send" aria-label={t.send} title={t.send} disabled={!draft.trim() || full}><ArrowUp aria-hidden /></button>}
           </form>
-          <p className="ai__note">{fill(t.disclaimer, { name: PROVIDERS[settings.provider].name })}</p>
+          <p className="ai__note">{fill(t.disclaimer, { name: PROVIDERS[settings.provider].name })}{settings.provider === 'free' && left !== null && ` ${fill(t.freeLeft, { n: left })}`}</p>
         </>
       )}
     </div>
@@ -205,24 +213,25 @@ export function AssistantPanel({ open, onClose, review, onReviewTaken }: { open:
 }
 
 function Setup({ t, locale, current, waiting, onSave, onCancel, onRemove }: {
-  t: Words; locale: Locale; current: Settings | null; waiting: boolean; onSave: (s: Settings) => void; onCancel?: () => void; onRemove: () => void
+  t: Words; locale: Locale; current: Settings; waiting: boolean; onSave: (s: Settings) => void; onCancel: () => void; onRemove: () => void
 }) {
   const id = useId()
-  const [provider, setProvider] = useState<ProviderId>(current?.provider ?? 'deepseek')
-  const [key, setKey] = useState(current?.key ?? '')
-  const [remember, setRemember] = useState(current?.remember ?? false)
+  const [provider, setProvider] = useState<ProviderId>(current.provider)
+  const [key, setKey] = useState(current.key)
+  const [remember, setRemember] = useState(current.remember)
   const [bad, setBad] = useState(false)
   const p = PROVIDERS[provider]
 
   function choose(x: ProviderId) {
     // Models of one service share its key.
-    if (PROVIDERS[x].keysUrl !== p.keysUrl) setKey(current && PROVIDERS[current.provider].keysUrl === PROVIDERS[x].keysUrl ? current.key : '')
+    if (PROVIDERS[x].keysUrl !== p.keysUrl) setKey(PROVIDERS[current.provider].keysUrl === PROVIDERS[x].keysUrl ? current.key : '')
     setProvider(x)
     setBad(false)
   }
 
   function submit(e: FormEvent) {
     e.preventDefault()
+    if (provider === 'free') { onSave(FREE); return }
     const clean = cleanKey(key)
     if (clean) onSave({ provider, key: clean, remember })
     else setBad(true)
@@ -238,12 +247,13 @@ function Setup({ t, locale, current, waiting, onSave, onCancel, onRemove }: {
           {PROVIDER_IDS.map(x => (
             <label key={x}>
               <input type="radio" name={`${id}-p`} checked={provider === x} onChange={() => choose(x)} />
-              <span>{PROVIDERS[x].name}</span>
+              <span>{x === 'free' ? t.free : PROVIDERS[x].name}</span>
             </label>
           ))}
         </div>
-        <p className="ai__hint" aria-live="polite">{t.providerNote[provider === 'deepseek' || provider === 'claude' || provider === 'kimi' || provider === 'kimi-cn' ? provider : 'openrouter']}</p>
+        <p className="ai__hint" aria-live="polite">{provider === 'free' ? fill(t.freeNote, { n: FREE_QUESTIONS }) : t.providerNote[provider === 'deepseek' || provider === 'claude' || provider === 'kimi' || provider === 'kimi-cn' ? provider : 'openrouter']}</p>
       </fieldset>
+      {provider !== 'free' && <>
       <div>
         <label htmlFor={`${id}-k`} className="ai__label">{fill(t.key, { name: p.service })}</label>
         <input id={`${id}-k`} data-first="" type="password" className="input" value={key} autoComplete="off" spellCheck={false} placeholder="sk-…"
@@ -255,21 +265,27 @@ function Setup({ t, locale, current, waiting, onSave, onCancel, onRemove }: {
         <input type="checkbox" checked={remember} onChange={e => setRemember(e.target.checked)} />
         <span>{t.remember}<small>{t.rememberHint}</small></span>
       </label>
+      </>}
       <ul className="ai__terms">
-        <li>{t.keyNote}</li>
+        {provider !== 'free' && <li>{t.keyNote}</li>}
         <li>{fill(t.dataNote, { company: p.company })} <a href={p.privacyUrl} target="_blank" rel="noopener noreferrer" className="tlink">{fill(t.providerPrivacy, { name: p.service })}</a></li>
         <li><Link href={localizedHref(locale, '/privacy/#ai-assistant')} className="tlink">{t.privacy}</Link></li>
       </ul>
       <div className="ai__acts">
         <button type="submit" className="btn btn-primary">{t.save}</button>
-        {onCancel && <button type="button" className="btn" onClick={onCancel}>{t.cancel}</button>}
-        {current && <button type="button" className="btn" onClick={onRemove}>{t.removeKey}</button>}
+        <button type="button" className="btn" onClick={onCancel}>{t.cancel}</button>
+        {current.provider !== 'free' && <button type="button" className="btn" onClick={onRemove}>{t.removeKey}</button>}
       </div>
     </form>
   )
 }
 
-function TurnView({ x, t, locale, onFollow }: { x: Turn; t: Words; locale: Locale; onFollow: () => void }) {
+/** When the free questions start again (00:00 UTC), on the visitor's clock. */
+function resetTime(locale: Locale): string {
+  return new Date(new Date().setUTCHours(24, 0, 0, 0)).toLocaleTimeString(HTML_LANG[locale], { hour: '2-digit', minute: '2-digit' })
+}
+
+function TurnView({ x, t, locale, onFollow, onOwnKey }: { x: Turn; t: Words; locale: Locale; onFollow: () => void; onOwnKey: () => void }) {
   const [copied, setCopied] = useState(false)
   const a = x.answer
   const works = x.cited.flatMap(f => (f.kind === 'work' ? [f.work] : []))
@@ -307,7 +323,8 @@ function TurnView({ x, t, locale, onFollow }: { x: Turn; t: Words; locale: Local
       })}
       {!!a?.dropped && <p className="ai__hint">{t.dropped}</p>}
       {a && !x.problem && !x.searches.length && !x.given && !x.cited.length && <p className="ai__hint">{t.unsearched}</p>}
-      {x.problem && <p className="ai__problem" role="alert"><Warning aria-hidden /> {t.problems[x.problem]}</p>}
+      {x.problem && <p className="ai__problem" role="alert"><Warning aria-hidden /> <span>{fill(t.problems[x.problem], { time: resetTime(locale) })}
+        {(x.problem === 'daily' || x.problem === 'site') && <> <button type="button" className="tlink" onClick={onOwnKey}>{t.ownKey}</button></>}</span></p>}
       {x.cited.length > 0 && (
         <>
           <h3 className="ai__label">{t.records}</h3>

@@ -3,9 +3,14 @@ import type { text as en } from '../en/Assistant'
 export const text: typeof en = {
   title: 'Assistant de recherche IA',
   close: 'Fermer', newChat: 'Nouvelle conversation', settings: 'Service d’IA et clé',
-  setupIntro: 'L’assistant recherche des publications et des revues dans POSI et organise les résultats en une revue de littérature. Il fonctionne avec la clé d’API de l’utilisateur ; POSI n’en fournit pas. Toutes les autres fonctions du site s’utilisent sans clé.',
+  setupIntro: 'L’assistant recherche des publications et des revues dans POSI et organise les résultats en une revue de littérature. Quelques questions gratuites sont proposées chaque jour. Avec sa propre clé d’API, l’utilisateur n’est pas soumis à la limite quotidienne de POSI et peut choisir des modèles plus performants.',
   waiting: 'La synthèse des résultats choisis commencera une fois la clé enregistrée.',
   provider: 'Service d’IA',
+  free: 'Gratuit',
+  freeNote: 'Sans clé : {n} questions par jour et par adresse IP, jusqu’à épuisement du quota quotidien commun au site. Un petit modèle hébergé par Cloudflare répond.',
+  freeIntro: 'Utilisation gratuite : {n} questions par jour et par adresse IP, sans clé. Les questions transitent par le serveur de POSI vers un modèle d’IA exploité par Cloudflare. Ne saisissez aucune information confidentielle ou personnelle.',
+  freeLeft: 'Questions gratuites restantes aujourd’hui : {n}.',
+  ownKey: 'Utiliser sa propre clé d’API',
   providerNote: {
     deepseek: 'Peu coûteux ; disponible dans la plupart des régions.',
     openrouter: 'Utilisé par l’intermédiaire d’OpenRouter : une seule clé OpenRouter suffit pour ChatGPT, Gemini, Qwen et GLM.',
@@ -30,6 +35,8 @@ export const text: typeof en = {
   unsearched: 'Cette réponse a été donnée sans recherche.',
   full: 'Cette conversation est devenue trop longue.',
   problems: {
+    daily: 'Les questions gratuites du jour sont épuisées pour cette adresse IP. Elles seront rétablies à {time}.',
+    site: 'Les questions gratuites du jour sont épuisées pour l’ensemble du site. Elles seront rétablies à {time}.',
     key: 'Le service d’IA n’a pas accepté la clé. Vérifiez-la dans les réglages.', credit: 'Le compte associé à cette clé n’a plus de crédit.', limit: 'Le service d’IA limite les requêtes. Réessayez dans une minute.',
     denied: 'Le service d’IA a rejeté la requête. La clé n’a peut-être pas les droits nécessaires, ou le service n’est pas disponible dans cette région.',
     network: 'Le service d’IA est injoignable. Vérifiez la connexion ; il se peut aussi que le service soit indisponible dans cette région.', refused: 'Le service d’IA a refusé cette question. Essayez une autre formulation.',

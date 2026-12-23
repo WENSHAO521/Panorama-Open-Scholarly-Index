@@ -3,9 +3,14 @@ import type { text as en } from '../en/Assistant'
 export const text: typeof en = {
   title: 'AI 검색 도우미',
   close: '닫기', newChat: '새 대화', settings: 'AI 서비스 및 키',
-  setupIntro: '도우미는 POSI에서 문헌과 학술지를 검색하고 그 결과를 문헌 검토로 정리합니다. 이용자 본인의 API 키가 필요하며 POSI는 키를 제공하지 않습니다. 사이트의 다른 기능은 모두 키 없이 이용할 수 있습니다.',
+  setupIntro: '도우미는 POSI에서 문헌과 학술지를 검색하고 그 결과를 문헌 검토로 정리합니다. 하루 몇 차례 무료로 질문할 수 있습니다. 본인의 API 키를 사용하면 POSI의 일일 횟수 제한 없이 더 강력한 모델을 이용할 수 있습니다.',
   waiting: '키를 저장하면 선택한 결과의 정리를 시작합니다.',
   provider: 'AI 서비스',
+  free: '무료',
+  freeNote: '키가 필요 없습니다. IP 주소당 하루 {n}회 질문할 수 있으며, 사이트 전체의 일일 공용 한도가 소진되면 종료됩니다. Cloudflare의 소형 모델이 답변합니다.',
+  freeIntro: '무료 이용: IP 주소당 하루 {n}회, 키 없이 질문할 수 있습니다. 질문은 POSI 서버를 거쳐 Cloudflare가 운영하는 AI 모델로 전송됩니다. 기밀 정보나 개인정보는 입력하지 마십시오.',
+  freeLeft: '오늘 남은 무료 질문: {n}회.',
+  ownKey: '본인의 API 키 사용',
   providerNote: {
     deepseek: '비용이 낮고 대부분의 지역에서 이용할 수 있습니다.',
     openrouter: 'OpenRouter를 통해 이용합니다. OpenRouter 키 하나로 ChatGPT, Gemini, Qwen, GLM을 이용할 수 있습니다.',
@@ -30,6 +35,8 @@ export const text: typeof en = {
   unsearched: '이 답변은 검색 없이 작성되었습니다.',
   full: '대화가 길어졌습니다.',
   problems: {
+    daily: '이 IP 주소의 오늘 무료 횟수를 모두 사용했습니다. {time}에 다시 시작됩니다.',
+    site: '사이트 전체의 오늘 무료 한도가 소진되었습니다. {time}에 다시 시작됩니다.',
     key: 'AI 서비스가 키를 승인하지 않았습니다. 설정에서 확인하십시오.', credit: '이 키의 계정 잔액이 부족합니다.', limit: 'AI 서비스가 요청 횟수를 제한하고 있습니다. 1분 후 다시 시도하십시오.',
     denied: 'AI 서비스가 요청을 거부했습니다. 키에 권한이 없거나 해당 지역에서 지원되지 않는 서비스일 수 있습니다.',
     network: 'AI 서비스에 연결할 수 없습니다. 네트워크를 확인하십시오. 해당 지역에서 지원되지 않는 서비스일 수도 있습니다.', refused: 'AI 서비스가 이 질문에 답변하지 않았습니다. 다른 표현으로 시도하십시오.',

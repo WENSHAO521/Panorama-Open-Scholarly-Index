@@ -116,10 +116,16 @@ export function Page() {
 
           <h3 id="ai-assistant">3.7 AI search assistant</h3>
           <p>
-            The AI search assistant is optional and does nothing until you enter your own API key for an AI service. The key is stored only in your browser: in session storage, deleted when you close the tab, or in local storage if you ask for it to be remembered, until you remove it. It is never sent to POSI.
+            The AI search assistant is optional and does nothing until you ask it a question. It can be used free of charge within a daily limit, or with your own API key for an AI service.
           </p>
           <p>
-            When you ask a question or hand over search results, your browser sends the key, your question, the earlier part of the conversation and the bibliographic records found, abstracts included, directly to the service you chose, which also receives your IP address and handles all of this as an independent provider under its own privacy policy:
+            Free use: your question, the earlier part of the conversation and the bibliographic records found, abstracts included, pass through POSI&rsquo;s server at Cloudflare to an AI model that Cloudflare runs (Workers AI). POSI does not store them, and <a href="https://developers.cloudflare.com/workers-ai/platform/data-usage/" target="_blank" rel="noopener noreferrer">Cloudflare does not use them to train AI models</a>. To apply the daily limit, the number of questions is kept at Cloudflare until 00:00 UTC under a code derived from your IP address and the date.
+          </p>
+          <p>
+            With your own key: the key is stored only in your browser: in session storage, deleted when you close the tab, or in local storage if you ask for it to be remembered, until you remove it. It is never sent to POSI.
+          </p>
+          <p>
+            With your own key, when you ask a question or hand over search results, your browser sends the key, your question, the earlier part of the conversation and the bibliographic records found, abstracts included, directly to the service you chose, which also receives your IP address and handles all of this as an independent provider under its own privacy policy:
           </p>
           <ul>
             <li><a href="https://cdn.deepseek.com/policies/en-US/deepseek-privacy-policy.html" target="_blank" rel="noopener noreferrer">DeepSeek</a>: stores data in the People&rsquo;s Republic of China</li>
@@ -129,7 +135,7 @@ export function Page() {
             <li><a href="https://platform.kimi.com/docs/agreement/userprivacy" target="_blank" rel="noopener noreferrer">Kimi (kimi.com, Moonshot AI)</a>: stores data in the People&rsquo;s Republic of China</li>
           </ul>
           <p>
-            POSI neither receives nor stores these conversations; they disappear when you reload or leave the site. Do not enter confidential or personal information.
+            POSI does not store any of these conversations; they disappear when you reload or leave the site. Do not enter confidential or personal information.
           </p>
         </section>
 
@@ -137,7 +143,7 @@ export function Page() {
           <h2 id="basis">4. Legal basis</h2>
           <p>
             Where the GDPR applies, we rely on our legitimate interests in operating, securing and improving a
-            public scholarly index (sections 3.1, 3.2 and 3.6), and on taking the steps you ask for when you write to
+            public scholarly index (sections 3.1, 3.2, 3.6 and 3.7), and on taking the steps you ask for when you write to
             us (section 3.5). Storage on your device (section 3.3) is limited to what is strictly necessary for the
             feature you use. Personal data is collected only for these purposes and is not used for any other.
           </p>
