@@ -22,10 +22,11 @@ import { text as en } from '@/i18n/pages/en/WorkspaceView'
 import { text as zhHans } from '@/i18n/pages/zh-Hans/WorkspaceView'
 import { text as zhHant } from '@/i18n/pages/zh-Hant/WorkspaceView'
 import { text as ko } from '@/i18n/pages/ko/WorkspaceView'
+import { text as es } from '@/i18n/pages/es/WorkspaceView'
 import { text as ja } from '@/i18n/pages/ja/WorkspaceView'
 import type { Locale } from '@/i18n/config'
 
-const WORDS: Record<Locale, typeof en> = { en, 'zh-Hans': zhHans, 'zh-Hant': zhHant, ko, ja }
+const WORDS: Record<Locale, typeof en> = { en, 'zh-Hans': zhHans, 'zh-Hant': zhHant, ko, es, ja }
 
 export function WorkspaceView() {
   const locale = useLocale()

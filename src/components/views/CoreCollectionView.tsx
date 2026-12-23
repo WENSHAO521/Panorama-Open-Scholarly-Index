@@ -17,9 +17,10 @@ import { text as en } from '@/i18n/pages/en/CoreCollectionView'
 import { text as zhHans } from '@/i18n/pages/zh-Hans/CoreCollectionView'
 import { text as zhHant } from '@/i18n/pages/zh-Hant/CoreCollectionView'
 import { text as ko } from '@/i18n/pages/ko/CoreCollectionView'
+import { text as es } from '@/i18n/pages/es/CoreCollectionView'
 import { text as ja } from '@/i18n/pages/ja/CoreCollectionView'
 
-const WORDS: Record<Locale, typeof en> = { en, 'zh-Hans': zhHans, 'zh-Hant': zhHant, ko, ja }
+const WORDS: Record<Locale, typeof en> = { en, 'zh-Hans': zhHans, 'zh-Hant': zhHant, ko, es, ja }
 
 export function coreCollectionMetadata(locale: Locale): Metadata {
   const w = WORDS[locale]
@@ -51,10 +52,10 @@ export function CoreCollectionView({ locale }: { locale: Locale }) {
       </PageHeader>
 
       <Figures items={[
-        { label: w.stats.certified, value: fmt(journals.length) },
+        { label: w.stats.certified, value: fmt(journals.length, locale) },
         // Before the first ranking edition the ranked count would always read 0.
-        RANKING_AVAILABLE ? { label: w.stats.ranked, value: fmt(ranked) } : { label: w.stats.rated, value: fmt(journals.filter(j => ajrOf(j).rating).length) },
-        { label: w.stats.publishers, value: fmt(new Set(journals.map(j => j.publisher)).size) },
+        RANKING_AVAILABLE ? { label: w.stats.ranked, value: fmt(ranked, locale) } : { label: w.stats.rated, value: fmt(journals.filter(j => ajrOf(j).rating).length, locale) },
+        { label: w.stats.publishers, value: fmt(new Set(journals.map(j => j.publisher)).size, locale) },
       ]} />
 
       <div className="ledger-scroll mt-16">

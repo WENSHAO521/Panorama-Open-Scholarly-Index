@@ -12,16 +12,22 @@ import { useEffect, useState } from 'react'
 import { useRouter, useSearchParams } from 'next/navigation'
 import { getJournalProfile, journalHref, type JournalProfile } from '@/lib/journal-profile'
 import { compareRows, MAX_COMPARE, parseCompareKeys } from '@/lib/journal-compare'
+import psc from '@/lib/psc-v1.0.snapshot.json'
 import type { Locale } from '@/i18n/config'
+import { subjectName } from '@/i18n/format'
+import { countryNameIn } from '@/i18n/places'
 import { useLocale } from '@/i18n/LocaleProvider'
 import { localizedHref } from '@/i18n/alternates'
 import { text as en } from '@/i18n/pages/en/JournalCompareView'
 import { text as zhHans } from '@/i18n/pages/zh-Hans/JournalCompareView'
 import { text as zhHant } from '@/i18n/pages/zh-Hant/JournalCompareView'
 import { text as ko } from '@/i18n/pages/ko/JournalCompareView'
+import { text as es } from '@/i18n/pages/es/JournalCompareView'
 import { text as ja } from '@/i18n/pages/ja/JournalCompareView'
 
-const WORDS: Record<Locale, typeof en> = { en, 'zh-Hans': zhHans, 'zh-Hant': zhHant, ko, ja }
+const WORDS: Record<Locale, typeof en> = { en, 'zh-Hans': zhHans, 'zh-Hant': zhHant, ko, es, ja }
+
+const PSC_NAME: Record<string, string> = Object.fromEntries(psc.categories.map(c => [c.code, c.name]))
 
 export function JournalCompareView() {
   const locale = useLocale()
@@ -48,7 +54,11 @@ export function JournalCompareView() {
 
   const go = (next: string[]) => router.replace(href(next.length ? `/journals/compare/?issn=${next.join(',')}` : '/journals/compare/'))
   const loaded = keys.filter(k => profiles[k]).map(k => profiles[k]!)
-  const rows = compareRows(loaded)
+  const rows = compareRows(loaded, {
+    locale, values: w.values,
+    country: code => countryNameIn(locale, code) ?? null,
+    subject: code => (PSC_NAME[code] ? subjectName(locale, code, PSC_NAME[code]) : null),
+  })
 
   return (
     <article>

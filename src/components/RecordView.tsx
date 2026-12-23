@@ -33,6 +33,7 @@ import { text as en } from '@/i18n/pages/en/RecordView'
 import { text as zhHans } from '@/i18n/pages/zh-Hans/RecordView'
 import { text as zhHant } from '@/i18n/pages/zh-Hant/RecordView'
 import { text as ko } from '@/i18n/pages/ko/RecordView'
+import { text as es } from '@/i18n/pages/es/RecordView'
 import { text as ja } from '@/i18n/pages/ja/RecordView'
 
 export interface RecordMetrics {
@@ -47,7 +48,7 @@ export interface RecordMetrics {
 }
 
 // Field labels, states and bases come from i18n/records.
-const WORDS: Record<Locale, typeof en> = { en, 'zh-Hans': zhHans, 'zh-Hant': zhHant, ko, ja }
+const WORDS: Record<Locale, typeof en> = { en, 'zh-Hans': zhHans, 'zh-Hant': zhHant, ko, es, ja }
 
 // scholarly-corpus-builder small-sample rule: n < 5 illustrative, 5-19 limited.
 function sampleLabel(n: number | null | undefined, w: typeof en = en): { label: string; tone: string } | null {
@@ -188,7 +189,7 @@ export function RecordView({ journal: j, metrics = {}, jsonHref, links, locale =
                 <Figure w={w}
                   label={w.pci}
                   value={pci?.pci != null ? fmtScore(pci.pci) : null}
-                  note={pci?.pci == null ? undefined : <>{pci.pci_window_start_year}–{pci.pci_window_end_year} · {w.citable(fmt(pci.pci_citable_items))}{pci.pci_methodology_version && <> · <span className="font-mono whitespace-nowrap">{pci.pci_methodology_version}</span></>}</>}
+                  note={pci?.pci == null ? undefined : <>{pci.pci_window_start_year}–{pci.pci_window_end_year} · {w.citable(fmt(pci.pci_citable_items, locale))}{pci.pci_methodology_version && <> · <span className="font-mono whitespace-nowrap">{pci.pci_methodology_version}</span></>}</>}
                   sample={pci ? sampleLabel(pci.pci_citable_items, w) : null}
                   href={href('/methodology/#pci')}
                 />
@@ -196,13 +197,13 @@ export function RecordView({ journal: j, metrics = {}, jsonHref, links, locale =
               <Figure w={w}
                 label={w.pcs}
                 value={pcs?.pcs != null ? fmtScore(pcs.pcs) : null}
-                note={pcs ? <>{w.supplementary} · {pcs.pcs_window_start_year}–{pcs.pcs_window_end_year} · {w.items(fmt(pcs.pcs_eligible_items))}{pcs.pcs_methodology_version && <> · <span className="font-mono whitespace-nowrap">{pcs.pcs_methodology_version}</span></>}</> : undefined}
+                note={pcs ? <>{w.supplementary} · {pcs.pcs_window_start_year}–{pcs.pcs_window_end_year} · {w.items(fmt(pcs.pcs_eligible_items, locale))}{pcs.pcs_methodology_version && <> · <span className="font-mono whitespace-nowrap">{pcs.pcs_methodology_version}</span></>}</> : undefined}
                 sample={pcs ? sampleLabel(pcs.pcs_eligible_items, w) : null}
                 href={href('/methodology/#pcs')}
               />
               <Figure w={w}
                 label={w.articles}
-                value={j.article_count != null ? fmt(j.article_count) : null}
+                value={j.article_count != null ? fmt(j.article_count, locale) : null}
                 note={FIELD_BY_KEY.article_count?.source && terms.source(FIELD_BY_KEY.article_count.source)}
               />
               <div>
@@ -215,7 +216,7 @@ export function RecordView({ journal: j, metrics = {}, jsonHref, links, locale =
             </dl>
             {oa && (
               <p className="mt-6 text-[15px]" style={{ color: 'var(--muted)' }}>
-                {w.openalexStats(<span className="tnum">{fmtScore(oa.two_yr_mean_citedness, 'n/a')}</span>, <span className="tnum">{fmt(oa.h_index)}</span>, citationStats?.fetched_at?.slice(0, 10))}
+                {w.openalexStats(<span className="tnum">{fmtScore(oa.two_yr_mean_citedness, 'n/a')}</span>, <span className="tnum">{fmt(oa.h_index, locale)}</span>, citationStats?.fetched_at?.slice(0, 10))}
               </p>
             )}
           </section>
@@ -269,7 +270,7 @@ export function RecordView({ journal: j, metrics = {}, jsonHref, links, locale =
                   { k: 'peer_review_type', value: j.peer_review_type },
                   { k: 'apc', wide: true, value: j.apc && (
                     <span className="block">
-                      <span className="font-medium">{j.apc.amount === 0 ? w.noApc : `${j.apc.currency} ${j.apc.amount.toLocaleString('en-US')}`}</span>
+                      <span className="font-medium">{j.apc.amount === 0 ? w.noApc : `${j.apc.currency} ${fmt(j.apc.amount, locale)}`}</span>
                       {j.apc.note && <span className="block text-[14px] mt-0.5" style={{ color: 'var(--ink-2)' }}>{j.apc.note}</span>}
                       <span className="block text-[13px] mt-0.5" style={{ color: 'var(--muted)' }}>
                         {w.apcStated(<a href={j.apc.source_url} className="tlink" target="_blank" rel="noopener noreferrer">{w.apcLink}</a>, j.apc.checked_at)}

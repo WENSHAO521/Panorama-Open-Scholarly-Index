@@ -128,7 +128,7 @@ function RecordWindow({ locale, m, pool, total }: { locale: Locale; m: Home['rec
   const factors = [[s.jtf, 25], [s.mqf, 25], [s.egf, 20], [s.tdf, 15], [s.cvf, 10], [s.rif, 5]]
   const country = countryNameIn(locale, j.registration_country ?? j.country)
   const facts: [string, React.ReactNode][] = [
-    [m.facts.articles, fmt(j.article_count)],
+    [m.facts.articles, fmt(j.article_count, locale)],
     [m.facts.access, j.open_access ? m.openAccess : null],
     [m.facts.licence, j.license && <LicenseValue value={j.license} locale={locale} />],
     [m.facts.country, country],
@@ -136,7 +136,7 @@ function RecordWindow({ locale, m, pool, total }: { locale: Locale; m: Home['rec
   return (
     <div className="records">
       <div className="records__list">
-        <p className="records__head"><b>{m.list}</b><a href={href('/core-collection/')}>{fill(m.all, { n: fmt(total) })}</a></p>
+        <p className="records__head"><b>{m.list}</b><a href={href('/core-collection/')}>{fill(m.all, { n: fmt(total, locale) })}</a></p>
         <ul>
           {list.map(g => (
             <li key={g.j.posi_id}>
@@ -267,7 +267,7 @@ function Rankings({ locale, m }: { locale: Locale; m: Home['rankings'] }) {
             {top.map(c => (
               <tr key={c.code}>
                 <td><a href={href(`/rankings/${c.code}/`)}>{c.name}</a></td>
-                <td className="num">{fmt(c.ranked)}</td>
+                <td className="num">{fmt(c.ranked, locale)}</td>
               </tr>
             ))}
           </tbody>
@@ -378,7 +378,7 @@ export function HomePage({ locale }: { locale: Locale }) {
         <div className="wrap">
           <div className="hero__text">
             <h1 id="hero-h">{h.title}</h1>
-            <p className="hero__lead">{fill(h.lead, { journals: fmt(records.length) })}</p>
+            <p className="hero__lead">{fill(h.lead, { journals: fmt(records.length, locale) })}</p>
             <HomeSearch />
           </div>
           <SearchWindow m={h} pool={pool} />

@@ -18,10 +18,11 @@ import { text as en } from '@/i18n/pages/en/ZoneCertificateVerifier'
 import { text as zhHans } from '@/i18n/pages/zh-Hans/ZoneCertificateVerifier'
 import { text as zhHant } from '@/i18n/pages/zh-Hant/ZoneCertificateVerifier'
 import { text as ko } from '@/i18n/pages/ko/ZoneCertificateVerifier'
+import { text as es } from '@/i18n/pages/es/ZoneCertificateVerifier'
 import { text as ja } from '@/i18n/pages/ja/ZoneCertificateVerifier'
 
 // The certificate itself is English; the page that verifies it follows the visitor's language (decided 2026-10-24).
-const WORDS: Record<Locale, typeof en> = { en, 'zh-Hans': zhHans, 'zh-Hant': zhHant, ko, ja }
+const WORDS: Record<Locale, typeof en> = { en, 'zh-Hans': zhHans, 'zh-Hant': zhHant, ko, es, ja }
 
 interface Result { key: string; profile: JournalProfile | null; expected: string | null; error?: boolean }
 
@@ -90,7 +91,7 @@ export function ZoneCertificateVerifier() {
                 {zones.map(p => (
                   <li key={p.scope}>
                     <strong>Zone {p.zone}</strong> ({t.share[p.zone]}){t.inA}{zoneCategory(locale, j, p.label)}
-                    <span className="font-mono text-[14px]" style={{ color: 'var(--muted)' }}> · {t.rank} {fmt(p.rank)} / {fmt(p.size)}{j.ev?.y ? ` · ${j.ev.y}` : ''}</span>
+                    <span className="font-mono text-[14px]" style={{ color: 'var(--muted)' }}> · {t.rank} {fmt(p.rank, locale)} / {fmt(p.size, locale)}{j.ev?.y ? ` · ${j.ev.y}` : ''}</span>
                   </li>
                 ))}
               </ul>

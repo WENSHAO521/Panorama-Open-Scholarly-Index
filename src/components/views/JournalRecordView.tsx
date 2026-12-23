@@ -24,6 +24,7 @@ import { text as en } from '@/i18n/pages/en/JournalRecordView'
 import { text as zhHans } from '@/i18n/pages/zh-Hans/JournalRecordView'
 import { text as zhHant } from '@/i18n/pages/zh-Hant/JournalRecordView'
 import { text as ko } from '@/i18n/pages/ko/JournalRecordView'
+import { text as es } from '@/i18n/pages/es/JournalRecordView'
 import { text as ja } from '@/i18n/pages/ja/JournalRecordView'
 
 // Core, other curated and Global Benchmark records get a static page. Discovered
@@ -49,7 +50,7 @@ export function journalRecordMetadata(code: string, locale: Locale): Metadata {
   }
 }
 
-const WORDS: Record<Locale, typeof en> = { en, 'zh-Hans': zhHans, 'zh-Hant': zhHant, ko, ja }
+const WORDS: Record<Locale, typeof en> = { en, 'zh-Hans': zhHans, 'zh-Hant': zhHant, ko, es, ja }
 
 const PSC_NAME: Record<string, string> = Object.fromEntries(psc.categories.map(c => [c.code, c.name]))
 

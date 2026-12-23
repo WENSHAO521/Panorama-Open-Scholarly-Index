@@ -6,9 +6,10 @@ import * as en from './en/DataAccess'
 import * as zhHans from './zh-Hans/DataAccess'
 import * as zhHant from './zh-Hant/DataAccess'
 import * as ko from './ko/DataAccess'
+import * as es from './es/DataAccess'
 import * as ja from './ja/DataAccess'
 
-const PAGES: Record<Locale, typeof en> = { en, 'zh-Hans': zhHans, 'zh-Hant': zhHant, ko, ja }
+const PAGES: Record<Locale, typeof en> = { en, 'zh-Hans': zhHans, 'zh-Hant': zhHant, ko, es, ja }
 
 export function dataAccessMetadata(locale: Locale): Metadata {
   const m = PAGES[locale].meta

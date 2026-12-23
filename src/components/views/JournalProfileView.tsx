@@ -30,6 +30,7 @@ import { text as en } from '@/i18n/pages/en/JournalProfileView'
 import { text as zhHans } from '@/i18n/pages/zh-Hans/JournalProfileView'
 import { text as zhHant } from '@/i18n/pages/zh-Hant/JournalProfileView'
 import { text as ko } from '@/i18n/pages/ko/JournalProfileView'
+import { text as es } from '@/i18n/pages/es/JournalProfileView'
 import { text as ja } from '@/i18n/pages/ja/JournalProfileView'
 import { COMMON } from '@/i18n/common'
 
@@ -38,7 +39,7 @@ const PSC_NAME: Record<string, string> = Object.fromEntries(psc.categories.map(c
 type State = { key: string; profile: JournalProfile | null; error?: boolean }
 
 // The page's words. Journal titles, publishers, topics (OpenAlex's English names) and identifiers are not translated.
-const WORDS: Record<Locale, typeof en> = { en, 'zh-Hans': zhHans, 'zh-Hant': zhHant, ko, ja }
+const WORDS: Record<Locale, typeof en> = { en, 'zh-Hans': zhHans, 'zh-Hant': zhHant, ko, es, ja }
 
 export function JournalProfileView() {
   const locale = useLocale()
@@ -115,7 +116,7 @@ export function JournalProfileView() {
         ['i10-index', j.i10],
         [j.apcx ? w.stats.apc : w.stats.apcUsd, j.apcx ?? (j.apc === 0 ? w.stats.none : j.apc)],
         [w.stats.years, years],
-      ] as const).filter(([, v]) => v != null).map(([label, v]) => ({ label, value: typeof v === 'number' ? fmt(v) : v }))} />
+      ] as const).filter(([, v]) => v != null).map(([label, v]) => ({ label, value: typeof v === 'number' ? fmt(v, locale) : v }))} />
 
       <div className="split mt-16">
         <div className="min-w-0 space-y-16">
@@ -144,7 +145,7 @@ export function JournalProfileView() {
                     return (
                       <li key={topic}>
                         <span>{topic}<small>{[field, subfield].filter(Boolean).join(' › ')}</small></span>
-                        <b>{fmt(n)}</b>
+                        <b>{fmt(n, locale)}</b>
                         <i aria-hidden style={{ ['--v' as string]: `${Math.max(2, (n / max) * 100)}%` }} />
                       </li>
                     )
@@ -177,7 +178,7 @@ export function JournalProfileView() {
               <Row k="ISSN" v={j.is.map((i, n) => <span key={i}>{n > 0 && ', '}<span className="whitespace-nowrap">{i}</span></span>)} mono />
               <Row k="POSI ID" v={j.pid} mono />
               {j.oid && <Row k="OpenAlex" v={<a href={`https://openalex.org/${j.oid}`} className="tlink" target="_blank" rel="noopener noreferrer">{j.oid}</a>} mono />}
-              {j.cr != null && <Row k={w.crossrefDois} v={fmt(j.cr)} mono />}
+              {j.cr != null && <Row k={w.crossrefDois} v={fmt(j.cr, locale)} mono />}
               {country && <Row k={w.country} v={country} />}
               {!!j.soc?.length && <Row k={w.society} v={j.soc.join('; ')} />}
             </dl>

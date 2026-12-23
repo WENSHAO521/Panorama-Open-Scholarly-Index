@@ -26,7 +26,7 @@ export function SubjectGrid({ cats, count = c => c.count, query = '', locale = '
               <li key={c.code}>
                 <Link href={localizedHref(locale, `/journals/subject/${c.code}/${query}`)}>
                   <span>{subjectName(locale, c.code, c.name)}</span>
-                  <b>{fmt(count(c))}</b>
+                  <b>{fmt(count(c), locale)}</b>
                   <u style={{ ['--v' as string]: `${(count(c) / max) * 100}%` }} />
                 </Link>
               </li>

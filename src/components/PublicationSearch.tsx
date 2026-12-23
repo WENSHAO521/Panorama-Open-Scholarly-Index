@@ -9,7 +9,7 @@ import { CaretLeft, CaretRight, DownloadSimple, MagnifyingGlass, Funnel, X } fro
 import { openalexTotals } from '@/lib/openalex-totals'
 import { searchWorks, typeFacets, openalexBlockedUntil, toBibtexList, toRis, toCsvRows, toCslJson, download, TYPE_LABEL, type WorkQuery, type WorkPage, type SortKey, type Facet, type JournalTotal, journalWorksTotal, RegistryError } from '@/lib/openalex'
 import type { ProviderErrorKind } from '@/lib/scholarly-api/errors'
-import { Note } from './db'
+import { Note, fmt } from './db'
 import { usePosiIssnMap, matchIssn } from '@/lib/use-posi-issn'
 import { WorkItem } from './WorkItem'
 import { scholarSearchUrl } from '@/lib/scholar-link'
@@ -22,9 +22,10 @@ import { text as en } from '@/i18n/pages/en/PublicationSearch'
 import { text as zhHans } from '@/i18n/pages/zh-Hans/PublicationSearch'
 import { text as zhHant } from '@/i18n/pages/zh-Hant/PublicationSearch'
 import { text as ko } from '@/i18n/pages/ko/PublicationSearch'
+import { text as es } from '@/i18n/pages/es/PublicationSearch'
 import { text as ja } from '@/i18n/pages/ja/PublicationSearch'
 
-const WORDS: Record<Locale, typeof en> = { en, 'zh-Hans': zhHans, 'zh-Hant': zhHant, ko, ja }
+const WORDS: Record<Locale, typeof en> = { en, 'zh-Hans': zhHans, 'zh-Hant': zhHant, ko, es, ja }
 
 const PER_PAGE = 20
 const MAX_PAGE = 500 // OpenAlex basic paging stops at 10,000 results
@@ -242,7 +243,7 @@ export function PublicationSearch() {
                 <label className="flex items-center gap-2 cursor-pointer">
                   <input type="checkbox" checked={types.includes(f.key)} onChange={() => toggleType(f.key)} />
                   <span className="flex-1">{t.types?.[f.key] ?? TYPE_LABEL[f.key] ?? f.label}</span>
-                  {f.count !== null && <span className="font-mono text-[13px] tnum" style={{ color: 'var(--posi-faint)' }}>{f.count.toLocaleString('en-US')}</span>}
+                  {f.count !== null && <span className="font-mono text-[13px] tnum" style={{ color: 'var(--posi-faint)' }}>{fmt(f.count, locale)}</span>}
                 </label>
               </li>
             ))}
@@ -283,7 +284,7 @@ export function PublicationSearch() {
             <p className="result-count" aria-live="polite">
               {count === null
                 ? status.kind === 'error' ? t.failed : t.searching
-                : <><b>{count.toLocaleString('en-US')}</b>{' '}{t.publications.trim()}</>}
+                : <><b>{fmt(count, locale)}</b>{' '}{t.publications.trim()}</>}
             </p>
             <div className="ml-auto flex flex-wrap items-center gap-2">
               <label className="flex items-center gap-2 text-[14px] cursor-pointer" style={{ color: 'var(--ink-2)' }}>
@@ -412,7 +413,7 @@ export function PublicationSearch() {
                 <CaretLeft className="h-4 w-4" /> {t.previous}
               </button>
               <span className="whitespace-nowrap">
-                {fill(t.page, { page, pages: lastPage.toLocaleString('en-US') })}
+                {fill(t.page, { page, pages: fmt(lastPage, locale) })}
               </span>
               <button type="button" className="btn btn-sm" disabled={page >= lastPage} onClick={() => update({ page: String(page + 1) }, false)}>
                 {t.next} <CaretRight className="h-4 w-4" />

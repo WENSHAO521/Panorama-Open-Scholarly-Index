@@ -22,9 +22,10 @@ import { text as en } from '@/i18n/pages/en/JournalSearch'
 import { text as zhHans } from '@/i18n/pages/zh-Hans/JournalSearch'
 import { text as zhHant } from '@/i18n/pages/zh-Hant/JournalSearch'
 import { text as ko } from '@/i18n/pages/ko/JournalSearch'
+import { text as es } from '@/i18n/pages/es/JournalSearch'
 import { text as ja } from '@/i18n/pages/ja/JournalSearch'
 
-const WORDS: Record<Locale, typeof en> = { en, 'zh-Hans': zhHans, 'zh-Hant': zhHant, ko, ja }
+const WORDS: Record<Locale, typeof en> = { en, 'zh-Hans': zhHans, 'zh-Hant': zhHant, ko, es, ja }
 
 export function JournalSearch() {
   const router = useRouter()
@@ -83,8 +84,8 @@ export function JournalSearch() {
             <>
               <p className="mb-2 text-[14px]" style={{ color: 'var(--muted)' }}>
                 {current.total > current.hits.length
-                  ? fill(w.top, { shown: current.hits.length, total: fmt(current.total) })
-                  : current.total === 1 ? w.one : fill(w.many, { n: fmt(current.total) })}
+                  ? fill(w.top, { shown: current.hits.length, total: fmt(current.total, locale) })
+                  : current.total === 1 ? w.one : fill(w.many, { n: fmt(current.total, locale) })}
               </p>
               <ul className="entries">
                 {current.hits.map(h => {
@@ -99,7 +100,7 @@ export function JournalSearch() {
                         </p>
                       </div>
                       <div className="flex flex-wrap items-center gap-x-5 gap-y-2 text-[15px]" style={{ color: 'var(--muted)' }}>
-                        {h.works > 0 && <span className="tnum">{fill(w.works, { n: fmt(h.works) })}</span>}
+                        {h.works > 0 && <span className="tnum">{fill(w.works, { n: fmt(h.works, locale) })}</span>}
                         <PosiGrades tier={curated?.k === 'core' ? 'core' : 'indexed'}
                           ajr={h.ajr} quartile={h.quartile} quartileProvisional={h.status === 'provisional'}
                           zone={h.zone} zoneStatus={h.zoneStatus ?? 'not_assigned'} locale={locale} />

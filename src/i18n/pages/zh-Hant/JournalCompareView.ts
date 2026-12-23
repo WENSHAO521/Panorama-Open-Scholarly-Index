@@ -12,4 +12,9 @@ export const text: typeof en = {
     zone: 'POSI Zone', rank: '學科內引文排名', percentile: '引文百分位',
     coverage: '引文覆蓋率', metricYear: '指標年份', snapshot: '排名快照日期', rankingStatus: '排名狀態',
   },
+  values: {
+    OA: '開放取用', 'Not OA': '非開放取用', Listed: '已收錄', 'Not listed': '未收錄', None: '無',
+    official: '正式', provisional: '暫定', insufficient_items: '資料不足', insufficient_category: '類別規模不足',
+    incomplete_coverage: '引文覆蓋不完整', observation: '觀察期', not_available: '尚未排名', not_assigned: '未分配',
+  },
 }

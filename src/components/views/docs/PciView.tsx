@@ -6,9 +6,10 @@ import * as en from './en/Pci'
 import * as zhHans from './zh-Hans/Pci'
 import * as zhHant from './zh-Hant/Pci'
 import * as ko from './ko/Pci'
+import * as es from './es/Pci'
 import * as ja from './ja/Pci'
 
-const PAGES: Record<Locale, typeof en> = { en, 'zh-Hans': zhHans, 'zh-Hant': zhHant, ko, ja }
+const PAGES: Record<Locale, typeof en> = { en, 'zh-Hans': zhHans, 'zh-Hant': zhHant, ko, es, ja }
 
 export function pciMetadata(locale: Locale): Metadata {
   const m = PAGES[locale].meta

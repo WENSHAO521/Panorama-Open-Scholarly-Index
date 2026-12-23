@@ -7,6 +7,7 @@ import type { Basis } from '@/lib/schema'
 import { PageArt, type ArtKind } from './PageArt'
 import type { Locale } from '@/i18n/config'
 import { COMMON } from '@/i18n/common'
+import { formatNumber } from '@/i18n/number'
 import { RECORD_TERMS } from '@/i18n/records'
 
 export function VerificationPill({ v, withLabel = true, locale = 'en' }: { v: Verification; withLabel?: boolean; locale?: Locale }) {
@@ -120,6 +121,7 @@ export function Note({ tone = 'info', children }: { tone?: 'info' | 'warn' | 'ok
   return <div className={`callout${tone === 'info' ? '' : ` callout--${tone}`}`}>{children}</div>
 }
 
-export function fmt(n: number | null | undefined): string {
-  return n === null || n === undefined ? '-' : n.toLocaleString('en-US')
+/** A count as the page's language writes it; a dash when there is none. */
+export function fmt(n: number | null | undefined, locale: Locale = 'en'): string {
+  return n === null || n === undefined ? '-' : formatNumber(locale, n)
 }

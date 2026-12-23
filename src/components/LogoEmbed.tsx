@@ -10,6 +10,7 @@ import { text as en } from '@/i18n/pages/en/LogoEmbed'
 import { text as zhHans } from '@/i18n/pages/zh-Hans/LogoEmbed'
 import { text as zhHant } from '@/i18n/pages/zh-Hant/LogoEmbed'
 import { text as ko } from '@/i18n/pages/ko/LogoEmbed'
+import { text as es } from '@/i18n/pages/es/LogoEmbed'
 import { text as ja } from '@/i18n/pages/ja/LogoEmbed'
 
 const SITE = 'https://posi.panorama-sg.com'
@@ -17,7 +18,7 @@ const SITE = 'https://posi.panorama-sg.com'
 export interface MarkFile { file: string; label: string; width: number; height: number }
 
 // The form's words; the embed code itself (alt text, links) stays in English, as it appears on the journal's website.
-const WORDS: Record<Locale, typeof en> = { en, 'zh-Hans': zhHans, 'zh-Hant': zhHant, ko, ja }
+const WORDS: Record<Locale, typeof en> = { en, 'zh-Hans': zhHans, 'zh-Hant': zhHant, ko, es, ja }
 
 export function LogoEmbed({ core, indexedMarks, coreMarks }: {
   core: { code: string; title: string }[]

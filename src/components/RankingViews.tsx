@@ -17,15 +17,17 @@ import { text as en } from '@/i18n/pages/en/RankingViews'
 import { text as zhHans } from '@/i18n/pages/zh-Hans/RankingViews'
 import { text as zhHant } from '@/i18n/pages/zh-Hant/RankingViews'
 import { text as ko } from '@/i18n/pages/ko/RankingViews'
+import { text as es } from '@/i18n/pages/es/RankingViews'
 import { text as ja } from '@/i18n/pages/ja/RankingViews'
 import { text as categoryEn } from '@/i18n/pages/en/CategoryRanking'
 import { text as categoryZhHans } from '@/i18n/pages/zh-Hans/CategoryRanking'
 import { text as categoryZhHant } from '@/i18n/pages/zh-Hant/CategoryRanking'
 import { text as categoryKo } from '@/i18n/pages/ko/CategoryRanking'
+import { text as categoryEs } from '@/i18n/pages/es/CategoryRanking'
 import { text as categoryJa } from '@/i18n/pages/ja/CategoryRanking'
 
 // The overview's words.
-const WORDS: Record<Locale, typeof en> = { en, 'zh-Hans': zhHans, 'zh-Hant': zhHant, ko, ja }
+const WORDS: Record<Locale, typeof en> = { en, 'zh-Hans': zhHans, 'zh-Hant': zhHant, ko, es, ja }
 
 const snapshotOf = (locale: Locale, d: string | null | undefined) => (locale !== 'en' && d && /^\d{4}-\d{2}-\d{2}$/.test(d) ? formatMonth(locale, d) : fmtSnapshot(d))
 
@@ -89,7 +91,7 @@ export function RankingsOverview({ e, byYear = false, locale = 'en' }: { e: Edit
       >
         <p className="max-w-[70ch]">
           {w.leadA}<strong>PNCI</strong>{w.leadB}
-          {available ? fill(w.leadAvailable, { n: fmt(e.ranked.length), cats: rankedCats.length, date: snapshotOf(locale, e.snapshot) }) : null}
+          {available ? fill(w.leadAvailable, { n: fmt(e.ranked.length, locale), cats: rankedCats.length, date: snapshotOf(locale, e.snapshot) }) : null}
           {w.methodologyPre}<Link href={href('/methodology/#ranking')} className="tlink">{w.methodology}</Link>{w.end}
         </p>
       </PageHeader>
@@ -118,7 +120,7 @@ export function RankingsOverview({ e, byYear = false, locale = 'en' }: { e: Edit
                     <li key={c.code}>
                       <Link href={href(`${base}/${c.code}/`)} data-none={(available && !c.ranked) || undefined}>
                         <span>{c.name}</span>
-                        {available && !!c.ranked && <b>{fmt(c.ranked)}</b>}
+                        {available && !!c.ranked && <b>{fmt(c.ranked, locale)}</b>}
                         <small>{[c.code, available && !c.ranked ? w.notRanked : null, c.core > 0 ? fill(w.core, { n: c.core }) : null].filter(Boolean).join(' · ')}</small>
                         {available && !!c.ranked && <u aria-hidden style={{ ['--v' as string]: `${(size(c) / max) * 100}%` }} />}
                       </Link>
@@ -143,7 +145,7 @@ export function RankingsOverview({ e, byYear = false, locale = 'en' }: { e: Edit
 }
 
 // A category page's words, for any edition.
-const CAT_WORDS: Record<Locale, typeof categoryEn> = { en: categoryEn, 'zh-Hans': categoryZhHans, 'zh-Hant': categoryZhHant, ko: categoryKo, ja: categoryJa }
+const CAT_WORDS: Record<Locale, typeof categoryEn> = { en: categoryEn, 'zh-Hans': categoryZhHans, 'zh-Hant': categoryZhHant, ko: categoryKo, es: categoryEs, ja: categoryJa }
 
 export function CategoryRankingView({ e, code, byYear = false, locale = 'en' }: { e: Edition; code: string; byYear?: boolean; locale?: Locale }) {
   const w = CAT_WORDS[locale]
@@ -178,9 +180,9 @@ export function CategoryRankingView({ e, code, byYear = false, locale = 'en' }: 
       >
         <p className="max-w-[70ch]">
           {all
-            ? w.allLead(fmt(allRows.length))
+            ? w.allLead(fmt(allRows.length, locale))
             : allRows.length
-              ? w.lead(fmt(allRows.length), c!.code, c!.name, c!.domainName, c!.core)
+              ? w.lead(fmt(allRows.length, locale), c!.code, c!.name, c!.domainName, c!.core)
               : w.none(c!.code, c!.name, c!.domainName, e.current ? w.yet : w.inYear(e.year), available ? w.tooFew(t.categoryQuartile) : '')}
           {e.snapshot && <>{w.snapshot(snapshotOf(locale, e.snapshot))}</>}{' '}
           <Link href={href('/methodology/#ranking')} className="tlink">{w.how}</Link>{w.end}
@@ -191,7 +193,7 @@ export function CategoryRankingView({ e, code, byYear = false, locale = 'en' }: 
       {!available && <div className="mb-16"><RankingsPending locale={locale} /></div>}
       {allRows.length > CAP && (
         <p className="mb-4 text-[15px]" style={{ color: 'var(--muted)' }}>
-          {w.capped(fmt(CAP), fmt(allRows.length), csv(`citation-${e.year}.csv`, w.rankedCsv), csv(`citation-${e.year}-all.csv`, w.completeCsv), csv(`citation-${e.year}.json`, w.editionIndex))}
+          {w.capped(fmt(CAP, locale), fmt(allRows.length, locale), csv(`citation-${e.year}.csv`, w.rankedCsv), csv(`citation-${e.year}-all.csv`, w.completeCsv), csv(`citation-${e.year}.json`, w.editionIndex))}
         </p>
       )}
       {!all && n > 0 && n < t.categoryOfficialZone && (
@@ -205,7 +207,7 @@ export function CategoryRankingView({ e, code, byYear = false, locale = 'en' }: 
       )}
       <p className="mt-6 text-[14px]" style={{ color: 'var(--muted)' }}>
         {w.footer(e.version, t.provisionalItems, t.officialItems - 1)}
-        {unranked.length > 0 && w.unranked(fmt(unranked.length), e.current)}
+        {unranked.length > 0 && w.unranked(fmt(unranked.length, locale), e.current)}
       </p>
     </div>
   )

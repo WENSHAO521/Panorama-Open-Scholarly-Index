@@ -28,3 +28,10 @@ test('recorded negatives differ from missing; AJR carries status and date', () =
   assert.deepEqual(rows.doaj, ['Not listed', null])
   assert.deepEqual(rows.ajr, ['B (provisional, 2026-02-01)', null])
 })
+
+test('values follow the wording of the page: words, names and thousands', () => {
+  const j = { k: '3333-3333', pid: 'POSI-J-3', t: 'C', is: ['3333-3333'], oa: false, dj: true, cc: 'SG', s: 'P1.01', w: 12345, ev: { st: 'official' } } as JournalProfile
+  const wording = { locale: 'es', values: { 'Not OA': 'No es de acceso abierto', Listed: 'Incluida', official: 'oficial' }, country: () => 'Singapur', subject: () => null } as const
+  const rows = Object.fromEntries(compareRows([j], wording).map(r => [r.id, r.values[0]]))
+  assert.deepEqual([rows.oa, rows.doaj, rows.rankingStatus, rows.country, rows.subject, rows.works], ['No es de acceso abierto', 'Incluida', 'oficial', 'Singapur', 'P1.01', '12\u202f345'])
+})

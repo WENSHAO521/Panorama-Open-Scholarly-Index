@@ -20,6 +20,7 @@ import { text as en } from '@/i18n/pages/en/CategoryJournals'
 import { text as zhHans } from '@/i18n/pages/zh-Hans/CategoryJournals'
 import { text as zhHant } from '@/i18n/pages/zh-Hant/CategoryJournals'
 import { text as ko } from '@/i18n/pages/ko/CategoryJournals'
+import { text as es } from '@/i18n/pages/es/CategoryJournals'
 import { text as ja } from '@/i18n/pages/ja/CategoryJournals'
 import type { Locale } from '@/i18n/config'
 import { COMMON } from '@/i18n/common'
@@ -27,7 +28,7 @@ import { COMMON } from '@/i18n/common'
 const PAGE = 50
 type Sort = 'title' | 'works'
 
-const WORDS: Record<Locale, typeof en> = { en, 'zh-Hans': zhHans, 'zh-Hant': zhHant, ko, ja }
+const WORDS: Record<Locale, typeof en> = { en, 'zh-Hans': zhHans, 'zh-Hant': zhHant, ko, es, ja }
 
 function csv(rows: DirRecord[]) {
   const cell = csvCell
@@ -121,7 +122,7 @@ export function CategoryJournals({ code, files, total }: { code: string; files: 
 
       <p className="mt-4 mb-2 text-[14px]" style={{ color: 'var(--muted)' }} aria-live="polite">
         {rows
-          ? <><span className="font-medium tnum" style={{ color: 'var(--ink)' }}>{fmt(filtered.length)}</span>{t.count}{split ? fill(t.startingWith, { letter: letter === '0' ? t.digit : letter.toUpperCase() }) : ''}{fill(t.ofTotal, { total: fmt(total) })}</>
+          ? <><span className="font-medium tnum" style={{ color: 'var(--ink)' }}>{fmt(filtered.length, locale)}</span>{t.count}{split ? fill(t.startingWith, { letter: letter === '0' ? t.digit : letter.toUpperCase() }) : ''}{fill(t.ofTotal, { total: fmt(total, locale) })}</>
           : current ? t.loadFailed : t.loading}
       </p>
 
@@ -142,7 +143,7 @@ export function CategoryJournals({ code, files, total }: { code: string; files: 
                 </td>
                 <td data-l={t.cols.issn} className="font-mono text-[14px] whitespace-nowrap">{r.i[0] ?? ''}</td>
                 <td data-l={t.cols.country} className="text-[14px]">{countryNameIn(locale, r.co) ?? ''}</td>
-                <td data-l={t.cols.works} className="num">{r.w != null ? fmt(r.w) : ''}</td>
+                <td data-l={t.cols.works} className="num">{r.w != null ? fmt(r.w, locale) : ''}</td>
                 <td data-l={t.cols.access} className="text-[14px]">{[r.oa ? t.oa : null, r.dj ? 'DOAJ' : null].filter(Boolean).join(COMMON[locale].listSep)}</td>
                 <td data-l={t.cols.status}>
                   <span className={r.core ? 'tag tag--brand' : 'tag'}>
@@ -161,7 +162,7 @@ export function CategoryJournals({ code, files, total }: { code: string; files: 
       {pages > 1 && (
         <nav aria-label={t.pagination} className="pager">
           <button type="button" className="btn btn-sm" disabled={page === 1} onClick={() => goTo(page - 1)}>{t.previous}</button>
-          <span>{fill(t.page, { page, pages: fmt(pages) })}</span>
+          <span>{fill(t.page, { page, pages: fmt(pages, locale) })}</span>
           <button type="button" className="btn btn-sm" disabled={page === pages} onClick={() => goTo(page + 1)}>{t.next}</button>
         </nav>
       )}

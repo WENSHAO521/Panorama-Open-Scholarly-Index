@@ -21,10 +21,11 @@ import { text as en } from '@/i18n/pages/en/ZoneCertificateTool'
 import { text as zhHans } from '@/i18n/pages/zh-Hans/ZoneCertificateTool'
 import { text as zhHant } from '@/i18n/pages/zh-Hant/ZoneCertificateTool'
 import { text as ko } from '@/i18n/pages/ko/ZoneCertificateTool'
+import { text as es } from '@/i18n/pages/es/ZoneCertificateTool'
 import { text as ja } from '@/i18n/pages/ja/ZoneCertificateTool'
 
 // The tool's words. The certificate itself (ZoneCertificateDocument) stays in English in every language.
-const WORDS: Record<Locale, typeof en> = { en, 'zh-Hans': zhHans, 'zh-Hant': zhHant, ko, ja }
+const WORDS: Record<Locale, typeof en> = { en, 'zh-Hans': zhHans, 'zh-Hant': zhHant, ko, es, ja }
 
 type State = { key: string; profile: JournalProfile | null; cert: ZoneCertificateData | null; error?: boolean }
 

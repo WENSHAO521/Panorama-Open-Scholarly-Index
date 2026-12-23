@@ -15,9 +15,10 @@ import { text as en } from '@/i18n/pages/en/RankingHistory'
 import { text as zhHans } from '@/i18n/pages/zh-Hans/RankingHistory'
 import { text as zhHant } from '@/i18n/pages/zh-Hant/RankingHistory'
 import { text as ko } from '@/i18n/pages/ko/RankingHistory'
+import { text as es } from '@/i18n/pages/es/RankingHistory'
 import { text as ja } from '@/i18n/pages/ja/RankingHistory'
 
-const WORDS: Record<Locale, typeof en> = { en, 'zh-Hans': zhHans, 'zh-Hant': zhHant, ko, ja }
+const WORDS: Record<Locale, typeof en> = { en, 'zh-Hans': zhHans, 'zh-Hant': zhHant, ko, es, ja }
 
 export interface RankingHistoryRow {
   year: number
@@ -56,7 +57,7 @@ export function RankingHistory({ rows, locale = 'en' }: { rows: RankingHistoryRo
               </div>
               <p className="mt-1 text-[14px] leading-snug" style={{ color: 'var(--muted)' }}>
                 {href ? <Link href={href} className="tlink">{catName ?? r.cat}</Link> : (catName ?? r.cat ?? '–')}
-                {r.rank != null && w.rank(<span className="font-mono tnum" style={{ color: 'var(--ink-2)' }}>{fmt(r.rank)}</span>, fmt(r.total ?? 0))}
+                {r.rank != null && w.rank(<span className="font-mono tnum" style={{ color: 'var(--ink-2)' }}>{fmt(r.rank, locale)}</span>, fmt(r.total ?? 0, locale))}
               </p>
             </li>
           )

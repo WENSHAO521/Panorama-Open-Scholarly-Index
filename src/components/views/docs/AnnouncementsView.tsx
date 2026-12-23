@@ -11,9 +11,10 @@ import { text as en } from '@/i18n/pages/en/AnnouncementsView'
 import { text as zhHans } from '@/i18n/pages/zh-Hans/AnnouncementsView'
 import { text as zhHant } from '@/i18n/pages/zh-Hant/AnnouncementsView'
 import { text as ko } from '@/i18n/pages/ko/AnnouncementsView'
+import { text as es } from '@/i18n/pages/es/AnnouncementsView'
 import { text as ja } from '@/i18n/pages/ja/AnnouncementsView'
 
-const WORDS: Record<Locale, typeof en> = { en, 'zh-Hans': zhHans, 'zh-Hant': zhHant, ko, ja }
+const WORDS: Record<Locale, typeof en> = { en, 'zh-Hans': zhHans, 'zh-Hant': zhHant, ko, es, ja }
 
 export function announcementsMetadata(locale: Locale): Metadata {
   const w = WORDS[locale]

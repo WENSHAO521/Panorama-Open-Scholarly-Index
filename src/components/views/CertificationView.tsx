@@ -11,9 +11,10 @@ import { text as en } from '@/i18n/pages/en/CertificationView'
 import { text as zhHans } from '@/i18n/pages/zh-Hans/CertificationView'
 import { text as zhHant } from '@/i18n/pages/zh-Hant/CertificationView'
 import { text as ko } from '@/i18n/pages/ko/CertificationView'
+import { text as es } from '@/i18n/pages/es/CertificationView'
 import { text as ja } from '@/i18n/pages/ja/CertificationView'
 
-const WORDS: Record<Locale, typeof en> = { en, 'zh-Hans': zhHans, 'zh-Hant': zhHant, ko, ja }
+const WORDS: Record<Locale, typeof en> = { en, 'zh-Hans': zhHans, 'zh-Hant': zhHant, ko, es, ja }
 
 /** PQF points of each factor, in the order of the `pqf` words. */
 const PQF_POINTS = [25, 25, 20, 15, 10, 5]
@@ -29,7 +30,7 @@ export function CertificationView({ locale }: { locale: Locale }) {
   return (
     <div className="wrap">
       <PageHeader tone="green" art="path" locale={locale} title={w.title} crumbs={[{ label: 'POSI', href: localizedHref(locale, '/') }, { label: w.crumb }]}>
-        <p className="max-w-[68ch]">{fill(w.lead, { n: fmt(core) })}</p>
+        <p className="max-w-[68ch]">{fill(w.lead, { n: fmt(core, locale) })}</p>
       </PageHeader>
 
       <section aria-labelledby="tiers" className="tiers">

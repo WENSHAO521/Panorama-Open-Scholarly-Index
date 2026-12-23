@@ -11,7 +11,7 @@ import type { Article } from '@/lib/types'
 import { usePosiIssnMap, matchIssn } from '@/lib/use-posi-issn'
 import { recordHref } from '@/lib/records'
 import { scholarWorkUrl } from '@/lib/scholar-link'
-import { PageHeader, CollectionTag, SectionTitle } from '@/components/db'
+import { PageHeader, CollectionTag, SectionTitle, fmt } from '@/components/db'
 import { SaveToWorkspaceButton } from '@/components/SaveToWorkspaceButton'
 import { COMMON } from '@/i18n/common'
 import { LicenseValue } from '@/components/LicenseValue'
@@ -23,6 +23,7 @@ import { text as en } from '@/i18n/pages/en/WorkViewer'
 import { text as zhHans } from '@/i18n/pages/zh-Hans/WorkViewer'
 import { text as zhHant } from '@/i18n/pages/zh-Hant/WorkViewer'
 import { text as ko } from '@/i18n/pages/ko/WorkViewer'
+import { text as es } from '@/i18n/pages/es/WorkViewer'
 import { text as ja } from '@/i18n/pages/ja/WorkViewer'
 
 type State = { kind: 'loading' } | { kind: 'error'; notFound: boolean } | { kind: 'ok'; w: Work }
@@ -32,7 +33,7 @@ const CITE_FORMATS = [
 ] as const
 
 // The page's words. The citations themselves stay in English, as on the citation generator.
-const WORDS: Record<Locale, typeof en> = { en, 'zh-Hans': zhHans, 'zh-Hant': zhHant, ko, ja }
+const WORDS: Record<Locale, typeof en> = { en, 'zh-Hans': zhHans, 'zh-Hant': zhHant, ko, es, ja }
 type CiteFormat = typeof CITE_FORMATS[number]['id']
 // APA is the default; a visitor's last pick is remembered on their browser.
 const CITE_KEY = 'posi:work-cite-format'
@@ -209,8 +210,8 @@ export function WorkViewer() {
 
         <aside className="side">
           <dl className="figures figures--side">
-            <div><dt>{t.citations}</dt><dd>{w.cited_by_count.toLocaleString('en-US')}</dd></div>
-            <div><dt>{t.references}</dt><dd>{(w.referenced_works_count ?? 0).toLocaleString('en-US')}</dd></div>
+            <div><dt>{t.citations}</dt><dd>{fmt(w.cited_by_count, locale)}</dd></div>
+            <div><dt>{t.references}</dt><dd>{fmt(w.referenced_works_count ?? 0, locale)}</dd></div>
           </dl>
           <section>
             <p style={{ color: 'var(--muted)' }}>{t.publishedIn}</p>
