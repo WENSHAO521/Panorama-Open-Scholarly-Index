@@ -24,6 +24,7 @@
 import { DATA_CUTOFF } from './release'
 import type { IndexRecord } from './records'
 import { dataUrl } from './data-base'
+import { scholarWorkUrl } from './scholar-link'
 import { RegistryError, recordByDoi, registrationAgency, registriesFor, type GetJson, type RegistryRecord } from './registries'
 
 export const MAX_DOIS = 20
@@ -117,8 +118,7 @@ function loadCurated(): Promise<IndexRecord[]> {
 
 /** Google Scholar search for a publication: by exact title when known, else by DOI. A link for people, never fetched. */
 export function scholarUrl(item: Pick<CertItem, 'doi' | 'input' | 'work'>): string {
-  const title = item.work?.title?.trim()
-  return `https://scholar.google.com/scholar?q=${encodeURIComponent(title ? `"${title}"` : item.doi ?? item.input)}`
+  return scholarWorkUrl(item.work?.title, item.doi ?? item.input)
 }
 
 /** OpenAlex fallback for DOIs no registry holds as a journal article (e.g. other registration agencies). */

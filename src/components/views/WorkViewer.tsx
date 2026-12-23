@@ -10,6 +10,7 @@ import { generateCitationText, generatePsgInText, generateShortNote } from '@/co
 import type { Article } from '@/lib/types'
 import { usePosiIssnMap, matchIssn } from '@/lib/use-posi-issn'
 import { recordHref } from '@/lib/records'
+import { scholarWorkUrl } from '@/lib/scholar-link'
 import { PageHeader, CollectionTag, SectionTitle } from '@/components/db'
 import { SaveToWorkspaceButton } from '@/components/SaveToWorkspaceButton'
 import { PUBLICATION_TYPE_ZH } from '@/i18n/publication-types'
@@ -34,7 +35,7 @@ const en = {
   errorBody: 'None of OpenAlex, Crossref, DataCite or Zenodo answered. This usually clears within a minute; reload the page to try again.',
   search: 'Search publications', breadcrumb: 'Breadcrumb', publications: 'Publications',
   openAccess: 'Open access ({status})', retracted: 'Retracted', untitled: 'Untitled',
-  publisherPage: 'Publisher page', fullText: 'Full text', abstract: 'Abstract', noAbstract: 'No abstract is available for this publication.',
+  publisherPage: 'Publisher page', scholar: 'Find in Google Scholar', fullText: 'Full text', abstract: 'Abstract', noAbstract: 'No abstract is available for this publication.',
   keywords: 'Keywords', cite: 'Cite', citeFormat: 'Citation format', footnote: 'Footnote', inText: 'In-text', shortNote: 'Short note',
   copy: 'Copy', download: 'Download', moreStyles: 'MLA, Chicago and GB/T',
   publishedIn: 'Published in', noSource: 'No source recorded', volume: 'Volume', issue: 'Issue', pages: 'Pages', license: 'Licence',
@@ -53,7 +54,7 @@ const WORDS: Record<Locale, typeof en> = {
     errorBody: 'OpenAlex、Crossref、DataCite 和 Zenodo 均未响应。这通常会在一分钟内恢复，请刷新页面重试。',
     search: '检索文献', breadcrumb: '面包屑导航', publications: '文献',
     openAccess: '开放获取（{status}）', retracted: '已撤稿', untitled: '无题名',
-    publisherPage: '出版商页面', fullText: '全文', abstract: '摘要', noAbstract: '该文献暂无摘要。',
+    publisherPage: '出版商页面', scholar: '在谷歌学术中查找', fullText: '全文', abstract: '摘要', noAbstract: '该文献暂无摘要。',
     keywords: '关键词', cite: '引用', citeFormat: '引文格式', footnote: '脚注', inText: '文内引注', shortNote: '简注',
     copy: '复制', download: '下载', moreStyles: 'MLA、Chicago 与 GB/T',
     publishedIn: '发表于', noSource: '未记录来源', volume: '卷', issue: '期', pages: '页码', license: '许可协议',
@@ -173,6 +174,7 @@ export function WorkViewer() {
           <div className="band__actions">
             {doi && <a href={`https://doi.org/${doi}`} target="_blank" rel="noopener noreferrer" className="btn btn-primary">{t.publisherPage}</a>}
             {w.id.startsWith('https://openalex.org/') && <a href={w.id} target="_blank" rel="noopener noreferrer" className="btn">OpenAlex</a>}
+            <a href={scholarWorkUrl(w.title, doi ?? id)} target="_blank" rel="noopener noreferrer" className="btn">{t.scholar}</a>
             <SaveToWorkspaceButton work={w} />
           </div>
         </div>

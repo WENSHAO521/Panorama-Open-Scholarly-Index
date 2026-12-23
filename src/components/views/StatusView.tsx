@@ -23,6 +23,7 @@ const en = {
   ok: 'Reachable',
   http: 'Answered HTTP {status}',
   unreachable: 'Unreachable from this browser',
+  busyOrUnreachable: 'Busy or unreachable (its shared request limit may be used up)',
   ms: '{ms} ms',
   checkedAt: 'checked {time}',
   services: {
@@ -46,6 +47,7 @@ const en = {
   issuesTitle: 'Known issues detected by these checks',
   issuesNone: 'None detected by the checks above. That is not a guarantee that everything works; it means only that these probes answered.',
   issueUnreachable: '{service} did not answer from this browser.',
+  issueBusy: '{service} is busy or unreachable. All its anonymous users share one request limit, and the browser cannot tell a used-up limit from a network failure. Publication search continues with the other sources.',
   issueHttp: '{service} answered HTTP {status}.',
   issueLag: 'The site snapshot is {n} day(s) behind the data layer; a data sync is pending or stuck.',
   historyTitle: 'Incident history',
@@ -62,6 +64,7 @@ const WORDS: Record<'en' | 'zh-Hans', typeof en> = {
     ok: '可达',
     http: '返回 HTTP {status}',
     unreachable: '从本浏览器不可达',
+    busyOrUnreachable: '繁忙或不可达（可能是共享限额已满）',
     ms: '{ms} 毫秒',
     checkedAt: '检查于 {time}',
     services: {
@@ -85,6 +88,7 @@ const WORDS: Record<'en' | 'zh-Hans', typeof en> = {
     issuesTitle: '上述检查发现的已知问题',
     issuesNone: '上述检查未发现问题。这不保证一切正常，只说明这些探活请求得到了响应。',
     issueUnreachable: '{service} 从本浏览器未响应。',
+    issueBusy: '{service} 繁忙或不可达。其匿名用户共用同一请求限额，浏览器无法区分限额已满与网络故障。文献检索仍会使用其他来源。',
     issueHttp: '{service} 返回 HTTP {status}。',
     issueLag: '站点快照落后数据层 {n} 天；数据同步待执行或已卡住。',
     historyTitle: '事件历史',
@@ -120,17 +124,17 @@ export function StatusView() {
   const issues: string[] = []
   for (const def of STATUS_CHECKS) {
     const o = outcomes[def.id]
-    if (o?.kind === 'unreachable') issues.push(fill(w.issueUnreachable, { service: w.services[def.id][0] }))
+    if (o?.kind === 'unreachable') issues.push(fill(def.sharedLimit ? w.issueBusy : w.issueUnreachable, { service: w.services[def.id][0] }))
     if (o?.kind === 'http') issues.push(fill(w.issueHttp, { service: w.services[def.id][0], status: o.status }))
   }
   if (lag !== null && lag > 0) issues.push(fill(w.issueLag, { n: lag }))
 
-  const label = (o: CheckOutcome | undefined) => {
+  const label = (o: CheckOutcome | undefined, sharedLimit?: boolean) => {
     if (!o || o.kind === 'unknown') return w.unknown
     if (o.kind === 'checking') return w.checking
     if (o.kind === 'ok') return w.ok
     if (o.kind === 'http') return fill(w.http, { status: o.status })
-    return w.unreachable
+    return sharedLimit ? w.busyOrUnreachable : w.unreachable
   }
 
   return (
@@ -151,7 +155,7 @@ export function StatusView() {
                 <tr key={def.id}>
                   <td><span className="h3">{w.services[def.id][0]}</span><span className="block text-[15px]" style={{ color: 'var(--muted)' }}>{w.services[def.id][1]}</span></td>
                   <td className="min-w-[120px]" aria-live="polite">
-                    <span className="inline-flex items-start gap-2.5"><i aria-hidden className="tag-dot mt-2" style={{ background: !o || o.kind === 'unknown' || o.kind === 'checking' ? 'var(--posi-faint)' : o.kind === 'ok' ? 'var(--posi-success)' : 'var(--posi-danger)' }} />{label(o)}</span>
+                    <span className="inline-flex items-start gap-2.5"><i aria-hidden className="tag-dot mt-2" style={{ background: !o || o.kind === 'unknown' || o.kind === 'checking' ? 'var(--posi-faint)' : o.kind === 'ok' ? 'var(--posi-success)' : 'var(--posi-danger)' }} />{label(o, def.sharedLimit)}</span>
                   </td>
                   <td className="num" style={{ color: 'var(--muted)' }}>
                     {o && 'ms' in o && o.kind !== 'unreachable' ? `${fill(w.ms, { ms: o.ms })} · ${fill(w.checkedAt, { time: new Date(o.at).toLocaleTimeString(locale) })}` : ''}

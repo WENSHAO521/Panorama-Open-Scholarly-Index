@@ -12,6 +12,7 @@ import type { ProviderErrorKind } from '@/lib/scholarly-api/errors'
 import { Note } from './db'
 import { usePosiIssnMap, matchIssn } from '@/lib/use-posi-issn'
 import { WorkItem } from './WorkItem'
+import { scholarSearchUrl } from '@/lib/scholar-link'
 import { recordHistory, saveSearch } from '@/lib/workspace'
 import type { Locale } from '@/i18n/config'
 import { useLocale } from '@/i18n/LocaleProvider'
@@ -39,7 +40,7 @@ const en = {
   errTimeout: 'The registries did not answer in time. Check the connection and try again.',
   errUnreachable: 'The registries could not be reached directly from this browser. A network filter, VPN or extension may be blocking them.',
   errOther: 'None of OpenAlex, Crossref, DataCite or Zenodo answered ({message}). This usually clears within a minute.',
-  again: 'Search again',
+  again: 'Search again', scholar: 'Search Google Scholar for these words',
   via: 'Results from {source} ({why}). Some abstracts, open access details and type filters may be missing.',
   from: 'Results from {source}.',
   totalsAsOf: ' Totals are OpenAlex’s, as of {date}.',
@@ -75,7 +76,7 @@ const WORDS: Record<Locale, typeof en> = {
     errTimeout: '注册机构未能及时响应，请检查网络连接后重试。',
     errUnreachable: '您的浏览器无法直接连接注册机构，可能被网络过滤、VPN 或浏览器扩展拦截。',
     errOther: 'OpenAlex、Crossref、DataCite 与 Zenodo 均未响应（{message}）。通常一分钟内即可恢复。',
-    again: '重新检索',
+    again: '重新检索', scholar: '在谷歌学术中查找',
     via: '检索结果来自 {source}（{why}）。部分摘要、开放获取信息与类型筛选可能缺失。',
     from: '检索结果来自 {source}。',
     totalsAsOf: '总数为 OpenAlex 截至 {date} 的数据。',
@@ -383,6 +384,12 @@ export function PublicationSearch() {
           </div>
 
           {filtersOpen && <div className="filters lg:hidden mb-8">{filterPanel}</div>}
+
+          {q.trim() && (
+            <p className="mb-3 text-[14px]">
+              <a href={scholarSearchUrl(q)} target="_blank" rel="noopener noreferrer" className="tlink">{t.scholar}</a>
+            </p>
+          )}
 
           {status.kind === 'loading' && (
             <div aria-hidden="true" className="entries">

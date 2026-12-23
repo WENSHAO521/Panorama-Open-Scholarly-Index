@@ -158,6 +158,13 @@ function block(service: string, seconds: number) {
   try { sessionStorage.setItem(BLOCK_KEY(service), String(Date.now() + seconds * 1000)) } catch { /* disabled */ }
 }
 
+/**
+ * Services left alone for a few minutes (seconds here) once a request has failed after its retries. Semantic Scholar
+ * without a key shares one request pool among all its anonymous users, so a refusal lasts longer than a retry; and its
+ * 429 carries no CORS header, so the browser reports a network failure and no Retry-After can be read.
+ */
+const PAUSE_AFTER_FAILURE: Partial<Record<string, number>> = { 'Semantic Scholar': 5 * 60 }
+
 const TIMEOUT_MS = 12000
 const inflight = new Map<string, Promise<unknown>>()
 
@@ -209,7 +216,12 @@ async function fetchJsonUncached<T>(u: string, service: string): Promise<T> {
     }
     const err = new RegistryError(service, status, timedOut)
     if (status === 429 && retryAfter > 30) { block(service, retryAfter); throw err }
-    if (!err.busy || attempt >= 2) throw err
+    if (!err.busy) throw err
+    if (attempt >= 2) {
+      const pause = PAUSE_AFTER_FAILURE[service]
+      if (pause) block(service, pause)
+      throw err
+    }
     const ms = retryAfter ? Math.min(retryAfter * 1000, 8000) : 800 * 2 ** attempt + Math.random() * 400
     await wait(ms)
   }
@@ -448,7 +460,9 @@ function registryWorks(qy: WorkQuery, signal?: AbortSignal, skip?: RegistrySourc
     ]
   } else return Promise.resolve({ lists: [], totals: [], journal: false, failed: [], pending: [], asked: [] })
   // Crossref has no open access flag, so an open-access-only page cannot use it.
-  asks = asks.filter(a => a.name !== skip && !(qy.oa && a.name === 'Crossref'))
+  // A paused service is not asked, so the page neither waits for it nor reports it as not answering.
+  const paused = (name: RegistrySource) => !!PAUSE_AFTER_FAILURE[name] && blockedUntil(name) > Date.now()
+  asks = asks.filter(a => a.name !== skip && !(qy.oa && a.name === 'Crossref') && !paused(a.name))
   const none = { count: 0, results: [] as Work[] }
   const failed: RegistrySource[] = []
   /** The answer, or null when it has not come within `ms`; a registry that fails is noted and answers with nothing. */
