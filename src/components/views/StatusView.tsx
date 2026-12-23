@@ -13,88 +13,11 @@ import editions from '@/lib/data-editions.json'
 import { RELEASE_ID, DATA_CUTOFF } from '@/lib/release'
 import { useLocale } from '@/i18n/LocaleProvider'
 import { fill } from '@/i18n/format'
+import { text as en } from '@/i18n/pages/en/StatusView'
+import { text as zhHans } from '@/i18n/pages/zh-Hans/StatusView'
+import type { Locale } from '@/i18n/config'
 
-const en = {
-  title: 'Status',
-  intro: 'Each row below is checked live from the browser when this page opens; none is a fixed label. A service that does not answer from the current network is shown as unreachable, which can also mean a local network or content blocker is in the way. The probes are the lightest read each service offers and carry no query about the visitor.',
-  recheck: 'Check again',
-  checking: 'Checking…',
-  unknown: 'Not checked yet',
-  ok: 'Reachable',
-  http: 'Answered HTTP {status}',
-  unreachable: 'Unreachable from this browser',
-  busyOrUnreachable: 'Busy or unreachable (its shared request limit may be used up)',
-  ms: '{ms} ms',
-  checkedAt: 'checked {time}',
-  services: {
-    'data-layer': ['POSI data layer', 'data.posi.panorama-sg.com'],
-    openalex: ['OpenAlex', 'Publication search'],
-    crossref: ['Crossref', 'Publication search and integrity notices'],
-    europepmc: ['Europe PMC', 'Search and full-text discovery'],
-    'semantic-scholar': ['Semantic Scholar', 'Publication search'],
-    ror: ['ROR', 'Institution search'],
-  } as Record<string, [name: string, purpose: string]>,
-  dataTitle: 'Data in this build',
-  siteSnapshot: 'Site data snapshot',
-  upstreamSnapshot: 'Data layer snapshot (live)',
-  latestRelease: 'Latest data release (live)',
-  rankingRelease: 'Rating release shown on this site',
-  rankingCutoff: 'Rating data cutoff',
-  lag: 'Snapshot lag',
-  lagDays: '{n} day(s) behind the data layer',
-  lagNone: 'In step with the data layer',
-  lagUnknown: 'Unknown: the data layer did not answer, or its pointer was unreadable',
-  issuesTitle: 'Known issues detected by these checks',
-  issuesNone: 'None detected by the checks above. That is not a guarantee that everything works; it means only that these probes answered.',
-  issueUnreachable: '{service} did not answer from this browser.',
-  issueBusy: '{service} is busy or unreachable. All its anonymous users share one request limit, and the browser cannot tell a used-up limit from a network failure. Publication search continues with the other sources.',
-  issueHttp: '{service} answered HTTP {status}.',
-  issueLag: 'The site snapshot is {n} day(s) behind the data layer; a data sync is pending or stuck.',
-  historyTitle: 'Incident history',
-  historyNone: 'No incidents are recorded on this page yet. When one is recorded it will appear here with its date; the absence of entries is not a claim that nothing has ever gone wrong.',
-}
-const WORDS: Record<'en' | 'zh-Hans', typeof en> = {
-  en,
-  'zh-Hans': {
-    title: '服务状态',
-    intro: '以下各行均在打开本页时由浏览器实时检查，并非固定的状态标签。某个服务从当前网络无法到达时会显示为不可达，这也可能意味着本地网络或内容拦截在起作用。探活请求是各服务最轻量的只读请求，不携带与访问者有关的查询。',
-    recheck: '重新检查',
-    checking: '检查中…',
-    unknown: '尚未检查',
-    ok: '可达',
-    http: '返回 HTTP {status}',
-    unreachable: '从本浏览器不可达',
-    busyOrUnreachable: '繁忙或不可达（可能是共享限额已满）',
-    ms: '{ms} 毫秒',
-    checkedAt: '检查于 {time}',
-    services: {
-      'data-layer': ['POSI 数据层', 'data.posi.panorama-sg.com'],
-      openalex: ['OpenAlex', '文献检索'],
-      crossref: ['Crossref', '文献检索与诚信通知'],
-      europepmc: ['Europe PMC', '检索与全文发现'],
-      'semantic-scholar': ['Semantic Scholar', '文献检索'],
-      ror: ['ROR', '机构检索'],
-    },
-    dataTitle: '本构建的数据',
-    siteSnapshot: '站点数据快照',
-    upstreamSnapshot: '数据层快照（实时）',
-    latestRelease: '最新数据发布（实时）',
-    rankingRelease: '本站展示的评级发布',
-    rankingCutoff: '评级数据截止日',
-    lag: '快照滞后',
-    lagDays: '落后数据层 {n} 天',
-    lagNone: '与数据层同步',
-    lagUnknown: '未知：数据层未响应，或其指针不可读',
-    issuesTitle: '上述检查发现的已知问题',
-    issuesNone: '上述检查未发现问题。这不保证一切正常，只说明这些探活请求得到了响应。',
-    issueUnreachable: '{service} 从本浏览器未响应。',
-    issueBusy: '{service} 繁忙或不可达。其匿名用户共用同一请求限额，浏览器无法区分限额已满与网络故障。文献检索仍会使用其他来源。',
-    issueHttp: '{service} 返回 HTTP {status}。',
-    issueLag: '站点快照落后数据层 {n} 天；数据同步待执行或已卡住。',
-    historyTitle: '事件历史',
-    historyNone: '本页尚未记录任何事件。有记录时会带日期列在这里；没有条目不等于从未出过问题。',
-  },
-}
+const WORDS: Record<Locale, typeof en> = { en, 'zh-Hans': zhHans }
 
 export function StatusView() {
   const locale = useLocale()

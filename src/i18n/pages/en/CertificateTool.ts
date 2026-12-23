@@ -1,0 +1,15 @@
+export const text = {
+  noDoi: 'Enter at least one DOI.', tooMany: 'One certificate covers at most {max} DOIs. {n} were entered.',
+  requester: 'Requester name', requesterHelp: 'Printed on the certificate. Not included in the verification link.',
+  affiliation: 'Affiliation', optional: 'optional', purpose: 'Purpose',
+  dois: 'DOIs', doisHint: 'one per line, up to {max}', doisHelp: 'DOI URLs are accepted. Duplicates are removed.',
+  checking: 'Checking', submit: 'Check and issue',
+  submitNote: 'Each DOI is checked against Crossref, DataCite, Zenodo, OpenAlex and the POSI index. Google Scholar has no API; each result links to a Google Scholar search to check by hand.',
+  results: 'Check results', indexedOf: '{n} of {total} indexed',
+  cols: { doi: 'DOI', publication: 'Publication', result: 'Result' }, noMetadata: 'No metadata',
+  status: null as Record<string, string> | null,
+  journalStatus: 'Journal status: {tier} · via {via}', core: 'Core Collection', indexed: 'Indexed',
+  none: 'None of these DOIs is an indexed journal publication, so no certificate can be issued. POSI indexes journal publications registered with Crossref or DataCite, or recorded in OpenAlex.',
+  certificate: 'Certificate', certificateNote: '', verify: 'Verify', preparing: 'Preparing PDF…', download: 'Download PDF',
+  pdfError: 'The PDF could not be created in this browser. Try again, or use another browser.',
+}

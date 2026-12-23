@@ -29,8 +29,8 @@ test('theme toggles stay in sync and support radio arrow keys', () => {
 })
 
 test('remove-author icon button is labelled in both languages', () => {
-  assert.match(cite, /removeAuthor: 'Remove author'/)
-  assert.match(cite, /removeAuthor: '删除作者'/)
+  assert.match(read('../i18n/pages/en/CiteView.ts'), /removeAuthor: 'Remove author'/)
+  assert.match(read('../i18n/pages/zh-Hans/CiteView.ts'), /removeAuthor: '删除作者'/)
   assert.match(cite, /aria-label=\{`\$\{w\.removeAuthor\}/)
 })
 

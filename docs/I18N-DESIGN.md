@@ -96,14 +96,14 @@ export const stripLocale = (pathname: string) => …                            
   - 测试:各语言键与英文一致、占位符一致、每个 PSC 代码都有中文名。
 - 下一批:期刊列表、排名表、文献检索、学科类别、出版商、核心合集。期刊详情页(2.5 万页)仍按 §9 待定。
 - **2026-10-23,第二至五批**:`/zh/journals/`、`/zh/journals/open-access/`、`/zh/subjects/`、`/zh/publishers/`、`/zh/rankings/`、`/zh/core-collection/`、`/zh/publications/`、`/zh/certificate/`、`/zh/certificate/zone/`。
-  - 做法:每页一个共用视图(`src/components/views/`),英文与中文路由都渲染它;页面专属文字放在该文件的 `Record<Locale, …>` 里,以英文为类型,漏键即 typecheck 失败。跨页共用的界面文字仍在 `messages/`。
+  - 做法:每页一个共用视图(`src/components/views/`),英文与中文路由都渲染它;页面专属文字按语言放在 `src/i18n/pages/<语言>/<视图>.ts`,以英文为类型,漏键即 typecheck 失败。跨页共用的界面文字仍在 `messages/`。
   - **证书与验证页保持英文**(负责人 2026-10-23 确认):中文页只翻译申请表、核查结果和说明;证书 PDF、`/certificate/verify/`、`/certificate/zone/verify/` 不翻译。
   - **2026-10-24 更新**(负责人):验证页 `/zh/certificate/verify/`、`/zh/certificate/zone/verify/` 已翻译;证书 PDF 及其二维码地址仍为英文(扫码进入英文验证页,可用语言切换转到中文,查询参数保留)。
   - 排名的类别页与历年版本页、期刊详情页、文档类页面仍为英文。
 - **2026-10-24,第六批**:`/zh/cite/`、`/zh/datasets/`、`/zh/certification/`、`/zh/logos/`、`/zh/about/`。
   - 引文生成器只翻译界面(表单、提示、格式说明、批量转换);生成的引文本身按各格式规范保持英文。
   - 认证申请表的界面为中文,生成的申请邮件保持英文(编辑部工作语言)。徽标图片、`alt` 文字与嵌入代码保持英文(出现在期刊自己的网站上)。
-  - 文档类页面:每页一个视图(`src/components/views/docs/`),英文与中文各为一个组件,共用数据;中文路由组 `zh/(docs)/` 复用文档侧栏。
+  - 文档类页面:每页一个视图(`src/components/views/docs/`),每种语言的正文是一个组件(`docs/<语言>/<页面>.tsx`),共用数据在 `docs/shared/`。
 - **2026-10-24,第七批:期刊页**:`/zh/journal/?issn=`(期刊页)、`/zh/record/?code=`(记录查看器)、核心合集期刊的静态记录页 `/zh/journal/<code>/`。
   - 其余约 1,000 个有英文静态页的记录(Benchmark 等)不再生成中文静态副本(会超出部署文件数上限),中文界面链接到 `/zh/record/?code=`,由浏览器读取 `/data/journal/<code>.json` 动态生成中文页面(`localizedHref` 自动改写)。负责人 2026-10-24 同意改为动态。
   - 核心合集期刊代码由 `scripts/sync-corpus.mjs` 写入 `src/i18n/core-journal-codes.json`,测试确保与 `core-collection.json` 一致。
@@ -115,3 +115,7 @@ export const stripLocale = (pathname: string) => …                            
 - **2026-10-24,第九批:排名类别页与历年版次页**:`/zh/rankings/<类别>/`、`/zh/rankings/all/`、`/zh/rankings/edition/<年>/` 及其类别页。
   - 排名整节翻译:`TRANSLATED_SECTIONS` 记录整节已翻译的路径前缀,中英文路由共用 `src/components/views/ranking-pages.ts` 中的参数与元数据,测试确保两边路由一一对应。
   - 新闻动态保持英文。至此,除新闻动态、证书 PDF 与验证页(按决定保持英文)外,所有页面都有中文版本。
+- **2026-12-23,为更多语言做准备**:
+  - 新闻动态:每则一个文件 `content/announcements/<slug>.json`,各语言放在一起(见该目录的 `README.md`)。
+  - 路由:英文以外的语言共用 `src/app/[lang]/`(`src/i18n/routes.tsx`),新增语言不再复制路由文件。上文 §2 的 `zh/` 目录结构已被取代。
+  - 文字:组件和页面里的文字移到 `src/i18n/pages/<语言>/`,文档类页面的正文移到 `src/components/views/docs/<语言>/`。

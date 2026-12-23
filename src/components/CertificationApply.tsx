@@ -10,59 +10,14 @@ import { getSource } from '@/lib/openalex'
 import type { Locale } from '@/i18n/config'
 import { useLocale } from '@/i18n/LocaleProvider'
 import { fill } from '@/i18n/format'
+import { text as en } from '@/i18n/pages/en/CertificationApply'
+import { text as zhHans } from '@/i18n/pages/zh-Hans/CertificationApply'
+import { FIELDS } from '@/i18n/pages/en/CertificationApply'
+import { type Key } from '@/i18n/pages/en/CertificationApply'
 
 const TO = 'posi@panorama-sg.com'
 
-const FIELDS = [
-  { key: 'title', label: 'Journal title', required: true, type: 'text' },
-  { key: 'issn', label: 'ISSN (print or electronic)', required: true, type: 'text', help: 'Used to confirm the journal is indexed before you apply.' },
-  { key: 'publisher', label: 'Publisher', required: true, type: 'text' },
-  { key: 'website', label: 'Journal website', required: true, type: 'url' },
-  { key: 'contact', label: 'Contact email', required: true, type: 'email', help: 'Where the evaluation report will be sent.' },
-  { key: 'prefix', label: 'Crossref DOI prefix', required: false, type: 'text', help: 'For example 10.12345.' },
-  { key: 'board', label: 'Editorial board page', required: true, type: 'url' },
-  { key: 'review', label: 'Peer review policy page', required: true, type: 'url' },
-  { key: 'fees', label: 'APC or fee information page', required: true, type: 'url' },
-  { key: 'license', label: 'Open access or license policy page', required: false, type: 'url' },
-  { key: 'ethics', label: 'Publication ethics and corrections policy page', required: true, type: 'url' },
-] as const
-
-type Key = typeof FIELDS[number]['key']
-
-const en = {
-  label: Object.fromEntries(FIELDS.map(f => [f.key, f.label])) as Record<Key, string>,
-  help: Object.fromEntries(FIELDS.map(f => [f.key, 'help' in f ? f.help : ''])) as Record<Key, string>,
-  optional: ' optional', check: 'Check', checking: 'Checking',
-  badIssn: 'Enter an ISSN like 1234-5678.', required: 'Required.',
-  badUrl: 'Enter a full address starting with https://', badEmail: 'Enter a valid email address.',
-  found: (via: string, name: string) => <>Indexed via {via} as &ldquo;{name}&rdquo;</>,
-  missing: 'Not found in Crossref or OpenAlex. Register DOIs with Crossref first; journals must be indexed before certification.',
-  prepare: 'Prepare application', openMail: 'Open in your email',
-  ready: 'Your mail app opens with the application addressed to {to}. Review it and press send.',
-  notSent: 'Nothing is sent until you press send in your own email app.',
-}
-const WORDS: Record<Locale, typeof en> = {
-  en,
-  'zh-Hans': {
-    label: {
-      title: '期刊名称', issn: 'ISSN（印刷版或电子版）', publisher: '出版商', website: '期刊网站', contact: '联系邮箱',
-      prefix: 'Crossref DOI 前缀', board: '编委会页面', review: '同行评审政策页面', fees: 'APC 或收费信息页面',
-      license: '开放获取或许可政策页面', ethics: '出版伦理与更正政策页面',
-    },
-    help: {
-      title: '', issn: '用于在申请前确认期刊已被收录。', publisher: '', website: '', contact: '评审报告将发送至此邮箱。',
-      prefix: '例如 10.12345。', board: '', review: '', fees: '', license: '', ethics: '',
-    },
-    optional: '（选填）', check: '核查', checking: '核查中',
-    badIssn: '请输入格式如 1234-5678 的 ISSN。', required: '必填项。',
-    badUrl: '请输入以 https:// 开头的完整网址', badEmail: '请输入有效的电子邮箱地址。',
-    found: (via: string, name: string) => <>已通过 {via} 收录，名称为“{name}”</>,
-    missing: '在 Crossref 与 OpenAlex 中均未找到。请先在 Crossref 注册 DOI；期刊须先被收录，方可申请认证。',
-    prepare: '生成申请', openMail: '在邮件应用中打开',
-    ready: '您的邮件应用将打开一封发往 {to} 的申请邮件（英文）。请核对内容后发送。',
-    notSent: '在您于自己的邮件应用中点击发送之前，不会发送任何内容。',
-  },
-}
+const WORDS: Record<Locale, typeof en> = { en, 'zh-Hans': zhHans }
 type Check = { state: 'idle' } | { state: 'checking' } | { state: 'found'; name: string; via: string } | { state: 'missing' }
 
 export function CertificationApply() {

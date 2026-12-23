@@ -15,19 +15,11 @@ import { subjectName } from '@/i18n/format'
 import { dataUrl } from '@/lib/data-base'
 import { useLocale } from '@/i18n/LocaleProvider'
 import { localizedHref } from '@/i18n/alternates'
+import { text as en } from '@/i18n/pages/en/RecordViewer'
+import { text as zhHans } from '@/i18n/pages/zh-Hans/RecordViewer'
+import type { Locale } from '@/i18n/config'
 
-const WORDS = {
-  en: {
-    loading: 'Loading record', errorTitle: 'Could not load this record', missingTitle: 'Record not found',
-    errorBody: 'The record file did not load. Check the connection and reload the page.',
-    missingBody: (code: string) => `No record has the key "${code}".`, noKey: 'No record key was given.', browse: 'Browse records',
-  },
-  'zh-Hans': {
-    loading: '正在加载记录', errorTitle: '无法加载该记录', missingTitle: '未找到该记录',
-    errorBody: '记录文件未能加载。请检查网络连接后刷新页面。',
-    missingBody: (code: string) => `没有键为“${code}”的记录。`, noKey: '未提供记录键。', browse: '浏览期刊',
-  },
-}
+const WORDS: Record<Locale, typeof en> = { en, 'zh-Hans': zhHans }
 
 // A record's full file (/data/journal/<code>.json), published for every record that also has a static English page.
 interface FullRecord { record: Journal; evaluation: JournalEvaluation; indicators: { pcs: PcsEntry | null; pci: PciEntry | null } }

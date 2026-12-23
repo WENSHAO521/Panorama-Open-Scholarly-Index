@@ -18,68 +18,11 @@ import {
 import { useLocale } from '@/i18n/LocaleProvider'
 import { localizedHref } from '@/i18n/alternates'
 import { fill } from '@/i18n/format'
+import { text as en } from '@/i18n/pages/en/WorkspaceView'
+import { text as zhHans } from '@/i18n/pages/zh-Hans/WorkspaceView'
+import type { Locale } from '@/i18n/config'
 
-const en = {
-  title: 'Research workspace',
-  intro: 'Saved publications, tags, reading status, notes, saved searches and search history. Everything is stored only in this browser (IndexedDB): no account, and nothing is uploaded to POSI. Clearing this browser’s site data deletes it, so keep a backup file.',
-  loading: 'Loading the workspace…',
-  unavailable: 'This browser would not open local storage (IndexedDB), so the workspace cannot be read or saved here. Nothing was changed.',
-  library: 'Library', items: '{n} saved items', empty: 'The library is empty.',
-  emptyHint: 'Search publications and use “Save to workspace”, or import a BibTeX, RIS or CSL-JSON file from Zotero or another reference manager.',
-  searchPublications: 'Search publications',
-  filterText: 'Filter by title, author, source, DOI, tag or note',
-  allTags: 'All tags', allStatuses: 'All reading statuses',
-  status: { unread: 'Unread', reading: 'Reading', read: 'Read' } as Record<ReadingStatus, string>,
-  noMatch: 'No saved item matches these filters.',
-  select: 'Select', selectAll: 'Select shown', clearSelection: 'Clear selection', selected: '{n} selected',
-  exportSelected: 'Export selected', untitled: 'Untitled',
-  tags: 'Tags (comma-separated)', note: 'Note', save: 'Save', saved: 'Saved.',
-  delete: 'Delete', deleted: 'Item deleted.',
-  importFile: 'Import BibTeX / RIS / CSL-JSON',
-  imported: 'Imported {added} new items; {merged} merged into items already saved.',
-  importFailed: 'That file could not be imported. Check it is a BibTeX (.bib), RIS (.ris) or CSL-JSON (.json) export.',
-  backup: 'Download backup', restore: 'Restore from backup',
-  restorePending: 'This backup holds {items} items, {searches} saved searches and {history} history entries. Restoring replaces everything currently in this workspace.',
-  restoreConfirm: 'Replace workspace', restoreCancel: 'Cancel',
-  restored: 'Workspace restored from backup.',
-  restoreFailed: 'That file is not a valid POSI workspace backup, so nothing was restored.',
-  savedSearches: 'Saved searches', noSearches: 'No saved searches yet. Use “Save this search” on the publications page.',
-  history: 'Search history', noHistory: 'No searches recorded yet.',
-  run: 'Run', clearHistory: 'Clear history', historyCleared: 'Search history cleared.',
-  failed: 'That could not be saved in this browser. Nothing was changed.',
-}
-const WORDS: Record<'en' | 'zh-Hans', typeof en> = {
-  en,
-  'zh-Hans': {
-    title: '研究工作区',
-    intro: '已保存的文献、标签、阅读状态、笔记、保存的检索与检索历史。所有数据只存放在本浏览器（IndexedDB）中，无需账号，也不会上传到 POSI。清除本浏览器的站点数据会删除这些内容，请保留备份文件。',
-    loading: '正在加载工作区…',
-    unavailable: '本浏览器无法打开本地存储（IndexedDB），因此无法在此读取或保存工作区。未做任何更改。',
-    library: '文献库', items: '已保存 {n} 条', empty: '文献库为空。',
-    emptyHint: '检索文献后使用“保存到工作区”，或从 Zotero 等文献管理软件导入 BibTeX、RIS 或 CSL-JSON 文件。',
-    searchPublications: '检索文献',
-    filterText: '按题名、作者、来源、DOI、标签或笔记过滤',
-    allTags: '全部标签', allStatuses: '全部阅读状态',
-    status: { unread: '未读', reading: '阅读中', read: '已读' },
-    noMatch: '没有已保存条目符合这些过滤条件。',
-    select: '选择', selectAll: '全选当前显示', clearSelection: '清除选择', selected: '已选 {n} 条',
-    exportSelected: '导出所选', untitled: '无题名',
-    tags: '标签（逗号分隔）', note: '笔记', save: '保存', saved: '已保存。',
-    delete: '删除', deleted: '条目已删除。',
-    importFile: '导入 BibTeX / RIS / CSL-JSON',
-    imported: '已导入 {added} 条新条目；{merged} 条已合并到已保存条目。',
-    importFailed: '无法导入该文件。请确认它是 BibTeX（.bib）、RIS（.ris）或 CSL-JSON（.json）导出文件。',
-    backup: '下载备份', restore: '从备份恢复',
-    restorePending: '该备份包含 {items} 条文献、{searches} 条保存的检索和 {history} 条检索历史。恢复将替换当前工作区的全部内容。',
-    restoreConfirm: '替换工作区', restoreCancel: '取消',
-    restored: '已从备份恢复工作区。',
-    restoreFailed: '该文件不是有效的 POSI 工作区备份，未恢复任何内容。',
-    savedSearches: '保存的检索', noSearches: '尚无保存的检索。在文献页使用“保存此检索”。',
-    history: '检索历史', noHistory: '尚无检索记录。',
-    run: '运行', clearHistory: '清空历史', historyCleared: '检索历史已清空。',
-    failed: '无法在本浏览器中保存，未做任何更改。',
-  },
-}
+const WORDS: Record<Locale, typeof en> = { en, 'zh-Hans': zhHans }
 
 export function WorkspaceView() {
   const locale = useLocale()

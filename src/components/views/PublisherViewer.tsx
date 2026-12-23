@@ -8,21 +8,13 @@ import { publisherJsonHref, type PublisherDetail } from '@/lib/publishers'
 import { PublisherView } from '@/components/PublisherView'
 import { useLocale } from '@/i18n/LocaleProvider'
 import { localizedHref } from '@/i18n/alternates'
+import { text as en } from '@/i18n/pages/en/PublisherViewer'
+import { text as zhHans } from '@/i18n/pages/zh-Hans/PublisherViewer'
+import type { Locale } from '@/i18n/config'
 
 // Every publisher, in the browser from its shard: the long tail without a static page, and in a language other than
 // English every publisher (the static pages are English only, see VIEWERS in i18n/alternates).
-const WORDS = {
-  en: {
-    loading: 'Loading publisher', errorTitle: 'Could not load this publisher', missingTitle: 'Publisher not found',
-    errorBody: 'The publisher file did not load. Check the connection and reload the page.',
-    missingBody: (id: string) => `No publisher has the key "${id}".`, noKey: 'No publisher key was given.', browse: 'Browse publishers',
-  },
-  'zh-Hans': {
-    loading: '正在加载出版商', errorTitle: '无法加载该出版商', missingTitle: '未找到该出版商',
-    errorBody: '出版商文件未能加载。请检查网络连接后刷新页面。',
-    missingBody: (id: string) => `没有键为“${id}”的出版商。`, noKey: '未提供出版商键。', browse: '浏览出版商',
-  },
-}
+const WORDS: Record<Locale, typeof en> = { en, 'zh-Hans': zhHans }
 
 type State = { kind: 'loading' } | { kind: 'missing' } | { kind: 'error' } | { kind: 'ok'; publisher: PublisherDetail }
 type Keyed = { id: string; state: State }

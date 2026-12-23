@@ -7,20 +7,10 @@ import { PageHeader } from '@/components/db'
 import type { Locale } from '@/i18n/config'
 import { localizedHref, pageAlternates } from '@/i18n/alternates'
 import { formatLongDate } from '@/i18n/format'
+import { text as en } from '@/i18n/pages/en/AnnouncementsView'
+import { text as zhHans } from '@/i18n/pages/zh-Hans/AnnouncementsView'
 
-const en = {
-  title: 'News', about: 'About',
-  description: 'Updates to POSI coverage, methodology and services.',
-  english: null as string | null,
-}
-const WORDS: Record<Locale, typeof en> = {
-  en,
-  'zh-Hans': {
-    title: '新闻动态', about: '关于',
-    description: 'POSI 收录范围、评价方法与服务的更新。',
-    english: '英文',
-  },
-}
+const WORDS: Record<Locale, typeof en> = { en, 'zh-Hans': zhHans }
 
 export function announcementsMetadata(locale: Locale): Metadata {
   const w = WORDS[locale]

@@ -18,79 +18,10 @@ import type { Locale } from '@/i18n/config'
 import { useLocale } from '@/i18n/LocaleProvider'
 import { localizedHref } from '@/i18n/alternates'
 import { fill } from '@/i18n/format'
-import { PUBLICATION_TYPE_ZH } from '@/i18n/publication-types'
+import { text as en } from '@/i18n/pages/en/PublicationSearch'
+import { text as zhHans } from '@/i18n/pages/zh-Hans/PublicationSearch'
 
-const en = {
-  presets: { '7d': 'Last 7 days', '30d': 'Last 30 days', '1y': 'Last 12 months', '5y': 'Last 5 years' } as Record<string, string>,
-  down: {
-    timeout: 'OpenAlex did not answer in time',
-    unreachable: 'OpenAlex could not be reached from this browser', other: 'OpenAlex is temporarily unavailable',
-  },
-  filters: 'Filters', clearAll: 'Clear all', published: 'Published', anyTime: 'Any time', fromYear: 'From year', toYear: 'To year', apply: 'Apply',
-  access: 'Access', oaOnly: 'Open access only', type: 'Publication type',
-  issnLimit: 'Limited to source ISSN ', issnEnd: '.', remove: 'Remove',
-  source: 'Publication metadata: OpenAlex (CC0), searched together with Crossref, DataCite and Zenodo; their records that OpenAlex does not hold are added to the results. If OpenAlex does not answer, Crossref takes its place.',
-  label: 'Search publications', placeholder: 'Title, abstract, author, keyword or DOI', submit: 'Search', results: 'Results',
-  filtersCount: ' ({n})', failed: 'Search failed', searching: 'Searching…', publications: ' publications',
-  abstracts: 'Show abstracts', sort: 'Sort', sorts: { relevance: 'Most relevant', newest: 'Newest first', cited: 'Most cited' },
-  export: 'Export', thisPage: '{format} (this page)',
-  saveSearch: 'Save this search', searchSaved: 'Search saved to workspace', searchSaveFailed: 'Could not save (browser storage unavailable)',
-  unavailable: 'Search is temporarily unavailable',
-  errRate: 'The registries are busy at the moment. Wait a few minutes before searching again.',
-  errTimeout: 'The registries did not answer in time. Check the connection and try again.',
-  errUnreachable: 'The registries could not be reached directly from this browser. A network filter, VPN or extension may be blocking them.',
-  errOther: 'None of OpenAlex, Crossref, DataCite or Zenodo answered ({message}). This usually clears within a minute.',
-  again: 'Search again', scholar: 'Search Google Scholar for these words',
-  via: 'Results from {source} ({why}). Some abstracts, open access details and type filters may be missing.',
-  from: 'Results from {source}.',
-  totalsAsOf: ' Totals are OpenAlex’s, as of {date}.',
-  retry: 'Retry with OpenAlex',
-  merged: 'Merged from {names}; a record held by more than one counts once.',
-  waiting: ' Waiting for {names}…',
-  noAnswer: ' {names} did not answer in time.',
-  and: ' and ', listSep: ', ',
-  none: 'No publications match', noneHint: 'Try fewer words, or clear a filter.',
-  beyond: 'There are no results on page {page}.', firstPage: 'Go to page 1',
-  pagination: 'Pagination', previous: 'Previous', next: 'Next', page: 'page {page} of {pages}',
-  types: null as Record<string, string> | null,
-}
-const WORDS: Record<Locale, typeof en> = {
-  en,
-  'zh-Hans': {
-    presets: { '7d': '最近 7 天', '30d': '最近 30 天', '1y': '最近 12 个月', '5y': '最近 5 年' },
-    down: {
-      timeout: 'OpenAlex 未能及时响应',
-      unreachable: '您的浏览器无法连接 OpenAlex', other: 'OpenAlex 暂时不可用',
-    },
-    filters: '筛选', clearAll: '全部清除', published: '出版时间', anyTime: '不限', fromYear: '起始年份', toYear: '截止年份', apply: '应用',
-    access: '获取方式', oaOnly: '仅限开放获取', type: '文献类型',
-    issnLimit: '仅限来源 ISSN ', issnEnd: '。', remove: '移除',
-    source: '文献元数据：OpenAlex（CC0），与 Crossref、DataCite、Zenodo 同步检索，OpenAlex 未收录的记录并入结果。OpenAlex 无响应时由 Crossref 代替。',
-    label: '检索文献', placeholder: '题名、摘要、作者、关键词或 DOI', submit: '检索', results: '检索结果',
-    filtersCount: '（{n}）', failed: '检索失败', searching: '正在检索…', publications: ' 篇文献',
-    abstracts: '显示摘要', sort: '排序', sorts: { relevance: '相关度优先', newest: '最新优先', cited: '被引最多' },
-    export: '导出', thisPage: '{format}（本页）',
-    saveSearch: '保存此检索', searchSaved: '检索已保存到工作区', searchSaveFailed: '无法保存（浏览器存储不可用）',
-    unavailable: '检索暂时不可用',
-    errRate: '各注册机构当前繁忙，请等待几分钟后再检索。',
-    errTimeout: '注册机构未能及时响应，请检查网络连接后重试。',
-    errUnreachable: '您的浏览器无法直接连接注册机构，可能被网络过滤、VPN 或浏览器扩展拦截。',
-    errOther: 'OpenAlex、Crossref、DataCite 与 Zenodo 均未响应（{message}）。通常一分钟内即可恢复。',
-    again: '重新检索', scholar: '在谷歌学术中查找',
-    via: '检索结果来自 {source}（{why}）。部分摘要、开放获取信息与类型筛选可能缺失。',
-    from: '检索结果来自 {source}。',
-    totalsAsOf: '总数为 OpenAlex 截至 {date} 的数据。',
-    retry: '改用 OpenAlex 重试',
-    merged: '已合并 {names} 的记录，同一记录只计一次。',
-    waiting: '正在等待 {names} 的结果…',
-    noAnswer: '{names} 未能及时响应，本页未包含其记录。',
-    and: '、', listSep: '、',
-    none: '没有匹配的文献', noneHint: '请减少检索词，或清除某项筛选条件。',
-    beyond: '第 {page} 页没有结果。', firstPage: '回到第 1 页',
-    pagination: '分页', previous: '上一页', next: '下一页', page: '第 {page} 页，共 {pages} 页',
-    types: PUBLICATION_TYPE_ZH,
-  },
-}
+const WORDS: Record<Locale, typeof en> = { en, 'zh-Hans': zhHans }
 
 const PER_PAGE = 20
 const MAX_PAGE = 500 // OpenAlex basic paging stops at 10,000 results

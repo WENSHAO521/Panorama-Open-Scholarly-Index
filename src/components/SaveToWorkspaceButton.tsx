@@ -8,12 +8,10 @@ import type { Work } from '@/lib/openalex'
 import { isSaved, saveItem, workToItem } from '@/lib/workspace'
 import type { Locale } from '@/i18n/config'
 import { useLocale } from '@/i18n/LocaleProvider'
+import { text as en } from '@/i18n/pages/en/SaveToWorkspaceButton'
+import { text as zhHans } from '@/i18n/pages/zh-Hans/SaveToWorkspaceButton'
 
-const en = { save: 'Save to workspace', saved: 'Saved in workspace', saving: 'Saving…', failed: 'Could not save (browser storage unavailable)' }
-const WORDS: Record<Locale, typeof en> = {
-  en,
-  'zh-Hans': { save: '保存到工作区', saved: '已保存到工作区', saving: '正在保存…', failed: '无法保存（浏览器存储不可用）' },
-}
+const WORDS: Record<Locale, typeof en> = { en, 'zh-Hans': zhHans }
 
 type State = 'unknown' | 'unsaved' | 'saving' | 'saved' | 'failed'
 

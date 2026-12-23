@@ -1,0 +1,15 @@
+export const text = {
+  title: 'Subject categories',
+  description: 'The POSI Subject Classification (PSC): six domains and 42 categories, with the number of indexed and ranked journals in each.',
+  journals: 'Journals',
+  lead: 'The POSI Subject Classification (PSC) {version} groups journals into {domains} domains and {cats} categories, following the OECD Fields of Research and Development. Journals are ranked within these categories. How journals are assigned is described in the ',
+  methodology: 'methodology',
+  leadEnd: '.',
+  cols: { code: 'Code', category: 'Category', indexed: 'Indexed journals', ranked: 'Ranked', core: 'Core' },
+  rankings: 'Rankings',
+  other: 'Other groups',
+  multi: 'Multidisciplinary',
+  multiNote: 'General journals whose output spans several domains. Ranked across all journals, not by category.',
+  unclassified: 'Not yet classified',
+  unclassifiedNote: 'Journals without subject data, usually registered with Crossref only.',
+}

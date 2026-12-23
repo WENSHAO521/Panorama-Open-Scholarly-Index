@@ -1,84 +1,18 @@
-// /docs/ in every language it is published in: the English page (En) and its Simplified Chinese translation (Zh).
-import Link from 'next/link'
-import { docsNav } from '@/lib/docs-nav'
-import { getMessages } from '@/i18n'
-import { localizedHref, pageAlternates } from '@/i18n/alternates'
-import { PageHeader } from '@/components/db'
+// /docs/ in every language it is published in. The text of each language is a component of its own: ./<language>/DocsHome.tsx.
+import { pageAlternates } from '@/i18n/alternates'
 import type { Metadata } from 'next'
 import type { Locale } from '@/i18n/config'
+import * as en from './en/DocsHome'
+import * as zhHans from './zh-Hans/DocsHome'
 
-const EN_META = {
-  title: 'Documentation',
-  description: 'Official documentation of POSI: policies, methodology, data sources, record schema and provenance.',
-  alternates: pageAlternates('/docs/'),
-}
-
-function En() {
-  const sections = docsNav(getMessages('en').docs)
-  return (
-    <div>
-      <PageHeader title="Documentation">
-        <p className="max-w-[62ch]">
-          Policies, methodology and data documentation for the Panorama Open Scholarly Index.
-        </p>
-      </PageHeader>
-      <div className="docs-index">
-        {sections.map(section => (
-          <section key={section.title}>
-            <div>
-              <h2 className="h2">{section.title}</h2>
-              <p>{section.blurb}</p>
-            </div>
-            <ul>
-              {section.links.filter(l => l.href !== '/docs/').map(l => (
-                <li key={l.href}><Link href={l.href}>{l.label}</Link></li>
-              ))}
-            </ul>
-          </section>
-        ))}
-      </div>
-    </div>
-  )
-}
+const PAGES: Record<Locale, typeof en> = { en, 'zh-Hans': zhHans }
 
 export function docsHomeMetadata(locale: Locale): Metadata {
-  const m = locale === 'zh-Hans' ? ZH_META : EN_META
+  const m = PAGES[locale].meta
   return { title: m.title, description: m.description, alternates: pageAlternates('/docs/', locale) }
 }
 
 export function DocsHomeView({ locale }: { locale: Locale }) {
-  return locale === 'zh-Hans' ? <Zh /> : <En />
-}
-
-const ZH_META = {
-  title: '文档',
-  description: 'POSI 官方文档：政策、评价方法、数据来源、记录结构与数据溯源。',
-}
-
-function Zh() {
-  const sections = docsNav(getMessages('zh-Hans').docs)
-  return (
-    <div>
-      <PageHeader locale="zh-Hans" title="文档">
-        <p className="max-w-[62ch]">
-          Panorama Open Scholarly Index 的政策、评价方法与数据文档。
-        </p>
-      </PageHeader>
-      <div className="docs-index">
-        {sections.map(section => (
-          <section key={section.title}>
-            <div>
-              <h2 className="h2">{section.title}</h2>
-              <p>{section.blurb}</p>
-            </div>
-            <ul>
-              {section.links.filter(l => l.href !== '/docs/').map(l => (
-                <li key={l.href}><Link href={localizedHref('zh-Hans', l.href)}>{l.label}</Link></li>
-              ))}
-            </ul>
-          </section>
-        ))}
-      </div>
-    </div>
-  )
+  const { Page } = PAGES[locale]
+  return <Page />
 }
