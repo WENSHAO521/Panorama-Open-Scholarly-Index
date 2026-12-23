@@ -4,9 +4,10 @@ import type { Locale } from '@/i18n/config'
 import { pageAlternates } from '@/i18n/alternates'
 import * as en from './en/Pci'
 import * as zhHans from './zh-Hans/Pci'
+import * as zhHant from './zh-Hant/Pci'
 import * as ko from './ko/Pci'
 
-const PAGES: Record<Locale, typeof en> = { en, 'zh-Hans': zhHans, ko }
+const PAGES: Record<Locale, typeof en> = { en, 'zh-Hans': zhHans, 'zh-Hant': zhHant, ko }
 
 export function pciMetadata(locale: Locale): Metadata {
   const m = PAGES[locale].meta

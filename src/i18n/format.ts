@@ -1,13 +1,14 @@
 // Small formatting helpers for translated text.
 import type { Locale } from './config.ts'
 import { PSC_KO } from './psc-ko.ts'
+import { PSC_ZH_HANT } from './psc-zh-Hant.ts'
 import { PSC_ZH_HANS } from './psc-zh-Hans.ts'
 
 /** The Intl locale that writes each language's dates. */
-const DATE_LOCALE: Record<Locale, string> = { en: 'en-GB', 'zh-Hans': 'zh-Hans-CN', ko: 'ko-KR' }
+const DATE_LOCALE: Record<Locale, string> = { en: 'en-GB', 'zh-Hans': 'zh-Hans-CN', 'zh-Hant': 'zh-Hant-TW', ko: 'ko-KR' }
 
 /** Subject category names by PSC code; English names come with the data. */
-const PSC_NAMES: Record<Locale, Record<string, string>> = { en: {}, 'zh-Hans': PSC_ZH_HANS, ko: PSC_KO }
+const PSC_NAMES: Record<Locale, Record<string, string>> = { en: {}, 'zh-Hans': PSC_ZH_HANS, 'zh-Hant': PSC_ZH_HANT, ko: PSC_KO }
 
 /** Fills `{name}` placeholders in a message. */
 export function fill(template: string, vars: Record<string, string | number>): string {

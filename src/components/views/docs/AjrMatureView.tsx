@@ -4,9 +4,10 @@ import type { Locale } from '@/i18n/config'
 import { pageAlternates } from '@/i18n/alternates'
 import * as en from './en/AjrMature'
 import * as zhHans from './zh-Hans/AjrMature'
+import * as zhHant from './zh-Hant/AjrMature'
 import * as ko from './ko/AjrMature'
 
-const PAGES: Record<Locale, typeof en> = { en, 'zh-Hans': zhHans, ko }
+const PAGES: Record<Locale, typeof en> = { en, 'zh-Hans': zhHans, 'zh-Hant': zhHant, ko }
 
 export function ajrMatureMetadata(locale: Locale): Metadata {
   const m = PAGES[locale].meta

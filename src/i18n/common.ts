@@ -2,6 +2,7 @@
 import type { Locale } from './config.ts'
 import { text as en } from './pages/en/Common.ts'
 import { text as zhHans } from './pages/zh-Hans/Common.ts'
+import { text as zhHant } from './pages/zh-Hant/Common.ts'
 import { text as ko } from './pages/ko/Common.ts'
 
-export const COMMON: Record<Locale, typeof en> = { en, 'zh-Hans': zhHans, ko }
+export const COMMON: Record<Locale, typeof en> = { en, 'zh-Hans': zhHans, 'zh-Hant': zhHant, ko }

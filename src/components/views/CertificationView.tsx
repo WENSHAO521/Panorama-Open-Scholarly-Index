@@ -9,9 +9,10 @@ import { localizedHref, pageAlternates } from '@/i18n/alternates'
 import { fill } from '@/i18n/format'
 import { text as en } from '@/i18n/pages/en/CertificationView'
 import { text as zhHans } from '@/i18n/pages/zh-Hans/CertificationView'
+import { text as zhHant } from '@/i18n/pages/zh-Hant/CertificationView'
 import { text as ko } from '@/i18n/pages/ko/CertificationView'
 
-const WORDS: Record<Locale, typeof en> = { en, 'zh-Hans': zhHans, ko }
+const WORDS: Record<Locale, typeof en> = { en, 'zh-Hans': zhHans, 'zh-Hant': zhHant, ko }
 
 /** PQF points of each factor, in the order of the `pqf` words. */
 const PQF_POINTS = [25, 25, 20, 15, 10, 5]

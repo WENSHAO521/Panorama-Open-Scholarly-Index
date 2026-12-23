@@ -36,6 +36,12 @@
   --font-display: 'Gabarito', 'PingFang SC', 'Hiragino Sans GB', 'Microsoft YaHei', 'Noto Sans SC', 'Noto Sans CJK SC', system-ui, sans-serif;
 }
 
+/* Traditional Chinese: its own system faces. */
+:root:lang(zh-Hant) {
+  --font-body: 'Figtree', 'PingFang TC', 'Microsoft JhengHei', 'Noto Sans TC', 'Noto Sans CJK TC', system-ui, sans-serif;
+  --font-display: 'Gabarito', 'PingFang TC', 'Microsoft JhengHei', 'Noto Sans TC', 'Noto Sans CJK TC', system-ui, sans-serif;
+}
+
 /* Korean: its own system faces, and lines that break between words, not inside them. */
 :root:lang(ko) {
   --font-body: 'Figtree', 'Apple SD Gothic Neo', 'Malgun Gothic', 'Noto Sans KR', 'Noto Sans CJK KR', system-ui, sans-serif;

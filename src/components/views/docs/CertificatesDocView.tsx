@@ -4,9 +4,10 @@ import type { Locale } from '@/i18n/config'
 import { pageAlternates } from '@/i18n/alternates'
 import * as en from './en/CertificatesDoc'
 import * as zhHans from './zh-Hans/CertificatesDoc'
+import * as zhHant from './zh-Hant/CertificatesDoc'
 import * as ko from './ko/CertificatesDoc'
 
-const PAGES: Record<Locale, typeof en> = { en, 'zh-Hans': zhHans, ko }
+const PAGES: Record<Locale, typeof en> = { en, 'zh-Hans': zhHans, 'zh-Hant': zhHant, ko }
 
 export function certificatesDocMetadata(locale: Locale): Metadata {
   const m = PAGES[locale].meta

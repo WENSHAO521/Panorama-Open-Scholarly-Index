@@ -8,9 +8,10 @@ import { pageAlternates } from '@/i18n/alternates'
 import { subjectName } from '@/i18n/format'
 import { text as en } from '@/i18n/pages/en/ranking-pages'
 import { text as zhHans } from '@/i18n/pages/zh-Hans/ranking-pages'
+import { text as zhHant } from '@/i18n/pages/zh-Hant/ranking-pages'
 import { text as ko } from '@/i18n/pages/ko/ranking-pages'
 
-const WORDS: Record<Locale, typeof en> = { en, 'zh-Hans': zhHans, ko }
+const WORDS: Record<Locale, typeof en> = { en, 'zh-Hans': zhHans, 'zh-Hant': zhHant, ko }
 
 // Every PSC category and "all", ranked or not, so no category URL ever 404s.
 export function categoryParams() {

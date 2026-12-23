@@ -17,9 +17,10 @@ import { localizedHref, pageAlternates } from '@/i18n/alternates'
 import { fill } from '@/i18n/format'
 import { text as en } from '@/i18n/pages/en/DatasetsView'
 import { text as zhHans } from '@/i18n/pages/zh-Hans/DatasetsView'
+import { text as zhHant } from '@/i18n/pages/zh-Hant/DatasetsView'
 import { text as ko } from '@/i18n/pages/ko/DatasetsView'
 
-const WORDS: Record<Locale, typeof en> = { en, 'zh-Hans': zhHans, ko }
+const WORDS: Record<Locale, typeof en> = { en, 'zh-Hans': zhHans, 'zh-Hant': zhHant, ko }
 
 export function datasetsMetadata(locale: Locale): Metadata {
   const w = WORDS[locale]

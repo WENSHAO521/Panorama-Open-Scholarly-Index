@@ -11,6 +11,7 @@ import type { Locale } from '@/i18n/config'
 import { localizedHref } from '@/i18n/alternates'
 import { text as en } from '@/i18n/pages/en/PosiGrades'
 import { text as zhHans } from '@/i18n/pages/zh-Hans/PosiGrades'
+import { text as zhHant } from '@/i18n/pages/zh-Hant/PosiGrades'
 import { text as ko } from '@/i18n/pages/ko/PosiGrades'
 
 export type GradeTier = 'core' | 'indexed'
@@ -32,7 +33,7 @@ export interface PosiGradesProps {
 type Seg = { key: string; text: string; title: string; look?: 'strong' | 'brand' | 'open' }
 
 // The badge's words in each language. The grade codes themselves (AJR, C-Q1, Zone) are the same everywhere.
-const WORDS: Record<Locale, typeof en> = { en, 'zh-Hans': zhHans, ko }
+const WORDS: Record<Locale, typeof en> = { en, 'zh-Hans': zhHans, 'zh-Hant': zhHant, ko }
 
 export function PosiGrades({ tier, ajr, quartile, quartileProvisional, zone, zoneStatus = 'official', showEmpty = false, size = 'sm', locale = 'en' }: PosiGradesProps) {
   const w = WORDS[locale]

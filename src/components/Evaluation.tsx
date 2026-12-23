@@ -10,9 +10,10 @@ import type { Locale } from '@/i18n/config'
 import { localizedHref } from '@/i18n/alternates'
 import * as en from '@/i18n/pages/en/Evaluation'
 import * as zhHans from '@/i18n/pages/zh-Hans/Evaluation'
+import * as zhHant from '@/i18n/pages/zh-Hant/Evaluation'
 import * as ko from '@/i18n/pages/ko/Evaluation'
 
-const WORDS: Record<Locale, typeof en> = { en, 'zh-Hans': zhHans, ko }
+const WORDS: Record<Locale, typeof en> = { en, 'zh-Hans': zhHans, 'zh-Hant': zhHant, ko }
 
 /** The label of a ranking status in the language. */
 export function rankingStatusLabel(status: CitationRankingStatus, locale: Locale = 'en'): string {

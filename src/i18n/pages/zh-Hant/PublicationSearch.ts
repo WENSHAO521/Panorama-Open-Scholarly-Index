@@ -1,0 +1,37 @@
+import { PUBLICATION_TYPE_ZH_HANT } from '@/i18n/openalex-zh-Hant'
+import type { text as en } from '../en/PublicationSearch'
+
+export const text: typeof en = {
+  presets: { '7d': '最近 7 天', '30d': '最近 30 天', '1y': '最近 12 個月', '5y': '最近 5 年' },
+  down: {
+    timeout: 'OpenAlex 未能及時回應',
+    unreachable: '您的瀏覽器無法連線至 OpenAlex', other: 'OpenAlex 暫時不可用',
+  },
+  filters: '篩選', clearAll: '全部清除', published: '出版時間', anyTime: '不限', fromYear: '起始年份', toYear: '截止年份', apply: '應用',
+  access: '取用方式', oaOnly: '僅限開放取用', type: '文獻類型',
+  issnLimit: '僅限來源 ISSN ', issnEnd: '。', remove: '移除',
+  source: '文獻後設資料：OpenAlex（CC0），與 Crossref、DataCite、Zenodo 同步檢索，OpenAlex 未收錄的記錄併入結果。OpenAlex 無回應時由 Crossref 代替。',
+  label: '檢索文獻', placeholder: '題名、摘要、作者、關鍵詞或 DOI', submit: '檢索', results: '檢索結果',
+  filtersCount: '（{n}）', failed: '檢索失敗', searching: '正在檢索…', publications: ' 篇文獻',
+  abstracts: '顯示摘要', sort: '排序', sorts: { relevance: '相關度優先', newest: '最新優先', cited: '被引最多' },
+  export: '匯出', thisPage: '{format}（本頁）',
+  saveSearch: '儲存此檢索', searchSaved: '檢索已儲存到工作區', searchSaveFailed: '無法儲存（瀏覽器儲存空間不可用）',
+  unavailable: '檢索暫時不可用',
+  errRate: '各登記機構目前繁忙，請等待幾分鐘後再檢索。',
+  errTimeout: '登記機構未能及時回應，請檢查網路連線後重試。',
+  errUnreachable: '您的瀏覽器無法直接連線至登記機構，可能被網路過濾、VPN 或瀏覽器擴展攔截。',
+  errOther: 'OpenAlex、Crossref、DataCite 與 Zenodo 均未回應（{message}）。通常一分鐘內即可恢復。',
+  again: '重新檢索', scholar: '在Google 學術搜尋中尋找',
+  via: '檢索結果來自 {source}（{why}）。部分摘要、開放取用資訊與類型篩選可能缺失。',
+  from: '檢索結果來自 {source}。',
+  totalsAsOf: '總數為 OpenAlex 截至 {date} 的資料。',
+  retry: '改用 OpenAlex 重試',
+  merged: '已合併 {names} 的記錄，同一記錄只計一次。',
+  waiting: '正在等待 {names} 的結果…',
+  noAnswer: '{names} 未能及時回應，本頁未包含其記錄。',
+  and: '、', listSep: '、',
+  none: '沒有匹配的文獻', noneHint: '請減少檢索詞，或清除某項篩選條件。',
+  beyond: '第 {page} 頁沒有結果。', firstPage: '回到第 1 頁',
+  pagination: '分頁', previous: '上一頁', next: '下一頁', page: '第 {page} 頁，共 {pages} 頁',
+  types: PUBLICATION_TYPE_ZH_HANT,
+}

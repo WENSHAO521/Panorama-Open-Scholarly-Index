@@ -125,3 +125,4 @@ export const stripLocale = (pathname: string) => …                            
   - 韩语用自己的系统字体,并设 `word-break: keep-all`(`globals.css`)。
   - 使用条款与隐私政策注明以英文版本为准;新闻动态只有带 `ko` 的条目有韩语页面。
   - 新增一种语言的步骤:`config.ts` 加语言;`messages/`、`pages/<语言>/`、`views/docs/<语言>/`、`psc-*.ts`、`openalex-*.ts`、`records-*.ts` 加译文;按 typecheck 报错逐处登记;`alternates.ts` 登记页面;`npm run news-index`。
+- **2026-12-23,繁体中文**:`zh-Hant` 上线于 `/zh-hant/`。译文由简体中文转换后按台湾学术用词校订(例如 open access 为「開放取用」、peer review 为「同儕審查」、metadata 为「後設資料」),之后与简体中文分别维护:改动 `zh-Hans` 的文字时同步修改 `zh-Hant`。

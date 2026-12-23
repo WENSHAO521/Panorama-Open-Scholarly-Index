@@ -21,6 +21,7 @@ import { localizedHref } from '@/i18n/alternates'
 import { fill } from '@/i18n/format'
 import { text as en } from '@/i18n/pages/en/WorkViewer'
 import { text as zhHans } from '@/i18n/pages/zh-Hans/WorkViewer'
+import { text as zhHant } from '@/i18n/pages/zh-Hant/WorkViewer'
 import { text as ko } from '@/i18n/pages/ko/WorkViewer'
 
 type State = { kind: 'loading' } | { kind: 'error'; notFound: boolean } | { kind: 'ok'; w: Work }
@@ -30,7 +31,7 @@ const CITE_FORMATS = [
 ] as const
 
 // The page's words. The citations themselves stay in English, as on the citation generator.
-const WORDS: Record<Locale, typeof en> = { en, 'zh-Hans': zhHans, ko }
+const WORDS: Record<Locale, typeof en> = { en, 'zh-Hans': zhHans, 'zh-Hant': zhHant, ko }
 type CiteFormat = typeof CITE_FORMATS[number]['id']
 // APA is the default; a visitor's last pick is remembered on their browser.
 const CITE_KEY = 'posi:work-cite-format'

@@ -1,21 +1,21 @@
 // The interface languages. English is the default and lives at the root of the site; every other language
 // gets a path prefix (for example /zh/ for Simplified Chinese). A language is added here only together with
 // its message file, so that `Record<Locale, …>` below stays complete.
-export const LOCALES = ['en', 'zh-Hans', 'ko'] as const
+export const LOCALES = ['en', 'zh-Hans', 'zh-Hant', 'ko'] as const
 export type Locale = (typeof LOCALES)[number]
 export const DEFAULT_LOCALE = 'en' satisfies Locale
 
 /** Path prefix of each language, without a trailing slash. English has none, so its addresses do not change. */
-export const URL_PREFIX: Record<Locale, string> = { en: '', 'zh-Hans': '/zh', ko: '/ko' }
+export const URL_PREFIX: Record<Locale, string> = { en: '', 'zh-Hans': '/zh', 'zh-Hant': '/zh-hant', ko: '/ko' }
 
 /** The `lang` attribute of the <html> element, also the hreflang value of the language's pages. */
-export const HTML_LANG: Record<Locale, string> = { en: 'en', 'zh-Hans': 'zh-Hans', ko: 'ko' }
+export const HTML_LANG: Record<Locale, string> = { en: 'en', 'zh-Hans': 'zh-Hans', 'zh-Hant': 'zh-Hant', ko: 'ko' }
 
 /** Each language's name in that language, as shown in the language switcher. Not translated. */
-export const LANGUAGE_NAME: Record<Locale, string> = { en: 'English', 'zh-Hans': '简体中文', ko: '한국어' }
+export const LANGUAGE_NAME: Record<Locale, string> = { en: 'English', 'zh-Hans': '简体中文', 'zh-Hant': '繁體中文', ko: '한국어' }
 
 /** `openGraph.locale` of each language's pages. */
-export const OG_LOCALE: Record<Locale, string> = { en: 'en_US', 'zh-Hans': 'zh_CN', ko: 'ko_KR' }
+export const OG_LOCALE: Record<Locale, string> = { en: 'en_US', 'zh-Hans': 'zh_CN', 'zh-Hant': 'zh_TW', ko: 'ko_KR' }
 
 /** Address of `href` (a path starting with "/") in the given language. */
 export function localePath(locale: string, href: string, prefix: Record<string, string> = URL_PREFIX): string {
