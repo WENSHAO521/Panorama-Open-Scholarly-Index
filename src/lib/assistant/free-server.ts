@@ -29,7 +29,6 @@ const FREE_TOOLS = TOOLS.map(t => ({
     },
   },
 }))
-const MAX_MESSAGES = 60
 
 export interface CountStore {
   match(key: string): Promise<Response | undefined>
@@ -49,7 +48,7 @@ const isText = (v: unknown): v is string => typeof v === 'string'
 
 /** The conversation from the page with only the fields the model needs, or null when it is not one. */
 export function readMessages(raw: unknown): Message[] | null {
-  if (!Array.isArray(raw) || !raw.length || raw.length > MAX_MESSAGES) return null
+  if (!Array.isArray(raw) || !raw.length) return null
   const out: Message[] = []
   for (const m of raw as Record<string, unknown>[]) {
     if (m?.role === 'user' && isText(m.content)) out.push({ role: 'user', content: m.content })
