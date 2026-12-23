@@ -1,4 +1,5 @@
 import type { Metadata } from 'next'
+import { LicenseValue } from '@/components/LicenseValue'
 import { HomeSearch, LiveWorksCount } from '@/components/HomeSearch'
 import { SourceDiagram } from '@/components/SourceDiagram'
 import { IndexGlance } from '@/components/IndexGlance'
@@ -128,7 +129,7 @@ function RecordWindow({ locale, m, pool, total }: { locale: Locale; m: Home['rec
   const facts: [string, React.ReactNode][] = [
     [m.facts.articles, fmt(j.article_count)],
     [m.facts.access, j.open_access ? m.openAccess : null],
-    [m.facts.licence, j.license],
+    [m.facts.licence, j.license && <LicenseValue value={j.license} locale={locale} />],
     [m.facts.country, country],
   ]
   return (
