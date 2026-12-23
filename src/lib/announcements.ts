@@ -11,6 +11,38 @@ export interface Announcement {
 
 export const ANNOUNCEMENTS: Announcement[] = [
   {
+    slug: 'service-updates-2026-12-23',
+    title: 'Service updates, 23 December 2026',
+    date: '2026-12-23',
+    summary:
+      'Updates released on 23 December 2026: licence names shown in readable form, links to Google Scholar, clearer reporting on Semantic Scholar, automated AJR and PQF reviews, two PQF updates, and corrected notices on the 2026 ranking. No methodology is altered.',
+    body: [
+      'Scope. This notice lists the updates released on 23 December 2026 to the POSI website and to its evaluation workflows. It follows the interface upgrade announced on 22 December 2026.',
+      'Licence names. Licences on publication and journal records are now given by their usual names, such as CC BY-NC-ND or "Publisher-specific open licence", in place of the codes and full web addresses supplied by some data sources. A licence identified only by a web address is described by the site that hosts its terms, with a link to them. Pages in Simplified Chinese give these descriptions in Chinese; Creative Commons abbreviations are unchanged.',
+      'Google Scholar. Publication search and each publication page now offer a link that opens the same search in Google Scholar: the search terms entered, or the title of the publication (its DOI where no title is available). These are ordinary links. POSI does not retrieve data from Google Scholar, and its results do not enter any POSI record or indicator.',
+      'Semantic Scholar. Anonymous users of Semantic Scholar share a single request limit, and the service may not answer when that limit is used up. The service status page now states this possibility instead of reporting the service only as unreachable. When Semantic Scholar does not answer a publication search after repeated attempts, it is left out of further searches for five minutes, and the search continues with the other sources.',
+      'Evaluation workflows. The monthly AJR rerating of the Core Collection is now published automatically once its data checks pass. It is held for review if a check fails or if the number of officially rated journals falls by more than a quarter. The yearly PQF review of Core Collection journals is now also automated. Each month, journals due for review, and any without a PQF, are scored again under PQF v1.0. A new score is published when every data source has answered, the score is 70 or higher, and it is not more than 10 points below the previous one. In all other cases the published score is kept and the journal is referred for review; a score below 70 requires an editorial decision. Certification itself is not changed by this process.',
+      'PQF updates. Two Core Collection journals were scored under PQF v1.0 on 23 December 2026. Health Nexus: Digital Health and Medical AI, which had no PQF, received 87 (grade A). The PQF of AI Med changed from 61 (grade B) to 76 (grade B+).',
+      'Corrected notices. Three notices of 27 September 2026 stated that a ranking of record would follow in December 2026. The 2026 Citation Ranking, published on 28 September 2026, is the ranking for 2026, and no separate December 2026 release is issued. The next annual edition is due in December 2027. A dated update has been added to each notice.',
+      'What does not change. The criteria and formulas for PQF, AJR, PNCI and POSI Zones are not altered. Apart from the two PQF updates listed above, no published grade or ranking changes as a result of these updates. Errors can be reported through the contact page.',
+    ],
+    zh: {
+      title: 'POSI 服务更新（2026 年 12 月 23 日）',
+      summary:
+        '2026 年 12 月 23 日发布的更新：许可协议以通用名称显示、新增谷歌学术链接、Semantic Scholar 状态说明更清晰、AJR 与 PQF 复评自动化、两种期刊的 PQF 更新，以及更正有关 2026 年排名的公告。评价方法不变。',
+      body: [
+        '更新范围。本公告列出 2026 年 12 月 23 日 POSI 网站及评价流程发布的各项更新。网站界面升级已于 2026 年 12 月 22 日另行公告。',
+        '许可协议名称。文献与期刊记录中的许可协议现以通用名称显示，例如“CC BY-NC-ND”或“出版商自定开放许可”，不再显示部分数据来源提供的代码或完整网址。仅以网址标识的许可协议，以其条款所在网站的名称说明，并附条款链接。简体中文页面以中文显示上述说明，知识共享（Creative Commons）许可的缩写保持不变。',
+        '谷歌学术。文献检索页与各文献页新增“在谷歌学术中查找”链接，可在谷歌学术中检索相同的检索词，或检索该文献的标题（无标题时使用 DOI）。上述链接为普通网页链接，POSI 不从谷歌学术获取数据，其检索结果亦不计入任何 POSI 记录或指标。',
+        'Semantic Scholar。Semantic Scholar 的匿名用户共用同一请求限额，限额用尽时该服务可能不予响应。服务状态页现已说明这一可能，不再仅显示为不可达。文献检索多次请求 Semantic Scholar 仍未获响应时，将在五分钟内暂不查询该来源，并继续使用其他来源完成检索。',
+        '评价流程。核心合集的 AJR 每月重评在数据检查通过后，现将自动发布；如有检查未通过，或获得正式评级的期刊数量减少超过四分之一，则暂缓发布，留待复核。核心合集期刊的 PQF 年度复评现亦自动进行：系统每月依 PQF v1.0 对到期期刊及尚无 PQF 的期刊重新评分。所有数据来源均有响应、新分数达到 70 分，且较原分数下降不超过 10 分时，新分数自动发布；其他情况保留已公布的分数，并转入复核，其中低于 70 分的须由编辑决定。该流程不改变期刊的收录认证。',
+        'PQF 更新。2026 年 12 月 23 日，两种核心合集期刊依 PQF v1.0 完成评分：Health Nexus: Digital Health and Medical AI 此前尚无 PQF，现为 87 分（A 级）；AI Med 由 61 分（B 级）更新为 76 分（B+ 级）。',
+        '更正公告。2026 年 9 月 27 日的三则公告曾称，正式排名将于 2026 年 12 月发布。2026 年 9 月 28 日发布的 2026 年引文排名即为 2026 年版排名，2026 年 12 月不再另行发布。下一年度版本预计于 2027 年 12 月发布。上述公告均已附加注明日期的更新说明。',
+        '不变的内容。PQF、AJR、PNCI 与 POSI Zone 的标准和公式均未改变。除上述两种期刊的 PQF 更新外，已公布的等级与排名不因本次更新而变化。如发现错误，可通过联系页面反馈。',
+      ],
+    },
+  },
+  {
     slug: 'website-interface-upgrade-2026-12',
     title: 'POSI website interface upgrade, December 2026',
     date: '2026-12-22',
