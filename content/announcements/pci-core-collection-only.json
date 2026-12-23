@@ -1,0 +1,13 @@
+{
+  "date": "2026-09-30",
+  "en": {
+    "title": "PCI reported for Core Collection journals only",
+    "summary": "From 30 September 2026, PCI, the POSI Citation Impact, is a Core Collection indicator and is reported for Core Collection journals only. Journals outside the Core Collection no longer show a PCI. Ranks, Citation Quartiles and POSI Zones are unchanged.",
+    "body": [
+      "From 30 September 2026, PCI, the POSI Citation Impact, is a Core Collection indicator. It is reported for Core Collection journals only: journals that applied for certification and passed the PQF editorial evaluation.",
+      "Journals outside the Core Collection no longer show a PCI on their journal pages, in the evaluation panel, in the Citation Ranking tables or in the data files published with each journal record. Their citation performance continues to be shown by PNCI and PCS.",
+      "PCI has never determined a rank, quartile or zone. The official Citation Ranking is based on PNCI, so no rank, Citation Quartile or POSI Zone changes. PQF, AJR, PNCI, PCS and the 2026 Citation Ranking are otherwise as published.",
+      "A Core Collection journal shows a PCI once it has citable items in the two-year PCI window. The indicator is described on the citation indicators page and in the methodology."
+    ]
+  }
+}
