@@ -6,7 +6,7 @@
 // conversation is taken from the page. The count per IP address is kept in the cache of the Cloudflare location that
 // answers, which needs no database; it is a fair-use limit, not an exact one.
 
-import { FREE_QUESTIONS, FREE_ROUNDS, FREE_SIZE, type FreeRefusal } from './free.ts'
+import { FREE_QUESTIONS, FREE_ROUNDS, FREE_SEARCHES, FREE_SIZE, type FreeRefusal } from './free.ts'
 import { systemPrompt } from './turn.ts'
 import { TOOLS } from './tools.ts'
 
@@ -15,8 +15,20 @@ import { TOOLS } from './tools.ts'
 export const FREE_MODEL = '@cf/google/gemma-4-26b-a4b-it'
 // A small model otherwise goes on announcing searches, or writes a review without references.
 const LAST = 'There are no more searches. Write the complete answer to my question now, from the records above only, in the language of my question. Put the reference, such as [R3], in every sentence that says something about the literature; leave out what no record supports.'
-// It also tends to write a review from its first search alone, where most records may have no abstract.
-const MORE = 'If I asked for a literature review, run two or three more searches now, all at once, with other keywords for the same topic (a method, an effect, a synonym). If I asked for anything else, answer now.'
+// It also makes one call at a time and would write a review from its first search alone, so one call can hold several.
+const FREE_TOOLS = TOOLS.map(t => ({
+  type: 'function',
+  function: {
+    name: t.name, description: t.description,
+    parameters: t.name !== 'search_publications' ? t.input_schema : {
+      ...t.input_schema,
+      properties: {
+        ...(t.input_schema.properties as object),
+        other_queries: { type: 'array', items: { type: 'string' }, maxItems: FREE_SEARCHES - 1, description: 'Required for a literature review: two or three further sets of keywords for the same topic, such as a method, an effect or a synonym. Leave out for any other question.' },
+      },
+    },
+  },
+}))
 const MAX_MESSAGES = 60
 
 export interface CountStore {
@@ -105,8 +117,6 @@ export async function answerFree(request: Request, env: FreeEnv, counts: CountSt
     await counts.put(key, Response.json(next, { headers: { 'cache-control': `public, max-age=${seconds}` } }))
     return next.questions
   })
-  const searches = messages.length - 1 - messages.findLastIndex(m => m.role !== 'tool')
-  const note = body.last === true ? LAST : searches === 1 && messages.at(-3)?.role === 'user' ? MORE : ''
   const asked = await count(asks, 1)
   if (asked === null) return refuse(429, 'daily')
 
@@ -114,8 +124,8 @@ export async function answerFree(request: Request, env: FreeEnv, counts: CountSt
   const language = isText(body.language) && /^[\p{L}\p{M} ]{1,30}$/u.test(body.language) ? body.language : 'English'
   try {
     const completion = await env.AI.run(FREE_MODEL, {
-      messages: [{ role: 'system', content: systemPrompt(language, now.getUTCFullYear()) }, ...messages, ...(note ? [{ role: 'user', content: note }] : [])],
-      tools: TOOLS.map(t => ({ type: 'function', function: { name: t.name, description: t.description, parameters: t.input_schema } })),
+      messages: [{ role: 'system', content: systemPrompt(language, now.getUTCFullYear()) }, ...messages, ...(last ? [{ role: 'user', content: LAST }] : [])],
+      tools: FREE_TOOLS,
       tool_choice: last ? 'none' : 'auto',
       max_completion_tokens: 4000,
       chat_template_kwargs: { enable_thinking: false },

@@ -78,13 +78,23 @@ test('the page sets neither the instructions nor the model, and other sites are 
   assert.ok(![...kept.keys()].some(k => k.includes('203.0.113.5')))
 })
 
-test('after a single search the model is reminded that a review needs more', async () => {
-  const { ask, inputs } = setup()
-  await ask(step)
-  await ask([...step, ...step.slice(1)])
-  const ends = inputs.map(i => (i.messages as { role: string; content: string }[]).at(-1)!)
-  assert.match(ends[0].content, /more searches now/)
-  assert.equal(ends[1].role, 'tool')
+test('one call with further keywords becomes a search for each', async t => {
+  const call = { id: 'c', type: 'function', function: { name: 'search_publications', arguments: JSON.stringify({ query: 'a', from_year: 2020, other_queries: ['b', '', 'c', 'd', 'e'] }) } }
+  const sent: { messages: { tool_calls?: { id: string; function: { arguments: string } }[] }[] }[] = []
+  t.mock.method(globalThis, 'fetch', async (_: string, init: RequestInit) => {
+    sent.push(JSON.parse(init.body as string))
+    return Response.json({ completion: { choices: [{ finish_reason: 'tool_calls', message: { role: 'assistant', content: null, tool_calls: [call] } }] } })
+  })
+  const create = freeClient('English', () => {})
+  const body = { model: 'm', max_tokens: 1, messages: [{ role: 'user' as const, content: 'q' }] }
+  const signal = new AbortController().signal
+  const reply = await create(body, { signal })
+  assert.deepEqual(reply.content.map(b => b.type === 'tool_use' && [b.id, b.input]), [
+    ['c', { query: 'a', from_year: 2020 }], ['c-2', { query: 'b', from_year: 2020 }], ['c-3', { query: 'c', from_year: 2020 }], ['c-4', { query: 'd', from_year: 2020 }],
+  ])
+  // The conversation sent back holds the calls as they were run.
+  await create({ ...body, messages: [...body.messages, { role: 'assistant', content: reply.content }, { role: 'user', content: 'x' }] }, { signal })
+  assert.deepEqual(sent[1].messages[1].tool_calls?.map(c => c.id), ['c', 'c-2', 'c-3', 'c-4'])
 })
 
 test('messages are read field by field', () => {

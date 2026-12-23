@@ -23,6 +23,23 @@ export class FreeError extends Error {
   constructor(refusal: FreeRefusal) { super(refusal); this.refusal = refusal }
 }
 
+/** A call that holds `other_queries` (free-server.ts) becomes one call for each. */
+function spread(j: Completion): Completion {
+  for (const { message } of j.choices ?? []) {
+    message.tool_calls = message.tool_calls?.flatMap(call => {
+      let input
+      try { input = JSON.parse(call.function.arguments) } catch { return [call] }
+      if (!Array.isArray(input?.other_queries)) return [call]
+      const { other_queries: others, ...first } = input as { other_queries: unknown[] }
+      const queries = others.filter(q => typeof q === 'string' && q.trim()).slice(0, FREE_SEARCHES - 1)
+      return [first, ...queries.map(query => ({ ...first, query }))].map((x, i) => ({
+        ...call, id: i ? `${call.id}-${i + 1}` : call.id, function: { ...call.function, arguments: JSON.stringify(x) },
+      }))
+    })
+  }
+  return j
+}
+
 export function freeClient(language: string, onLeft: (questions: number) => void): Create {
   return async (body, { signal }) => {
     const text = JSON.stringify({ language, last: body.tool_choice?.type === 'none', messages: body.messages.flatMap(toChat) })
@@ -36,6 +53,6 @@ export function freeClient(language: string, onLeft: (questions: number) => void
     const j = await r.json().catch(() => ({})) as { completion?: Completion; left?: number; refusal?: FreeRefusal }
     if (!r.ok || !j.completion) throw new FreeError(j.refusal ?? 'busy')
     if (typeof j.left === 'number') onLeft(j.left)
-    return fromCompletion(j.completion)
+    return fromCompletion(spread(j.completion))
   }
 }
