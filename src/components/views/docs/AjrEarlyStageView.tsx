@@ -6,8 +6,9 @@ import * as en from './en/AjrEarlyStage'
 import * as zhHans from './zh-Hans/AjrEarlyStage'
 import * as zhHant from './zh-Hant/AjrEarlyStage'
 import * as ko from './ko/AjrEarlyStage'
+import * as ja from './ja/AjrEarlyStage'
 
-const PAGES: Record<Locale, typeof en> = { en, 'zh-Hans': zhHans, 'zh-Hant': zhHant, ko }
+const PAGES: Record<Locale, typeof en> = { en, 'zh-Hans': zhHans, 'zh-Hant': zhHant, ko, ja }
 
 export function ajrEarlyStageMetadata(locale: Locale): Metadata {
   const m = PAGES[locale].meta

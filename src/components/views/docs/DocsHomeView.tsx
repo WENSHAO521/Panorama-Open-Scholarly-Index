@@ -6,8 +6,9 @@ import * as en from './en/DocsHome'
 import * as zhHans from './zh-Hans/DocsHome'
 import * as zhHant from './zh-Hant/DocsHome'
 import * as ko from './ko/DocsHome'
+import * as ja from './ja/DocsHome'
 
-const PAGES: Record<Locale, typeof en> = { en, 'zh-Hans': zhHans, 'zh-Hant': zhHant, ko }
+const PAGES: Record<Locale, typeof en> = { en, 'zh-Hans': zhHans, 'zh-Hant': zhHant, ko, ja }
 
 export function docsHomeMetadata(locale: Locale): Metadata {
   const m = PAGES[locale].meta

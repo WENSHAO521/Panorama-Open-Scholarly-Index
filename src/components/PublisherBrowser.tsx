@@ -14,8 +14,9 @@ import { text as en } from '@/i18n/pages/en/PublisherBrowser'
 import { text as zhHans } from '@/i18n/pages/zh-Hans/PublisherBrowser'
 import { text as zhHant } from '@/i18n/pages/zh-Hant/PublisherBrowser'
 import { text as ko } from '@/i18n/pages/ko/PublisherBrowser'
+import { text as ja } from '@/i18n/pages/ja/PublisherBrowser'
 
-const WORDS: Record<Locale, typeof en> = { en, 'zh-Hans': zhHans, 'zh-Hant': zhHant, ko }
+const WORDS: Record<Locale, typeof en> = { en, 'zh-Hans': zhHans, 'zh-Hant': zhHant, ko, ja }
 
 const PAGE = 50
 type Sort = 'journals' | 'name' | 'works' | 'oa'

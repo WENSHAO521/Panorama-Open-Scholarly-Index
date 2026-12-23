@@ -9,8 +9,9 @@ import { text as en } from '@/i18n/pages/en/PageError'
 import { text as zhHans } from '@/i18n/pages/zh-Hans/PageError'
 import { text as zhHant } from '@/i18n/pages/zh-Hant/PageError'
 import { text as ko } from '@/i18n/pages/ko/PageError'
+import { text as ja } from '@/i18n/pages/ja/PageError'
 
-const WORDS: Record<Locale, typeof en> = { en, 'zh-Hans': zhHans, 'zh-Hant': zhHant, ko }
+const WORDS: Record<Locale, typeof en> = { en, 'zh-Hans': zhHans, 'zh-Hant': zhHant, ko, ja }
 
 // Shown in place of a page that failed in the browser, inside the site's header and footer, instead of the
 // framework's bare error screen. The error.tsx of every root layout renders it.

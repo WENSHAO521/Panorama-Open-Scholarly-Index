@@ -11,9 +11,10 @@ import { text as en } from '@/i18n/pages/en/FullTextSources'
 import { text as zhHans } from '@/i18n/pages/zh-Hans/FullTextSources'
 import { text as zhHant } from '@/i18n/pages/zh-Hant/FullTextSources'
 import { text as ko } from '@/i18n/pages/ko/FullTextSources'
+import { text as ja } from '@/i18n/pages/ja/FullTextSources'
 import { COMMON } from '@/i18n/common'
 
-const words: Record<Locale, typeof en> = { en, 'zh-Hans': zhHans, 'zh-Hant': zhHant, ko }
+const words: Record<Locale, typeof en> = { en, 'zh-Hans': zhHans, 'zh-Hant': zhHant, ko, ja }
 
 export function FullTextSources({ work, locale }: { work: FullTextRecord & { doi?: string | null; ids?: PublicationIds | null }; locale: Locale }) {
   const doi = normalizeLookupDoi(work.doi)

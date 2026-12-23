@@ -53,7 +53,7 @@ header.site-head .menu__link[aria-expanded="true"] svg { transform: rotate(180de
 .menu__panel p, .sheet p { margin: 0; }
 .menu__intro p { max-width: 30ch; font-size: 15px; line-height: 1.5; color: var(--muted); }
 .menu__panel .menu__name { margin-bottom: 8px; font: 400 32px/1.1 var(--font-display); letter-spacing: -0.03em; color: var(--ink); }
-.menu__name:is(:lang(zh), :lang(ko)) { letter-spacing: 0; }
+.menu__name:is(:lang(zh), :lang(ko), :lang(ja)) { letter-spacing: 0; }
 .menu__col { font-size: 14px; line-height: 1.4; color: var(--muted); }
 .menu__panel ul { margin: 8px -12px 0; padding: 0; list-style: none; }
 .menu__panel a { display: block; padding: 9px 12px; border-radius: 12px; transition: background-color 150ms var(--ease); }

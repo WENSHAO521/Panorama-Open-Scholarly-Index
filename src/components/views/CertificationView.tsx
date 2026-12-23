@@ -11,8 +11,9 @@ import { text as en } from '@/i18n/pages/en/CertificationView'
 import { text as zhHans } from '@/i18n/pages/zh-Hans/CertificationView'
 import { text as zhHant } from '@/i18n/pages/zh-Hant/CertificationView'
 import { text as ko } from '@/i18n/pages/ko/CertificationView'
+import { text as ja } from '@/i18n/pages/ja/CertificationView'
 
-const WORDS: Record<Locale, typeof en> = { en, 'zh-Hans': zhHans, 'zh-Hant': zhHant, ko }
+const WORDS: Record<Locale, typeof en> = { en, 'zh-Hans': zhHans, 'zh-Hant': zhHant, ko, ja }
 
 /** PQF points of each factor, in the order of the `pqf` words. */
 const PQF_POINTS = [25, 25, 20, 15, 10, 5]

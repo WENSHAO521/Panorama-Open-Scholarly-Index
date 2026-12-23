@@ -11,8 +11,9 @@ import { text as en } from '@/i18n/pages/en/OpenAccessView'
 import { text as zhHans } from '@/i18n/pages/zh-Hans/OpenAccessView'
 import { text as zhHant } from '@/i18n/pages/zh-Hant/OpenAccessView'
 import { text as ko } from '@/i18n/pages/ko/OpenAccessView'
+import { text as ja } from '@/i18n/pages/ja/OpenAccessView'
 
-const WORDS: Record<Locale, typeof en> = { en, 'zh-Hans': zhHans, 'zh-Hant': zhHant, ko }
+const WORDS: Record<Locale, typeof en> = { en, 'zh-Hans': zhHans, 'zh-Hant': zhHant, ko, ja }
 
 export function openAccessMetadata(locale: Locale): Metadata {
   const w = WORDS[locale]

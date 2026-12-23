@@ -22,8 +22,9 @@ import { text as en } from '@/i18n/pages/en/JournalSearch'
 import { text as zhHans } from '@/i18n/pages/zh-Hans/JournalSearch'
 import { text as zhHant } from '@/i18n/pages/zh-Hant/JournalSearch'
 import { text as ko } from '@/i18n/pages/ko/JournalSearch'
+import { text as ja } from '@/i18n/pages/ja/JournalSearch'
 
-const WORDS: Record<Locale, typeof en> = { en, 'zh-Hans': zhHans, 'zh-Hant': zhHant, ko }
+const WORDS: Record<Locale, typeof en> = { en, 'zh-Hans': zhHans, 'zh-Hant': zhHant, ko, ja }
 
 export function JournalSearch() {
   const router = useRouter()

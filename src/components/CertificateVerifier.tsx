@@ -12,10 +12,11 @@ import { text as en } from '@/i18n/pages/en/CertificateVerifier'
 import { text as zhHans } from '@/i18n/pages/zh-Hans/CertificateVerifier'
 import { text as zhHant } from '@/i18n/pages/zh-Hant/CertificateVerifier'
 import { text as ko } from '@/i18n/pages/ko/CertificateVerifier'
+import { text as ja } from '@/i18n/pages/ja/CertificateVerifier'
 import { type Verdict } from '@/i18n/pages/en/CertificateVerifier'
 
 // The certificate itself is English; the page that verifies it follows the visitor's language (decided 2026-10-24).
-const WORDS: Record<Locale, typeof en> = { en, 'zh-Hans': zhHans, 'zh-Hant': zhHant, ko }
+const WORDS: Record<Locale, typeof en> = { en, 'zh-Hans': zhHans, 'zh-Hant': zhHant, ko, ja }
 
 interface Result { key: string; codeOk: boolean; items: CertItem[] }
 

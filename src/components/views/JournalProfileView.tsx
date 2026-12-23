@@ -30,6 +30,7 @@ import { text as en } from '@/i18n/pages/en/JournalProfileView'
 import { text as zhHans } from '@/i18n/pages/zh-Hans/JournalProfileView'
 import { text as zhHant } from '@/i18n/pages/zh-Hant/JournalProfileView'
 import { text as ko } from '@/i18n/pages/ko/JournalProfileView'
+import { text as ja } from '@/i18n/pages/ja/JournalProfileView'
 import { COMMON } from '@/i18n/common'
 
 const PSC_NAME: Record<string, string> = Object.fromEntries(psc.categories.map(c => [c.code, c.name]))
@@ -37,7 +38,7 @@ const PSC_NAME: Record<string, string> = Object.fromEntries(psc.categories.map(c
 type State = { key: string; profile: JournalProfile | null; error?: boolean }
 
 // The page's words. Journal titles, publishers, topics (OpenAlex's English names) and identifiers are not translated.
-const WORDS: Record<Locale, typeof en> = { en, 'zh-Hans': zhHans, 'zh-Hant': zhHant, ko }
+const WORDS: Record<Locale, typeof en> = { en, 'zh-Hans': zhHans, 'zh-Hant': zhHant, ko, ja }
 
 export function JournalProfileView() {
   const locale = useLocale()

@@ -18,6 +18,7 @@ import { text as en } from '@/i18n/pages/en/PublisherView'
 import { text as zhHans } from '@/i18n/pages/zh-Hans/PublisherView'
 import { text as zhHant } from '@/i18n/pages/zh-Hant/PublisherView'
 import { text as ko } from '@/i18n/pages/ko/PublisherView'
+import { text as ja } from '@/i18n/pages/ja/PublisherView'
 import type { Locale } from '@/i18n/config'
 
 const PAGE = 50
@@ -27,7 +28,7 @@ type Scope = 'all' | 'core' | 'oa' | 'doaj'
 const PSC_NAME: Record<string, string> = { multidisciplinary: 'Multidisciplinary', ...Object.fromEntries(psc.categories.map(c => [c.code, c.name])) }
 const pct = (a: number, b: number) => (b ? `${Math.round((a / b) * 100)}%` : '-')
 
-const WORDS: Record<Locale, typeof en> = { en, 'zh-Hans': zhHans, 'zh-Hant': zhHant, ko }
+const WORDS: Record<Locale, typeof en> = { en, 'zh-Hans': zhHans, 'zh-Hant': zhHant, ko, ja }
 
 export function PublisherView({ p }: { p: PublisherDetail }) {
   const locale = useLocale()

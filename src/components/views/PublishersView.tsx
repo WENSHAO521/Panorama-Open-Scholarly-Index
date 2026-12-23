@@ -11,8 +11,9 @@ import { text as en } from '@/i18n/pages/en/PublishersView'
 import { text as zhHans } from '@/i18n/pages/zh-Hans/PublishersView'
 import { text as zhHant } from '@/i18n/pages/zh-Hant/PublishersView'
 import { text as ko } from '@/i18n/pages/ko/PublishersView'
+import { text as ja } from '@/i18n/pages/ja/PublishersView'
 
-const WORDS: Record<Locale, typeof en> = { en, 'zh-Hans': zhHans, 'zh-Hant': zhHant, ko }
+const WORDS: Record<Locale, typeof en> = { en, 'zh-Hans': zhHans, 'zh-Hant': zhHant, ko, ja }
 
 export function publishersMetadata(locale: Locale): Metadata {
   const w = WORDS[locale]

@@ -17,8 +17,9 @@ import { text as en } from '@/i18n/pages/en/CoreCollectionView'
 import { text as zhHans } from '@/i18n/pages/zh-Hans/CoreCollectionView'
 import { text as zhHant } from '@/i18n/pages/zh-Hant/CoreCollectionView'
 import { text as ko } from '@/i18n/pages/ko/CoreCollectionView'
+import { text as ja } from '@/i18n/pages/ja/CoreCollectionView'
 
-const WORDS: Record<Locale, typeof en> = { en, 'zh-Hans': zhHans, 'zh-Hant': zhHant, ko }
+const WORDS: Record<Locale, typeof en> = { en, 'zh-Hans': zhHans, 'zh-Hant': zhHant, ko, ja }
 
 export function coreCollectionMetadata(locale: Locale): Metadata {
   const w = WORDS[locale]
