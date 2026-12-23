@@ -4,9 +4,10 @@ import type { Locale } from '@/i18n/config'
 import { pageAlternates } from '@/i18n/alternates'
 import * as en from './en/Grades'
 import * as zhHans from './zh-Hans/Grades'
+import * as zhHant from './zh-Hant/Grades'
 import * as ko from './ko/Grades'
 
-const PAGES: Record<Locale, typeof en> = { en, 'zh-Hans': zhHans, ko }
+const PAGES: Record<Locale, typeof en> = { en, 'zh-Hans': zhHans, 'zh-Hant': zhHant, ko }
 
 export function gradesMetadata(locale: Locale): Metadata {
   const m = PAGES[locale].meta

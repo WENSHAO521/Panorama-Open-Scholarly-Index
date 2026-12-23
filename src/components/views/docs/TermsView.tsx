@@ -4,9 +4,10 @@ import type { Locale } from '@/i18n/config'
 import { pageAlternates } from '@/i18n/alternates'
 import * as en from './en/Terms'
 import * as zhHans from './zh-Hans/Terms'
+import * as zhHant from './zh-Hant/Terms'
 import * as ko from './ko/Terms'
 
-const PAGES: Record<Locale, typeof en> = { en, 'zh-Hans': zhHans, ko }
+const PAGES: Record<Locale, typeof en> = { en, 'zh-Hans': zhHans, 'zh-Hant': zhHant, ko }
 
 export function termsMetadata(locale: Locale): Metadata {
   const m = PAGES[locale].meta

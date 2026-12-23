@@ -14,10 +14,11 @@ import { useLocale } from '@/i18n/LocaleProvider'
 import { fill } from '@/i18n/format'
 import { text as en } from '@/i18n/pages/en/BatchConverter'
 import { text as zhHans } from '@/i18n/pages/zh-Hans/BatchConverter'
+import { text as zhHant } from '@/i18n/pages/zh-Hant/BatchConverter'
 import { text as ko } from '@/i18n/pages/ko/BatchConverter'
 import { COMMON } from '@/i18n/common'
 
-const WORDS: Record<Locale, typeof en> = { en, 'zh-Hans': zhHans, ko }
+const WORDS: Record<Locale, typeof en> = { en, 'zh-Hans': zhHans, 'zh-Hant': zhHant, ko }
 
 /** Resolves the entries on mount and lists the converted references. Remount (new `key`) to run again. */
 export function BatchRun({ entries }: { entries: RefEntry[] }) {

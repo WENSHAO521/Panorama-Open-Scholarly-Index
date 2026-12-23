@@ -16,10 +16,11 @@ import type { Locale } from '@/i18n/config'
 import { subjectName } from '@/i18n/format'
 import { text as en } from '@/i18n/pages/en/ZoneCertificateVerifier'
 import { text as zhHans } from '@/i18n/pages/zh-Hans/ZoneCertificateVerifier'
+import { text as zhHant } from '@/i18n/pages/zh-Hant/ZoneCertificateVerifier'
 import { text as ko } from '@/i18n/pages/ko/ZoneCertificateVerifier'
 
 // The certificate itself is English; the page that verifies it follows the visitor's language (decided 2026-10-24).
-const WORDS: Record<Locale, typeof en> = { en, 'zh-Hans': zhHans, ko }
+const WORDS: Record<Locale, typeof en> = { en, 'zh-Hans': zhHans, 'zh-Hant': zhHant, ko }
 
 interface Result { key: string; profile: JournalProfile | null; expected: string | null; error?: boolean }
 

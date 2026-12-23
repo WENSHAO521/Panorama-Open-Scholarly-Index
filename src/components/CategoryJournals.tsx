@@ -18,6 +18,7 @@ import { fill } from '@/i18n/format'
 import { countryNameIn } from '@/i18n/places'
 import { text as en } from '@/i18n/pages/en/CategoryJournals'
 import { text as zhHans } from '@/i18n/pages/zh-Hans/CategoryJournals'
+import { text as zhHant } from '@/i18n/pages/zh-Hant/CategoryJournals'
 import { text as ko } from '@/i18n/pages/ko/CategoryJournals'
 import type { Locale } from '@/i18n/config'
 import { COMMON } from '@/i18n/common'
@@ -25,7 +26,7 @@ import { COMMON } from '@/i18n/common'
 const PAGE = 50
 type Sort = 'title' | 'works'
 
-const WORDS: Record<Locale, typeof en> = { en, 'zh-Hans': zhHans, ko }
+const WORDS: Record<Locale, typeof en> = { en, 'zh-Hans': zhHans, 'zh-Hant': zhHant, ko }
 
 function csv(rows: DirRecord[]) {
   const cell = csvCell

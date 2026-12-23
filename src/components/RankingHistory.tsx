@@ -13,9 +13,10 @@ import { localizedHref } from '@/i18n/alternates'
 import { subjectName } from '@/i18n/format'
 import { text as en } from '@/i18n/pages/en/RankingHistory'
 import { text as zhHans } from '@/i18n/pages/zh-Hans/RankingHistory'
+import { text as zhHant } from '@/i18n/pages/zh-Hant/RankingHistory'
 import { text as ko } from '@/i18n/pages/ko/RankingHistory'
 
-const WORDS: Record<Locale, typeof en> = { en, 'zh-Hans': zhHans, ko }
+const WORDS: Record<Locale, typeof en> = { en, 'zh-Hans': zhHans, 'zh-Hant': zhHant, ko }
 
 export interface RankingHistoryRow {
   year: number

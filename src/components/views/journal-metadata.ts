@@ -3,14 +3,16 @@ import type { Metadata } from 'next'
 import type { Locale } from '@/i18n/config'
 import { text as enProfile } from '@/i18n/pages/en/journal-metadataProfile'
 import { text as zhHansProfile } from '@/i18n/pages/zh-Hans/journal-metadataProfile'
+import { text as zhHantProfile } from '@/i18n/pages/zh-Hant/journal-metadataProfile'
 import { text as koProfile } from '@/i18n/pages/ko/journal-metadataProfile'
 import { text as enRecord } from '@/i18n/pages/en/journal-metadataRecord'
 import { text as zhHansRecord } from '@/i18n/pages/zh-Hans/journal-metadataRecord'
+import { text as zhHantRecord } from '@/i18n/pages/zh-Hant/journal-metadataRecord'
 import { text as koRecord } from '@/i18n/pages/ko/journal-metadataRecord'
 
-const PROFILE: Record<Locale, typeof enProfile> = { en: enProfile, 'zh-Hans': zhHansProfile, ko: koProfile }
+const PROFILE: Record<Locale, typeof enProfile> = { en: enProfile, 'zh-Hans': zhHansProfile, 'zh-Hant': zhHantProfile, ko: koProfile }
 
-const RECORD: Record<Locale, typeof enRecord> = { en: enRecord, 'zh-Hans': zhHansRecord, ko: koRecord }
+const RECORD: Record<Locale, typeof enRecord> = { en: enRecord, 'zh-Hans': zhHansRecord, 'zh-Hant': zhHantRecord, ko: koRecord }
 
 // No canonical or hreflang: one address serves every journal through its query string, so a canonical would fold
 // them all into one page.

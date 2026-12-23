@@ -13,9 +13,10 @@ import type { Locale } from '@/i18n/config'
 import { localizedHref, pageAlternates } from '@/i18n/alternates'
 import { text as en } from '@/i18n/pages/en/CertificateView'
 import { text as zhHans } from '@/i18n/pages/zh-Hans/CertificateView'
+import { text as zhHant } from '@/i18n/pages/zh-Hant/CertificateView'
 import { text as ko } from '@/i18n/pages/ko/CertificateView'
 
-const WORDS: Record<Locale, typeof en> = { en, 'zh-Hans': zhHans, ko }
+const WORDS: Record<Locale, typeof en> = { en, 'zh-Hans': zhHans, 'zh-Hant': zhHant, ko }
 
 export function certificateMetadata(locale: Locale): Metadata {
   const w = WORDS[locale]

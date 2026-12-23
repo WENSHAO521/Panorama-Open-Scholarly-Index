@@ -16,14 +16,14 @@ const two: LocaleTable = {
 
 const OTHERS = LOCALES.filter(l => l !== DEFAULT_LOCALE)
 
-test('the published languages: Simplified Chinese under /zh/ and Korean under /ko/, each with the home page', () => {
-  assert.deepEqual(LOCALE_TABLE.locales, ['en', 'zh-Hans', 'ko'])
+test('the published languages: Simplified Chinese under /zh/, Traditional Chinese under /zh-hant/ and Korean under /ko/, each with the home page', () => {
+  assert.deepEqual(LOCALE_TABLE.locales, ['en', 'zh-Hans', 'zh-Hant', 'ko'])
   assert.equal(TRANSLATED_PATHS.en, null)
   for (const l of OTHERS) assert.ok(TRANSLATED_PATHS[l]?.includes('/'), l)
   assert.deepEqual(availableLocales('/'), LOCALES)
   assert.deepEqual(pageAlternates('/', 'zh-Hans'), {
     canonical: '/zh/',
-    languages: { en: '/', 'zh-Hans': '/zh/', ko: '/ko/', 'x-default': '/' },
+    languages: { en: '/', 'zh-Hans': '/zh/', 'zh-Hant': '/zh-hant/', ko: '/ko/', 'x-default': '/' },
   })
   // The certificate verification pages are translated (2026-10-24); the certificates themselves stay English.
   for (const p of ['/certificate/verify/', '/certificate/zone/verify/']) assert.deepEqual(availableLocales(p), LOCALES)

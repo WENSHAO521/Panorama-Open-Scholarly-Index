@@ -4,9 +4,10 @@ import type { Locale } from '@/i18n/config'
 import { pageAlternates } from '@/i18n/alternates'
 import * as en from './en/EditorialPolicy'
 import * as zhHans from './zh-Hans/EditorialPolicy'
+import * as zhHant from './zh-Hant/EditorialPolicy'
 import * as ko from './ko/EditorialPolicy'
 
-const PAGES: Record<Locale, typeof en> = { en, 'zh-Hans': zhHans, ko }
+const PAGES: Record<Locale, typeof en> = { en, 'zh-Hans': zhHans, 'zh-Hant': zhHant, ko }
 
 export function editorialPolicyMetadata(locale: Locale): Metadata {
   const m = PAGES[locale].meta

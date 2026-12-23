@@ -28,11 +28,12 @@ import { localizedHref } from '@/i18n/alternates'
 import { fill } from '@/i18n/format'
 import { text as en } from '@/i18n/pages/en/CiteView'
 import { text as zhHans } from '@/i18n/pages/zh-Hans/CiteView'
+import { text as zhHant } from '@/i18n/pages/zh-Hant/CiteView'
 import { text as ko } from '@/i18n/pages/ko/CiteView'
 
 // The page's words in every language. Citations themselves stay in the style's own language (English), so only
 // the interface around them is translated.
-const WORDS: Record<Locale, typeof en> = { en, 'zh-Hans': zhHans, ko }
+const WORDS: Record<Locale, typeof en> = { en, 'zh-Hans': zhHans, 'zh-Hant': zhHant, ko }
 
 function useWords() { return WORDS[useLocale()] }
 

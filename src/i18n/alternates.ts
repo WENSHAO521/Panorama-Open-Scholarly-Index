@@ -43,6 +43,7 @@ const news = (locale: keyof typeof NEWS_LANGUAGES) => NEWS_LANGUAGES[locale].map
 export const TRANSLATED_PATHS: Record<Locale, readonly string[] | null> = {
   en: null,
   'zh-Hans': [...PAGES, ...news('zh-Hans')],
+  'zh-Hant': [...PAGES, ...news('zh-Hant')],
   ko: [...PAGES, ...news('ko')],
 }
 
@@ -56,6 +57,7 @@ const SECTIONS = ['/rankings/', '/journals/subject/']
 export const TRANSLATED_SECTIONS: Record<Locale, readonly string[]> = {
   en: [],
   'zh-Hans': SECTIONS,
+  'zh-Hant': SECTIONS,
   ko: SECTIONS,
 }
 

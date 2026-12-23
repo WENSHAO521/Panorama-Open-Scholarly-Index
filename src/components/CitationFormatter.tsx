@@ -11,6 +11,7 @@ import type { Locale } from '@/i18n/config'
 import { useLocale } from '@/i18n/LocaleProvider'
 import { text as en } from '@/i18n/pages/en/CitationFormatter'
 import { text as zhHans } from '@/i18n/pages/zh-Hans/CitationFormatter'
+import { text as zhHant } from '@/i18n/pages/zh-Hant/CitationFormatter'
 import { text as ko } from '@/i18n/pages/ko/CitationFormatter'
 import { type CitationFormat } from '@/i18n/pages/en/CitationFormatter'
 
@@ -28,7 +29,7 @@ export const FORMATS: { id: CitationFormat; label: string }[] = [
 ]
 
 // The interface around a citation in each language; the citation text itself follows its style and is not translated.
-export const CITATION_WORDS: Record<Locale, typeof en> = { en, 'zh-Hans': zhHans, ko }
+export const CITATION_WORDS: Record<Locale, typeof en> = { en, 'zh-Hans': zhHans, 'zh-Hant': zhHant, ko }
 
 /** The label of a format's tab: the style's own name, except the footnote, which is translated. */
 export function formatLabel(f: { id: CitationFormat; label: string }, locale: Locale): string {

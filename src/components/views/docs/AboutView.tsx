@@ -8,14 +8,16 @@ import type { Locale } from '@/i18n/config'
 import { localizedHref, pageAlternates } from '@/i18n/alternates'
 import { Page as En, type Data } from './en/About'
 import { Page as ZhHans } from './zh-Hans/About'
+import { Page as ZhHant } from './zh-Hant/About'
 import { Page as Ko } from './ko/About'
 import { text as en } from '@/i18n/pages/en/AboutView'
 import { text as zhHans } from '@/i18n/pages/zh-Hans/AboutView'
+import { text as zhHant } from '@/i18n/pages/zh-Hant/AboutView'
 import { text as ko } from '@/i18n/pages/ko/AboutView'
 
-const WORDS: Record<Locale, typeof en> = { en, 'zh-Hans': zhHans, ko }
+const WORDS: Record<Locale, typeof en> = { en, 'zh-Hans': zhHans, 'zh-Hant': zhHant, ko }
 
-const BODY: Record<Locale, (d: Data) => React.ReactNode> = { en: En, 'zh-Hans': ZhHans, ko: Ko }
+const BODY: Record<Locale, (d: Data) => React.ReactNode> = { en: En, 'zh-Hans': ZhHans, 'zh-Hant': ZhHant, ko: Ko }
 
 export function aboutMetadata(locale: Locale): Metadata {
   const w = WORDS[locale]

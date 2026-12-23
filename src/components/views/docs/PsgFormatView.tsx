@@ -4,9 +4,10 @@ import type { Locale } from '@/i18n/config'
 import { pageAlternates } from '@/i18n/alternates'
 import * as en from './en/PsgFormat'
 import * as zhHans from './zh-Hans/PsgFormat'
+import * as zhHant from './zh-Hant/PsgFormat'
 import * as ko from './ko/PsgFormat'
 
-const PAGES: Record<Locale, typeof en> = { en, 'zh-Hans': zhHans, ko }
+const PAGES: Record<Locale, typeof en> = { en, 'zh-Hans': zhHans, 'zh-Hant': zhHant, ko }
 
 export function psgFormatMetadata(locale: Locale): Metadata {
   const m = PAGES[locale].meta

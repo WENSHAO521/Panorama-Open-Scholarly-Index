@@ -10,12 +10,13 @@ import { useLocale } from '@/i18n/LocaleProvider'
 import { localizedHref } from '@/i18n/alternates'
 import { text as en } from '@/i18n/pages/en/PublisherViewer'
 import { text as zhHans } from '@/i18n/pages/zh-Hans/PublisherViewer'
+import { text as zhHant } from '@/i18n/pages/zh-Hant/PublisherViewer'
 import { text as ko } from '@/i18n/pages/ko/PublisherViewer'
 import type { Locale } from '@/i18n/config'
 
 // Every publisher, in the browser from its shard: the long tail without a static page, and in a language other than
 // English every publisher (the static pages are English only, see VIEWERS in i18n/alternates).
-const WORDS: Record<Locale, typeof en> = { en, 'zh-Hans': zhHans, ko }
+const WORDS: Record<Locale, typeof en> = { en, 'zh-Hans': zhHans, 'zh-Hant': zhHant, ko }
 
 type State = { kind: 'loading' } | { kind: 'missing' } | { kind: 'error' } | { kind: 'ok'; publisher: PublisherDetail }
 type Keyed = { id: string; state: State }

@@ -13,10 +13,11 @@ import { localizedHref } from '@/i18n/alternates'
 import { fill } from '@/i18n/format'
 import { text as en } from '@/i18n/pages/en/WorkItem'
 import { text as zhHans } from '@/i18n/pages/zh-Hans/WorkItem'
+import { text as zhHant } from '@/i18n/pages/zh-Hant/WorkItem'
 import { text as ko } from '@/i18n/pages/ko/WorkItem'
 import { COMMON } from '@/i18n/common'
 
-const WORDS: Record<Locale, typeof en> = { en, 'zh-Hans': zhHans, ko }
+const WORDS: Record<Locale, typeof en> = { en, 'zh-Hans': zhHans, 'zh-Hant': zhHant, ko }
 
 function Authors({ w, max = 6, t }: { w: Work; max?: number; t: typeof en }) {
   const names = w.authorships.map(a => a.author.display_name)

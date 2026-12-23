@@ -17,9 +17,10 @@ import { useLocale } from '@/i18n/LocaleProvider'
 import { localizedHref } from '@/i18n/alternates'
 import { text as en } from '@/i18n/pages/en/JournalCompareView'
 import { text as zhHans } from '@/i18n/pages/zh-Hans/JournalCompareView'
+import { text as zhHant } from '@/i18n/pages/zh-Hant/JournalCompareView'
 import { text as ko } from '@/i18n/pages/ko/JournalCompareView'
 
-const WORDS: Record<Locale, typeof en> = { en, 'zh-Hans': zhHans, ko }
+const WORDS: Record<Locale, typeof en> = { en, 'zh-Hans': zhHans, 'zh-Hant': zhHant, ko }
 
 export function JournalCompareView() {
   const locale = useLocale()
