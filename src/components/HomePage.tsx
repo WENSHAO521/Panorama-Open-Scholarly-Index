@@ -14,7 +14,7 @@ import { countryNameIn } from '@/i18n/places'
 import type { Journal } from '@/lib/types'
 import { getRankings, getCategories, getCategoryRanking, RANKING_AVAILABLE, RANKING_SNAPSHOT } from '@/lib/rankings'
 import { fmtScore, fmtSnapshot } from '@/lib/evaluation/display'
-import { getSortedAnnouncements } from '@/lib/announcements'
+import { ANNOUNCEMENTS, announcementText } from '@/lib/announcements'
 import { psgArticle } from '@/lib/psg'
 import { fmt } from '@/components/db'
 import { getMessages, type Messages } from '@/i18n'
@@ -321,13 +321,13 @@ function NewsAndPartners({ locale, h }: { locale: Locale; h: Home }) {
         </div>
         <div className="news__row">
         <ul className="news__list">
-          {getSortedAnnouncements().slice(0, 5).map(a => {
-            const zh = locale === 'zh-Hans' ? a.zh : undefined
+          {ANNOUNCEMENTS.slice(0, 5).map(a => {
+            const t = announcementText(a, locale)
             return (
               <li key={a.slug}>
                 <a href={href(`/announcements/${a.slug}/`)}>
                   <time dateTime={a.date}>{formatDate(locale, a.date)}</time>
-                  <span lang={locale === 'en' || zh ? undefined : 'en'}>{zh ? zh.title : a.title}</span>
+                  <span lang={t.lang === locale ? undefined : t.lang}>{t.title}</span>
                 </a>
               </li>
             )

@@ -1,5 +1,5 @@
 // RSS 2.0 feed of the news items (/announcements/feed.xml), newest first. Linked from every page's <head>.
-import { getSortedAnnouncements } from '@/lib/announcements'
+import { ANNOUNCEMENTS } from '@/lib/announcements'
 import { SITE_URL } from '@/lib/structured-data'
 
 export const dynamic = 'force-static'
@@ -8,7 +8,7 @@ const esc = (s: string) => s.replace(/&/g, '&amp;').replace(/</g, '&lt;').replac
 const rfc822 = (iso: string) => new Date(`${iso}T00:00:00Z`).toUTCString()
 
 export function GET() {
-  const items = getSortedAnnouncements()
+  const items = ANNOUNCEMENTS.map(a => ({ slug: a.slug, date: a.date, ...a.text.en }))
   const xml = `<?xml version="1.0" encoding="UTF-8"?>
 <rss version="2.0" xmlns:atom="http://www.w3.org/2005/Atom">
 <channel>

@@ -3,7 +3,7 @@
 // entry ever points at a 404. English, the default, has every page.
 import { DEFAULT_LOCALE, HTML_LANG, LOCALES, URL_PREFIX, localePath, type Locale } from './config.ts'
 import CORE_JOURNAL_CODES from './core-journal-codes.json' with { type: 'json' }
-import { ANNOUNCEMENTS } from '../lib/announcements.ts'
+import NEWS_LANGUAGES from './news-languages.json' with { type: 'json' }
 
 /** The languages and what is translated; a parameter of the functions below only so tests can use a second language. */
 export interface LocaleTable {
@@ -31,8 +31,9 @@ export const TRANSLATED_PATHS: Record<Locale, readonly string[] | null> = {
     // The publisher viewer, which shows every publisher in Chinese (the 500 static English publisher pages have no
     // Chinese copies, see VIEWERS), and the publication page.
     '/publisher/', '/work/',
-    // The News list, and the News items that carry a Chinese version (the others are English only).
-    '/announcements/', ...ANNOUNCEMENTS.filter(a => a.zh).map(a => `/announcements/${a.slug}/`)],
+    // The News list, and the News items that carry a Chinese version (the others are English only). The list is
+    // written by `npm run news-index`; it holds no news text, because this module is part of the browser bundle.
+    '/announcements/', ...NEWS_LANGUAGES['zh-Hans'].map(slug => `/announcements/${slug}/`)],
 }
 
 /**

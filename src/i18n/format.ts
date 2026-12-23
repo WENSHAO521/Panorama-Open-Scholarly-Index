@@ -15,6 +15,13 @@ export function formatDate(locale: Locale, date: string): string {
     : d.toLocaleDateString('en-GB', { day: 'numeric', month: 'short', year: 'numeric', timeZone: 'UTC' })
 }
 
+/** A calendar date with the month in full: "12 October 2026", "2026年10月12日". */
+export function formatLongDate(locale: Locale, date: string): string {
+  return locale === 'en'
+    ? new Date(`${date}T00:00:00Z`).toLocaleDateString('en-GB', { day: 'numeric', month: 'long', year: 'numeric', timeZone: 'UTC' })
+    : formatDate(locale, date)
+}
+
 /** A month (from a YYYY-MM-DD date) as the language writes it: "October 2026", "2026年10月". */
 export function formatMonth(locale: Locale, date: string): string {
   const d = new Date(`${date}T00:00:00Z`)

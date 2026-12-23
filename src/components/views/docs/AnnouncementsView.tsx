@@ -2,11 +2,11 @@
 // language is listed and linked in that language; the others are listed in English and link to the English page.
 import Link from 'next/link'
 import type { Metadata } from 'next'
-import { getSortedAnnouncements } from '@/lib/announcements'
+import { ANNOUNCEMENTS, announcementText } from '@/lib/announcements'
 import { PageHeader } from '@/components/db'
 import type { Locale } from '@/i18n/config'
 import { localizedHref, pageAlternates } from '@/i18n/alternates'
-import { formatDate } from '@/i18n/format'
+import { formatLongDate } from '@/i18n/format'
 
 const en = {
   title: 'News', about: 'About',
@@ -27,32 +27,25 @@ export function announcementsMetadata(locale: Locale): Metadata {
   return { title: w.title, description: w.description, alternates: pageAlternates('/announcements/', locale) }
 }
 
-function when(locale: Locale, d: string) {
-  return locale === 'en'
-    ? new Date(`${d}T00:00:00Z`).toLocaleDateString('en-GB', { day: 'numeric', month: 'long', year: 'numeric', timeZone: 'UTC' })
-    : formatDate(locale, d)
-}
-
 export function AnnouncementsView({ locale }: { locale: Locale }) {
   const w = WORDS[locale]
   const href = (p: string) => localizedHref(locale, p)
-  const items = getSortedAnnouncements()
   return (
     <div>
       <PageHeader locale={locale} title={w.title} crumbs={[{ label: 'POSI', href: href('/') }, { label: w.about, href: href('/about/') }, { label: w.title }]}>
         <p className="max-w-[68ch]">{w.description}</p>
       </PageHeader>
       <ol className="news-list">
-        {items.map(a => {
-          const text = locale === 'zh-Hans' && a.zh ? a.zh : null
-          const lang = locale !== 'en' && !text ? 'en' : undefined
+        {ANNOUNCEMENTS.map(a => {
+          const text = announcementText(a, locale)
+          const lang = text.lang === locale ? undefined : text.lang
           return (
             <li key={a.slug}>
               <Link href={href(`/announcements/${a.slug}/`)}>
-                <time dateTime={a.date}>{when(locale, a.date)}</time>
+                <time dateTime={a.date}>{formatLongDate(locale, a.date)}</time>
                 <div>
-                  <h2 lang={lang} className="h3">{text?.title ?? a.title}</h2>
-                  <p lang={lang}>{text?.summary ?? a.summary}</p>
+                  <h2 lang={lang} className="h3">{text.title}</h2>
+                  <p lang={lang}>{text.summary}</p>
                   {lang && w.english && <span className="tag mt-3">{w.english}</span>}
                 </div>
               </Link>

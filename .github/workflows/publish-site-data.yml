@@ -14,7 +14,8 @@ name: Publish site data
 # trigger push workflows, so a check every 30 minutes publishes whenever
 # master has moved past the published stamp, or posi-engine's daily OpenAlex
 # refresh (journal article counts and citations) is newer than it. A check
-# with nothing new exits in seconds.
+# with nothing new exits in seconds, and so does a push that only adds or
+# edits News items (content/announcements/), which are not data files.
 
 on:
   push:
@@ -56,9 +57,20 @@ jobs:
           # citation figures without a commit here, so a newer refresh publishes too.
           profiles_at=$(gh api repos/WENSHAO521/posi-engine/releases/tags/openalex-profiles \
             --jq '[.assets[] | select(.name == "openalex-profiles.jsonl.gz") | .updated_at][0] // ""' 2>/dev/null || true)
-          if [ "${{ github.event_name }}" = "schedule" ] && [ "$published" = "$GITHUB_SHA" ] \
+          # News items are not part of the data files, so commits since the stamp that touch only them count as
+          # published. Anything doubtful (no stamp, a failed or truncated comparison) counts as a change.
+          unchanged=false
+          if [ "$published" = "$GITHUB_SHA" ]; then
+            unchanged=true
+          elif [ -n "$published" ]; then
+            unchanged=$(gh api "repos/$GITHUB_REPOSITORY/compare/$published...$GITHUB_SHA" --jq '
+              .status == "ahead" and (.files | length) > 0 and (.files | length) < 300
+              and ([.files[] | .filename, (.previous_filename // empty)]
+                | all(startswith("content/announcements/") or . == "src/i18n/news-languages.json"))' 2>/dev/null) || unchanged=false
+          fi
+          if [ "${{ github.event_name }}" != "workflow_dispatch" ] && [ "$unchanged" = true ] \
             && { [ -z "$profiles_at" ] || [ -z "$built_at" ] || [ "$(date -d "$profiles_at" +%s)" -le "$(date -d "$built_at" +%s)" ]; }; then
-            echo "Site data for $GITHUB_SHA already published" | tee -a "$GITHUB_STEP_SUMMARY"
+            echo "Site data for $GITHUB_SHA already published (from ${published:0:7})" | tee -a "$GITHUB_STEP_SUMMARY"
             echo "publish=false" >> "$GITHUB_OUTPUT"
           else
             echo "publish=true" >> "$GITHUB_OUTPUT"

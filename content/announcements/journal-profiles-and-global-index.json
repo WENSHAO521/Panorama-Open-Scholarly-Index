@@ -1,0 +1,14 @@
+{
+  "date": "2026-09-27",
+  "order": 2,
+  "en": {
+    "title": "Every indexed journal now has a profile page",
+    "summary": "POSI now indexes 158,242 journals from Crossref and OpenAlex, and each has a profile page with identifiers, output and citations per year, subject, topics and ranking.",
+    "body": [
+      "The POSI journal index now covers every scholarly journal with an ISSN that is registered with Crossref or described by OpenAlex: 158,242 journals, merged on ISSN so that each appears once.",
+      "Each journal has a profile page showing its ISSNs, publisher, country, publications and citations per year, h-index, article processing charge, subject category, leading research topics and PCS-Q ranking, with links to its publications and its website.",
+      "Journal search now runs on the POSI index itself, and returns results by title or ISSN immediately.",
+      "The documentation has been consolidated into an editorial policy, a methodology page and a data sources page. Earlier addresses redirect to the new pages."
+    ]
+  }
+}
