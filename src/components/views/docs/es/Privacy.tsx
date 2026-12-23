@@ -128,7 +128,7 @@ export function Page() {
         <section aria-labelledby="recipients">
           <h2 id="recipients">6. Destinatarios</h2>
           <p>
-            Cloudflare, Inc. actúa como nuestro proveedor de servicios de alojamiento, seguridad y estadísticas de visitas, conforme a sus condiciones de tratamiento de datos. Nuestro proveedor de correo electrónico almacena los mensajes que se nos envían. Por lo demás, solo comunicamos datos personales cuando la ley lo exige. Los registros de la sección 3.4 reciben las solicitudes directamente del navegador, como proveedores independientes.
+            Cloudflare, Inc. actúa como nuestro proveedor de servicios de alojamiento, seguridad y estadísticas de visitas, conforme a sus condiciones de tratamiento de datos. Nuestro proveedor de correo electrónico almacena los mensajes que se nos envían. Por lo demás, solo comunicamos datos personales cuando la ley lo exige. Los registros de la sección 3.4 reciben las solicitudes directamente del navegador, como proveedores independientes; lo mismo ocurre con el servicio elegido al utilizar el asistente de búsqueda con IA (sección 3.7).
           </p>
         </section>
 

@@ -7,7 +7,7 @@ import Link from 'next/link'
 import { useEffect, useId, useRef, useState, type FormEvent } from 'react'
 import type Anthropic from '@anthropic-ai/sdk'
 import { ArrowUp, Article, Books, Check, Copy, DownloadSimple, GearSix, Lock, LockOpen, MagnifyingGlass, Plus, Stop, Warning, X } from '@phosphor-icons/react/dist/ssr'
-import { answerText, checkAnswer, type Answer } from '@/lib/assistant/answer'
+import { answerText, checkAnswer, doisIn, type Answer } from '@/lib/assistant/answer'
 import { connect, type Failure } from '@/lib/assistant/client'
 import type { ReviewRequest } from '@/lib/assistant/open'
 import { cleanKey, clearSettings, loadSettings, PROVIDER_IDS, PROVIDERS, saveSettings, type ProviderId, type Settings } from '@/lib/assistant/providers'
@@ -93,11 +93,15 @@ export function AssistantPanel({ open, onClose, review, onReviewTaken }: { open:
   }
 
   async function ask(question: string, s: Settings, given?: Work[]) {
-    if (running.current || full) return
+    if (running.current || (full && !given)) return
+    // A review does not need the conversation before it, so a full one makes room.
+    if (full) restart()
     const ctrl = new AbortController()
     running.current = ctrl
     const id = nextId.current++
     const records = (book.current ??= new RecordBook())
+    // The visitor's own DOIs may be named in the answer, also when no record was found for them.
+    for (const d of doisIn(question)) records.dois.add(d)
     const change = (patch: Partial<Turn> | ((x: Turn) => Partial<Turn>)) =>
       setTurns(all => all.map(x => (x.id === id ? { ...x, ...(typeof patch === 'function' ? patch(x) : patch) } : x)))
     setTurns(all => [...all, { id, question, given: given?.length ?? 0, running: true, searches: [], cited: [] }])
@@ -147,8 +151,8 @@ export function AssistantPanel({ open, onClose, review, onReviewTaken }: { open:
 
   function applySettings(s: Settings) {
     saveSettings(s)
-    // A conversation belongs to the service that holds it.
-    if (settings && settings.provider !== s.provider) restart()
+    // A conversation belongs to the service and the account that hold it.
+    if (settings && (settings.provider !== s.provider || (settings.key !== s.key && history.current.length))) restart()
     setSettings(s)
     setEditing(false)
   }

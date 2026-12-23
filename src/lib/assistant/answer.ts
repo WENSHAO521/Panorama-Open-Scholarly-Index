@@ -5,18 +5,36 @@ export type Piece = { text: string } | { ref: string }
 export interface Paragraph { heading: boolean; item?: boolean; pieces: Piece[] }
 export interface Answer { paragraphs: Paragraph[]; refs: string[]; dropped: number }
 
-const DOI = /\b10\.\d{4,9}\/[^\s\])}>,;"'“”，。；）】]+/gi
+/** A DOI may itself hold brackets, commas and semicolons, so what follows one in a sentence is told apart in `known`. */
+const DOI = /\b10\.\d{4,9}\/[^\s"'“”，。；：、（）【】]+/gi
+
+/** DOIs in a text, lower case, as far as they can be told from the punctuation around them. */
+export function doisIn(text: string): string[] {
+  return [...text.matchAll(DOI)].map(([d]) => d.toLowerCase().replace(/[.,:;?!\]>}]+$/, ''))
+}
+
+/** Whether a DOI as written is one of `dois`, apart from closing punctuation. */
+function known(d: string, dois: ReadonlySet<string>): boolean {
+  for (let s = d.toLowerCase(); ; s = s.slice(0, -1)) {
+    if (dois.has(s)) return true
+    if (!/[^\p{L}\p{N}]$/u.test(s)) return false
+  }
+}
 const REF = /\[(R\d+)\]/g
 
 function allowed(sentence: string, refs: ReadonlySet<string>, dois: ReadonlySet<string>): boolean {
   for (const [, r] of sentence.matchAll(REF)) if (!refs.has(r)) return false
-  for (const [d] of sentence.matchAll(DOI)) if (!dois.has(d.toLowerCase().replace(/[.:]+$/, ''))) return false
+  for (const [d] of sentence.matchAll(DOI)) if (!known(d, dois)) return false
   return !/https?:\/\/|\bwww\./i.test(sentence.replace(/https?:\/\/(dx\.)?doi\.org\/(?=10\.)/gi, ''))
 }
 
-/** `refs`: the references given out so far ("R1"); `dois`: the DOIs of those records, lower case. */
+/** `refs`: the references given out so far ("R1"); `dois`: the DOIs of those records and those the
+ *  visitor asked about, lower case. */
 export function checkAnswer(reply: string, refs: ReadonlySet<string>, dois: ReadonlySet<string>): Answer {
   const text = reply
+    // [R2-R4] stands for each record in between.
+    .replace(/R(\d+)\s*[-–—~]\s*R(\d+)(?=[^[\]［］【】]*[\]］】])/g, (all, a: string, b: string) =>
+      (+b > +a && +b - +a < 50 ? Array.from({ length: +b - +a + 1 }, (_, i) => `R${+a + i}`).join(', ') : all))
     .replace(/[[［【]\s*(R\d+(?:\s*[,，、;]\s*R\d+)*)\s*[\]］】]/g, (_, list: string) => list.split(/\s*[,，、;]\s*/).map(r => `[${r}]`).join(''))
     .replace(/\*\*|__|`/g, '')
     .replace(/^\s*[*•]\s+/gm, '- ')

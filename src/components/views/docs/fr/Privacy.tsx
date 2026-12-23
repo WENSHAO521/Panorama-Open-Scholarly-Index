@@ -128,7 +128,7 @@ export function Page() {
         <section aria-labelledby="recipients">
           <h2 id="recipients">6. Destinataires</h2>
           <p>
-            Cloudflare, Inc. est notre prestataire d’hébergement, de sécurité et de statistiques de fréquentation, conformément à ses conditions de traitement des données. Notre fournisseur de messagerie conserve les messages qui nous sont envoyés. Pour le reste, nous ne communiquons des données personnelles que lorsque la loi l’exige. Les registres de la section 3.4 reçoivent les requêtes directement du navigateur, en tant que prestataires indépendants.
+            Cloudflare, Inc. est notre prestataire d’hébergement, de sécurité et de statistiques de fréquentation, conformément à ses conditions de traitement des données. Notre fournisseur de messagerie conserve les messages qui nous sont envoyés. Pour le reste, nous ne communiquons des données personnelles que lorsque la loi l’exige. Les registres de la section 3.4 reçoivent les requêtes directement du navigateur, en tant que prestataires indépendants ; il en va de même du service choisi lors de l’utilisation de l’assistant de recherche IA (section 3.7).
           </p>
         </section>
 

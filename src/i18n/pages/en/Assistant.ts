@@ -29,6 +29,7 @@ export const text = {
   full: 'This conversation has become long.',
   problems: {
     key: 'The AI service did not accept the key. Check it in the settings.', credit: 'The account of this key has no credit left.', limit: 'The AI service is limiting requests. Try again in a minute.',
+    denied: 'The AI service refused the request. The key may lack permission, or the service may not serve this region.',
     network: 'The AI service could not be reached. Check the connection; the service may also be unavailable in this region.', refused: 'The AI service declined this question. Try other words.',
     cut: 'The answer was cut short.', empty: 'No usable answer came back. Try other words.', stopped: 'Stopped.', other: 'The AI service returned an error. Try again later.',
   },

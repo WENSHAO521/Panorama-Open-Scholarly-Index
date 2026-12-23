@@ -159,7 +159,8 @@ export function Page() {
             Cloudflare, Inc. acts as our service provider for hosting, security and visit statistics, under its data
             processing terms. Our email provider stores the messages you send us. We disclose personal data
             otherwise only where the law requires it. The registries in section 3.4 receive requests from your
-            browser directly, as independent providers.
+            browser directly, as independent providers; so does the service you choose if you use the AI search
+            assistant (section 3.7).
           </p>
         </section>
 

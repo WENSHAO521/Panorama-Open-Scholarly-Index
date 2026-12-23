@@ -31,6 +31,7 @@ export const text: typeof en = {
   full: 'Esta conversación es ya demasiado larga.',
   problems: {
     key: 'El servicio de IA no ha aceptado la clave. Compruébela en los ajustes.', credit: 'La cuenta de esta clave no tiene saldo.', limit: 'El servicio de IA está limitando las solicitudes. Inténtelo de nuevo en un minuto.',
+    denied: 'El servicio de IA ha denegado la solicitud. Es posible que la clave no tenga permiso o que el servicio no esté disponible en esta región.',
     network: 'No se ha podido conectar con el servicio de IA. Compruebe la conexión; es posible que el servicio no esté disponible en esta región.', refused: 'El servicio de IA ha rechazado esta pregunta. Pruebe con otras palabras.',
     cut: 'La respuesta quedó incompleta.', empty: 'No se ha obtenido una respuesta utilizable. Pruebe con otras palabras.', stopped: 'Detenido.', other: 'El servicio de IA ha devuelto un error. Inténtelo más tarde.',
   },

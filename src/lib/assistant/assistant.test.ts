@@ -3,7 +3,7 @@ import assert from 'node:assert/strict'
 import { readFileSync } from 'node:fs'
 import type Anthropic from '@anthropic-ai/sdk'
 import { accessOf, findAccess } from './access.ts'
-import { answerText, checkAnswer } from './answer.ts'
+import { answerText, checkAnswer, doisIn } from './answer.ts'
 import { chatClient } from './chat.ts'
 import { failureOf } from './failure.ts'
 import { cleanKey, PROVIDERS } from './providers.ts'
@@ -151,6 +151,7 @@ test('a chat-format service gets its own reply back unchanged, and tool results 
 
 test('failures are told apart by status, and an empty account by its message', async t => {
   assert.equal(failureOf(401, 'Invalid Authentication'), 'key')
+  assert.equal(failureOf(403, 'Request not allowed'), 'denied')
   assert.equal(failureOf(429, 'exceeded_current_quota_error'), 'credit')
   assert.equal(failureOf(429, 'rate limit'), 'limit')
   assert.equal(failureOf(402, ''), 'credit')
@@ -158,4 +159,14 @@ test('failures are told apart by status, and an empty account by its message', a
   t.mock.method(globalThis, 'fetch', async () => Response.json({ error: { code: 429, message: 'busy' } }))
   const body = { model: 'm', max_tokens: 1, system: 's', messages: [], tools: [] }
   await assert.rejects(chatClient(PROVIDERS.chatgpt, 'k')(body, { signal: new AbortController().signal }), { status: 429 })
+})
+
+test('a DOI with brackets is recognised, whatever punctuation follows it, and a range of references is read as each of them', () => {
+  const lancet = new Set(doisIn('Is 10.1016/S0140-6736(20)30183-5, open?'))
+  assert.deepEqual([...lancet], ['10.1016/s0140-6736(20)30183-5'])
+  for (const s of ['No record of 10.1016/S0140-6736(20)30183-5.', '(DOI: 10.1016/S0140-6736(20)30183-5) was not found.', '未找到 10.1016/S0140-6736(20)30183-5。']) assert.deepEqual(plain(checkAnswer(s, new Set(), lancet)), [s])
+  assert.equal(checkAnswer('See 10.1016/S0140-6736(20)30183-55.', new Set(), lancet).dropped, 1)
+  const refs = new Set(['R1', 'R2', 'R3'])
+  assert.deepEqual(checkAnswer('All agree [R1-R3].', refs, new Set()).refs, ['R1', 'R2', 'R3'])
+  assert.equal(checkAnswer('All agree [R1–R4].', refs, new Set()).dropped, 1)
 })
