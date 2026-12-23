@@ -11,8 +11,9 @@ import { localizedHref, pageAlternates } from '@/i18n/alternates'
 import { formatLongDate } from '@/i18n/format'
 import { text as en } from '@/i18n/pages/en/AnnouncementView'
 import { text as zhHans } from '@/i18n/pages/zh-Hans/AnnouncementView'
+import { text as ko } from '@/i18n/pages/ko/AnnouncementView'
 
-const WORDS: Record<Locale, typeof en> = { en, 'zh-Hans': zhHans }
+const WORDS: Record<Locale, typeof en> = { en, 'zh-Hans': zhHans, ko }
 
 export function announcementParams(locale: Locale) {
   return announcementsIn(locale).map(a => ({ slug: a.slug }))

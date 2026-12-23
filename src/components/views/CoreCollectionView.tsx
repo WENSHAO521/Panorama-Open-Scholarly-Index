@@ -15,8 +15,9 @@ import { Binding } from '@/components/Binding'
 import { countryNameIn } from '@/i18n/places'
 import { text as en } from '@/i18n/pages/en/CoreCollectionView'
 import { text as zhHans } from '@/i18n/pages/zh-Hans/CoreCollectionView'
+import { text as ko } from '@/i18n/pages/ko/CoreCollectionView'
 
-const WORDS: Record<Locale, typeof en> = { en, 'zh-Hans': zhHans }
+const WORDS: Record<Locale, typeof en> = { en, 'zh-Hans': zhHans, ko }
 
 export function coreCollectionMetadata(locale: Locale): Metadata {
   const w = WORDS[locale]

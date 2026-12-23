@@ -1,0 +1,37 @@
+{
+  "date": "2026-12-23",
+  "order": 1,
+  "en": {
+    "title": "POSI is now available in Korean",
+    "summary": "From 23 December 2026, the POSI interface is available in Korean at /ko/. This notice lists what is translated and what stays in English on purpose.",
+    "body": [
+      "What is new. From 23 December 2026, the POSI interface is available in Korean at posi.panorama-sg.com/ko/. The language menu in the header moves between English, Simplified Chinese and Korean on any page that exists in these languages. The address of every existing page is unchanged.",
+      "What is translated. Navigation and search; the journal directory, journal profiles and records; the Citation Ranking; the Core Collection; publication search and publication pages; the certificate, citation and data pages; and the documentation, including the editorial policy and the methodology.",
+      "What stays in English. Evaluation terms and codes (PQF, AJR, PNCI, PCS, C-Q1 to C-Q4, POSI Zone), POSI-J identifiers, ISSNs, and journal and publisher names are the same in every language. The certificates themselves, the downloadable data files, generated citations and most News items remain in English. Where a Korean page and its English original differ, the English page is authoritative; this applies in particular to the terms of use and the privacy policy.",
+      "What does not change. Translation changes presentation only. No PQF, AJR, citation indicator, ranking or Zone is affected, and the evaluation methodology is not altered.",
+      "Corrections. Errors in the translation, unclear terms and requests for another language can be sent through the contact page."
+    ]
+  },
+  "zh-Hans": {
+    "title": "POSI 韩语界面正式上线",
+    "summary": "自 2026 年 12 月 23 日起，POSI 网站提供韩语界面，地址为 /ko/。本公告说明已翻译的内容以及有意保留英文的部分。",
+    "body": [
+      "新增内容。自 2026 年 12 月 23 日起，POSI 网站提供韩语界面，地址为 posi.panorama-sg.com/ko/。凡是有相应语言版本的页面，均可通过页眉中的语言菜单在英文、简体中文与韩语之间切换。所有现有页面的地址保持不变。",
+      "已翻译的内容。导航与搜索；期刊目录、期刊主页与期刊记录；引文排名；核心合集；文献检索与文献页面；证书、引文与数据页面；以及包括编辑政策和评价方法在内的文档。",
+      "保留英文的部分。评价术语与代码（PQF、AJR、PNCI、PCS、C-Q1 至 C-Q4、POSI Zone）、POSI-J 标识符、ISSN 以及期刊和出版商名称在各语言中保持一致。收录证书本身、可下载的数据文件、生成的引文以及大部分新闻仍为英文。韩语页面与英文原文不一致时，以英文页面为准，使用条款与隐私政策尤其如此。",
+      "不变的内容。翻译只改变呈现方式，不影响任何 PQF、AJR、引文指标、排名或 Zone，也不改变评价方法。",
+      "意见与更正。译文错误、术语不清之处以及增加其他语言的建议，可通过联系页面提交。"
+    ]
+  },
+  "ko": {
+    "title": "POSI 한국어 인터페이스 제공 시작",
+    "summary": "2026년 12월 23일부터 POSI 인터페이스를 /ko/에서 한국어로 제공합니다. 이 공지는 번역된 내용과 의도적으로 영어로 유지하는 내용을 안내합니다.",
+    "body": [
+      "새로운 내용. 2026년 12월 23일부터 POSI 인터페이스를 posi.panorama-sg.com/ko/에서 한국어로 제공합니다. 해당 언어 버전이 있는 모든 페이지에서 상단의 언어 메뉴로 영어, 중국어 간체 및 한국어를 전환할 수 있습니다. 기존 페이지의 주소는 바뀌지 않습니다.",
+      "번역된 내용. 탐색 메뉴와 검색, 학술지 디렉터리, 학술지 프로필 및 레코드, 인용 순위, 핵심 컬렉션, 문헌 검색 및 문헌 페이지, 증명서·인용·데이터 페이지, 그리고 편집 정책과 평가 방법론을 포함한 문서입니다.",
+      "영어로 유지하는 내용. 평가 용어와 코드(PQF, AJR, PNCI, PCS, C-Q1~C-Q4, POSI Zone), POSI-J 식별자, ISSN, 학술지명 및 출판사명은 모든 언어에서 동일합니다. 증명서 자체, 다운로드용 데이터 파일, 생성된 인용 및 대부분의 소식은 영어로 제공합니다. 한국어 페이지와 영어 원문이 다를 경우 영어 페이지가 우선하며, 이용 약관과 개인정보 처리방침에 특히 적용됩니다.",
+      "바뀌지 않는 내용. 번역은 표시 방식만 바꿉니다. PQF, AJR, 인용 지표, 순위 또는 Zone에는 영향을 주지 않으며 평가 방법론도 변경되지 않습니다.",
+      "정정. 번역 오류, 불명확한 용어 및 다른 언어에 대한 요청은 문의 페이지를 통해 보낼 수 있습니다."
+    ]
+  }
+}

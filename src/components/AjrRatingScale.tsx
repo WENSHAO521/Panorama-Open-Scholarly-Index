@@ -3,8 +3,9 @@ import { AJR_RATING_SCALE, ajrRatingRange } from '@/lib/evaluation/rules'
 import type { Locale } from '@/i18n/config'
 import { text as en } from '@/i18n/pages/en/AjrRatingScale'
 import { text as zhHans } from '@/i18n/pages/zh-Hans/AjrRatingScale'
+import { text as ko } from '@/i18n/pages/ko/AjrRatingScale'
 
-const WORDS: Record<Locale, typeof en> = { en, 'zh-Hans': zhHans }
+const WORDS: Record<Locale, typeof en> = { en, 'zh-Hans': zhHans, ko }
 
 export function AjrRatingScale({ locale = 'en' }: { locale?: Locale }) {
   const w = WORDS[locale]

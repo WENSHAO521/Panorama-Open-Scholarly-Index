@@ -15,6 +15,7 @@ import { localizedHref } from '@/i18n/alternates'
 import { fill } from '@/i18n/format'
 import { text as en } from '@/i18n/pages/en/RankingTable'
 import { text as zhHans } from '@/i18n/pages/zh-Hans/RankingTable'
+import { text as ko } from '@/i18n/pages/ko/RankingTable'
 
 export { QuartileBadge, ZoneBadge }
 
@@ -34,7 +35,7 @@ function csv(rows: RankedJournal[]) {
   ].map(cell).join(','))].join('\n')
 }
 
-const WORDS: Record<Locale, typeof en> = { en, 'zh-Hans': zhHans }
+const WORDS: Record<Locale, typeof en> = { en, 'zh-Hans': zhHans, ko }
 
 /**
  * Citation Ranking table. Rows are ordered by PNCI, highest first; ranks are

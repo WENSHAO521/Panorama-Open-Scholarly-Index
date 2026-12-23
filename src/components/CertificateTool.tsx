@@ -13,10 +13,11 @@ import { useLocale } from '@/i18n/LocaleProvider'
 import { fill } from '@/i18n/format'
 import { text as en } from '@/i18n/pages/en/CertificateTool'
 import { text as zhHans } from '@/i18n/pages/zh-Hans/CertificateTool'
+import { text as ko } from '@/i18n/pages/ko/CertificateTool'
 
 // The tool's words. The certificate itself (CertificateDocument) stays in English in every language, so a certificate
 // reads the same wherever it is shown; its verification page is translated.
-const WORDS: Record<Locale, typeof en> = { en, 'zh-Hans': zhHans }
+const WORDS: Record<Locale, typeof en> = { en, 'zh-Hans': zhHans, ko }
 
 type Phase = 'form' | 'checking' | 'done'
 

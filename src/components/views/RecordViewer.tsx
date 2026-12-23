@@ -17,9 +17,10 @@ import { useLocale } from '@/i18n/LocaleProvider'
 import { localizedHref } from '@/i18n/alternates'
 import { text as en } from '@/i18n/pages/en/RecordViewer'
 import { text as zhHans } from '@/i18n/pages/zh-Hans/RecordViewer'
+import { text as ko } from '@/i18n/pages/ko/RecordViewer'
 import type { Locale } from '@/i18n/config'
 
-const WORDS: Record<Locale, typeof en> = { en, 'zh-Hans': zhHans }
+const WORDS: Record<Locale, typeof en> = { en, 'zh-Hans': zhHans, ko }
 
 // A record's full file (/data/journal/<code>.json), published for every record that also has a static English page.
 interface FullRecord { record: Journal; evaluation: JournalEvaluation; indicators: { pcs: PcsEntry | null; pci: PciEntry | null } }

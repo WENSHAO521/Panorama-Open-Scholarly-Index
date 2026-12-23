@@ -11,10 +11,11 @@ import { localizedHref, pageAlternates } from '@/i18n/alternates'
 import { fill, subjectName } from '@/i18n/format'
 import { text as en } from '@/i18n/pages/en/SubjectsView'
 import { text as zhHans } from '@/i18n/pages/zh-Hans/SubjectsView'
+import { text as ko } from '@/i18n/pages/ko/SubjectsView'
 
 const CATS = psc.categories as { code: string; name: string; level: number; parent: string | null }[]
 
-const WORDS: Record<Locale, typeof en> = { en, 'zh-Hans': zhHans }
+const WORDS: Record<Locale, typeof en> = { en, 'zh-Hans': zhHans, ko }
 
 export function subjectsMetadata(locale: Locale): Metadata {
   const w = WORDS[locale]

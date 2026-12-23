@@ -2,7 +2,7 @@
 import { test } from 'node:test'
 import assert from 'node:assert/strict'
 import { readFileSync } from 'node:fs'
-import { localePath, stripLocale } from './config.ts'
+import { DEFAULT_LOCALE, LOCALES, localePath, stripLocale } from './config.ts'
 import { availableLocales, localizedHref, pageAlternates, sitemapLanguages, viewerHref, LOCALE_TABLE, TRANSLATED_PATHS, TRANSLATED_SECTIONS, type LocaleTable } from './alternates.ts'
 
 // A second language that has translated two pages, to exercise what a single published language cannot.
@@ -14,17 +14,19 @@ const two: LocaleTable = {
   translated: { en: null, 'zh-Hans': ['/journals/', '/docs/'] },
 }
 
-test('the published languages: Simplified Chinese under /zh/, starting with the home page', () => {
-  assert.deepEqual(LOCALE_TABLE.locales, ['en', 'zh-Hans'])
+const OTHERS = LOCALES.filter(l => l !== DEFAULT_LOCALE)
+
+test('the published languages: Simplified Chinese under /zh/ and Korean under /ko/, each with the home page', () => {
+  assert.deepEqual(LOCALE_TABLE.locales, ['en', 'zh-Hans', 'ko'])
   assert.equal(TRANSLATED_PATHS.en, null)
-  assert.ok(TRANSLATED_PATHS['zh-Hans']?.includes('/'))
-  assert.deepEqual(availableLocales('/'), ['en', 'zh-Hans'])
+  for (const l of OTHERS) assert.ok(TRANSLATED_PATHS[l]?.includes('/'), l)
+  assert.deepEqual(availableLocales('/'), LOCALES)
   assert.deepEqual(pageAlternates('/', 'zh-Hans'), {
     canonical: '/zh/',
-    languages: { en: '/', 'zh-Hans': '/zh/', 'x-default': '/' },
+    languages: { en: '/', 'zh-Hans': '/zh/', ko: '/ko/', 'x-default': '/' },
   })
   // The certificate verification pages are translated (2026-10-24); the certificates themselves stay English.
-  for (const p of ['/certificate/verify/', '/certificate/zone/verify/']) assert.deepEqual(availableLocales(p), ['en', 'zh-Hans'])
+  for (const p of ['/certificate/verify/', '/certificate/zone/verify/']) assert.deepEqual(availableLocales(p), LOCALES)
   for (const p of ['/journal/abc/', '/publishers/elsevier-bv/']) {
     assert.deepEqual(availableLocales(p), ['en'])
     assert.deepEqual(pageAlternates(p), { canonical: p })
@@ -79,7 +81,7 @@ test('localePath and stripLocale are inverse for a prefixed language', () => {
 
 test('every translated path has its page under src/app/[lang], so no switcher or hreflang link points at a 404', async () => {
   const { existsSync } = await import('node:fs')
-  for (const p of TRANSLATED_PATHS['zh-Hans'] ?? []) {
+  for (const p of new Set(OTHERS.flatMap(l => TRANSLATED_PATHS[l] ?? []))) {
     // A journal record page is built by the dynamic route for its code.
     const route = /^\/journal\/[^/]+\/$/.test(p) ? '/journal/[code]/' : /^\/announcements\/[^/]+\/$/.test(p) ? '/announcements/[slug]/' : p
     // Documentation pages sit in the (docs) route group, which shares their sidebar.
@@ -88,13 +90,13 @@ test('every translated path has its page under src/app/[lang], so no switcher or
   }
 })
 
-test('the Chinese journal record pages are exactly the Core Collection journals', () => {
+test('the translated journal record pages are exactly the Core Collection journals', () => {
   const records = JSON.parse(readFileSync(new URL('../lib/core-collection.json', import.meta.url), 'utf8')) as { journal_code: string; collection_status?: string | null }[]
   const core = records.filter(j => !j.collection_status || j.collection_status === 'core').map(j => j.journal_code).sort()
   const codes = JSON.parse(readFileSync(new URL('./core-journal-codes.json', import.meta.url), 'utf8')) as string[]
   // scripts/sync-corpus.mjs writes both files; they differ only if one was edited by hand.
   assert.deepEqual(codes, core)
-  assert.ok(TRANSLATED_PATHS['zh-Hans']?.includes(`/journal/${core[0]}/`))
+  for (const l of OTHERS) assert.ok(TRANSLATED_PATHS[l]?.includes(`/journal/${core[0]}/`), l)
   assert.equal(localizedHref('zh-Hans', '/journal/?issn=1234-5678'), '/zh/journal/?issn=1234-5678')
   // A record without a static Chinese page opens in the record viewer.
   assert.equal(localizedHref('zh-Hans', '/journal/bench-x-0001/'), '/zh/record/?code=bench-x-0001')
@@ -116,18 +118,19 @@ test('the static English publisher pages open in the Chinese publisher viewer', 
 
 test('the publication page and the News list are translated', () => {
   assert.equal(localizedHref('zh-Hans', '/work/?id=W123'), '/zh/work/?id=W123')
-  assert.deepEqual(availableLocales('/announcements/'), ['en', 'zh-Hans'])
+  assert.equal(localizedHref('ko', '/work/?id=W123'), '/ko/work/?id=W123')
+  assert.deepEqual(availableLocales('/announcements/'), LOCALES)
 })
 
-test('a section translated whole has a Chinese route for every English one', async () => {
+test('a section translated whole has a route in the other languages for every English one', async () => {
   const { readdirSync } = await import('node:fs')
   const routes = (dir: URL): string[] => readdirSync(dir, { recursive: true, encoding: 'utf8' }).filter(f => f.endsWith('page.tsx')).sort()
-  for (const section of TRANSLATED_SECTIONS['zh-Hans']) {
+  for (const section of new Set(OTHERS.flatMap(l => TRANSLATED_SECTIONS[l]))) {
     assert.deepEqual(routes(new URL(`../app/[lang]${section}`, import.meta.url)), routes(new URL(`../app/(en)${section}`, import.meta.url)), section)
   }
   assert.equal(localizedHref('zh-Hans', '/rankings/P1.01/'), '/zh/rankings/P1.01/')
   assert.equal(localizedHref('zh-Hans', '/journals/subject/P1.01/?oa=1'), '/zh/journals/subject/P1.01/?oa=1')
   assert.equal(localizedHref('zh-Hans', '/rankings/edition/2025/all/'), '/zh/rankings/edition/2025/all/')
-  assert.deepEqual(availableLocales('/rankings/all/'), ['en', 'zh-Hans'])
+  assert.deepEqual(availableLocales('/rankings/all/'), LOCALES)
   assert.deepEqual(availableLocales('/rankingsx/'), ['en'])
 })

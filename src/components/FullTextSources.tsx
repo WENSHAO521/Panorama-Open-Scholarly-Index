@@ -9,9 +9,10 @@ import { linkNames, resolveFullText, type FullTextRecord } from '@/lib/fulltext/
 import { discoverIntegrityNotices, type IntegrityNotice } from '@/lib/fulltext/integrity'
 import { text as en } from '@/i18n/pages/en/FullTextSources'
 import { text as zhHans } from '@/i18n/pages/zh-Hans/FullTextSources'
+import { text as ko } from '@/i18n/pages/ko/FullTextSources'
 import { COMMON } from '@/i18n/common'
 
-const words: Record<Locale, typeof en> = { en, 'zh-Hans': zhHans }
+const words: Record<Locale, typeof en> = { en, 'zh-Hans': zhHans, ko }
 
 export function FullTextSources({ work, locale }: { work: FullTextRecord & { doi?: string | null; ids?: PublicationIds | null }; locale: Locale }) {
   const doi = normalizeLookupDoi(work.doi)

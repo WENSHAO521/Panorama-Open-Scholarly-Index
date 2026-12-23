@@ -9,8 +9,9 @@ import { localizedHref, pageAlternates } from '@/i18n/alternates'
 import { formatLongDate } from '@/i18n/format'
 import { text as en } from '@/i18n/pages/en/AnnouncementsView'
 import { text as zhHans } from '@/i18n/pages/zh-Hans/AnnouncementsView'
+import { text as ko } from '@/i18n/pages/ko/AnnouncementsView'
 
-const WORDS: Record<Locale, typeof en> = { en, 'zh-Hans': zhHans }
+const WORDS: Record<Locale, typeof en> = { en, 'zh-Hans': zhHans, ko }
 
 export function announcementsMetadata(locale: Locale): Metadata {
   const w = WORDS[locale]

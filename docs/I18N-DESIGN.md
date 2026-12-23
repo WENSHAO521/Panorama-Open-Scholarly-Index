@@ -120,3 +120,8 @@ export const stripLocale = (pathname: string) => …                            
   - 路由:英文以外的语言共用 `src/app/[lang]/`(`src/i18n/routes.tsx`),新增语言不再复制路由文件。上文 §2 的 `zh/` 目录结构已被取代。
   - 文字:组件和页面里的文字移到 `src/i18n/pages/<语言>/`,文档类页面的正文移到 `src/components/views/docs/<语言>/`。
   - 判断:代码里不再有「是否中文」的分支。共用词与标点在 `pages/<语言>/Common.ts`(经 `src/i18n/common.ts`),记录字段与状态名在 `src/i18n/records.ts`,国家和地区名在 `src/i18n/place-name.ts`(没有编辑译名的语言用 Intl 标准名称),日期格式与学科名在 `src/i18n/format.ts`。新增语言时,漏掉必需的文字会使 typecheck 失败。
+- **2026-12-23,韩语**:`ko` 上线于 `/ko/`,与中文界面覆盖相同的页面(`alternates.ts` 的 `PAGES`、`SECTIONS` 由各语言共用)。
+  - 页眉的语言切换改为菜单,列出全部语言。
+  - 韩语用自己的系统字体,并设 `word-break: keep-all`(`globals.css`)。
+  - 使用条款与隐私政策注明以英文版本为准;新闻动态只有带 `ko` 的条目有韩语页面。
+  - 新增一种语言的步骤:`config.ts` 加语言;`messages/`、`pages/<语言>/`、`views/docs/<语言>/`、`psc-*.ts`、`openalex-*.ts`、`records-*.ts` 加译文;按 typecheck 报错逐处登记;`alternates.ts` 登记页面;`npm run news-index`。

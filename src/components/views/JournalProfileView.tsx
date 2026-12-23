@@ -28,6 +28,7 @@ import { localizedHref } from '@/i18n/alternates'
 import { fill, subjectName } from '@/i18n/format'
 import { text as en } from '@/i18n/pages/en/JournalProfileView'
 import { text as zhHans } from '@/i18n/pages/zh-Hans/JournalProfileView'
+import { text as ko } from '@/i18n/pages/ko/JournalProfileView'
 import { COMMON } from '@/i18n/common'
 
 const PSC_NAME: Record<string, string> = Object.fromEntries(psc.categories.map(c => [c.code, c.name]))
@@ -35,7 +36,7 @@ const PSC_NAME: Record<string, string> = Object.fromEntries(psc.categories.map(c
 type State = { key: string; profile: JournalProfile | null; error?: boolean }
 
 // The page's words. Journal titles, publishers, topics (OpenAlex's English names) and identifiers are not translated.
-const WORDS: Record<Locale, typeof en> = { en, 'zh-Hans': zhHans }
+const WORDS: Record<Locale, typeof en> = { en, 'zh-Hans': zhHans, ko }
 
 export function JournalProfileView() {
   const locale = useLocale()

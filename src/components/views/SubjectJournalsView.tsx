@@ -11,8 +11,9 @@ import { localizedHref, pageAlternates } from '@/i18n/alternates'
 import { fill, subjectName } from '@/i18n/format'
 import { text as en } from '@/i18n/pages/en/SubjectJournalsView'
 import { text as zhHans } from '@/i18n/pages/zh-Hans/SubjectJournalsView'
+import { text as ko } from '@/i18n/pages/ko/SubjectJournalsView'
 
-const WORDS: Record<Locale, typeof en> = { en, 'zh-Hans': zhHans }
+const WORDS: Record<Locale, typeof en> = { en, 'zh-Hans': zhHans, ko }
 
 /** The categories with journals, one page each. */
 export function subjectJournalsParams() {
