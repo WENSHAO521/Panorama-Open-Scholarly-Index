@@ -138,7 +138,8 @@ export function Page() {
             items from the four complete years before the metric year (for {year}: {year - 4} to {year - 1}),{' '}
             <code>PCS-1.0</code>. A journal with no works in Crossref (its DOIs are registered with DataCite, as for
             journals on Zenodo) is computed from DataCite&rsquo;s records and citation counts instead; its PCS states that
-            source and is not directly comparable with a Crossref-based one. <strong>{PCS_DISCLAIMER}</strong>
+            source and is not directly comparable with a Crossref-based one. For a journal that registers part of
+            its articles with Crossref and part with DataCite, both parts count, each article once. <strong>{PCS_DISCLAIMER}</strong>
           </p>
           <p>
             PCI, PNCI and PCS are shown side by side and are never averaged. Total citations are descriptive and never

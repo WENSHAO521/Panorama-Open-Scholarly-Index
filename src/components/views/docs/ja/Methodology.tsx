@@ -126,7 +126,7 @@ export function Page() {
           </ul>
           <h3 id="pcs">PCS — POSI Citation Score</h3>
           <p>
-            補足的な独立した引用指標です。指標の年に先立つ 4 つの暦年（{year} 年の場合は {year - 4}～{year - 1} 年）における学術誌の引用対象文献について、Crossref の平均被引用数を示します（<code>PCS-1.0</code>）。Crossref に著作物がない学術誌（Zenodo の学術誌など、DOI を DataCite に登録しているもの）については、DataCite のレコードと被引用数から算出します。その場合は PCS に出典を明記し、Crossref に基づく値と直接比較することはできません。<strong>PCS は補足的な引用指標であり、POSI の公式な引用順位、引用パーセンタイル、引用四分位または POSI Zone を決定しません。</strong>
+            補足的な独立した引用指標です。指標の年に先立つ 4 つの暦年（{year} 年の場合は {year - 4}～{year - 1} 年）における学術誌の引用対象文献について、Crossref の平均被引用数を示します（<code>PCS-1.0</code>）。Crossref に著作物がない学術誌（Zenodo の学術誌など、DOI を DataCite に登録しているもの）については、DataCite のレコードと被引用数から算出します。その場合は PCS に出典を明記し、Crossref に基づく値と直接比較することはできません。論文の一部を Crossref、一部を DataCite に登録している学術誌では両方を合わせて算出し、各論文は一度だけ数えます。<strong>PCS は補足的な引用指標であり、POSI の公式な引用順位、引用パーセンタイル、引用四分位または POSI Zone を決定しません。</strong>
           </p>
           <p>PCI、PNCI および PCS は並べて表示し、平均することはありません。総被引用数は記述的な情報であり、順位を決定することはありません。各指標の詳細は<Link href={L('/pci/')}>引用指標</Link>のページをご覧ください。</p>
         </section>

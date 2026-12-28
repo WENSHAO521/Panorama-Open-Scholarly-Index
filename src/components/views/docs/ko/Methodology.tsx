@@ -126,7 +126,7 @@ export function Page() {
           </ul>
           <h3 id="pcs">PCS — POSI Citation Score</h3>
           <p>
-            독립적인 보조 인용 지표입니다. 지표 연도 이전의 완전한 4개 연도({year}년의 경우 {year - 4}~{year - 1}년)에 발행된 학술지의 인용 가능 문헌이 Crossref에서 받은 평균 인용 수입니다(<code>PCS-1.0</code>). Crossref에 문헌이 없는 학술지(Zenodo의 학술지처럼 DOI가 DataCite에 등록된 경우)는 DataCite의 레코드와 인용 수로 산출합니다. 이 경우 PCS에 출처를 명시하며, Crossref 기반 PCS와 직접 비교할 수 없습니다. <strong>PCS는 보조 인용 지표이며 POSI의 공식 인용 순위, 인용 백분위, 인용 사분위 또는 POSI Zone을 결정하지 않습니다.</strong>
+            독립적인 보조 인용 지표입니다. 지표 연도 이전의 완전한 4개 연도({year}년의 경우 {year - 4}~{year - 1}년)에 발행된 학술지의 인용 가능 문헌이 Crossref에서 받은 평균 인용 수입니다(<code>PCS-1.0</code>). Crossref에 문헌이 없는 학술지(Zenodo의 학술지처럼 DOI가 DataCite에 등록된 경우)는 DataCite의 레코드와 인용 수로 산출합니다. 이 경우 PCS에 출처를 명시하며, Crossref 기반 PCS와 직접 비교할 수 없습니다. 논문 일부는 Crossref에, 일부는 DataCite에 등록한 학술지는 두 출처를 합산하며 각 논문은 한 번만 집계합니다. <strong>PCS는 보조 인용 지표이며 POSI의 공식 인용 순위, 인용 백분위, 인용 사분위 또는 POSI Zone을 결정하지 않습니다.</strong>
           </p>
           <p>
             PCI, PNCI 및 PCS는 나란히 표시하며 평균을 내지 않습니다. 총 인용 수는 설명을 위한 것이며 순위를 결정하지 않습니다. 각 지표의 자세한 내용은 <Link href={L('/pci/')}>인용 지표</Link> 페이지를 참조하십시오.

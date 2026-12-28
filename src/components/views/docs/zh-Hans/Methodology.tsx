@@ -129,7 +129,7 @@ export function Page() {
           </ul>
           <h3 id="pcs">PCS：POSI 引文得分</h3>
           <p>
-            一项独立的补充性引文指标：期刊在指标年份之前四个完整年度内（{year} 年为 {year - 4} 至 {year - 1} 年）可引文献的 Crossref 平均被引次数，<code>PCS-1.0</code>。在 Crossref 中没有文献的期刊（其 DOI 在 DataCite 注册，例如托管于 Zenodo 的期刊）改用 DataCite 的记录与被引次数计算，其 PCS 注明该来源，不宜与基于 Crossref 的 PCS 直接比较。<strong>PCS 是补充性引文指标，不决定 POSI 官方引文排名、引文百分位、引文分区或 POSI Zone。</strong>
+            一项独立的补充性引文指标：期刊在指标年份之前四个完整年度内（{year} 年为 {year - 4} 至 {year - 1} 年）可引文献的 Crossref 平均被引次数，<code>PCS-1.0</code>。在 Crossref 中没有文献的期刊（其 DOI 在 DataCite 注册，例如托管于 Zenodo 的期刊）改用 DataCite 的记录与被引次数计算，其 PCS 注明该来源，不宜与基于 Crossref 的 PCS 直接比较。部分文章在 Crossref、部分在 DataCite 注册的期刊，两部分合并计算，每篇文章只计一次。<strong>PCS 是补充性引文指标，不决定 POSI 官方引文排名、引文百分位、引文分区或 POSI Zone。</strong>
           </p>
           <p>
             PCI、PNCI 与 PCS 并列展示，从不取平均。总被引次数仅用于描述，从不决定排名。各指标的详细说明见<Link href={L('/pci/')}>引文指标</Link>页面。
