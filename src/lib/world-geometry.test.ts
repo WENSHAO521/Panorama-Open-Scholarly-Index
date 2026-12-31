@@ -46,7 +46,7 @@ test('small places are dots, placed once, inside the map', () => {
 
 test('journal country fields all resolve to a placed code', () => {
   const placed = new Set([...shapes.map(s => s.code), ...dots.map(d => d.code)])
-  for (const raw of ['SG', 'HK', 'Singapore', 'Hong Kong', 'IO', 'ENK', 'CAU', 'MO', 'MT', 'GP', 'United Kingdom']) {
+  for (const raw of ['SG', 'HK', 'Singapore', 'Hong Kong', 'ID', 'ENK', 'CAU', 'MO', 'MT', 'GP', 'United Kingdom']) {
     assert.ok(placed.has(isoCountry(raw)!), raw)
   }
 })

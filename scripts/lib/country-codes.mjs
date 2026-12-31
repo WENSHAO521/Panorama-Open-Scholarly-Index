@@ -161,7 +161,36 @@ const ISO_LONG_NAMES = {
   'virgin islands, u.s.': 'VI', 'macedonia, the former yugoslav republic of': 'MK', 'swaziland': 'SZ',
 }
 
+// Retired codes Intl still names like a current country (SU and RU are both "Russia").
+const RETIRED = new Set(['AN', 'BU', 'CS', 'DD', 'DY', 'FX', 'HV', 'NH', 'RH', 'SU', 'TP', 'UK', 'VD', 'YD', 'YU', 'ZR'])
+
 let nameToIso = null
+function isoIndex() {
+  if (nameToIso) return nameToIso
+  nameToIso = new Map(Object.entries(ISO_LONG_NAMES))
+  nameToIso.set('china, hong kong sar', 'HK')
+  const dn = new Intl.DisplayNames(['en'], { type: 'region' })
+  const L = 'ABCDEFGHIJKLMNOPQRSTUVWXYZ'
+  for (const a of L) for (const b of L) {
+    const code = a + b
+    if (RETIRED.has(code)) continue
+    const stored = isoToCountry(code)
+    if (stored && stored !== code) nameToIso.set(stored.toLowerCase(), code)
+    try {
+      const n = dn.of(code)
+      if (n && n !== code && !nameToIso.has(n.toLowerCase())) nameToIso.set(n.toLowerCase(), code)
+    } catch { /* not a region */ }
+  }
+  return nameToIso
+}
+
+/** The ISO alpha-2 code of an English country name, or null when it is not one. */
+export function countryNameToIso(name) {
+  if (typeof name !== 'string') return null
+  const key = name.trim().replace(/’/g, "'").replace(/\s+/g, ' ').toLowerCase()
+  return isoIndex().get(key) ?? isoIndex().get(key.replace(/'/g, '’')) ?? null
+}
+
 /**
  * A country name in any common English form -> the name the data uses
  * ("Iran, Islamic Republic of", "Türkiye" -> "Iran", "Turkey"). Codes and
@@ -169,21 +198,6 @@ let nameToIso = null
  */
 export function canonicalCountryName(name) {
   if (typeof name !== 'string' || !name.trim()) return name
-  if (!nameToIso) {
-    nameToIso = new Map(Object.entries(ISO_LONG_NAMES))
-    const dn = new Intl.DisplayNames(['en'], { type: 'region' })
-    const L = 'ABCDEFGHIJKLMNOPQRSTUVWXYZ'
-    for (const a of L) for (const b of L) {
-      const code = a + b
-      const stored = isoToCountry(code)
-      if (stored && stored !== code) nameToIso.set(stored.toLowerCase(), code)
-      try {
-        const n = dn.of(code)
-        if (n && n !== code && !nameToIso.has(n.toLowerCase())) nameToIso.set(n.toLowerCase(), code)
-      } catch { /* not a region */ }
-    }
-  }
-  const key = name.trim().replace(/’/g, "'").replace(/\s+/g, ' ').toLowerCase()
-  const code = nameToIso.get(key) ?? nameToIso.get(key.replace(/'/g, '’'))
+  const code = countryNameToIso(name)
   return code ? isoToCountry(code) : name
 }
