@@ -155,7 +155,7 @@ export function Page() {
         <section aria-labelledby="appeals">
           <h2 id="appeals">6. 訂正と異議申し立て</h2>
           <p>
-            出版社は、レコードの訂正、または認証の決定、警告、停止もしくは収録の取り消しに対する異議を、根拠資料を添えて <a href="mailto:posi@panorama-sg.com">posi@panorama-sg.com</a> に申し立てることができます。異議申し立ては当初の判断とは独立して審査し、審査中はその状況をレコードに表示します。
+            出版社は、レコードの訂正、または認証の決定、警告、停止もしくは収録の取り消しに対する異議を、根拠資料を添えて <a href="mailto:posi@panorama-sg.com">posi@panorama-sg.com</a> に申し立てることができます。異議申し立ては、公開された基準に照らして改めて確認します。独立した審査者が任命されるまでは POSI が自ら決定し、回答にその旨を記載します。審査中はその状況をレコードに表示します。
           </p>
         </section>
       </div>

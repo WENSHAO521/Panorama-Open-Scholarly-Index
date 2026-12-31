@@ -1,6 +1,7 @@
 import Link from 'next/link'
 import { PSG_JOURNALS, getCoreCollection } from '@/lib/data'
 import { PageHeader } from '@/components/db'
+import { RelatedPartySections } from '@/components/RelatedParty'
 
 export const meta = {
   title: 'Conflict of interest',
@@ -25,7 +26,7 @@ export function Page() {
           <h2 id="safeguards">Safeguards</h2>
           <ul>
             <li>Journals published by Panorama Scholarly Group are evaluated under the same PQF criteria as every other journal, with no adjusted weighting.</li>
-            <li>Ranks, percentiles and quartiles are produced by versioned calculation code from registry data. No one can change a published result by hand.</li>
+            <li>Ranks, percentiles and quartiles are produced by versioned calculation code from registry data. A change made outside a routine run must be recorded with its evidence in a public register.</li>
             <li>Every evaluation rests on public evidence that anyone can check against the journal’s website and its Crossref and OpenAlex records.</li>
             <li>This relationship is disclosed on the about page and here, and the affected journals are listed below.</li>
           </ul>
@@ -51,6 +52,8 @@ export function Page() {
             </table>
           </div>
         </section>
+
+        <RelatedPartySections />
 
         <section aria-labelledby="concerns">
           <h2 id="concerns">Raising a concern</h2>

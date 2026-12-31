@@ -159,8 +159,7 @@ export function Page() {
           <p>
             Publishers may request a correction to a record, or appeal a certification decision, warning,
             suspension or delisting, by writing to <a href="mailto:posi@panorama-sg.com">posi@panorama-sg.com</a>{' '}
-            with supporting evidence. Appeals are reviewed independently of the original finding, and the appeal
-            status is shown on the record while under review.
+            with supporting evidence. Appeals are checked again against the published criteria. Until an independent reviewer has been appointed, POSI decides them itself and says so in its answer. The appeal status is shown on the record while under review.
           </p>
         </section>
       </div>

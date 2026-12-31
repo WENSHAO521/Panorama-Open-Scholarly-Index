@@ -33,7 +33,7 @@ final copy of 25,766 records is the posi-data release `site-discovered-journals-
 | `withdrawn-journals.json` | this repo | by hand; an entry removes a journal from indexing | on demand |
 | `citation-stats.json` | this repo, for now | `citation-stats` (OpenAlex, Crossref) | weekly, Monday |
 | `scopus-sources.json`, `pubmed-journals.json` | this repo | `scripts/import-*` by hand | on demand |
-| `core-collection.json`, `global-benchmark.json`, `pcs.json`, `pci.json`, `citation-rankings.json` | posi-data, via posi-data-delivery | `data-sync` | every 20 min; Core ratings change monthly (AJR rerate, 7th) |
+| `core-collection.json`, `global-benchmark.json`, `pcs.json`, `pci.json`, `citation-rankings.json`, `governance.json` | posi-data, via posi-data-delivery | `data-sync` | every 20 min; Core ratings change monthly (AJR rerate, 7th) |
 | `ranking-titles.json`, `data-editions.json` | derived | `data-sync` | every 20 min |
 | `citation-ranking.json`, `pcs-q.json` | fallbacks only | the build downloads the real editions | yearly (December) |
 | `psc-v1.0.snapshot.json` | posi-data taxonomy | by hand when PSC changes | rare |

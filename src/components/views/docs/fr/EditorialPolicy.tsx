@@ -157,7 +157,7 @@ export function Page() {
         <section aria-labelledby="appeals">
           <h2 id="appeals">6. Corrections et recours</h2>
           <p>
-            Les éditeurs peuvent demander la correction d’une notice ou contester une décision de certification, un avertissement, une suspension ou une radiation en écrivant à <a href="mailto:posi@panorama-sg.com">posi@panorama-sg.com</a>, pièces justificatives à l’appui. Les recours sont examinés indépendamment du constat initial, et leur état est affiché sur la notice pendant l’examen.
+            Les éditeurs peuvent demander la correction d’une notice ou contester une décision de certification, un avertissement, une suspension ou une radiation en écrivant à <a href="mailto:posi@panorama-sg.com">posi@panorama-sg.com</a>, pièces justificatives à l’appui. Les recours sont réexaminés au regard des critères publiés. Tant qu’aucun examinateur indépendant n’a été désigné, POSI statue lui-même et l’indique dans sa réponse. L’état du recours est affiché sur la notice pendant l’examen.
           </p>
         </section>
       </div>

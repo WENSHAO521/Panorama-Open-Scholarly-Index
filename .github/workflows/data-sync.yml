@@ -64,7 +64,7 @@ jobs:
           git config user.name  "posi-sync-bot"
           git config user.email "posi-sync-bot@users.noreply.github.com"
           git add src/lib/core-collection.json src/lib/global-benchmark.json src/lib/pcs.json src/lib/pci.json \
-                  src/lib/citation-rankings.json src/lib/ranking-titles.json \
+                  src/lib/citation-rankings.json src/lib/ranking-titles.json src/lib/governance.json \
                   src/lib/data-editions.json
           if git diff --staged --quiet; then
             echo "No data changes; the site is on $(cat src/lib/data-editions.json | tr -d '\n ')" | tee -a "$GITHUB_STEP_SUMMARY"

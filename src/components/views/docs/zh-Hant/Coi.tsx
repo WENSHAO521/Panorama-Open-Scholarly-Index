@@ -1,6 +1,7 @@
 import Link from 'next/link'
 import { PSG_JOURNALS, getCoreCollection } from '@/lib/data'
 import { PageHeader } from '@/components/db'
+import { RelatedPartySections } from '@/components/RelatedParty'
 import { localizedHref } from '@/i18n/alternates'
 
 export const meta = {
@@ -27,7 +28,7 @@ export function Page() {
           <h2 id="safeguards">保障措施</h2>
           <ul>
             <li>Panorama Scholarly Group 出版的期刊與其他所有期刊一樣，按相同的 PQF 標準評估，不作任何權重調整。</li>
-            <li>排名、百分位與分區均由帶版本號的計算程式碼依據登記機構資料生成，任何人都無法手工更改已發布的結果。</li>
+            <li>排名、百分位與分區均由帶版本號的計算程式碼依據登記機構資料生成。例行計算以外的任何更改，都必須連同證據記入公開登記冊。</li>
             <li>每項評估都基於公開證據，任何人都可以對照期刊網站及其 Crossref 與 OpenAlex 記錄進行查核。</li>
             <li>此關係已在「關於」頁面及本頁披露，相關期刊列於下表。</li>
           </ul>
@@ -52,6 +53,8 @@ export function Page() {
             </table>
           </div>
         </section>
+
+        <RelatedPartySections locale="zh-Hant" />
 
         <section aria-labelledby="concerns">
           <h2 id="concerns">提出疑慮</h2>

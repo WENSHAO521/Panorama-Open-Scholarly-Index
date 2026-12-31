@@ -1,5 +1,6 @@
 import Link from 'next/link'
 import { PageHeader } from '@/components/db'
+import { RelatedPartySections } from '@/components/RelatedParty'
 import { localizedHref } from '@/i18n/alternates'
 import { PSG_JOURNALS, getCoreCollection } from '@/lib/data'
 
@@ -27,7 +28,7 @@ export function Page() {
           <h2 id="safeguards">保護措置</h2>
           <ul>
             <li>Panorama Scholarly Group が発行する学術誌は、他のすべての学術誌と同じ PQF 基準で評価し、重み付けの調整は行いません。</li>
-            <li>順位、パーセンタイルおよび四分位は、バージョン管理された計算コードが登録機関のデータから算出します。公開された結果を手動で変更することは誰にもできません。</li>
+            <li>順位、パーセンタイルおよび四分位は、バージョン管理された計算コードが登録機関のデータから算出します。定期計算以外の変更は、根拠とともに公開の登録簿に記録しなければなりません。</li>
             <li>すべての評価は公開された根拠に基づき、学術誌のウェブサイト、Crossref および OpenAlex のレコードと照合して誰でも確認できます。</li>
             <li>この関係は概要ページと本ページで開示し、該当する学術誌を以下に掲載しています。</li>
           </ul>
@@ -50,6 +51,8 @@ export function Page() {
             </table>
           </div>
         </section>
+
+        <RelatedPartySections locale="ja" />
 
         <section aria-labelledby="concerns">
           <h2 id="concerns">懸念の申し立て</h2>

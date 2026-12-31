@@ -159,7 +159,7 @@ export function Page() {
         <section aria-labelledby="appeals">
           <h2 id="appeals">6. 정정 및 이의 신청</h2>
           <p>
-            출판사는 근거 자료와 함께 <a href="mailto:posi@panorama-sg.com">posi@panorama-sg.com</a>으로 레코드 정정을 요청하거나 인증 결정, 경고, 정지 또는 등재 취소에 이의를 신청할 수 있습니다. 이의 신청은 원래의 판단과 독립적으로 검토하며, 검토하는 동안 레코드에 이의 신청 상태를 표시합니다.
+            출판사는 근거 자료와 함께 <a href="mailto:posi@panorama-sg.com">posi@panorama-sg.com</a>으로 레코드 정정을 요청하거나 인증 결정, 경고, 정지 또는 등재 취소에 이의를 신청할 수 있습니다. 이의 신청은 공개된 기준에 따라 다시 확인합니다. 독립 검토자가 임명될 때까지는 POSI가 직접 결정하고 답변에 그 사실을 밝힙니다. 검토하는 동안 레코드에 이의 신청 상태를 표시합니다.
           </p>
         </section>
       </div>

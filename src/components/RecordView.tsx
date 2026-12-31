@@ -24,6 +24,8 @@ import { PosiGrades } from './PosiGrades'
 import { IndexChecks } from './IndexChecks'
 import { alternateTitleLabel } from '@/lib/titles'
 import { SectionTitle, Note, fmt } from './db'
+import { relatedPartyOf, relatedResultsReviewed } from '@/lib/governance'
+import { GOVERNANCE_WORDS } from '@/i18n/governance'
 import type { Locale } from '@/i18n/config'
 import { localizedHref } from '@/i18n/alternates'
 import { countryNameIn } from '@/i18n/places'
@@ -146,6 +148,9 @@ export function RecordView({ journal: j, metrics = {}, jsonHref, links, locale =
   const evaluation = metrics.evaluation ?? buildJournalEvaluation({ journal: j, pci: pci?.pci ?? null, pcs: pcs?.pcs ?? null })
   const oa = citationStats?.stats
   const issn = j.issn_online ?? j.issn_print
+  // A related party's journal always names the relationship and whether its results were independently reviewed.
+  const party = relatedPartyOf(j.publisher)
+  const g = GOVERNANCE_WORDS[locale]
 
   return (
     <article>
@@ -171,6 +176,15 @@ export function RecordView({ journal: j, metrics = {}, jsonHref, links, locale =
           <Note tone="warn">
             {w.discoveredA}<strong>{w.needsCheck}</strong>{w.discoveredB}{COMMON[locale].space}
             <Link href={href('/certification/')} className="tlink">{w.apply}</Link>{w.end}
+          </Note>
+        </div>
+      )}
+
+      {party && (
+        <div className="mb-12">
+          <Note>
+            {[party.relation === 'operator' ? g.operator : g.partner(party.name), g.sameRules, relatedResultsReviewed() ? g.reviewed : g.notReviewed].join(COMMON[locale].space)}{COMMON[locale].space}
+            <Link href={href('/coi/')} className="tlink">{g.coi}</Link>
           </Note>
         </div>
       )}

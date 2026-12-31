@@ -1,0 +1,61 @@
+{
+  "registry_version": "GOVERNANCE-1.0",
+  "related_party_results": [
+    {
+      "id": "pqf",
+      "versions": [
+        "PQF-1.0"
+      ],
+      "status": "not_yet_independently_reviewed",
+      "review_id": null,
+      "valid_until": null
+    },
+    {
+      "id": "ajr",
+      "versions": [
+        "AJR-E-1.2",
+        "AJR-M-1.2"
+      ],
+      "status": "not_yet_independently_reviewed",
+      "review_id": null,
+      "valid_until": null
+    },
+    {
+      "id": "citation_ranking",
+      "versions": [
+        "PNCI-1.0",
+        "CITATION-RANK-1.0",
+        "POSI-ZONES-2.0"
+      ],
+      "status": "not_yet_independently_reviewed",
+      "review_id": null,
+      "valid_until": null
+    }
+  ],
+  "related_parties": [
+    {
+      "id": "psg",
+      "name": "Panorama Scholarly Group",
+      "relation": "operator",
+      "statement": "Publishes POSI and also publishes journals that POSI evaluates.",
+      "publisher_names": [
+        "Panorama Scholarly Group",
+        "Panorama Scholarly Group Ltd.",
+        "Panorama Scholarly Group Limited"
+      ],
+      "disclosed_at": "https://posi.panorama-sg.com/coi/",
+      "recorded_at": "2026-12-31"
+    },
+    {
+      "id": "atri",
+      "name": "Asia Technology Research Institute",
+      "relation": "partner",
+      "statement": "Publishing partner of POSI, named as such on the POSI home page, with journals that POSI evaluates.",
+      "publisher_names": [
+        "Asia Technology Research Institute"
+      ],
+      "disclosed_at": "https://posi.panorama-sg.com/",
+      "recorded_at": "2026-12-31"
+    }
+  ]
+}

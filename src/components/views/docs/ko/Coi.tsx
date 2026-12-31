@@ -1,6 +1,7 @@
 import Link from 'next/link'
 import { PSG_JOURNALS, getCoreCollection } from '@/lib/data'
 import { PageHeader } from '@/components/db'
+import { RelatedPartySections } from '@/components/RelatedParty'
 import { localizedHref } from '@/i18n/alternates'
 
 export const meta = {
@@ -27,7 +28,7 @@ export function Page() {
           <h2 id="safeguards">보호 조치</h2>
           <ul>
             <li>Panorama Scholarly Group이 발행하는 학술지는 다른 모든 학술지와 동일한 PQF 기준으로 평가하며 가중치를 조정하지 않습니다.</li>
-            <li>순위, 백분위 및 사분위는 버전이 관리되는 계산 코드가 등록기관 데이터로 산출합니다. 누구도 발행된 결과를 수동으로 변경할 수 없습니다.</li>
+            <li>순위, 백분위 및 사분위는 버전이 관리되는 계산 코드가 등록기관 데이터로 산출합니다. 정기 계산 이외의 변경은 근거와 함께 공개 등록부에 기록해야 합니다.</li>
             <li>모든 평가는 누구나 학술지 웹사이트와 Crossref 및 OpenAlex 레코드에서 확인할 수 있는 공개 근거에 기반합니다.</li>
             <li>이 관계는 소개 페이지와 이 페이지에 공개하며, 해당 학술지는 아래에 나열합니다.</li>
           </ul>
@@ -52,6 +53,8 @@ export function Page() {
             </table>
           </div>
         </section>
+
+        <RelatedPartySections locale="ko" />
 
         <section aria-labelledby="concerns">
           <h2 id="concerns">문제 제기</h2>

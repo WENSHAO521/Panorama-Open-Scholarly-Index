@@ -157,7 +157,7 @@ export function Page() {
         <section aria-labelledby="appeals">
           <h2 id="appeals">6. Correcciones y recursos</h2>
           <p>
-            Las editoriales pueden solicitar la corrección de un registro o recurrir una decisión de certificación, advertencia, suspensión o exclusión escribiendo a <a href="mailto:posi@panorama-sg.com">posi@panorama-sg.com</a> y adjuntando las pruebas pertinentes. Los recursos se examinan con independencia de la decisión original, y su estado se muestra en el registro mientras se tramitan.
+            Las editoriales pueden solicitar la corrección de un registro o recurrir una decisión de certificación, advertencia, suspensión o exclusión escribiendo a <a href="mailto:posi@panorama-sg.com">posi@panorama-sg.com</a> y adjuntando las pruebas pertinentes. Los recursos se comprueban de nuevo con arreglo a los criterios publicados. Mientras no se haya designado a un revisor independiente, POSI los resuelve por sí mismo y así lo indica en su respuesta. El estado del recurso se muestra en el registro mientras se tramita.
           </p>
         </section>
       </div>
