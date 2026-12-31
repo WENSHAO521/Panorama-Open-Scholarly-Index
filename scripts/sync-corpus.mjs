@@ -132,6 +132,18 @@ async function main() {
     console.warn(`  Skipped src/lib/citation-rankings.json — ${err.message}`)
   }
 
+  // Related parties and independent-review status (posi-data GOVERNANCE-1.0.md), for the notices on their journals'
+  // pages. Snapshots before the registers existed do not have this collection.
+  try {
+    const g = await fetchJson(`${POSI_DATA_BASE}${snapshotDir}/collections/governance.json`)
+    const { registry_version, related_party_results, related_parties } = g
+    if (!related_party_results?.length || !related_parties?.length) throw new Error('governance.json has no review status or related parties')
+    writeFileSync(resolve('src/lib/governance.json'), JSON.stringify({ registry_version, related_party_results, related_parties }, null, 2) + '\n', 'utf-8')
+    console.log(`  Wrote src/lib/governance.json (${related_parties.length} related parties)`)
+  } catch (err) {
+    console.warn(`  Skipped src/lib/governance.json — ${err.message}`)
+  }
+
   // Tiny, safe-to-bundle companion so build-time pages can show an accurate
   // publisher-catalog total count (e.g. stat cards) without importing the
   // full multi-MB collection. mature_evidence/not_yet_mature reflect

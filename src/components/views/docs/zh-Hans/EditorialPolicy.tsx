@@ -158,7 +158,7 @@ export function Page() {
         <section aria-labelledby="appeals">
           <h2 id="appeals">6. 更正与申诉</h2>
           <p>
-            出版商可发送邮件至 <a href="mailto:posi@panorama-sg.com">posi@panorama-sg.com</a> 并附上支持证据，申请更正记录，或对认证决定、警示、暂停或除名提出申诉。申诉由独立于原判定的人员复核，复核期间记录上会显示申诉状态。
+            出版商可发送邮件至 <a href="mailto:posi@panorama-sg.com">posi@panorama-sg.com</a> 并附上支持证据，申请更正记录，或对认证决定、警示、暂停或除名提出申诉。申诉将对照已公布的标准重新核查。在独立复核人获任命之前，申诉由 POSI 自行裁定，并在答复中说明。复核期间记录上会显示申诉状态。
           </p>
         </section>
       </div>

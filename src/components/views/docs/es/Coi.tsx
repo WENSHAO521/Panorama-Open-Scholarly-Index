@@ -1,5 +1,6 @@
 import Link from 'next/link'
 import { PageHeader } from '@/components/db'
+import { RelatedPartySections } from '@/components/RelatedParty'
 import { localizedHref } from '@/i18n/alternates'
 import { PSG_JOURNALS, getCoreCollection } from '@/lib/data'
 
@@ -27,7 +28,7 @@ export function Page() {
           <h2 id="safeguards">Garantías</h2>
           <ul>
             <li>Las revistas publicadas por Panorama Scholarly Group se evalúan con los mismos criterios PQF que todas las demás, sin ajustes de ponderación.</li>
-            <li>Las posiciones, los percentiles y los cuartiles se generan mediante código de cálculo sujeto a control de versiones a partir de datos de los registros. Nadie puede modificar manualmente un resultado publicado.</li>
+            <li>Las posiciones, los percentiles y los cuartiles se generan mediante código de cálculo sujeto a control de versiones a partir de datos de los registros. Todo cambio realizado fuera de un cálculo periódico debe constar, con sus pruebas, en un registro público.</li>
             <li>Todas las evaluaciones se basan en pruebas públicas que cualquier persona puede contrastar con el sitio web de la revista y con sus registros en Crossref y OpenAlex.</li>
             <li>Esta relación se declara en la página «Acerca de» y en la presente, y las revistas afectadas se enumeran a continuación.</li>
           </ul>
@@ -52,6 +53,8 @@ export function Page() {
             </table>
           </div>
         </section>
+
+        <RelatedPartySections locale="es" />
 
         <section aria-labelledby="concerns">
           <h2 id="concerns">Comunicación de inquietudes</h2>
