@@ -264,6 +264,7 @@ export const zhHans: Messages = {
             links: {
               documentation: { label: '文档', description: '数据来源、数据结构与数据溯源' },
               dataDownloads: { label: '数据下载', description: '以 CC BY 4.0 开放的数据文件' },
+              dataTransparency: { label: '数据透明度', description: '数据来源、覆盖情况、版本与已知局限' },
               editorialPolicy: { label: '编辑政策', description: '收录、认证与收录范围调整' },
               status: { label: '服务状态', description: '网站及其数据来源的可用情况' },
             },
@@ -362,6 +363,7 @@ export const zhHans: Messages = {
         dataSourcesAndAccess: '数据来源与获取',
         recordSchema: '记录结构',
         provenanceAndVerification: '数据溯源与核验',
+        dataTransparency: '数据透明度',
       },
     },
     legal: {

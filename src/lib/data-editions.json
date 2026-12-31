@@ -1,5 +1,17 @@
 {
   "snapshot": "2026-12-30",
   "release": "POSI-R-2026.1",
-  "global_index": "global-index-2026-09-26"
+  "global_index": "global-index-2026-09-26",
+  "versions": {
+    "evaluation": "POSI-EVAL-1.0",
+    "ajr_e": "AJR-E-1.2",
+    "ajr_m": "AJR-M-1.2",
+    "evidence": "EC-1.1",
+    "pnci": "PNCI-1.0",
+    "pci": "PCI-1.0",
+    "pcs": "PCS-1.0",
+    "citation_rank": "CITATION-RANK-1.0",
+    "zones": "POSI-ZONES-2.0",
+    "psc_crosswalk": "PSC-CROSSWALK-0.3"
+  }
 }

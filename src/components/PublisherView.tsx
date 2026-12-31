@@ -155,8 +155,7 @@ export function PublisherView({ p }: { p: PublisherDetail }) {
                   {c.wikidata && <> · <a href={c.wikidata} target="_blank" rel="noreferrer" className="tlink">Wikidata {c.wikidata.split('/').pop()}</a></>}
                 </span>
                 <span className="block text-[14px]" style={{ color: 'var(--muted)' }}>
-                  {[c.countryCodes.join(', '), c.worksCount !== null && fill(t.idWorks, { n: fmt(c.worksCount, locale) }),
-                    c.sourcesCount !== null && fill(t.idSources, { n: fmt(c.sourcesCount, locale) })].filter(Boolean).join(' · ')}
+                  {[c.countryCodes.join(', '), c.worksCount !== null && fill(t.idWorks, { n: fmt(c.worksCount, locale) })].filter(Boolean).join(' · ')}
                 </span>
               </li>
             ))}

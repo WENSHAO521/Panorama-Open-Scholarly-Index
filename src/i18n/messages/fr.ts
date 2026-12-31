@@ -262,6 +262,7 @@ export const fr: Messages = {
             links: {
               documentation: { label: 'Documentation', description: 'Sources de données, schéma et provenance' },
               dataDownloads: { label: 'Téléchargement des données', description: 'Fichiers ouverts sous CC BY 4.0' },
+              dataTransparency: { label: 'Transparence des données', description: 'Sources, couverture, versions et limites connues' },
               editorialPolicy: { label: 'Politique éditoriale', description: 'Indexation, certification et évolutions de la couverture' },
               status: { label: 'État du service', description: 'Disponibilité du site et de ses sources' },
             },
@@ -360,6 +361,7 @@ export const fr: Messages = {
         dataSourcesAndAccess: 'Sources de données et accès',
         recordSchema: 'Schéma des notices',
         provenanceAndVerification: 'Provenance et vérification',
+        dataTransparency: 'Transparence des données',
       },
     },
     legal: {

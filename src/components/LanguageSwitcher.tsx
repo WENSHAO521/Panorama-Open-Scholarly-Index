@@ -41,7 +41,7 @@ export function LanguageSwitcher() {
       onKeyDown={e => { if (e.key === 'Escape' && ref.current?.open) { close(); ref.current.querySelector('summary')?.focus() } }}
       onBlur={e => { if (e.relatedTarget && !e.currentTarget.contains(e.relatedTarget as Node)) close() }}
     >
-      <summary className="chrome-btn list-none cursor-pointer" aria-label={`${header.language}: ${LANGUAGE_NAME[locale]}`} title={header.language}>
+      <summary className="chrome-btn list-none cursor-pointer" aria-label={`${SHORT_NAME[locale]}, ${header.language}: ${LANGUAGE_NAME[locale]}`} title={header.language}>
         <Translate aria-hidden="true" />
         <span>{SHORT_NAME[locale]}</span>
       </summary>

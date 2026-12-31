@@ -19,5 +19,5 @@ export const text: typeof en = {
   idLoading: '識別子の候補を検索中…', idError: 'OpenAlex から応答がないため、識別子の候補は不明です。候補がないことを意味するものではありません。',
   idNone: 'OpenAlex の登録に類似した名称の出版社候補はありません。',
   match: { 'exact-name': '正規化した名称が完全に一致', 'alternate-name': '記録された別名と一致', 'similar-name': '名称の類似のみ' },
-  idWorks: '著作物 {n} 件', idSources: 'ソース {n} 件',
+  idWorks: '著作物 {n} 件',
 }

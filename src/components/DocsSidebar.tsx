@@ -52,9 +52,9 @@ export function DocsSidebar() {
         </button>
         {open && <div className="box mt-2 p-5">{list}</div>}
       </div>
-      <aside className="docs-nav hidden lg:block" data-side>
+      <div className="docs-nav hidden lg:block" data-side>
         {list}
-      </aside>
+      </div>
     </>
   )
 }

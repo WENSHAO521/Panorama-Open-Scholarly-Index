@@ -264,6 +264,7 @@ export const zhHant: Messages = {
             links: {
               documentation: { label: '文件', description: '資料來源、資料結構與資料溯源' },
               dataDownloads: { label: '資料下載', description: '以 CC BY 4.0 開放的資料檔案' },
+              dataTransparency: { label: '資料透明度', description: '資料來源、涵蓋情況、版本與已知侷限' },
               editorialPolicy: { label: '編輯政策', description: '收錄、認證與收錄範圍調整' },
               status: { label: '服務狀態', description: '網站及其資料來源的可用情況' },
             },
@@ -362,6 +363,7 @@ export const zhHant: Messages = {
         dataSourcesAndAccess: '資料來源與取得',
         recordSchema: '記錄結構',
         provenanceAndVerification: '資料溯源與核驗',
+        dataTransparency: '資料透明度',
       },
     },
     legal: {

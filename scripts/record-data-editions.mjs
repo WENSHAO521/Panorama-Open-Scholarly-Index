@@ -4,7 +4,8 @@
  *
  * Writes src/lib/data-editions.json: which upstream data editions the site
  * is built from — the data-layer snapshot and release (current.json at
- * data.posi.panorama-sg.com) and the newest posi-engine global-index
+ * data.posi.panorama-sg.com), the methodology versions that snapshot was
+ * computed under (its manifest), and the newest posi-engine global-index
  * release, whose corpus the prebuild step downloads.
  *
  * The scheduled data sync commits this file when it changes. A new global
@@ -27,6 +28,9 @@ const OUT = join(ROOT, 'src/lib/data-editions.json')
 const DATA = process.env.POSI_DATA_BASE || 'https://data.posi.panorama-sg.com'
 const RELEASES = 'https://api.github.com/repos/WENSHAO521/posi-engine/releases?per_page=30'
 
+/** The versions /transparency/ lists, as the manifest names them without `_version`. */
+const VERSIONS = ['evaluation', 'ajr_e', 'ajr_m', 'evidence', 'pnci', 'pci', 'pcs', 'citation_rank', 'zones', 'psc_crosswalk']
+
 async function get(url, headers = {}) {
   const res = await fetch(url, { signal: AbortSignal.timeout(60_000), headers: { 'User-Agent': 'posi-site-build', ...headers } })
   if (!res.ok) throw new Error(`${res.status} ${url}`)
@@ -40,6 +44,8 @@ try {
   const current = await get(`${DATA}/current.json`)
   next.snapshot = current.snapshot
   next.release = current.release ?? current.latest_release ?? null
+  const manifest = await get(`${DATA}${current.manifest}`)
+  next.versions = Object.fromEntries(VERSIONS.filter(k => manifest[`${k}_version`]).map(k => [k, manifest[`${k}_version`]]))
 } catch (e) {
   console.warn(`record-data-editions: data layer unreachable, keeping ${previous.snapshot ?? 'nothing'} (${e.message})`)
 }

@@ -1,6 +1,7 @@
 import localFont from "next/font/local";
 import "@/app/globals.css";
 import { ScrollbarReveal } from '@/components/ScrollbarReveal'
+import { ScrollFocus } from '@/components/ScrollFocus'
 import { SiteHeader } from "@/components/SiteHeader";
 import { Assistant } from "@/components/Assistant";
 import { SiteFooter } from "@/components/SiteFooter";
@@ -47,6 +48,7 @@ export function RootShell({ locale, children }: Readonly<{ locale: Locale; child
         <LocaleProvider locale={locale} messages={clientMessages(messages)}>
           <SiteHeader />
           <ScrollbarReveal />
+          <ScrollFocus />
           <main id="main-content" className="flex-1">{children}</main>
           <SiteFooter year={new Date().getFullYear()} />
           <Assistant label={messages.header.assistant} />

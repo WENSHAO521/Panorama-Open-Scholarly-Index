@@ -19,5 +19,5 @@ export const text: typeof en = {
   idLoading: 'Recherche d’identifiants candidats…', idError: 'OpenAlex n’a pas répondu ; l’existence d’identifiants candidats est donc inconnue.',
   idNone: 'Aucun éditeur portant un nom similaire dans le registre d’OpenAlex.',
   match: { 'exact-name': 'correspondance exacte du nom normalisé', 'alternate-name': 'correspond à un autre nom enregistré', 'similar-name': 'nom similaire seulement' },
-  idWorks: '{n} travaux', idSources: '{n} sources',
+  idWorks: '{n} travaux',
 }

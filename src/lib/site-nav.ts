@@ -76,6 +76,7 @@ export const PRIMARY_STRUCTURE: GroupDef[] = [
       { id: 'resources', links: [
           { id: 'documentation', href: '/docs/' },
           { id: 'dataDownloads', href: '/datasets/' },
+          { id: 'dataTransparency', href: '/transparency/' },
           { id: 'editorialPolicy', href: '/editorial-policy/' },
           { id: 'status', href: '/status/' },
         ]

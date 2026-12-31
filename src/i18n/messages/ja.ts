@@ -262,6 +262,7 @@ export const ja: Messages = {
             links: {
               documentation: { label: 'ドキュメント', description: 'データの出典、スキーマおよび来歴' },
               dataDownloads: { label: 'データのダウンロード', description: 'CC BY 4.0 の公開ファイル' },
+              dataTransparency: { label: 'データの透明性', description: '出典、データの充足状況、バージョンおよび既知の限界' },
               editorialPolicy: { label: '編集方針', description: '収録、認証および収録範囲の変更' },
               status: { label: '稼働状況', description: 'サイトとデータ提供元の稼働状況' },
             },
@@ -360,6 +361,7 @@ export const ja: Messages = {
         dataSourcesAndAccess: 'データの出典と利用',
         recordSchema: 'レコードスキーマ',
         provenanceAndVerification: '来歴と検証',
+        dataTransparency: 'データの透明性',
       },
     },
     legal: {

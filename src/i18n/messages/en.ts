@@ -262,6 +262,7 @@ export const en = {
             links: {
               documentation: { label: 'Documentation', description: 'Data sources, schema and provenance' },
               dataDownloads: { label: 'Data downloads', description: 'Open files under CC BY 4.0' },
+              dataTransparency: { label: 'Data transparency', description: 'Sources, coverage, versions and known limitations' },
               editorialPolicy: { label: 'Editorial policy', description: 'Indexing, certification and coverage changes' },
               status: { label: 'Status', description: 'Availability of the site and its sources' },
             },
@@ -360,6 +361,7 @@ export const en = {
         dataSourcesAndAccess: 'Data sources and access',
         recordSchema: 'Record schema',
         provenanceAndVerification: 'Provenance and verification',
+        dataTransparency: 'Data transparency',
       },
     },
     legal: {

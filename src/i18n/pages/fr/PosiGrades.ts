@@ -9,6 +9,6 @@ export const text: typeof en = {
   cqUnranked: 'C-Q non classée', cqUnrankedTitle: 'Quartile de citations : pas encore classée',
   zone: 'Zone', zoneTitle: 'POSI Zone {zone} : {share} de sa catégorie PSC selon le percentile de PNCI', zoneProvisional: ' (provisoire)',
   zoneUnassigned: 'Zone non attribuée', zoneUnassignedTitle: 'POSI Zone : pas encore attribuée',
-  label: 'Évaluations POSI : {list}. Comment lire les évaluations de POSI', own: 'Évaluations propres à POSI', sep: ', ',
+  label: 'POSI : {list}. Comment lire les évaluations de POSI', own: 'Évaluations propres à POSI', sep: ', ',
   quartileTitle: QUARTILE_TITLE, share: ZONE_SHARE,
 }

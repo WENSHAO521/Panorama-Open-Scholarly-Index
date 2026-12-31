@@ -30,11 +30,10 @@
  * admission. It exists purely as an AJR-1.0 validation/reference set.
  *
  * Fully regenerates and overwrites the target file on every run — re-running
- * this after classify-psc.mjs/rate-early-stage.mjs have already enriched
- * the existing entries with psc_category/early_stage_rating discards that
- * enrichment for any journal whose selection changes (same behavior this
- * script has always had; --per-domain/--max-pages changes reshuffle which
- * journals get selected). Re-run classify-psc.mjs and rate-early-stage.mjs
+ * this after posi-engine has enriched the existing entries with
+ * psc_category/early_stage_rating discards that enrichment for any journal
+ * whose selection changes (--per-domain/--max-pages changes reshuffle which
+ * journals get selected). Classify and rate the new entries in posi-engine
  * afterward. Writes src/lib's vendored global-benchmark.json by default —
  * point --file at a posi-data checkout's corpus/global-benchmark.json to
  * update the authoritative copy directly, then commit + push there and run

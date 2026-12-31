@@ -333,7 +333,7 @@ export interface EarlyStageRatingLegacy {
   total: number | null   // sum of subfactors, out of 100
   // resolved evidence weight / applicable evidence weight x 100 (AJR-SPEC.md
   // §6) - scoped to the 12 site-content signals + sitemap.xml + robots.txt
-  // (14 criteria), the ones scripts/rate-early-stage.mjs can cleanly tell
+  // (14 criteria), the ones posi-engine's AJR-E rater can cleanly tell
   // "confirmed absent" apart from "blocked/couldn't check" for. Low coverage
   // on a 'not_yet_rateable' journal usually means POSI's crawl was blocked
   // (see the Global Benchmark Collection's HTTP 403 finding), not that the

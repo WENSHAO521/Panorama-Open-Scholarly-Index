@@ -19,5 +19,5 @@ export const text: typeof en = {
   idLoading: '正在尋找識別碼候選…', idError: 'OpenAlex 未回應，識別碼候選為未知，不等於不存在。',
   idNone: 'OpenAlex 註冊庫中沒有名稱相近的候選出版商。',
   match: { 'exact-name': '規範化名稱完全匹配', 'alternate-name': '匹配其記錄的別名', 'similar-name': '僅名稱相近' },
-  idWorks: '{n} 篇作品', idSources: '{n} 個來源',
+  idWorks: '{n} 篇作品',
 }
