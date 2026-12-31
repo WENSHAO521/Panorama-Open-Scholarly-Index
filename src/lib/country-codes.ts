@@ -1,17 +1,17 @@
 // One reading of the journal country field, for the map, the country
 // list, journal pages and the directory.
 //
-// The global corpus mixes three spellings of a country:
-//   - ISO 3166-1 alpha-2 codes ("GB", "ID"), from Crossref and OpenAlex;
-//   - MARC country codes (Library of Congress), from library records: two
-//     letters for most countries ("io" Indonesia, "gw" Germany, "sz"
-//     Switzerland) and three for US states, UK nations, Canadian provinces
-//     and Australian states ("cau" California, "enk" England);
-//   - English names ("United Kingdom"), in the curated records.
-// Many MARC codes are also ISO codes for another place (MARC "io" is
-// Indonesia; ISO IO is the British Indian Ocean Territory), so read as ISO
-// they put thousands of journals in the wrong country. isoCountry() maps
-// all three to ISO alpha-2.
+// The country field holds one of three spellings:
+//   - ISO 3166-1 alpha-2 codes ("GB", "ID"), in the global corpus (from
+//     OpenAlex) and in the data layer's journal records;
+//   - English names ("United Kingdom"), in the curated records;
+//   - MARC country codes (Library of Congress), in older library records:
+//     two letters for most countries and three for US states, UK nations,
+//     Canadian provinces and Australian states ("cau" California).
+// A two-letter code that is a current ISO code is read as ISO. The corpus once
+// held MARC codes too, and codes such as CI, SZ, MV and NE were read as MARC;
+// it is ISO throughout now, and that reading put the journals of Cote d'Ivoire
+// in Croatia, of Eswatini in Switzerland and of the Maldives in Moldova.
 
 import { LISTED_PLACES } from './country-list.ts'
 
@@ -23,21 +23,6 @@ const MARC_ONLY: Record<string, string> = {
   AA: 'AL', AJ: 'AZ', BU: 'BG', CB: 'KH', CE: 'LK', EM: 'TL', HO: 'HN', II: 'IN', JA: 'JP', KO: 'KR', KU: 'KW',
   LE: 'LB', NN: 'VU', PO: 'PT', RB: 'RS', RM: 'RO', SP: 'ES', SQ: 'SZ', SU: 'RU', SW: 'SE', TS: 'AE',
   TU: 'TR', UN: 'UA', VM: 'VN', XE: 'EE', XN: 'MK', XO: 'SK', XR: 'CZ', XV: 'SI',
-}
-
-/**
- * MARC codes that are also ISO codes of another, usually tiny, territory.
- * In the corpus these are MARC: the "British Indian Ocean Territory"
- * journals are Indonesian universities, the "Guinea-Bissau" ones German
- * publishers, the "Eswatini" ones Springer International and Palgrave
- * (Switzerland), the "Cote d'Ivoire" ones Croatian, and so on. The few real
- * journals of those territories are outnumbered by far. The corpus scripts
- * decided the same codes (MARC2 and ISO2 in scripts/lib/country-codes.mjs);
- * country-codes.test.ts keeps the two in step.
- */
-const MARC_OVER_ISO: Record<string, string> = {
-  AG: 'AR', AI: 'AM', BL: 'BR', CC: 'CN', CI: 'HR', CK: 'CO', GS: 'GE', GW: 'DE', IO: 'ID', LI: 'LT', MV: 'MD',
-  NE: 'NL', NR: 'NG', PN: 'PA', SJ: 'SD', SZ: 'CH',
 }
 
 /** MARC three-letter codes by their last letter: US states, UK nations, Canadian provinces, Australian states. */
@@ -52,7 +37,7 @@ const EXTRA_NAMES: Record<string, string> = {
   'Falkland Is.': 'FK', 'Fr. S. Antarctic Lands': 'TF', "Côte d'Ivoire": 'CI', 'Central African Rep.': 'CF',
   Congo: 'CG', 'Eq. Guinea': 'GQ', eSwatini: 'SZ', Palestine: 'PS', Myanmar: 'MM', Turkey: 'TR',
   'Solomon Is.': 'SB', 'N. Cyprus': 'CY', Somaliland: 'SO', 'Bosnia and Herz.': 'BA', Macedonia: 'MK',
-  'Trinidad and Tobago': 'TT', 'S. Sudan': 'SS',
+  'Trinidad and Tobago': 'TT', 'S. Sudan': 'SS', 'Czech Republic': 'CZ', 'China, Hong Kong SAR': 'HK',
   // Natural Earth 1:50m short names (the map's small places)
   Vatican: 'VA', 'Marshall Is.': 'MH', 'N. Mariana Is.': 'MP', 'U.S. Virgin Is.': 'VI', 'British Virgin Is.': 'VG',
   'Saint Helena': 'SH', 'Pitcairn Is.': 'PN', 'Cayman Is.': 'KY', 'Turks and Caicos Is.': 'TC',
@@ -90,7 +75,7 @@ export function isoCountry(raw: string | null | undefined): string | null {
   if (alias) return alias
   if (/^[A-Za-z]{2}$/.test(v)) {
     const c = v.toUpperCase()
-    return MARC_ONLY[c] ?? MARC_OVER_ISO[c] ?? c
+    return MARC_ONLY[c] ?? c
   }
   if (/^[A-Za-z]{3}$/.test(v)) return MARC_SUBDIVISION[v.slice(2).toUpperCase()] ?? null
   return codeForName(v)

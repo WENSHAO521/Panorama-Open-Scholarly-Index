@@ -19,9 +19,15 @@ test('ISO codes pass through', () => {
   assert.equal(isoCountry(' gb '), 'GB')
 })
 
+test('a current ISO code is never read as the MARC code it collides with', () => {
+  // MARC reads these as Croatia, Switzerland, Moldova, the Netherlands and Indonesia.
+  for (const c of ['CI', 'SZ', 'MV', 'NE', 'IO']) assert.equal(isoCountry(c), c)
+  assert.equal(countryDisplayName('CI'), 'Ivory Coast')
+  assert.equal(countryDisplayName('MV'), 'Maldives')
+})
+
 test('MARC codes read as the country they name', () => {
   const cases: [string, string][] = [
-    ['IO', 'ID'], ['GW', 'DE'], ['SZ', 'CH'], ['BL', 'BR'], ['CC', 'CN'], ['NE', 'NL'], ['NR', 'NG'], ['CI', 'HR'],
     ['II', 'IN'], ['UN', 'UA'], ['BU', 'BG'], ['JA', 'JP'], ['SW', 'SE'], ['XR', 'CZ'], ['SU', 'RU'],
     ['ENK', 'GB'], ['STK', 'GB'], ['XXK', 'GB'], ['CAU', 'US'], ['NYU', 'US'], ['DEU', 'US'], ['XXU', 'US'],
     ['ONC', 'CA'], ['QUC', 'CA'], ['VRA', 'AU'], ['QEA', 'AU'],
@@ -34,13 +40,15 @@ test('abbreviations and names', () => {
   assert.equal(isoCountry('USA'), 'US')
   assert.equal(isoCountry('UAE'), 'AE')
   assert.equal(isoCountry('Indonesia'), 'ID')
+  assert.equal(isoCountry('Czech Republic'), 'CZ')
+  assert.equal(isoCountry('China, Hong Kong SAR'), 'HK')
   assert.equal(isoCountry(''), null)
   assert.equal(isoCountry(null), null)
   assert.equal(isoCountry('Atlantis'), null)
 })
 
 test('display names', () => {
-  assert.equal(countryDisplayName('IO'), 'Indonesia')
+  assert.equal(countryDisplayName('ID'), 'Indonesia')
   assert.equal(countryDisplayName('ENK'), 'United Kingdom')
   assert.equal(countryDisplayName('United Kingdom'), 'United Kingdom')
   assert.equal(countryDisplayName('Atlantis'), 'Atlantis')
@@ -50,11 +58,12 @@ test('display names', () => {
 test('agrees with the corpus decisions in scripts/lib/country-codes.mjs', () => {
   // The scripts store names, the site ISO codes; each decided code must land
   // on the same country. VRA (MARC: Victoria, Australia) is left unplaced
-  // there for want of evidence; the site follows the MARC code list.
+  // there for want of evidence; the site follows the MARC code list. A MARC
+  // code that is also a current ISO code is left out: the site reads it as ISO.
   const tables = { MARC2, ISO2, MARC3 } as Record<string, Record<string, string | null>>
   for (const [table, entries] of Object.entries(tables)) {
     for (const [code, name] of Object.entries(entries)) {
-      if (code === 'VRA') continue
+      if (code === 'VRA' || (table === 'MARC2' && isoCountry(code) === code)) continue
       assert.equal(isoCountry(code), name ? isoCountry(name) : null, `${table} ${code} (${name})`)
     }
   }

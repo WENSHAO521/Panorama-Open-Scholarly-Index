@@ -45,6 +45,7 @@ import { dirname, join } from 'path'
 import { fileURLToPath } from 'url'
 import { gunzipSync } from 'zlib'
 import { titleWords, prefixOf, neverSplit, partOf } from '../src/lib/title-words.mjs'
+import { countryNameToIso } from './lib/country-codes.mjs'
 import { withoutWithdrawn } from './lib/withdrawn.mjs'
 import { buildDiscovered, correctLegacyCorpusIssn } from './lib/discovered-sync.mjs'
 import { createFetcher } from '../src/lib/resilient-fetch.mjs'
@@ -113,6 +114,12 @@ const openAccessOf = r => (isCore(r.posi_id) ? true : r.open_access ?? null)
 // OpenAlex carry the depositing member, which is not always the publisher.
 const publisherOf = (posiId, registryPublisher) => clean(CURATED.get(posiId)?.publisher) ?? registryPublisher ?? null
 
+// The country of the ISSN registration, as POSI holds it, wins as well (Core
+// and discovered journals; conflicts were checked against the ISSN Portal).
+// OpenAlex, where the corpus takes its country from, names another country for
+// some journals: a Malaysian one was listed under Vietnam.
+const registeredIn = j => countryNameToIso(j?.registration_country)
+
 // Every journal POSI lists gets a directory entry and a journal page, the
 // moment it is added. The corpus release lists only journals Crossref or
 // OpenAlex carry, merged with the curated records (Core Collection and Global
@@ -155,6 +162,7 @@ function withRegistryJournals(corpus) {
     if (!issns.length) continue
     let r = (isCurated && byId.get(j.posi_id)) || issns.map(i => byIssn.get(i)).find(Boolean)
     if (r) {
+      r.country = registeredIn(j) ?? r.country
       const more = issns.filter(i => !byIssn.has(i))
       r.issns = [...(r.issns ?? []), ...more]
       issnsAdded += more.length
@@ -162,7 +170,7 @@ function withRegistryJournals(corpus) {
       r = {
         posi_id: isCurated ? j.posi_id : `ISSNL-${issns[0]}`, curated: isCurated, title: j.title, publisher: j.publisher ?? null,
         issns, issn_l: null, openalex_source_id: j.openalex_source_id ?? null,
-        country: j.country ?? null, open_access: j.open_access ?? null, in_doaj: j.doaj_status ? j.doaj_status === 'listed' : null,
+        country: registeredIn(j) ?? countryNameToIso(j.country) ?? j.country ?? null, open_access: j.open_access ?? null, in_doaj: j.doaj_status ? j.doaj_status === 'listed' : null,
         works_count: j.article_count ?? null, crossref_total_dois: null, psc_category: j.psc_category ?? null, psc_confidence: j.psc_confidence ?? null, sources: [],
       }
       added.push(r)
