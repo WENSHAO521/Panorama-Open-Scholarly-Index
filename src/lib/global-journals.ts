@@ -72,6 +72,24 @@ function loadGlobal(): GlobalCorpusRecord[] | null {
   try { return JSON.parse(readFileSync(file, 'utf-8')) } catch { return null }
 }
 
+/**
+ * How much of the global corpus carries each registry field, for /transparency/; null when the build has no corpus.
+ * A field without a value is not counted, whatever the reason: "not recorded" is never read as "no".
+ */
+export function getCorpusCoverage() {
+  const g = loadGlobal()
+  if (!g) return null
+  const count = (has: (r: GlobalCorpusRecord) => boolean) => g.reduce((n, r) => n + (has(r) ? 1 : 0), 0)
+  return {
+    journals: g.length,
+    crossrefDois: count(r => (r.crossref_total_dois ?? 0) > 0),
+    publisher: count(r => !!r.publisher),
+    country: count(r => !!r.country),
+    openAccess: count(r => r.open_access !== null),
+    category: count(r => !!r.psc_category && (r.psc_confidence === 'high' || r.psc_confidence === 'medium')),
+  }
+}
+
 let cache: { records: DirRecord[]; source: 'global' | 'curated' } | null = null
 
 export function getDirectory() {

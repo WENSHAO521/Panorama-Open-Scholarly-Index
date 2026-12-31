@@ -10,6 +10,6 @@ export const text = {
   cqUnranked: 'C-Q unranked', cqUnrankedTitle: 'Citation Quartile: not yet ranked',
   zone: 'Zone', zoneTitle: 'POSI Zone {zone}: {share} of its PSC category by PNCI percentile', zoneProvisional: ' (provisional)',
   zoneUnassigned: 'Zone unassigned', zoneUnassignedTitle: 'POSI Zone: not yet assigned',
-  label: 'POSI grades: {list}. How to read POSI grades', own: 'POSI’s own grades', sep: ', ',
+  label: 'POSI: {list}. How to read POSI grades', own: 'POSI’s own grades', sep: ', ',
   quartileTitle: QUARTILE_TOOLTIP, share: ZONE_SHARE as Record<PosiZone, string>,
 }

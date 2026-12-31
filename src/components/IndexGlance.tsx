@@ -111,6 +111,15 @@ function Treemap({ cells, w, h, className, t, href, locale }: { locale: Locale; 
         const smallW = cjk ? 12.5 : 6.6
         const smallLines = Math.ceil((c.name.length * smallW) / Math.max(1, c.r.w - 14))
         const fitsSmall = !fitsName && c.r.w >= longestWord * smallW + 14 && c.r.h >= smallLines * 15 + 12
+        const place = {
+          left: `${(c.r.x / w) * 100}%`, top: `${(c.r.y / h) * 100}%`,
+          width: `${(c.r.w / w) * 100}%`, height: `${(c.r.h / h) * 100}%`,
+          ['--c' as string]: color,
+        }
+        // Too narrow to press (WCAG 2.5.8 asks for 24px): drawn with its tooltip only. The subject page links to it.
+        if (Math.min(c.r.w, c.r.h) < 28) {
+          return <span key={c.code} className="glance-cell" style={place} title={fill(t.cellTitle, { name: c.name, domain: c.domainName, n: fmt(c.count, locale) })} />
+        }
         return (
           <a
             key={c.code}
@@ -118,15 +127,11 @@ function Treemap({ cells, w, h, className, t, href, locale }: { locale: Locale; 
             title={fill(c.code === c.domain ? t.cellLabel : t.cellTitle, { name: c.name, domain: c.domainName, n: fmt(c.count, locale) })}
             aria-label={fill(t.cellLabel, { name: c.name, n: fmt(c.count, locale) })}
             className="glance-cell"
-            style={{
-              left: `${(c.r.x / w) * 100}%`, top: `${(c.r.y / h) * 100}%`,
-              width: `${(c.r.w / w) * 100}%`, height: `${(c.r.h / h) * 100}%`,
-              ['--c' as string]: color,
-            }}
+            style={place}
           >
             {fitsName && (
               <span className="glance-cell__text">
-                <b>{c.name}</b>
+                <b>{c.name}</b>{' '}
                 <span>{fmt(c.count, locale)}</span>
               </span>
             )}

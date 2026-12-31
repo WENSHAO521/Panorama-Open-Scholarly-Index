@@ -19,5 +19,5 @@ export const text: typeof en = {
   idLoading: 'Buscando identificadores candidatos…', idError: 'OpenAlex no respondió, por lo que se desconoce si existen identificadores candidatos.',
   idNone: 'Ninguna editorial con un nombre similar en el registro de OpenAlex.',
   match: { 'exact-name': 'coincidencia exacta del nombre normalizado', 'alternate-name': 'coincide con un nombre alternativo registrado', 'similar-name': 'solo nombre similar' },
-  idWorks: '{n} obras', idSources: '{n} fuentes',
+  idWorks: '{n} obras',
 }

@@ -135,7 +135,7 @@ export const ko: Messages = {
     intro: '분류된 학술지 {n}종을 주제별로 나타냅니다. 각 블록의 넓이는 색인된 학술지 수를 뜻하며, 블록을 선택하면 해당 분야를 볼 수 있습니다.',
     domains: '대분야',
     cellTitle: '{name}({domain}): 학술지 {n}종',
-    cellLabel: '{name}: 학술지 {n}종',
+    cellLabel: '{name}: {n} (학술지 종수)',
     barTitle: '{label}: 학술지 {n}종',
     mapTitle: '학술지 발행 국가',
     mapLabel: '국가별 색인 학술지 세계 지도',
@@ -264,6 +264,7 @@ export const ko: Messages = {
             links: {
               documentation: { label: '문서', description: '데이터 출처, 스키마 및 출처 추적' },
               dataDownloads: { label: '데이터 다운로드', description: 'CC BY 4.0으로 공개된 파일' },
+              dataTransparency: { label: '데이터 투명성', description: '출처, 데이터 범위, 버전 및 알려진 한계' },
               editorialPolicy: { label: '편집 정책', description: '색인, 인증 및 수록 변경' },
               status: { label: '서비스 상태', description: '사이트와 데이터 출처의 가용성' },
             },
@@ -362,6 +363,7 @@ export const ko: Messages = {
         dataSourcesAndAccess: '데이터 출처 및 이용',
         recordSchema: '레코드 스키마',
         provenanceAndVerification: '출처 추적 및 검증',
+        dataTransparency: '데이터 투명성',
       },
     },
     legal: {

@@ -8,7 +8,7 @@ const resp = {
       id: 'https://openalex.org/P4310320990', display_name: 'Elsevier',
       alternate_titles: ['Elsevier BV', 'Elsevier Science'],
       ids: { openalex: 'https://openalex.org/P4310320990', ror: 'https://ror.org/02scfj030', wikidata: 'https://www.wikidata.org/entity/Q746413' },
-      homepage_url: 'https://www.elsevier.com', country_codes: ['nl'], works_count: 100, sources_count: 50,
+      homepage_url: 'https://www.elsevier.com', country_codes: ['nl'], works_count: 100,
     },
     {
       id: 'https://openalex.org/P1', display_name: 'Elsevier-like Press', alternate_titles: [],
@@ -58,4 +58,10 @@ test('search url targets the OpenAlex publishers registry only', () => {
   assert.equal(u.origin, 'https://api.openalex.org')
   assert.equal(u.pathname, '/publishers')
   assert.equal(u.searchParams.get('search'), 'A & B')
+})
+
+test('only fields OpenAlex publishers have are requested', () => {
+  // OpenAlex answers 400 to an unknown field, which leaves the whole section empty (sources_count was one, 2026-12).
+  const known = ['id', 'display_name', 'alternate_titles', 'ids', 'homepage_url', 'country_codes', 'works_count']
+  assert.deepEqual(new URL(publisherCandidatesUrl('x')).searchParams.get('select')!.split(','), known)
 })

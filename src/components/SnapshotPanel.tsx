@@ -117,7 +117,7 @@ export function SnapshotPanel() {
 
       <div className="ledger-scroll">
         <table className="ledger min-w-[640px]">
-          <thead><tr><th>{w.file}</th><th>SHA-256</th><th></th></tr></thead>
+          <thead><tr><th>{w.file}</th><th>SHA-256</th><th><span className="sr-only">{w.open}</span></th></tr></thead>
           <tbody>
             {sums.map(s => (
               <tr key={s.path}>

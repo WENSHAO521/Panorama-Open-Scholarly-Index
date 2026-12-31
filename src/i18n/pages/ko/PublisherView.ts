@@ -19,5 +19,5 @@ export const text: typeof en = {
   idLoading: '식별자 후보를 찾는 중…', idError: 'OpenAlex가 응답하지 않아 식별자 후보를 알 수 없습니다. 후보가 없다는 뜻은 아닙니다.',
   idNone: 'OpenAlex 등록부에 이름이 비슷한 출판사 후보가 없습니다.',
   match: { 'exact-name': '정규화한 이름이 정확히 일치', 'alternate-name': '기록된 다른 이름과 일치', 'similar-name': '이름이 비슷함' },
-  idWorks: '저작물 {n}건', idSources: '출처 {n}건',
+  idWorks: '저작물 {n}건',
 }

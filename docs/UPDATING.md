@@ -35,6 +35,7 @@ final copy of 25,766 records is the posi-data release `site-discovered-journals-
 | `scopus-sources.json`, `pubmed-journals.json` | this repo | `scripts/import-*` by hand | on demand |
 | `core-collection.json`, `global-benchmark.json`, `pcs.json`, `pci.json`, `citation-rankings.json`, `governance.json` | posi-data, via posi-data-delivery | `data-sync` | every 20 min; Core ratings change monthly (AJR rerate, 7th) |
 | `ranking-titles.json`, `data-editions.json` | derived | `data-sync` | every 20 min |
+| `source-registry.json` | posi-engine (`src/sources/capabilities.json`), shown on `/transparency/` | `data-sync` | every 20 min; changes when a source or its terms change |
 | `citation-ranking.json`, `pcs-q.json` | fallbacks only | the build downloads the real editions | yearly (December) |
 | `psc-v1.0.snapshot.json` | posi-data taxonomy | by hand when PSC changes | rare |
 
@@ -115,6 +116,10 @@ npm run build        # only if code or data shape changed
 
 - Do not edit `rankings/`, `metrics/` in posi-data, or anything in
   posi-data-delivery by hand.
+- Do not score or classify journals here. PQF, AJR and PSC are computed in posi-engine only; the old copies of those
+  scripts were removed on 2026-12-31.
+- When a method, a revision or a limitation changes, update `/transparency/` (`src/i18n/pages/*/TransparencyView.ts`):
+  its figures, dates and versions are read from the data, its explanations are not.
 - Do not copy the global editions into this repo; they are downloaded at
   build time on purpose.
 - Do not commit with `--no-verify`, force-push, or skip a failing check.

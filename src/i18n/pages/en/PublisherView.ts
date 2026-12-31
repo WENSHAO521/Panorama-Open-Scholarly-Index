@@ -17,5 +17,5 @@ export const text = {
   idLoading: 'Looking up identifier candidates…', idError: 'OpenAlex did not answer, so identifier candidates are unknown, not absent.',
   idNone: 'No candidate publisher with a similar name in the OpenAlex registry.',
   match: { 'exact-name': 'exact normalised-name match', 'alternate-name': 'matches a recorded alternate name', 'similar-name': 'similar name only' },
-  idWorks: '{n} works', idSources: '{n} sources',
+  idWorks: '{n} works',
 }

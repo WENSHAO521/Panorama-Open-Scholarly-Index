@@ -9,6 +9,6 @@ export const text: typeof en = {
   cqUnranked: 'C-Q 順位なし', cqUnrankedTitle: '引用四分位：順位未定',
   zone: 'Zone', zoneTitle: 'POSI Zone {zone}：PNCI パーセンタイルによる PSC 分野の{share}', zoneProvisional: '（暫定）',
   zoneUnassigned: 'Zone 未付与', zoneUnassignedTitle: 'POSI Zone：未付与',
-  label: 'POSI 評価：{list}。POSI 評価の読み方', own: 'POSI 独自の評価', sep: '、',
+  label: 'POSI：{list}。POSI 評価の読み方', own: 'POSI 独自の評価', sep: '、',
   quartileTitle: QUARTILE_TITLE, share: ZONE_SHARE,
 }

@@ -44,7 +44,6 @@ export interface PublisherIdentifierCandidate {
   homepage: string | null
   countryCodes: string[]
   worksCount: number | null
-  sourcesCount: number | null
   /** How the candidate matched the registered name. */
   match: 'exact-name' | 'alternate-name' | 'similar-name'
 }
@@ -79,7 +78,6 @@ interface RawPublisher {
   homepage_url?: unknown
   country_codes?: unknown
   works_count?: unknown
-  sources_count?: unknown
 }
 
 /** Parse an OpenAlex /publishers search response into labelled candidates for `registeredName`. */
@@ -111,7 +109,6 @@ export function parsePublisherCandidates(json: unknown, registeredName: string):
         ? raw.country_codes.map(str).filter((s): s is string => !!s && /^[A-Za-z]{2}$/.test(s)).map(s => s.toUpperCase())
         : [],
       worksCount: num(raw.works_count),
-      sourcesCount: num(raw.sources_count),
       match,
     })
   }
@@ -123,7 +120,7 @@ export function publisherCandidatesUrl(registeredName: string): string {
   const q = new URLSearchParams({
     search: registeredName,
     'per-page': '10',
-    select: 'id,display_name,alternate_titles,ids,homepage_url,country_codes,works_count,sources_count',
+    select: 'id,display_name,alternate_titles,ids,homepage_url,country_codes,works_count',
   })
   return `https://api.openalex.org/publishers?${q}`
 }

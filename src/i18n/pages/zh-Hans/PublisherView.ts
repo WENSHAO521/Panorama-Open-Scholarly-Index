@@ -19,5 +19,5 @@ export const text: typeof en = {
   idLoading: '正在查找标识符候选…', idError: 'OpenAlex 未响应，标识符候选为未知，不等于不存在。',
   idNone: 'OpenAlex 注册库中没有名称相近的候选出版商。',
   match: { 'exact-name': '规范化名称完全匹配', 'alternate-name': '匹配其记录的别名', 'similar-name': '仅名称相近' },
-  idWorks: '{n} 篇作品', idSources: '{n} 个来源',
+  idWorks: '{n} 篇作品',
 }

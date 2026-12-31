@@ -8,7 +8,7 @@ export const text: typeof en = {
   cqUnranked: 'C-Q 未排名', cqUnrankedTitle: '引文分区：尚未排名',
   zone: 'Zone', zoneTitle: 'POSI Zone {zone}：按 PNCI 百分位位于其 PSC 类别的{share}', zoneProvisional: '（暂定）',
   zoneUnassigned: 'Zone 未划定', zoneUnassignedTitle: 'POSI Zone：尚未划定',
-  label: 'POSI 等级：{list}。查看如何解读 POSI 等级', own: 'POSI 自有等级', sep: '，',
+  label: 'POSI：{list}。查看如何解读 POSI 等级', own: 'POSI 自有等级', sep: '，',
   quartileTitle: 'POSI 引文分区，依据期刊在其 PSC 类别内的 PNCI 百分位划定。',
   share: { 1: '前 5%', 2: '前 5%–20%', 3: '前 20%–50%', 4: '后 50%' },
 }

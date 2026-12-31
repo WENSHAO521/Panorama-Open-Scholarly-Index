@@ -9,6 +9,6 @@ export const text: typeof en = {
   cqUnranked: 'C-Q 순위 없음', cqUnrankedTitle: '인용 사분위: 아직 순위 없음',
   zone: 'Zone', zoneTitle: 'POSI Zone {zone}: PNCI 백분위 기준 PSC 분야의 {share}', zoneProvisional: '(잠정)',
   zoneUnassigned: 'Zone 미부여', zoneUnassignedTitle: 'POSI Zone: 아직 부여되지 않음',
-  label: 'POSI 등급: {list}. POSI 등급 읽는 법', own: 'POSI 자체 등급', sep: ', ',
+  label: 'POSI: {list}. POSI 등급 읽는 법', own: 'POSI 자체 등급', sep: ', ',
   quartileTitle: QUARTILE_TITLE, share: ZONE_SHARE,
 }

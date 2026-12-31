@@ -4,6 +4,7 @@
 // grading, not another database's labels. Hook-free: renders on static
 // pages and inside client components alike.
 
+import { Fragment } from 'react'
 import Link from 'next/link'
 import type { CitationQuartile, PosiZone, ZoneStatus } from '@/lib/evaluation/rules'
 import { quartileLabel } from '@/lib/evaluation/display'
@@ -59,8 +60,8 @@ export function PosiGrades({ tier, ajr, quartile, quartileProvisional, zone, zon
   return (
     <Link href={localizedHref(locale, '/grades/')} prefetch={false} aria-label={w.label.replace('{list}', label)}
       className={`grades${size === 'md' ? ' grades--md' : ''}`}>
-      <span data-lead="" title={w.own}>POSI</span>
-      {segs.map(x => <span key={x.key} title={x.title} {...(x.look && { [`data-${x.look}`]: '' })}>{x.text}</span>)}
+      <span data-lead="" title={w.own}>POSI</span>{' '}
+      {segs.map(x => <Fragment key={x.key}><span title={x.title} {...(x.look && { [`data-${x.look}`]: '' })}>{x.text}</span>{' '}</Fragment>)}
     </Link>
   )
 }
