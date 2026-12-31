@@ -53,14 +53,14 @@
     {
       "id": "opencitations",
       "name": "OpenCitations Index",
-      "status": "limited",
+      "status": "enabled",
       "metadata": false,
       "citation_edges": true,
       "aggregate_citations": true,
-      "licence": "not stated on the download page",
-      "licence_verified": false,
-      "redistribute": "pending",
-      "terms_url": "https://download.opencitations.net/"
+      "licence": "CC0-1.0",
+      "licence_verified": true,
+      "redistribute": "allowed",
+      "terms_url": "https://opencitations.net/licenses"
     },
     {
       "id": "europe_pmc",
@@ -73,6 +73,30 @@
       "licence_verified": false,
       "redistribute": "pending",
       "terms_url": null
+    },
+    {
+      "id": "pubmed",
+      "name": "PubMed E-utilities",
+      "status": "enabled",
+      "metadata": true,
+      "citation_edges": false,
+      "aggregate_citations": false,
+      "licence": "NLM terms: free, credit NLM as the source, say when the data are not current; abstracts may be under copyright",
+      "licence_verified": true,
+      "redistribute": "allowed_with_attribution",
+      "terms_url": "https://www.nlm.nih.gov/databases/download/terms_and_conditions.html"
+    },
+    {
+      "id": "retraction_watch",
+      "name": "Retraction Watch data (Crossref)",
+      "status": "enabled",
+      "metadata": true,
+      "citation_edges": false,
+      "aggregate_citations": false,
+      "licence": "Crossref metadata: free to reuse without a licence; a citation of Retraction Watch is requested",
+      "licence_verified": true,
+      "redistribute": "allowed_with_attribution",
+      "terms_url": "https://www.crossref.org/blog/retraction-watch-retractions-now-in-the-crossref-api/"
     },
     {
       "id": "nih_occ",
@@ -109,6 +133,18 @@
       "licence_verified": true,
       "redistribute": "pending",
       "terms_url": "https://www.doaj.org/docs/public-data-dump/"
+    },
+    {
+      "id": "semantic_scholar",
+      "name": "Semantic Scholar API",
+      "status": "limited",
+      "metadata": true,
+      "citation_edges": true,
+      "aggregate_citations": true,
+      "licence": "Semantic Scholar API License Agreement",
+      "licence_verified": true,
+      "redistribute": "not_allowed",
+      "terms_url": "https://www.semanticscholar.org/product/api/license"
     },
     {
       "id": "doi_ra",
