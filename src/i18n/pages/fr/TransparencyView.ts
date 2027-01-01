@@ -86,6 +86,7 @@ export const text: typeof en = {
   revisionsLead: 'Changements qui modifient le calcul ou la lecture d’un chiffre publié. L’historique complet figure dans le ',
   changelogLink: 'journal des modifications',
   revisionRows: [
+    ['2027-01-01', 'Le PCS d’environ 1 000 notices de revues provient désormais de l’édition de PCS du 28 septembre 2026, comme dans le répertoire des revues, et non plus des données d’août 2026. Les rangs, quartiles, zones et évaluations sont inchangés.'],
     ['2026-12-28', 'Revues qui enregistrent des articles auprès de Crossref et de DataCite : les articles de DataCite sont désormais comptés dans PCS et dans l’échantillon d’articles d’AJR. Le classement par citations en tiendra compte dans sa prochaine édition.'],
     ['2026-10-26', 'Les revues sans travaux chez Crossref sont lues chez DataCite pour PCS et pour l’échantillon d’articles d’AJR.'],
     ['2026-10-03', 'AJR-E-1.2 et AJR-M-1.2 : davantage de types d’éléments probants sont acceptés. Les formules, les pondérations et les seuils sont inchangés.'],

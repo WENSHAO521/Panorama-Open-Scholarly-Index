@@ -43,6 +43,23 @@ export function metricReliability(value: number | null, items: number | null, co
   return items < 5 ? 'illustrative' : items < 20 ? 'limited' : 'adequate'
 }
 
+/**
+ * A journal's PCS record as the PCS edition states it. The Citation Ranking edition carries the same values and the items
+ * and coverage behind them; `date` is the date of the PCS edition. What the edition does not state stays null.
+ */
+export function pcsFromEdition(r: {
+  journal_id: string; metric_year: number; pcs?: number | null; pcs_methodology_version?: string | null
+  eligible_citable_items: number | null; citation_coverage: number | null
+}, date: string | null): PcsEntry {
+  const w = itemWindow(r.metric_year)
+  return {
+    journal_id: r.journal_id, metric_year: r.metric_year, pcs: r.pcs ?? null,
+    pcs_window_start_year: w?.start ?? null, pcs_window_end_year: w?.end ?? null,
+    pcs_eligible_items: r.eligible_citable_items, pcs_items_with_citation_data: null, pcs_coverage: r.citation_coverage,
+    pcs_source: null, pcs_source_retrieved_at: date, pcs_methodology_version: r.pcs_methodology_version ?? null,
+  }
+}
+
 type Fields = Omit<MetricStatement, 'id' | 'series' | 'reliability'>
 const day = (d: string | null | undefined) => d?.slice(0, 10) ?? null
 const state = (id: MetricId, f: Fields): MetricStatement => ({

@@ -4,12 +4,11 @@ import { notFound } from 'next/navigation'
 import type { Metadata } from 'next'
 import { collectionOf } from '@/lib/records'
 import { getStaticRecordJournals } from '@/lib/records-data'
-import { getPcsEntry } from '@/lib/pcs'
 import { getPciEntry } from '@/lib/pci'
 import { getCitationStats } from '@/lib/citation-stats'
 import psc from '@/lib/psc-v1.0.snapshot.json'
 import { RecordView } from '@/components/RecordView'
-import { getCitationRecord, getPcsEdition, getPcsValue, categoryName } from '@/lib/rankings'
+import { getCitationRecord, getJournalPcs, categoryName } from '@/lib/rankings'
 import { getRankingHistory } from '@/lib/ranking-editions'
 import { buildJournalEvaluation } from '@/lib/evaluation/journal'
 import Link from 'next/link'
@@ -61,10 +60,10 @@ export function JournalRecordView({ code, locale }: { code: string; locale: Loca
   const j = find(code)
   if (!j) notFound()
   const record = getCitationRecord(j.posi_id)
-  const pcs = getPcsEntry(j.posi_id)
+  const pcs = getJournalPcs(j.posi_id)
   const pci = getPciEntry(j.posi_id)
   const evaluation = buildJournalEvaluation({
-    journal: j, ranking: record, pci: pci?.pci ?? null, pcs: pcs?.pcs ?? getPcsValue(j.posi_id),
+    journal: j, ranking: record, pci: pci?.pci ?? null, pcs: pcs?.pcs ?? null,
     categoryName: categoryName(record?.ranking_category_id ?? null),
   })
 
@@ -83,7 +82,6 @@ export function JournalRecordView({ code, locale }: { code: string; locale: Loca
           citationStats: getCitationStats(j.journal_code),
           pscName: j.psc_category && PSC_NAME[j.psc_category] ? subjectName(locale, j.psc_category, PSC_NAME[j.psc_category]) : null,
           evaluation,
-          pcsEdition: getPcsEdition(),
           rankingHistory: getRankingHistory(j.posi_id),
         }}
         links={issn && (

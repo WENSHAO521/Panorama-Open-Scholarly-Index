@@ -63,6 +63,7 @@ export const text = {
   revisionsLead: 'Changes that affect how a published figure is computed or read. The full record is the ',
   changelogLink: 'changelog',
   revisionRows: [
+    ['2027-01-01', 'PCS on about 1,000 journal record pages is now taken from the PCS edition of 28 September 2026, as in the journal directory, instead of data of August 2026. Ranks, quartiles, zones and ratings are unchanged.'],
     ['2026-12-28', 'Journals that register articles with both Crossref and DataCite: the DataCite articles are now counted in PCS and in the AJR article sample. The Citation Ranking takes this up with its next edition.'],
     ['2026-10-26', 'Journals without works at Crossref are read from DataCite for PCS and the AJR article sample.'],
     ['2026-10-03', 'AJR-E-1.2 and AJR-M-1.2: more kinds of evidence are accepted. Formulas, weights and thresholds are unchanged.'],

@@ -86,6 +86,7 @@ export const text: typeof en = {
   revisionsLead: '影响已发布数值的计算或解读的变更。完整记录见',
   changelogLink: '变更日志',
   revisionRows: [
+    ['2027-01-01', '约 1,000 个期刊记录页的 PCS 改用 2026 年 9 月 28 日的 PCS 版本，与期刊目录一致；此前采用 2026 年 8 月的数据。排名、分区、Zone 与评级均不变。'],
     ['2026-12-28', '同时在 Crossref 与 DataCite 注册文章的期刊：其 DataCite 文章现计入 PCS 与 AJR 文章样本。引文排名自下一版起采用。'],
     ['2026-10-26', '在 Crossref 没有文献的期刊，其 PCS 与 AJR 文章样本改用 DataCite 数据。'],
     ['2026-10-03', 'AJR-E-1.2 与 AJR-M-1.2：接受更多类型的证据。公式、权重与阈值不变。'],

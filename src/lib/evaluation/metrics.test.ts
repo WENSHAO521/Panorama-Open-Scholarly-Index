@@ -1,7 +1,7 @@
 import { test } from 'node:test'
 import assert from 'node:assert/strict'
 import { createRequire } from 'node:module'
-import { itemWindow, metricReliability, metricStatements } from './metrics.ts'
+import { itemWindow, metricReliability, metricStatements, pcsFromEdition } from './metrics.ts'
 import { mismatches } from '../openapi-check.ts'
 
 const require = createRequire(import.meta.url)
@@ -51,4 +51,14 @@ test('every statement fits the published schema', () => {
     for (const m of all) assert.deepEqual(mismatches(spec, 'MetricStatement', m), [])
   }
   assert.notDeepEqual(mismatches(spec, 'MetricStatement', { id: 'pnci', value: '1' }), [])
+})
+
+test('a record page and a directory profile state the same PCS', () => {
+  const r = { journal_id: 'X', metric_year: 2026, pcs: 2.5, pcs_methodology_version: 'PCS-1.0', eligible_citable_items: 40, citation_coverage: 1 }
+  const ev = evaluation({ pcs: r.pcs })
+  const record = metricStatements({ ev, core: false, pcs: pcsFromEdition(r, '2026-09-28') })
+  const profile = metricStatements({ ev, core: false, pcsEdition: { version: 'PCS-1.0', date: '2026-09-28' } })
+  assert.deepEqual(record, profile)
+  assert.equal(pcsFromEdition({ ...r, pcs: null }, null).pcs, null)
+  assert.equal(pcsFromEdition({ ...r, pcs: 0 }, null).pcs, 0)
 })
