@@ -8,7 +8,7 @@ import type { Journal } from '../types'
 import { isEarlyStageV1_1 } from '../early-stage'
 import { collectionOf } from '../records'
 import {
-  getAJRRating, getPQFStatus, getLifecycleStage, EVALUATION_VERSION,
+  getAJRRating, getPQFStatus, getLifecycleStage, CITATION_RANK_VERSION, EVALUATION_VERSION,
   type AjrModel, type AjrRating, type CitationQuartile, type CitationRankingStatus, type LifecycleStage, type PosiZone, type PqfStatus, type ZoneStatus,
 } from './rules'
 
@@ -192,7 +192,7 @@ export function evaluationFromProfile(ev: import('../journal-profile').JournalPr
     ranking: {
       categoryId: ev?.cat ?? null, category: categoryName, rank: ev?.r ?? null, total: ev?.rt ?? null,
       percentile: ev?.p ?? null, quartile: ev?.q ?? null, zone: ev?.z ?? null, zoneStatus: ev?.zs ?? 'not_assigned',
-      status: ev?.st ?? 'not_available', reason: ev?.why ?? null, snapshot: ev?.snap ?? null, methodology: ev?.st ? 'CITATION-RANK-1.0' : null,
+      status: ev?.st ?? 'not_available', reason: ev?.why ?? null, snapshot: ev?.snap ?? null, methodology: ev?.st ? CITATION_RANK_VERSION : null,
     },
     evaluationVersion: EVALUATION_VERSION,
   }

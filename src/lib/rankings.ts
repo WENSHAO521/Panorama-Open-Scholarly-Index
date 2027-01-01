@@ -21,7 +21,7 @@ import { alternateTitleText } from './titles'
 import { BENCHMARK_JOURNALS } from './benchmark-journals'
 import { getAllPciEntries } from './pci'
 import { ajrOf, NO_AJR, type CitationRankingRecord } from './evaluation/journal'
-import { validateCitationEdition, validateAjrRatings } from './evaluation/check'
+import { validateCitationEdition, validateAjrRatings, validateEditionVersions } from './evaluation/check'
 import {
   RANKING_THRESHOLDS, CITATION_RANK_VERSION, PNCI_MODEL_VERSION, ZONES_VERSION, EVALUATION_VERSION,
   type AjrRating, type CitationQuartile, type CitationRankingStatus, type LifecycleStage, type PosiZone, type ZoneStatus,
@@ -154,6 +154,7 @@ let cache: { all: RankedJournal[]; ranked: RankedJournal[]; byId: Map<string, Ra
 export function getRankings() {
   if (cache) return cache
   const problems = [
+    ...validateEditionVersions(E),
     ...validateCitationEdition(E.records),
   ]
   const { meta, coreIds } = (metaCache ??= metaIndex())
