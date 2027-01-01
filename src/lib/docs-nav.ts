@@ -46,6 +46,7 @@ export const DOCS_STRUCTURE: { id: string; links: LinkDef[] }[] = [
       { id: 'recordSchema', href: '/docs/schema/' },
       { id: 'provenanceAndVerification', href: '/docs/provenance/' },
       { id: 'dataTransparency', href: '/transparency/' },
+      { id: 'globalBenchmark', href: '/benchmark/' },
     ],
   },
   {

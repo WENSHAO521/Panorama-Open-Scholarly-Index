@@ -17,7 +17,9 @@ import { VERIFICATION, FRESHNESS, collectionOf, verificationOf, freshnessOf } fr
 import { FIELD_BY_KEY } from '@/lib/schema'
 import { buildJournalEvaluation, type JournalEvaluation } from '@/lib/evaluation/journal'
 import { fmtScore } from '@/lib/evaluation/display'
+import { metricStatements } from '@/lib/evaluation/metrics'
 import { EvaluationCards } from './Evaluation'
+import { IndicatorTable, indicatorTitle } from './IndicatorTable'
 import { JournalHeader } from './JournalHeader'
 import { RankingHistory, type RankingHistoryRow } from './RankingHistory'
 import { PosiGrades } from './PosiGrades'
@@ -48,6 +50,8 @@ export interface RecordMetrics {
   pscName?: string | null
   /** the journal's Citation Ranking in every edition that ranked it */
   rankingHistory?: RankingHistoryRow[]
+  /** version and date of the PCS edition, for a journal without a PCS record of its own */
+  pcsEdition?: { version: string | null; date: string | null }
 }
 
 // Field labels, states and bases come from i18n/records.
@@ -146,6 +150,7 @@ export function RecordView({ journal: j, metrics = {}, jsonHref, links, locale =
   // PCI is a Core Collection indicator: no other journal reports one.
   const pci = k === 'core' ? metrics.pci : null
   const evaluation = metrics.evaluation ?? buildJournalEvaluation({ journal: j, pci: pci?.pci ?? null, pcs: pcs?.pcs ?? null })
+  const statements = metricStatements({ ev: evaluation, core: k === 'core', pcs, pci, pcsEdition: metrics.pcsEdition })
   const oa = citationStats?.stats
   const issn = j.issn_online ?? j.issn_print
   // A related party's journal always names the relationship and whether its results were independently reviewed.
@@ -196,6 +201,13 @@ export function RecordView({ journal: j, metrics = {}, jsonHref, links, locale =
             <EvaluationCards ev={evaluation} core={k === 'core' ? 'core' : 'indexed'} autoPqf={autoPqf} locale={locale} />
           </section>
 
+          {statements.length > 0 && (
+            <section aria-labelledby="indicator-details">
+              <SectionTitle id="indicator-details">{indicatorTitle(locale)}</SectionTitle>
+              <IndicatorTable rows={statements} locale={locale} />
+            </section>
+          )}
+
           <section aria-labelledby="figures">
             <SectionTitle id="figures">{w.figures}</SectionTitle>
             <dl className="figures">
@@ -204,7 +216,6 @@ export function RecordView({ journal: j, metrics = {}, jsonHref, links, locale =
                 <Figure w={w}
                   label={w.pci}
                   value={pci?.pci != null ? fmtScore(pci.pci) : null}
-                  note={pci?.pci == null ? undefined : <>{pci.pci_window_start_year}–{pci.pci_window_end_year} · {w.citable(fmt(pci.pci_citable_items, locale))}{pci.pci_methodology_version && <> · <span className="font-mono whitespace-nowrap">{pci.pci_methodology_version}</span></>}</>}
                   sample={pci ? sampleLabel(pci.pci_citable_items, w) : null}
                   href={href('/methodology/#pci')}
                 />
@@ -212,7 +223,7 @@ export function RecordView({ journal: j, metrics = {}, jsonHref, links, locale =
               <Figure w={w}
                 label={w.pcs}
                 value={pcs?.pcs != null ? fmtScore(pcs.pcs) : null}
-                note={pcs ? <>{w.supplementary} · {pcs.pcs_window_start_year}–{pcs.pcs_window_end_year} · {w.items(fmt(pcs.pcs_eligible_items, locale))}{pcs.pcs_methodology_version && <> · <span className="font-mono whitespace-nowrap">{pcs.pcs_methodology_version}</span></>}</> : undefined}
+                note={pcs ? w.supplementary : undefined}
                 sample={pcs ? sampleLabel(pcs.pcs_eligible_items, w) : null}
                 href={href('/methodology/#pcs')}
               />

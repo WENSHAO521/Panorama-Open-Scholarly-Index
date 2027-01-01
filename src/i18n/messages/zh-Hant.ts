@@ -364,6 +364,7 @@ export const zhHant: Messages = {
         recordSchema: '記錄結構',
         provenanceAndVerification: '資料溯源與核驗',
         dataTransparency: '資料透明度',
+        globalBenchmark: '全球基準期刊群',
       },
     },
     legal: {

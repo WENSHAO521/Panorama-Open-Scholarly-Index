@@ -169,6 +169,7 @@ export function TransparencyView({ locale }: { locale: Locale }) {
               </tbody>
             </table>
           </div>
+          <p className="mt-3 text-[15px] max-w-[70ch]" style={muted}>{w.benchmarkNote}<Link href={L('/benchmark/')} className="tlink">{w.benchmarkLink}</Link>{w.end}</p>
         </section>
 
         <section aria-labelledby="releases">

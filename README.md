@@ -92,7 +92,8 @@ checks the site's data against the data layer.
 
 | Path | Contents |
 |---|---|
-| `/data/journal/<code>.json` | Full record, status and `evaluation` (pqf, ajr, citations, ranking) |
+| `/data/journal/<code>.json` | Full record, status, `evaluation` (pqf, ajr, citations, ranking) and `metrics` (each annual indicator with year, window, sample, version and date) |
+| `https://data.posi.panorama-sg.com/benchmarks/index.json` | Experimental snapshots of the benchmark population, totals only |
 | `https://data.posi.panorama-sg.com/downloads/rankings/citation-<year>.json` / `.csv` | Citation Ranking edition: versions, snapshot date, thresholds, file list; the CSV has the ranked journals |
 | `…/downloads/rankings/citation-<year>-all.csv` | Every journal of the edition, all statuses |
 | `…/downloads/rankings/citation-<year>-<category>.json` | One PSC category |

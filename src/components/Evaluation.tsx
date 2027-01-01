@@ -16,7 +16,7 @@ import * as fr from '@/i18n/pages/fr/Evaluation'
 import * as es from '@/i18n/pages/es/Evaluation'
 import * as ja from '@/i18n/pages/ja/Evaluation'
 
-const WORDS: Record<Locale, typeof en> = { en, 'zh-Hans': zhHans, 'zh-Hant': zhHant, ko, fr, es, ja }
+export const WORDS: Record<Locale, typeof en> = { en, 'zh-Hans': zhHans, 'zh-Hant': zhHant, ko, fr, es, ja }
 
 /** The label of a ranking status in the language. */
 export function rankingStatusLabel(status: CitationRankingStatus, locale: Locale = 'en'): string {

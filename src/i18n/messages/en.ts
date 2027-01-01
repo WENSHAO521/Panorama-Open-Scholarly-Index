@@ -362,6 +362,7 @@ export const en = {
         recordSchema: 'Record schema',
         provenanceAndVerification: 'Provenance and verification',
         dataTransparency: 'Data transparency',
+        globalBenchmark: 'Global benchmark population',
       },
     },
     legal: {

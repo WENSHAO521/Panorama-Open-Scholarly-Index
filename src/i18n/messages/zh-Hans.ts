@@ -364,6 +364,7 @@ export const zhHans: Messages = {
         recordSchema: '记录结构',
         provenanceAndVerification: '数据溯源与核验',
         dataTransparency: '数据透明度',
+        globalBenchmark: '全球基准期刊群',
       },
     },
     legal: {

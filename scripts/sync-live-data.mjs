@@ -453,11 +453,15 @@ if (!RANKINGS_ONLY) {
 
     const citation = JSON.parse(readFileSync(join(GEN, 'citation-ranking.json'), 'utf-8'))
     const ranks = new Map(citation.records.map(r => [r.journal_id, r]))
-    const pcsValues = new Map(JSON.parse(readFileSync(join(GEN, 'pcs-q.json'), 'utf-8')).records.map(r => [r.journal_id, r]))
+    const pcsEdition = JSON.parse(readFileSync(join(GEN, 'pcs-q.json'), 'utf-8'))
+    const pcsValues = new Map(pcsEdition.records.map(r => [r.journal_id, r]))
+    // The version and date every PCS value in the shards rests on, stated once per shard.
+    const pcs = { version: citation.records.find(r => r.pcs_methodology_version)?.pcs_methodology_version ?? null, date: pcsEdition.generated_at?.slice(0, 10) ?? null }
     // PCI (src/lib/pci.json, from posi-data; the Citation Ranking edition
     // carries PCI only when its run was given it). PCI is a Core Collection
     // indicator: no other journal's profile reports one.
-    const pciValues = new Map(JSON.parse(readFileSync(join(ROOT, 'src/lib/pci.json'), 'utf-8')).map(r => [r.journal_id, r.pci]))
+    const pciRecords = new Map(JSON.parse(readFileSync(join(ROOT, 'src/lib/pci.json'), 'utf-8')).map(r => [r.journal_id, r]))
+    const pciMeta = r => r && [r.pci_window_start_year, r.pci_window_end_year, r.pci_citable_items, r.pci_source_retrieved_at, r.pci_methodology_version]
     const coreIds = new Set([...CURATED.keys()].filter(isCore))
     const ajr = ajrRatings()
     // Ranking history from the earlier editions: [year, category, rank,
@@ -474,7 +478,7 @@ if (!RANKINGS_ONLY) {
     }
 
     const shards = new Map()
-    const shard = k => { const n = shardOf(k); if (!shards.has(n)) shards.set(n, { p: {}, a: {} }); return shards.get(n) }
+    const shard = k => { const n = shardOf(k); if (!shards.has(n)) shards.set(n, { pcs, p: {}, a: {} }); return shards.get(n) }
     let n = 0
     for (const r of corpus) {
       const key = r.issn_l ?? r.issns?.[0]
@@ -504,7 +508,8 @@ if (!RANKINGS_ONLY) {
           cat: rk?.ranking_category_id ?? undefined, r: rk?.citation_rank ?? undefined, rt: rk?.citation_rank_total ?? undefined,
           p: rk?.citation_percentile ?? undefined, q: rk?.citation_quartile ?? undefined, z: rk?.posi_zone ?? undefined,
           zs: rk?.zone_status ?? undefined, st: rk?.citation_ranking_status ?? undefined, why: rk?.ranking_status_reason ?? undefined,
-          pcs: pv?.pcs ?? rk?.pcs ?? undefined, pci: coreIds.has(r.posi_id) ? rk?.pci ?? pciValues.get(r.posi_id) ?? undefined : undefined, ajr: ajr.get(r.posi_id),
+          pcs: pv?.pcs ?? rk?.pcs ?? undefined, pci: coreIds.has(r.posi_id) ? rk?.pci ?? pciRecords.get(r.posi_id)?.pci ?? undefined : undefined,
+          pcim: coreIds.has(r.posi_id) ? pciMeta(pciRecords.get(r.posi_id)) : undefined, ajr: ajr.get(r.posi_id),
           pqf: CURATED.get(r.posi_id)?.pqf?.total ?? undefined,
         } : undefined,
         hist: history.get(r.posi_id)?.sort((a, b) => b[0] - a[0]),

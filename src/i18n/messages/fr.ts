@@ -362,6 +362,7 @@ export const fr: Messages = {
         recordSchema: 'Schéma des notices',
         provenanceAndVerification: 'Provenance et vérification',
         dataTransparency: 'Transparence des données',
+        globalBenchmark: 'Population mondiale de référence',
       },
     },
     legal: {

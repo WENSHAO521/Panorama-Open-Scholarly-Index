@@ -248,6 +248,15 @@ export function getCitationRecord(posiId: string | null | undefined): CitationRa
   return recordIndex.get(posiId) ?? null
 }
 
+/** The version and date behind the PCS values of the PCS edition, for journals without a PCS record of their own. */
+let pcsEditionInfo: { version: string | null; date: string | null } | null = null
+export function getPcsEdition(): { version: string | null; date: string | null } {
+  return pcsEditionInfo ??= {
+    version: E.records.find(r => r.pcs_methodology_version)?.pcs_methodology_version ?? null,
+    date: loadJson<{ generated_at?: string | null }>('pcs-q.json', fallbackPcs).generated_at?.slice(0, 10) ?? null,
+  }
+}
+
 /** PCS for a journal from the PCS edition (supplementary indicator). */
 export function getPcsValue(posiId: string | null | undefined): number | null {
   if (!posiId) return null
