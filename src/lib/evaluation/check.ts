@@ -5,7 +5,7 @@
 // can never be published.
 
 import {
-  CITATION_RANKING_STATUSES, RANKING_THRESHOLDS, calculateCitationQuartile, calculatePOSIZone, getAJRRating,
+  CITATION_RANK_VERSION, CITATION_RANKING_STATUSES, PNCI_MODEL_VERSION, RANKING_THRESHOLDS, calculateCitationQuartile, calculatePOSIZone, getAJRRating,
 } from './rules.ts'
 
 export interface EditionRecordLike {
@@ -19,6 +19,16 @@ export interface EditionRecordLike {
   posi_zone: number | null
   zone_status: string
   citation_ranking_status: string
+}
+
+/**
+ * The journal pages and the methodology text describe the versions named in rules.ts. An edition made with another
+ * one fails the build, so the last good deployment stays live until the site has been changed with the method.
+ */
+export function validateEditionVersions(edition: { ranking_methodology_version?: string; pnci_model_version?: string }): string[] {
+  return ([['ranking method', edition.ranking_methodology_version, CITATION_RANK_VERSION], ['PNCI', edition.pnci_model_version, PNCI_MODEL_VERSION]] as const)
+    .filter(([, got, known]) => got != null && got !== known)
+    .map(([what, got, known]) => `edition: ${what} ${got}, but this site describes ${known}`)
 }
 
 export function validateCitationEdition(records: EditionRecordLike[]): string[] {

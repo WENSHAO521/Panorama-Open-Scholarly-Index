@@ -5,7 +5,7 @@ import {
   getAJRRating, getPQFStatus, getAJRModel, getLifecycleStage, calculateMidRank, calculatePercentile,
   calculateCitationQuartile, calculatePOSIZone, rankWithTies, getCitationRankingStatus, getRankingOutputs, ajrRatingRange,
 } from './rules.ts'
-import { validateCitationEdition, validateAjrRatings } from './check.ts'
+import { validateCitationEdition, validateAjrRatings, validateEditionVersions } from './check.ts'
 
 test('AJR Rating boundaries', () => {
   const cases: [number, string][] = [[100, 'A+'], [90, 'A+'], [89.99, 'A'], [85, 'A'], [84.99, 'A−'], [80, 'A−'], [79.99, 'B+'],
@@ -103,4 +103,11 @@ test('edition invariants', () => {
   assert.equal(validateCitationEdition([{ journal_id: 'a', ...base }, { journal_id: 'b', ...base, citation_rank: 2 }]).length, 1)
   assert.deepEqual(validateAjrRatings([{ id: 'x', score: 85.72, storedRating: 'A' }]), [])
   assert.equal(validateAjrRatings([{ id: 'x', score: 85.72, storedRating: 'A−' }]).length, 1)
+})
+
+test('an edition made with a version this site does not describe fails the build', () => {
+  assert.deepEqual(validateEditionVersions({ ranking_methodology_version: 'CITATION-RANK-1.0', pnci_model_version: 'PNCI-1.0' }), [])
+  assert.deepEqual(validateEditionVersions({}), [])
+  assert.equal(validateEditionVersions({ ranking_methodology_version: 'CITATION-RANK-2.0', pnci_model_version: 'PNCI-1.0' }).length, 1)
+  assert.equal(validateEditionVersions({ ranking_methodology_version: 'CITATION-RANK-2.0-shadow.1', pnci_model_version: 'PNCI-2.0-shadow.3' }).length, 2)
 })

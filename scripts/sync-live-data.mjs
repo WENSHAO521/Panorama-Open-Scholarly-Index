@@ -25,7 +25,7 @@
  *                         openalex-profiles release, else the corpus release's), the Citation Ranking edition
  *                         and PCS
  *
- * The ranking falls back to the committed src/lib/citation-ranking.json and
+ * Locally the ranking falls back to the committed src/lib/citation-ranking.json (empty), and
  * PCS to src/lib/pcs-q.json. The journal directory, profiles and title index
  * need the global corpus: every download is retried, and when GitHub keeps failing (a 504) it comes through the API or, last, from the copy the previous build cached (.next/cache/posi-downloads); the release is
  * found through the GitHub API (authenticated with GITHUB_TOKEN when set) or,
@@ -218,6 +218,9 @@ function ajrRatings() {
   return out
 }
 
+// What could not be downloaded. A production build without it fails at the end of this file.
+const missing = []
+
 // 1. Editions: the Citation Ranking (the ranking) and PCS (values only).
 let current = null
 try { current = await get(`${DATA}/current.json`) } catch (e) { console.warn(`sync-live-data: data layer unavailable (${e.message})`) }
@@ -236,6 +239,7 @@ const snapshotDir = current ? current.manifest.replace(/manifest\.json$/, '') : 
   } catch (e) {
     if (!existsSync(out)) copyFileSync(join(ROOT, 'src/lib/citation-ranking.json'), out)
     console.warn(`sync-live-data: citation ranking uses the committed edition (${e.message})`)
+    missing.push('citation ranking')
   }
 }
 
@@ -322,7 +326,6 @@ const EDITIONS = join(GEN, 'editions')
 // copy is the posi-data release site-discovered-journals-2026-10-23). A collection that fails the safety
 // checks (scripts/lib/discovered-sync.mjs) is not used; without one, a production build fails below and
 // a local build goes on with no discovered journals.
-const missing = []
 {
   const out = join(GEN, 'discovered-journals.json'), outAliases = join(GEN, 'discovered-aliases.json')
   rmSync(out, { force: true }); rmSync(outAliases, { force: true })
@@ -604,7 +607,7 @@ if (!RANKINGS_ONLY) {
 }
 
 // A production build without the global corpus or the discovered journals would publish a site with a
-// fraction of the journals and no search. Fail it so the last good
+// fraction of the journals and no search, and one without the ranking edition a site with no ranks. Fail it so the last good
 // deployment stays live.
 if (missing.length) {
   const production = (process.env.CF_PAGES === '1' || process.env.POSI_REQUIRE_FULL_DATA === '1') && process.env.POSI_ALLOW_PARTIAL_DATA !== '1'
