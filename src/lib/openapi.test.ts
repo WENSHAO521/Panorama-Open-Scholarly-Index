@@ -61,6 +61,9 @@ test('openapi spec covers the journal files, the methods and the benchmark snaps
     '/benchmarks/{id}/{file}',
   ]) assert.ok(spec.paths[path]?.get.responses['200'], `missing GET ${path}`)
   for (const [, ref] of JSON.stringify(spec).matchAll(/"#\/components\/schemas\/(\w+)"/g)) assert.ok(spec.components.schemas[ref], ref)
+  // categories.json and exclusions.json are arrays, the other files objects.
+  const file = spec.paths['/benchmarks/{id}/{file}'].get.responses['200'].content['application/json'].schema
+  assert.deepEqual(file.oneOf.map((s: { type: string }) => s.type), ['object', 'array'])
   const shard = new RegExp(spec.paths['/site/v1/j/{shard}.json'].get.parameters[0].schema.pattern)
   for (const s of ['0000', '0829', '1023']) assert.match(s, shard)
   for (const s of ['1024', '829']) assert.doesNotMatch(s, shard)
