@@ -50,8 +50,6 @@ export interface RecordMetrics {
   pscName?: string | null
   /** the journal's Citation Ranking in every edition that ranked it */
   rankingHistory?: RankingHistoryRow[]
-  /** version and date of the PCS edition, for a journal without a PCS record of its own */
-  pcsEdition?: { version: string | null; date: string | null }
 }
 
 // Field labels, states and bases come from i18n/records.
@@ -150,7 +148,7 @@ export function RecordView({ journal: j, metrics = {}, jsonHref, links, locale =
   // PCI is a Core Collection indicator: no other journal reports one.
   const pci = k === 'core' ? metrics.pci : null
   const evaluation = metrics.evaluation ?? buildJournalEvaluation({ journal: j, pci: pci?.pci ?? null, pcs: pcs?.pcs ?? null })
-  const statements = metricStatements({ ev: evaluation, core: k === 'core', pcs, pci, pcsEdition: metrics.pcsEdition })
+  const statements = metricStatements({ ev: evaluation, core: k === 'core', pcs, pci })
   const oa = citationStats?.stats
   const issn = j.issn_online ?? j.issn_print
   // A related party's journal always names the relationship and whether its results were independently reviewed.

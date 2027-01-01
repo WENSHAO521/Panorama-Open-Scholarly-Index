@@ -39,7 +39,7 @@ export function getAllPcsEntries(): PcsEntry[] {
   return PCS_RECORDS
 }
 
-/** Look up a journal's PCS entry by its posi-data posi_id (e.g. "POSI-J-023605"). */
+/** A journal's record in pcs.json by posi_id. Pages use getJournalPcs (rankings.ts), which prefers the newer PCS edition. */
 export function getPcsEntry(posiId: string | null | undefined): PcsEntry | null {
   if (!posiId) return null
   return BY_JOURNAL_ID[posiId] ?? null

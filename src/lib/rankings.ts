@@ -20,6 +20,8 @@ import { getCoreCollection, getCuratedNonCoreJournals } from './data'
 import { alternateTitleText } from './titles'
 import { BENCHMARK_JOURNALS } from './benchmark-journals'
 import { getAllPciEntries } from './pci'
+import { getPcsEntry, type PcsEntry } from './pcs'
+import { pcsFromEdition } from './evaluation/metrics'
 import { ajrOf, NO_AJR, type CitationRankingRecord } from './evaluation/journal'
 import { validateCitationEdition, validateAjrRatings, validateEditionVersions } from './evaluation/check'
 import {
@@ -249,7 +251,7 @@ export function getCitationRecord(posiId: string | null | undefined): CitationRa
   return recordIndex.get(posiId) ?? null
 }
 
-/** The version and date behind the PCS values of the PCS edition, for journals without a PCS record of their own. */
+/** The version and date behind the PCS values of the PCS edition. */
 let pcsEditionInfo: { version: string | null; date: string | null } | null = null
 export function getPcsEdition(): { version: string | null; date: string | null } {
   return pcsEditionInfo ??= {
@@ -258,10 +260,13 @@ export function getPcsEdition(): { version: string | null; date: string | null }
   }
 }
 
-/** PCS for a journal from the PCS edition (supplementary indicator). */
-export function getPcsValue(posiId: string | null | undefined): number | null {
-  if (!posiId) return null
-  return getJournalRanking(posiId)?.pcs ?? null
+/**
+ * The PCS record of a journal (supplementary indicator): the PCS edition's, so that the record page, the journal API and
+ * the directory profile state one value. A journal the edition does not cover keeps its record in pcs.json, with its own date.
+ */
+export function getJournalPcs(posiId: string | null | undefined): PcsEntry | null {
+  const r = getCitationRecord(posiId)
+  return r ? pcsFromEdition({ ...r, pcs_methodology_version: r.pcs_methodology_version ?? getPcsEdition().version }, getPcsEdition().date) : getPcsEntry(posiId)
 }
 
 export function categoryName(code: string | null): string | null {
