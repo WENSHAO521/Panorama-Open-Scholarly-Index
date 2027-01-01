@@ -14,6 +14,8 @@ import { countryNameIn } from '@/i18n/places'
 import { usePosiIssnMap, matchIssn } from '@/lib/use-posi-issn'
 import { EvaluationCards } from '@/components/Evaluation'
 import { evaluationFromProfile } from '@/lib/evaluation/journal'
+import { metricStatements } from '@/lib/evaluation/metrics'
+import { IndicatorTable, indicatorTitle } from '@/components/IndicatorTable'
 import { hasZone } from '@/lib/zone-certificate'
 import psc from '@/lib/psc-v1.0.snapshot.json'
 import { Figures, PageHeader, SectionTitle, fmt } from '@/components/db'
@@ -198,10 +200,21 @@ function EvaluationSection({ j, core, w, locale }: { j: JournalProfile; core: bo
   const href = (p: string) => localizedHref(locale, p)
   const ev = evaluationFromProfile(j.ev, j.ev?.cat ? PSC_NAME[j.ev.cat] ?? null : null)
   const history = historyRows(j)
+  const m = j.ev?.pcim
+  const statements = metricStatements({
+    ev, core, pcsEdition: j.pcsEdition,
+    pci: m && j.ev?.y != null ? { metric_year: j.ev.y, pci: j.ev.pci ?? null, pci_window_start_year: m[0], pci_window_end_year: m[1], pci_citable_items: m[2], pci_source_retrieved_at: m[3], pci_methodology_version: m[4] } : null,
+  })
   return (
     <section aria-labelledby="evaluation">
       <SectionTitle id="evaluation" aside={<Link href={href('/methodology/')} className="tlink">{w.how}</Link>}>{w.evaluation}</SectionTitle>
       <EvaluationCards ev={ev} core={core ? 'core' : 'indexed'} showScores locale={locale} />
+      {statements.length > 0 && (
+        <div className="mt-10">
+          <h3 id="indicator-details" className="h3 mb-3">{indicatorTitle(locale)}</h3>
+          <IndicatorTable rows={statements} locale={locale} />
+        </div>
+      )}
       {history.length > 0 && (
         <div className="mt-8">
           <h3 id="history" className="h3 mb-3">{w.history}</h3>

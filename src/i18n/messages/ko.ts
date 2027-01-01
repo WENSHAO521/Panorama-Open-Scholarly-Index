@@ -364,6 +364,7 @@ export const ko: Messages = {
         recordSchema: '레코드 스키마',
         provenanceAndVerification: '출처 추적 및 검증',
         dataTransparency: '데이터 투명성',
+        globalBenchmark: '글로벌 벤치마크 모집단',
       },
     },
     legal: {

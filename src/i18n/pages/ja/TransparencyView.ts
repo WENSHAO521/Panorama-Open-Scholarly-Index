@@ -74,6 +74,7 @@ export const text: typeof en = {
     zones: 'POSI Zone',
     psc_crosswalk: '分野分類',
   },
+  benchmarkNote: '今後のランキング方法に向けて試験中の比較母集団については、次のページを参照してください：', benchmarkLink: 'グローバル・ベンチマーク母集団',
   specification: '仕様',
   releases: 'リリースと版',
   releasesTh: ['リリース', '日付', '内容'],

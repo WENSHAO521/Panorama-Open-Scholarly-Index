@@ -27,6 +27,7 @@ export interface CitationRankingRecord {
   total_citations?: number | null
   pci?: number | null
   pcs?: number | null
+  pcs_methodology_version?: string | null
   lifecycle_stage?: LifecycleStage | null
   ranking_category_id: string | null
   ranking_category_name?: string | null
@@ -71,6 +72,8 @@ export interface JournalEvaluation {
   citations: {
     pci: number | null; pnci: number | null; pnciModel: string | null; pcs: number | null
     eligibleItems: number | null; coverage: number | null; publicationYears: number[]
+    /** The edition's metric year; absent in journal files written before 2027. */
+    metricYear?: number | null
   }
   ranking: {
     categoryId: string | null; category: string | null; rank: number | null; total: number | null
@@ -152,6 +155,7 @@ export function buildJournalEvaluation(input: {
       eligibleItems: r?.eligible_citable_items ?? null,
       coverage: r?.citation_coverage ?? null,
       publicationYears: r?.publication_years ?? [],
+      metricYear: r?.metric_year ?? null,
     },
     ranking: {
       categoryId: r?.ranking_category_id ?? null,
@@ -183,7 +187,7 @@ export function evaluationFromProfile(ev: import('../journal-profile').JournalPr
       : NO_AJR,
     citations: {
       pci: ev?.pci ?? null, pnci: ev?.pnci ?? null, pnciModel: ev?.pm ?? null, pcs: ev?.pcs ?? null,
-      eligibleItems: ev?.n ?? null, coverage: ev?.cov ?? null, publicationYears: [],
+      eligibleItems: ev?.n ?? null, coverage: ev?.cov ?? null, publicationYears: [], metricYear: ev?.y ?? null,
     },
     ranking: {
       categoryId: ev?.cat ?? null, category: categoryName, rank: ev?.r ?? null, total: ev?.rt ?? null,

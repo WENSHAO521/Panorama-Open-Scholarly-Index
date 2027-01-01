@@ -74,6 +74,7 @@ export const text: typeof en = {
     zones: 'POSI Zone',
     psc_crosswalk: '学科分类',
   },
+  benchmarkNote: '后续排名方法试用的比较范围，见', benchmarkLink: '全球基准期刊群',
   specification: '规范文件',
   releases: '发布与版本',
   releasesTh: ['发布', '日期', '内容'],

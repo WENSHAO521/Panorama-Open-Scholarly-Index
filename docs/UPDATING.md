@@ -36,6 +36,7 @@ final copy of 25,766 records is the posi-data release `site-discovered-journals-
 | `core-collection.json`, `global-benchmark.json`, `pcs.json`, `pci.json`, `citation-rankings.json`, `governance.json` | posi-data, via posi-data-delivery | `data-sync` | every 20 min; Core ratings change monthly (AJR rerate, 7th) |
 | `ranking-titles.json`, `data-editions.json` | derived | `data-sync` | every 20 min |
 | `source-registry.json` | posi-engine (`src/sources/capabilities.json`), shown on `/transparency/` | `data-sync` | every 20 min; changes when a source or its terms change |
+| `benchmark-snapshot.json` | posi-data (`benchmarks/`), via posi-data-delivery, shown on `/benchmark/` | `data-sync` | every 20 min; changes when a snapshot is published |
 | `citation-ranking.json`, `pcs-q.json` | fallbacks only | the build downloads the real editions | yearly (December) |
 | `psc-v1.0.snapshot.json` | posi-data taxonomy | by hand when PSC changes | rare |
 

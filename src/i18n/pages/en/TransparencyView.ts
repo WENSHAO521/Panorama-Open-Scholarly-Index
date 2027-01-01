@@ -51,6 +51,7 @@ export const text = {
     evidence: 'Evidence coverage for AJR', pnci: 'PNCI, field-normalized citation impact', pci: 'PCI, citation impact', pcs: 'PCS, four-year citation score',
     citation_rank: 'Citation Ranking and Citation Quartiles', zones: 'POSI Zones', psc_crosswalk: 'Subject classification',
   } as Record<string, string>,
+  benchmarkNote: 'The comparison population under trial for a later ranking method is described under ', benchmarkLink: 'global benchmark population',
   specification: 'Specification',
   releases: 'Releases and editions',
   releasesTh: ['Release', 'Date', 'Contents'],

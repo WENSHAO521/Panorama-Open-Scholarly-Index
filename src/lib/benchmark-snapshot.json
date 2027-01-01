@@ -1,0 +1,1481 @@
+{
+ "id": "GB-2025-shadow.3",
+ "status": "experimental",
+ "method": "GLOBAL-BENCHMARK-1.0-shadow.1",
+ "metric_year": 2025,
+ "ranking_indicator": "PNCI-2.0-shadow.3",
+ "window": {
+  "items": [
+   2021,
+   2024
+  ],
+  "citing": [
+   2021,
+   2025
+  ]
+ },
+ "cutoff": "2026-10-14",
+ "created": "2026-12-31",
+ "populations": {
+  "registry": 192330,
+  "active": 118601,
+  "evaluation_eligible": 89499,
+  "benchmark": 56471,
+  "benchmark_standard": 46682,
+  "benchmark_provisional": 9789,
+  "ranking_eligible": 56432,
+  "core_collection": 32,
+  "core_collection_in_benchmark": 0
+ },
+ "category_size": {
+  "rank": 20,
+  "provisional_zone": 30,
+  "zone": 50
+ },
+ "provisional_items_under": 20,
+ "exclusions": [
+  {
+   "id": "identity_conflict",
+   "step": "identity",
+   "left_here": 80,
+   "applies_to": 80
+  },
+  {
+   "id": "identity_shared",
+   "step": "identity",
+   "left_here": 73,
+   "applies_to": 73
+  },
+  {
+   "id": "not_in_sources",
+   "step": "publications",
+   "left_here": 16787,
+   "applies_to": 16790
+  },
+  {
+   "id": "no_items_in_window",
+   "step": "publications",
+   "left_here": 56539,
+   "applies_to": 56580
+  },
+  {
+   "id": "mostly_other_paper_types",
+   "step": "publications",
+   "left_here": 250,
+   "applies_to": 250
+  },
+  {
+   "id": "too_few_items",
+   "step": "data",
+   "left_here": 13924,
+   "applies_to": 13926
+  },
+  {
+   "id": "citations_not_observable",
+   "step": "data",
+   "left_here": 14921,
+   "applies_to": 19529
+  },
+  {
+   "id": "inventory_incomplete",
+   "step": "data",
+   "left_here": 255,
+   "applies_to": 357
+  },
+  {
+   "id": "no_comparison_group",
+   "step": "data",
+   "left_here": 2,
+   "applies_to": 65
+  },
+  {
+   "id": "subject_unknown",
+   "step": "subject",
+   "left_here": 30,
+   "applies_to": 28211
+  },
+  {
+   "id": "no_single_category",
+   "step": "subject",
+   "left_here": 9039,
+   "applies_to": 19769
+  },
+  {
+   "id": "subject_uncertain",
+   "step": "subject",
+   "left_here": 23959,
+   "applies_to": 54509
+  }
+ ],
+ "categories": [
+  {
+   "category": "P1.01",
+   "name": "Mathematics",
+   "benchmark": 1210,
+   "provisional": 148,
+   "items": 326879,
+   "citations": 1187130,
+   "left_out": 498,
+   "use": "rank_and_zone"
+  },
+  {
+   "category": "P1.02",
+   "name": "Computer and Information Sciences",
+   "benchmark": 1473,
+   "provisional": 303,
+   "items": 401555,
+   "citations": 3189234,
+   "left_out": 2130,
+   "use": "rank_and_zone"
+  },
+  {
+   "category": "P1.03",
+   "name": "Physical Sciences",
+   "benchmark": 463,
+   "provisional": 52,
+   "items": 419228,
+   "citations": 4000980,
+   "left_out": 321,
+   "use": "rank_and_zone"
+  },
+  {
+   "category": "P1.04",
+   "name": "Chemical Sciences",
+   "benchmark": 559,
+   "provisional": 81,
+   "items": 531470,
+   "citations": 7041999,
+   "left_out": 500,
+   "use": "rank_and_zone"
+  },
+  {
+   "category": "P1.05",
+   "name": "Earth and Related Environmental Sciences",
+   "benchmark": 1023,
+   "provisional": 148,
+   "items": 402635,
+   "citations": 4594724,
+   "left_out": 832,
+   "use": "rank_and_zone"
+  },
+  {
+   "category": "P1.06",
+   "name": "Biological Sciences",
+   "benchmark": 1476,
+   "provisional": 175,
+   "items": 468117,
+   "citations": 4540024,
+   "left_out": 1114,
+   "use": "rank_and_zone"
+  },
+  {
+   "category": "P1.07",
+   "name": "Other Natural Sciences",
+   "benchmark": 0,
+   "provisional": 0,
+   "items": 0,
+   "citations": 0,
+   "left_out": 0,
+   "use": "not_ranked"
+  },
+  {
+   "category": "P2.01",
+   "name": "Civil Engineering",
+   "benchmark": 533,
+   "provisional": 104,
+   "items": 166581,
+   "citations": 1532165,
+   "left_out": 710,
+   "use": "rank_and_zone"
+  },
+  {
+   "category": "P2.02",
+   "name": "Electrical, Electronic and Information Engineering",
+   "benchmark": 762,
+   "provisional": 144,
+   "items": 347928,
+   "citations": 2930394,
+   "left_out": 742,
+   "use": "rank_and_zone"
+  },
+  {
+   "category": "P2.03",
+   "name": "Mechanical Engineering",
+   "benchmark": 566,
+   "provisional": 89,
+   "items": 215761,
+   "citations": 1687565,
+   "left_out": 588,
+   "use": "rank_and_zone"
+  },
+  {
+   "category": "P2.04",
+   "name": "Chemical Engineering",
+   "benchmark": 17,
+   "provisional": 4,
+   "items": 11966,
+   "citations": 208364,
+   "left_out": 44,
+   "use": "not_ranked"
+  },
+  {
+   "category": "P2.05",
+   "name": "Materials Engineering",
+   "benchmark": 532,
+   "provisional": 79,
+   "items": 415314,
+   "citations": 6101632,
+   "left_out": 578,
+   "use": "rank_and_zone"
+  },
+  {
+   "category": "P2.06",
+   "name": "Medical Engineering",
+   "benchmark": 2,
+   "provisional": 0,
+   "items": 1868,
+   "citations": 25051,
+   "left_out": 71,
+   "use": "not_ranked"
+  },
+  {
+   "category": "P2.07",
+   "name": "Environmental Engineering",
+   "benchmark": 617,
+   "provisional": 100,
+   "items": 256730,
+   "citations": 2851648,
+   "left_out": 822,
+   "use": "rank_and_zone"
+  },
+  {
+   "category": "P2.08",
+   "name": "Environmental Biotechnology",
+   "benchmark": 0,
+   "provisional": 0,
+   "items": 0,
+   "citations": 0,
+   "left_out": 3,
+   "use": "not_ranked"
+  },
+  {
+   "category": "P2.09",
+   "name": "Industrial Biotechnology",
+   "benchmark": 0,
+   "provisional": 0,
+   "items": 0,
+   "citations": 0,
+   "left_out": 0,
+   "use": "not_ranked"
+  },
+  {
+   "category": "P2.10",
+   "name": "Nanotechnology",
+   "benchmark": 2,
+   "provisional": 0,
+   "items": 231,
+   "citations": 2479,
+   "left_out": 50,
+   "use": "not_ranked"
+  },
+  {
+   "category": "P2.11",
+   "name": "Other Engineering and Technologies",
+   "benchmark": 458,
+   "provisional": 74,
+   "items": 182647,
+   "citations": 2222562,
+   "left_out": 441,
+   "use": "rank_and_zone"
+  },
+  {
+   "category": "P3.01",
+   "name": "Basic Medicine",
+   "benchmark": 706,
+   "provisional": 100,
+   "items": 312274,
+   "citations": 2002138,
+   "left_out": 1104,
+   "use": "rank_and_zone"
+  },
+  {
+   "category": "P3.02",
+   "name": "Clinical Medicine",
+   "benchmark": 8053,
+   "provisional": 1345,
+   "items": 3261566,
+   "citations": 17743405,
+   "left_out": 5249,
+   "use": "rank_and_zone"
+  },
+  {
+   "category": "P3.03",
+   "name": "Health Sciences",
+   "benchmark": 3443,
+   "provisional": 526,
+   "items": 962197,
+   "citations": 6282137,
+   "left_out": 3877,
+   "use": "rank_and_zone"
+  },
+  {
+   "category": "P3.04",
+   "name": "Health Biotechnology",
+   "benchmark": 1,
+   "provisional": 0,
+   "items": 63,
+   "citations": 667,
+   "left_out": 69,
+   "use": "not_ranked"
+  },
+  {
+   "category": "P3.05",
+   "name": "Other Medical Sciences",
+   "benchmark": 4,
+   "provisional": 0,
+   "items": 1092,
+   "citations": 3080,
+   "left_out": 54,
+   "use": "not_ranked"
+  },
+  {
+   "category": "P4.01",
+   "name": "Agriculture, Forestry and Fisheries",
+   "benchmark": 1635,
+   "provisional": 260,
+   "items": 337785,
+   "citations": 1469947,
+   "left_out": 1616,
+   "use": "rank_and_zone"
+  },
+  {
+   "category": "P4.02",
+   "name": "Animal and Dairy Science",
+   "benchmark": 236,
+   "provisional": 30,
+   "items": 69343,
+   "citations": 383404,
+   "left_out": 230,
+   "use": "rank_and_zone"
+  },
+  {
+   "category": "P4.03",
+   "name": "Veterinary Science",
+   "benchmark": 105,
+   "provisional": 11,
+   "items": 36288,
+   "citations": 109645,
+   "left_out": 175,
+   "use": "rank_and_zone"
+  },
+  {
+   "category": "P4.04",
+   "name": "Agricultural Biotechnology",
+   "benchmark": 0,
+   "provisional": 0,
+   "items": 0,
+   "citations": 0,
+   "left_out": 1,
+   "use": "not_ranked"
+  },
+  {
+   "category": "P4.05",
+   "name": "Other Agricultural Sciences",
+   "benchmark": 0,
+   "provisional": 0,
+   "items": 0,
+   "citations": 0,
+   "left_out": 0,
+   "use": "not_ranked"
+  },
+  {
+   "category": "P5.01",
+   "name": "Psychology",
+   "benchmark": 1301,
+   "provisional": 191,
+   "items": 241509,
+   "citations": 1373584,
+   "left_out": 1287,
+   "use": "rank_and_zone"
+  },
+  {
+   "category": "P5.02",
+   "name": "Economics and Business",
+   "benchmark": 7936,
+   "provisional": 1453,
+   "items": 1073219,
+   "citations": 4745592,
+   "left_out": 5539,
+   "use": "rank_and_zone"
+  },
+  {
+   "category": "P5.03",
+   "name": "Educational Sciences",
+   "benchmark": 6339,
+   "provisional": 1172,
+   "items": 809930,
+   "citations": 1951178,
+   "left_out": 5287,
+   "use": "rank_and_zone"
+  },
+  {
+   "category": "P5.04",
+   "name": "Sociology",
+   "benchmark": 797,
+   "provisional": 120,
+   "items": 113697,
+   "citations": 385249,
+   "left_out": 1093,
+   "use": "rank_and_zone"
+  },
+  {
+   "category": "P5.05",
+   "name": "Law",
+   "benchmark": 3129,
+   "provisional": 657,
+   "items": 384878,
+   "citations": 297537,
+   "left_out": 2300,
+   "use": "rank_and_zone"
+  },
+  {
+   "category": "P5.06",
+   "name": "Political Science",
+   "benchmark": 1568,
+   "provisional": 262,
+   "items": 170326,
+   "citations": 413725,
+   "left_out": 1453,
+   "use": "rank_and_zone"
+  },
+  {
+   "category": "P5.07",
+   "name": "Social and Economic Geography",
+   "benchmark": 808,
+   "provisional": 118,
+   "items": 97220,
+   "citations": 466814,
+   "left_out": 998,
+   "use": "rank_and_zone"
+  },
+  {
+   "category": "P5.08",
+   "name": "Media and Communications",
+   "benchmark": 1076,
+   "provisional": 185,
+   "items": 112147,
+   "citations": 295081,
+   "left_out": 867,
+   "use": "rank_and_zone"
+  },
+  {
+   "category": "P5.09",
+   "name": "Other Social Sciences",
+   "benchmark": 0,
+   "provisional": 0,
+   "items": 0,
+   "citations": 0,
+   "left_out": 0,
+   "use": "not_ranked"
+  },
+  {
+   "category": "P6.01",
+   "name": "History and Archaeology",
+   "benchmark": 1745,
+   "provisional": 347,
+   "items": 196484,
+   "citations": 115572,
+   "left_out": 1765,
+   "use": "rank_and_zone"
+  },
+  {
+   "category": "P6.02",
+   "name": "Languages and Literature",
+   "benchmark": 4094,
+   "provisional": 713,
+   "items": 460454,
+   "citations": 405170,
+   "left_out": 2793,
+   "use": "rank_and_zone"
+  },
+  {
+   "category": "P6.03",
+   "name": "Philosophy, Ethics and Religion",
+   "benchmark": 2480,
+   "provisional": 537,
+   "items": 246788,
+   "citations": 199919,
+   "left_out": 2205,
+   "use": "rank_and_zone"
+  },
+  {
+   "category": "P6.04",
+   "name": "Arts",
+   "benchmark": 1309,
+   "provisional": 260,
+   "items": 132802,
+   "citations": 55039,
+   "left_out": 1071,
+   "use": "rank_and_zone"
+  },
+  {
+   "category": "P6.05",
+   "name": "Other Humanities",
+   "benchmark": 13,
+   "provisional": 1,
+   "items": 1308,
+   "citations": 4145,
+   "left_out": 147,
+   "use": "not_ranked"
+  }
+ ],
+ "composition": {
+  "region": [
+   {
+    "id": "South-East Asia",
+    "registry": 32424,
+    "active": 27759,
+    "benchmark": 11591
+   },
+   {
+    "id": "Northern, Southern and Western Europe",
+    "registry": 33282,
+    "active": 23041,
+    "benchmark": 13603
+   },
+   {
+    "id": "North America",
+    "registry": 21981,
+    "active": 14450,
+    "benchmark": 7453
+   },
+   {
+    "id": "unknown",
+    "registry": 31202,
+    "active": 12089,
+    "benchmark": 4511
+   },
+   {
+    "id": "Latin America and Caribbean",
+    "registry": 12079,
+    "active": 10037,
+    "benchmark": 4390
+   },
+   {
+    "id": "Eastern Europe",
+    "registry": 11843,
+    "active": 9418,
+    "benchmark": 5721
+   },
+   {
+    "id": "South Asia",
+    "registry": 10310,
+    "active": 7157,
+    "benchmark": 3016
+   },
+   {
+    "id": "East Asia",
+    "registry": 27272,
+    "active": 5960,
+    "benchmark": 2240
+   },
+   {
+    "id": "West Asia",
+    "registry": 4497,
+    "active": 3679,
+    "benchmark": 1891
+   },
+   {
+    "id": "Africa",
+    "registry": 5280,
+    "active": 3659,
+    "benchmark": 1388
+   },
+   {
+    "id": "Oceania",
+    "registry": 1534,
+    "active": 895,
+    "benchmark": 483
+   },
+   {
+    "id": "Central Asia",
+    "registry": 626,
+    "active": 457,
+    "benchmark": 184
+   }
+  ],
+  "country": [
+   {
+    "id": "ID",
+    "registry": 28442,
+    "active": 24624,
+    "benchmark": 10723
+   },
+   {
+    "id": "US",
+    "registry": 20384,
+    "active": 13305,
+    "benchmark": 6841
+   },
+   {
+    "id": "unknown",
+    "registry": 31202,
+    "active": 12089,
+    "benchmark": 4511
+   },
+   {
+    "id": "GB",
+    "registry": 10797,
+    "active": 7796,
+    "benchmark": 4962
+   },
+   {
+    "id": "BR",
+    "registry": 5872,
+    "active": 4789,
+    "benchmark": 2238
+   },
+   {
+    "id": "IN",
+    "registry": 5261,
+    "active": 3861,
+    "benchmark": 1671
+   },
+   {
+    "id": "RU",
+    "registry": 4030,
+    "active": 3251,
+    "benchmark": 1969
+   },
+   {
+    "id": "NL",
+    "registry": 4074,
+    "active": 2770,
+    "benchmark": 1711
+   },
+   {
+    "id": "DE",
+    "registry": 3997,
+    "active": 2686,
+    "benchmark": 1565
+   },
+   {
+    "id": "JP",
+    "registry": 15575,
+    "active": 2393,
+    "benchmark": 585
+   },
+   {
+    "id": "TR",
+    "registry": 2817,
+    "active": 2385,
+    "benchmark": 1307
+   },
+   {
+    "id": "ES",
+    "registry": 2679,
+    "active": 2075,
+    "benchmark": 1197
+   },
+   {
+    "id": "groups under 100 active journals",
+    "registry": 2701,
+    "active": 1957,
+    "benchmark": 793
+   },
+   {
+    "id": "UA",
+    "registry": 2261,
+    "active": 1940,
+    "benchmark": 1290
+   },
+   {
+    "id": "PL",
+    "registry": 2538,
+    "active": 1862,
+    "benchmark": 1106
+   },
+   {
+    "id": "KR",
+    "registry": 2442,
+    "active": 1761,
+    "benchmark": 963
+   },
+   {
+    "id": "FR",
+    "registry": 2643,
+    "active": 1637,
+    "benchmark": 962
+   },
+   {
+    "id": "CH",
+    "registry": 1697,
+    "active": 1307,
+    "benchmark": 779
+   },
+   {
+    "id": "PK",
+    "registry": 1628,
+    "active": 1256,
+    "benchmark": 459
+   },
+   {
+    "id": "CN",
+    "registry": 7429,
+    "active": 1217,
+    "benchmark": 409
+   },
+   {
+    "id": "CA",
+    "registry": 1595,
+    "active": 1144,
+    "benchmark": 612
+   },
+   {
+    "id": "TH",
+    "registry": 1350,
+    "active": 1137,
+    "benchmark": 42
+   },
+   {
+    "id": "IT",
+    "registry": 2285,
+    "active": 1109,
+    "benchmark": 479
+   },
+   {
+    "id": "IR",
+    "registry": 2256,
+    "active": 1087,
+    "benchmark": 452
+   },
+   {
+    "id": "CO",
+    "registry": 1235,
+    "active": 1004,
+    "benchmark": 463
+   },
+   {
+    "id": "EG",
+    "registry": 1508,
+    "active": 990,
+    "benchmark": 599
+   },
+   {
+    "id": "NG",
+    "registry": 1449,
+    "active": 956,
+    "benchmark": 170
+   },
+   {
+    "id": "MX",
+    "registry": 983,
+    "active": 867,
+    "benchmark": 407
+   },
+   {
+    "id": "AR",
+    "registry": 1003,
+    "active": 841,
+    "benchmark": 293
+   },
+   {
+    "id": "RO",
+    "registry": 1027,
+    "active": 791,
+    "benchmark": 474
+   },
+   {
+    "id": "MY",
+    "registry": 956,
+    "active": 756,
+    "benchmark": 319
+   },
+   {
+    "id": "SG",
+    "registry": 841,
+    "active": 627,
+    "benchmark": 312
+   },
+   {
+    "id": "AU",
+    "registry": 1087,
+    "active": 618,
+    "benchmark": 307
+   },
+   {
+    "id": "PE",
+    "registry": 627,
+    "active": 532,
+    "benchmark": 253
+   },
+   {
+    "id": "HU",
+    "registry": 622,
+    "active": 496,
+    "benchmark": 260
+   },
+   {
+    "id": "EC",
+    "registry": 550,
+    "active": 484,
+    "benchmark": 180
+   },
+   {
+    "id": "RS",
+    "registry": 547,
+    "active": 450,
+    "benchmark": 286
+   },
+   {
+    "id": "ZA",
+    "registry": 567,
+    "active": 438,
+    "benchmark": 257
+   },
+   {
+    "id": "IQ",
+    "registry": 515,
+    "active": 423,
+    "benchmark": 174
+   },
+   {
+    "id": "NP",
+    "registry": 514,
+    "active": 422,
+    "benchmark": 191
+   },
+   {
+    "id": "CL",
+    "registry": 497,
+    "active": 414,
+    "benchmark": 238
+   },
+   {
+    "id": "CZ",
+    "registry": 516,
+    "active": 401,
+    "benchmark": 241
+   },
+   {
+    "id": "KE",
+    "registry": 424,
+    "active": 367,
+    "benchmark": 149
+   },
+   {
+    "id": "PT",
+    "registry": 478,
+    "active": 353,
+    "benchmark": 142
+   },
+   {
+    "id": "HK",
+    "registry": 476,
+    "active": 345,
+    "benchmark": 183
+   },
+   {
+    "id": "BE",
+    "registry": 545,
+    "active": 343,
+    "benchmark": 155
+   },
+   {
+    "id": "BD",
+    "registry": 416,
+    "active": 340,
+    "benchmark": 163
+   },
+   {
+    "id": "HR",
+    "registry": 420,
+    "active": 333,
+    "benchmark": 212
+   },
+   {
+    "id": "VN",
+    "registry": 358,
+    "active": 302,
+    "benchmark": 110
+   },
+   {
+    "id": "BG",
+    "registry": 377,
+    "active": 286,
+    "benchmark": 144
+   },
+   {
+    "id": "PH",
+    "registry": 425,
+    "active": 282,
+    "benchmark": 76
+   },
+   {
+    "id": "NZ",
+    "registry": 407,
+    "active": 244,
+    "benchmark": 158
+   },
+   {
+    "id": "KZ",
+    "registry": 300,
+    "active": 235,
+    "benchmark": 122
+   },
+   {
+    "id": "AT",
+    "registry": 355,
+    "active": 233,
+    "benchmark": 112
+   },
+   {
+    "id": "SK",
+    "registry": 288,
+    "active": 230,
+    "benchmark": 151
+   },
+   {
+    "id": "LT",
+    "registry": 351,
+    "active": 220,
+    "benchmark": 139
+   },
+   {
+    "id": "VE",
+    "registry": 255,
+    "active": 214,
+    "benchmark": 56
+   },
+   {
+    "id": "NO",
+    "registry": 275,
+    "active": 211,
+    "benchmark": 127
+   },
+   {
+    "id": "TW",
+    "registry": 1295,
+    "active": 202,
+    "benchmark": 82
+   },
+   {
+    "id": "DK",
+    "registry": 325,
+    "active": 200,
+    "benchmark": 86
+   },
+   {
+    "id": "AE",
+    "registry": 256,
+    "active": 190,
+    "benchmark": 81
+   },
+   {
+    "id": "SI",
+    "registry": 221,
+    "active": 190,
+    "benchmark": 106
+   },
+   {
+    "id": "UZ",
+    "registry": 278,
+    "active": 185,
+    "benchmark": 43
+   },
+   {
+    "id": "GR",
+    "registry": 246,
+    "active": 183,
+    "benchmark": 94
+   },
+   {
+    "id": "SE",
+    "registry": 304,
+    "active": 179,
+    "benchmark": 107
+   },
+   {
+    "id": "FI",
+    "registry": 232,
+    "active": 178,
+    "benchmark": 83
+   },
+   {
+    "id": "CU",
+    "registry": 206,
+    "active": 173,
+    "benchmark": 2
+   },
+   {
+    "id": "BA",
+    "registry": 208,
+    "active": 166,
+    "benchmark": 91
+   },
+   {
+    "id": "MA",
+    "registry": 225,
+    "active": 162,
+    "benchmark": 13
+   },
+   {
+    "id": "LK",
+    "registry": 177,
+    "active": 144,
+    "benchmark": 69
+   },
+   {
+    "id": "CR",
+    "registry": 143,
+    "active": 132,
+    "benchmark": 66
+   },
+   {
+    "id": "DZ",
+    "registry": 206,
+    "active": 132,
+    "benchmark": 34
+   },
+   {
+    "id": "LY",
+    "registry": 177,
+    "active": 130,
+    "benchmark": 30
+   },
+   {
+    "id": "BO",
+    "registry": 152,
+    "active": 125,
+    "benchmark": 41
+   },
+   {
+    "id": "JO",
+    "registry": 141,
+    "active": 120,
+    "benchmark": 63
+   },
+   {
+    "id": "MK",
+    "registry": 133,
+    "active": 114,
+    "benchmark": 56
+   },
+   {
+    "id": "EE",
+    "registry": 141,
+    "active": 109,
+    "benchmark": 48
+   },
+   {
+    "id": "PY",
+    "registry": 115,
+    "active": 101,
+    "benchmark": 27
+   }
+  ],
+  "language": [
+   {
+    "id": "en",
+    "registry": 80770,
+    "active": 80470,
+    "benchmark": 40254
+   },
+   {
+    "id": "id",
+    "registry": 10355,
+    "active": 10351,
+    "benchmark": 4558
+   },
+   {
+    "id": "es",
+    "registry": 6726,
+    "active": 6714,
+    "benchmark": 2984
+   },
+   {
+    "id": "pt",
+    "registry": 4716,
+    "active": 4707,
+    "benchmark": 2075
+   },
+   {
+    "id": "fr",
+    "registry": 1991,
+    "active": 1986,
+    "benchmark": 1067
+   },
+   {
+    "id": "tr",
+    "registry": 1658,
+    "active": 1658,
+    "benchmark": 845
+   },
+   {
+    "id": "ja",
+    "registry": 1552,
+    "active": 1550,
+    "benchmark": 40
+   },
+   {
+    "id": "de",
+    "registry": 1478,
+    "active": 1474,
+    "benchmark": 818
+   },
+   {
+    "id": "unknown",
+    "registry": 74806,
+    "active": 1428,
+    "benchmark": 437
+   },
+   {
+    "id": "ru",
+    "registry": 1252,
+    "active": 1252,
+    "benchmark": 637
+   },
+   {
+    "id": "groups under 100 active journals",
+    "registry": 1104,
+    "active": 1099,
+    "benchmark": 529
+   },
+   {
+    "id": "ar",
+    "registry": 1028,
+    "active": 1024,
+    "benchmark": 548
+   },
+   {
+    "id": "th",
+    "registry": 858,
+    "active": 858,
+    "benchmark": 7
+   },
+   {
+    "id": "pl",
+    "registry": 662,
+    "active": 658,
+    "benchmark": 362
+   },
+   {
+    "id": "uk",
+    "registry": 637,
+    "active": 637,
+    "benchmark": 384
+   },
+   {
+    "id": "zh",
+    "registry": 501,
+    "active": 501,
+    "benchmark": 139
+   },
+   {
+    "id": "it",
+    "registry": 481,
+    "active": 480,
+    "benchmark": 177
+   },
+   {
+    "id": "fa",
+    "registry": 474,
+    "active": 473,
+    "benchmark": 86
+   },
+   {
+    "id": "hu",
+    "registry": 318,
+    "active": 318,
+    "benchmark": 153
+   },
+   {
+    "id": "ko",
+    "registry": 253,
+    "active": 253,
+    "benchmark": 12
+   },
+   {
+    "id": "nl",
+    "registry": 189,
+    "active": 189,
+    "benchmark": 117
+   },
+   {
+    "id": "hr",
+    "registry": 184,
+    "active": 184,
+    "benchmark": 114
+   },
+   {
+    "id": "vi",
+    "registry": 134,
+    "active": 134,
+    "benchmark": 53
+   },
+   {
+    "id": "da",
+    "registry": 102,
+    "active": 102,
+    "benchmark": 34
+   },
+   {
+    "id": "fi",
+    "registry": 101,
+    "active": 101,
+    "benchmark": 41
+   }
+  ],
+  "subject": [
+   {
+    "id": "P5",
+    "registry": 54424,
+    "active": 41778,
+    "benchmark": 22954
+   },
+   {
+    "id": "P3",
+    "registry": 32269,
+    "active": 22560,
+    "benchmark": 12207
+   },
+   {
+    "id": "P6",
+    "registry": 23652,
+    "active": 17622,
+    "benchmark": 9641
+   },
+   {
+    "id": "unknown",
+    "registry": 47980,
+    "active": 13506,
+    "benchmark": 0
+   },
+   {
+    "id": "P1",
+    "registry": 17185,
+    "active": 11599,
+    "benchmark": 6204
+   },
+   {
+    "id": "P2",
+    "registry": 11345,
+    "active": 7538,
+    "benchmark": 3489
+   },
+   {
+    "id": "P4",
+    "registry": 5475,
+    "active": 3998,
+    "benchmark": 1976
+   }
+  ],
+  "items": [
+   {
+    "id": "50 to 199",
+    "registry": 46940,
+    "active": 46853,
+    "benchmark": 26752
+   },
+   {
+    "id": "20 to 49",
+    "registry": 26049,
+    "active": 26017,
+    "benchmark": 12742
+   },
+   {
+    "id": "200 to 999",
+    "registry": 17651,
+    "active": 17610,
+    "benchmark": 10975
+   },
+   {
+    "id": "1 to 9",
+    "registry": 14087,
+    "active": 13924,
+    "benchmark": 0
+   },
+   {
+    "id": "10 to 19",
+    "registry": 10983,
+    "active": 10956,
+    "benchmark": 3971
+   },
+   {
+    "id": "1,000 or more",
+    "registry": 3250,
+    "active": 3241,
+    "benchmark": 2031
+   },
+   {
+    "id": "none",
+    "registry": 73370,
+    "active": 0,
+    "benchmark": 0
+   }
+  ],
+  "age": [
+   {
+    "id": "under 5",
+    "registry": 42776,
+    "active": 31142,
+    "benchmark": 10931
+   },
+   {
+    "id": "5 to 9",
+    "registry": 31296,
+    "active": 28153,
+    "benchmark": 13317
+   },
+   {
+    "id": "10 to 19",
+    "registry": 35754,
+    "active": 27107,
+    "benchmark": 13740
+   },
+   {
+    "id": "20 to 49",
+    "registry": 37098,
+    "active": 22646,
+    "benchmark": 12801
+   },
+   {
+    "id": "50 or more",
+    "registry": 16881,
+    "active": 9553,
+    "benchmark": 5682
+   },
+   {
+    "id": "unknown",
+    "registry": 28525,
+    "active": 0,
+    "benchmark": 0
+   }
+  ],
+  "publisher_journals": [
+   {
+    "id": "1",
+    "registry": 21894,
+    "active": 16183,
+    "benchmark": 7815
+   },
+   {
+    "id": "10 to 99",
+    "registry": 54015,
+    "active": 41574,
+    "benchmark": 20173
+   },
+   {
+    "id": "2 to 9",
+    "registry": 36046,
+    "active": 26121,
+    "benchmark": 11235
+   },
+   {
+    "id": "100 to 999",
+    "registry": 24657,
+    "active": 16965,
+    "benchmark": 9588
+   },
+   {
+    "id": "1,000 or more",
+    "registry": 15787,
+    "active": 11103,
+    "benchmark": 7417
+   },
+   {
+    "id": "unknown",
+    "registry": 39931,
+    "active": 6655,
+    "benchmark": 243
+   }
+  ],
+  "doi": [
+   {
+    "id": "Crossref",
+    "registry": 99819,
+    "active": 99557,
+    "benchmark": 55954
+   },
+   {
+    "id": "mostly without DOI",
+    "registry": 13031,
+    "active": 12983,
+    "benchmark": 27
+   },
+   {
+    "id": "other agency",
+    "registry": 5874,
+    "active": 5827,
+    "benchmark": 487
+   },
+   {
+    "id": "mixed",
+    "registry": 236,
+    "active": 234,
+    "benchmark": 3
+   },
+   {
+    "id": "unknown",
+    "registry": 73370,
+    "active": 0,
+    "benchmark": 0
+   }
+  ],
+  "access": [
+   {
+    "id": "not known as open access",
+    "registry": 114691,
+    "active": 54216,
+    "benchmark": 26053
+   },
+   {
+    "id": "open access, not in DOAJ",
+    "registry": 53435,
+    "active": 42723,
+    "benchmark": 17450
+   },
+   {
+    "id": "in DOAJ",
+    "registry": 23886,
+    "active": 21643,
+    "benchmark": 12968
+   },
+   {
+    "id": "unknown",
+    "registry": 318,
+    "active": 19,
+    "benchmark": 0
+   }
+  ]
+ },
+ "snapshots": [
+  {
+   "id": "GB-2025-shadow.3",
+   "status": "experimental",
+   "metric_year": 2025,
+   "created": "2026-12-31",
+   "replaced_by": null,
+   "active": 118601,
+   "benchmark": 56471
+  },
+  {
+   "id": "GB-2025-shadow.2",
+   "status": "experimental",
+   "metric_year": 2025,
+   "created": "2026-12-31",
+   "replaced_by": "GB-2025-shadow.3",
+   "active": 118606,
+   "benchmark": 56471
+  },
+  {
+   "id": "GB-2025-shadow.1",
+   "status": "experimental",
+   "metric_year": 2025,
+   "created": "2026-12-31",
+   "replaced_by": "GB-2025-shadow.2",
+   "active": 118606,
+   "benchmark": 58628
+  }
+ ]
+}

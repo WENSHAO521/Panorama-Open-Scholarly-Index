@@ -74,6 +74,7 @@ export const text: typeof en = {
     zones: 'POSI Zone',
     psc_crosswalk: '주제 분류',
   },
+  benchmarkNote: '향후 순위 방법을 위해 시험 중인 비교 모집단은 다음 페이지에 설명되어 있습니다: ', benchmarkLink: '글로벌 벤치마크 모집단',
   specification: '명세',
   releases: '릴리스 및 판',
   releasesTh: ['릴리스', '날짜', '내용'],

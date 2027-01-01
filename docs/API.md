@@ -29,6 +29,20 @@ website at `/openapi.json` (source: `public/openapi.json`).
    loads. The format is versioned: an incompatible change ships as
    `v2` alongside `v1`. Prefer snapshot collections for research use.
 
+   - `/site/v1/journal/<code>.json`: one journal with a record page. `metrics`
+     lists each annual indicator with its value, metric year, item window,
+     sample size, coverage, reliability, method version and data date
+     (`MetricStatement` in the OpenAPI document).
+   - `/site/v1/j/<shard>.json`: profiles of every indexed journal; the
+     OpenAPI document states how to find the shard of an ISSN.
+6. **Methods.** `collections/governance.json` of a snapshot, field
+   `method_registry`, states every method in machine-readable form, with its
+   status. Only a method `in_force` produces published values.
+7. **Benchmark population (experimental).** `/benchmarks/index.json` lists
+   the snapshots of the population a citation ranking would compare. While
+   `current` is `null`, none is in force: these are trial totals, not used
+   by any published rank, quartile or zone. No list of journals is published.
+
 ## Errors, caching, licence
 
 - Unknown snapshot dates, releases or files return **404**. There are

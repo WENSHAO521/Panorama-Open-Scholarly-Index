@@ -41,6 +41,8 @@ export interface JournalProfile {
   /** PSC category and confidence */
   s?: string
   sc?: string
+  /** set when the profile is loaded, from its shard */
+  pcsEdition?: PcsEditionMeta
   /** Crossref DOI count */
   cr?: number
   src?: string[]
@@ -79,6 +81,8 @@ export interface JournalProfile {
     why?: string
     pcs?: number
     pci?: number
+    /** PCI of Core Collection journals: [first and last publication year, citable items, data date, method version] */
+    pcim?: [number | null, number | null, number | null, string | null, string | null]
     /** [AJR Rating, AJR model, AJR score, rating status, rating date, model version, reason], Core Collection journals only.
      *  An unscored AJR-M result (not_rateable, not_officially_rankable) has a null rating and score. */
     ajr?: [string | null, string, number | null, string, (string | null)?, (string | null)?, (string | null)?]
@@ -90,7 +94,10 @@ export interface JournalProfile {
   hist?: [number, string | null, number, number | null, 'Q1' | 'Q2' | 'Q3' | 'Q4' | null, 1 | 2 | 3 | 4 | null, 'official' | 'provisional' | 'not_assigned' | null, NonNullable<NonNullable<JournalProfile['ev']>['st']>][]
 }
 
-interface Shard { p: Record<string, JournalProfile>; a: Record<string, string> }
+/** What every PCS value in the shards rests on. */
+export interface PcsEditionMeta { version: string | null; date: string | null }
+
+interface Shard { p: Record<string, JournalProfile>; a: Record<string, string>; /** absent in shards written before 2027 */ pcs?: PcsEditionMeta }
 
 /** Keep in step with scripts/sync-live-data.mjs. */
 const SHARDS = 1024
@@ -128,12 +135,12 @@ export async function getJournalProfile(raw: string, signal?: AbortSignal): Prom
   const shard = await loadShard(profileShard(key))
   if (signal?.aborted) throw new DOMException('Aborted', 'AbortError')
   if (!shard) return null
-  if (shard.p[key]) return shard.p[key]
+  if (shard.p[key]) return { ...shard.p[key], pcsEdition: shard.pcs }
   const target = shard.a[key]
   if (!target) return null
   const home = await loadShard(profileShard(target))
   if (signal?.aborted) throw new DOMException('Aborted', 'AbortError')
-  return home?.p[target] ?? null
+  return home?.p[target] ? { ...home.p[target], pcsEdition: home.pcs } : null
 }
 
 export function journalHref(key: string): string {

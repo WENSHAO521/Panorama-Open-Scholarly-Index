@@ -362,6 +362,7 @@ export const ja: Messages = {
         recordSchema: 'レコードスキーマ',
         provenanceAndVerification: '来歴と検証',
         dataTransparency: 'データの透明性',
+        globalBenchmark: 'グローバル・ベンチマーク母集団',
       },
     },
     legal: {

@@ -8,7 +8,8 @@ name: Data sync
 #   3. records the upstream editions in src/lib/data-editions.json (the data
 #      layer's snapshot and release, and posi-engine's newest global index);
 #   4. copies posi-engine's register of data sources (shown on /transparency/);
-#   5. commits whatever changed. The push is what rebuilds the site: Cloudflare
+#   5. copies the newest benchmark snapshot's totals (shown on /benchmark/);
+#   6. commits whatever changed. The push is what rebuilds the site: Cloudflare
 #      Pages builds every push, and the build's prebuild step downloads the
 #      global corpus and ranking edition (scripts/sync-live-data.mjs).
 #
@@ -63,13 +64,16 @@ jobs:
       - name: Sync the register of data sources
         run: node scripts/sync-source-registry.mjs
 
+      - name: Sync the benchmark snapshot
+        run: node scripts/sync-benchmark.mjs
+
       - name: Commit if changed
         run: |
           git config user.name  "posi-sync-bot"
           git config user.email "posi-sync-bot@users.noreply.github.com"
           git add src/lib/core-collection.json src/lib/global-benchmark.json src/lib/pcs.json src/lib/pci.json \
                   src/lib/citation-rankings.json src/lib/ranking-titles.json src/lib/governance.json \
-                  src/lib/data-editions.json src/lib/source-registry.json
+                  src/lib/data-editions.json src/lib/source-registry.json src/lib/benchmark-snapshot.json
           if git diff --staged --quiet; then
             echo "No data changes; the site is on $(cat src/lib/data-editions.json | tr -d '\n ')" | tee -a "$GITHUB_STEP_SUMMARY"
           else

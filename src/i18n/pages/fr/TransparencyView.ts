@@ -74,6 +74,7 @@ export const text: typeof en = {
     zones: 'POSI Zones',
     psc_crosswalk: 'Classification thématique',
   },
+  benchmarkNote: 'La population de comparaison à l’essai pour une méthode de classement ultérieure est décrite sur la page ', benchmarkLink: 'population mondiale de référence',
   specification: 'Spécification',
   releases: 'Publications et éditions',
   releasesTh: ['Publication', 'Date', 'Contenu'],

@@ -50,3 +50,25 @@ test('openapi collections allow top-level arrays and snapshot revision suffixes'
   assert.match('2026-10-11-3', new RegExp(date.schema.pattern))
   assert.match('2026-12-17', new RegExp(date.schema.pattern))
 })
+
+test('openapi spec covers the journal files, the methods and the benchmark snapshots', () => {
+  for (const path of [
+    '/site/v1/journal/{code}.json',
+    '/site/v1/j/{shard}.json',
+    '/snapshots/{date}/collections/governance.json',
+    '/benchmarks/index.json',
+    '/benchmarks/{id}/manifest.json',
+    '/benchmarks/{id}/{file}',
+  ]) assert.ok(spec.paths[path]?.get.responses['200'], `missing GET ${path}`)
+  for (const [, ref] of JSON.stringify(spec).matchAll(/"#\/components\/schemas\/(\w+)"/g)) assert.ok(spec.components.schemas[ref], ref)
+  const shard = new RegExp(spec.paths['/site/v1/j/{shard}.json'].get.parameters[0].schema.pattern)
+  for (const s of ['0000', '0829', '1023']) assert.match(s, shard)
+  for (const s of ['1024', '829']) assert.doesNotMatch(s, shard)
+})
+
+test('openapi spec keeps experimental results apart from journal indicators', () => {
+  const { MetricStatement, BenchmarkIndex } = spec.components.schemas
+  assert.equal(MetricStatement.properties.series.const, 'official_annual')
+  assert.ok(BenchmarkIndex.properties.snapshots.items.properties.status.enum.includes('experimental'))
+  assert.match(spec.paths['/benchmarks/index.json'].get.description, /not used by any published rank/)
+})
